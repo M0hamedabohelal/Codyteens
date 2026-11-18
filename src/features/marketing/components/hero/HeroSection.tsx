@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { HeroShowcase } from './HeroShowcase';
-import { ArrowLeft, BookOpen, Code2, CheckCircle2 } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowLeft, BookOpen, Code2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 
 export function HeroSection() {
   return (
@@ -66,9 +66,40 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Left Column: Interactive Platform Showcase (7 columns) */}
+          {/* Left Column: Hero Illustration (7 columns) */}
           <div className="lg:col-span-7 relative flex items-center justify-center">
-            <HeroShowcase />
+            {/* Ambient Glows */}
+            <div className="absolute -top-10 -right-10 w-72 h-72 rounded-full bg-[var(--primary)]/15 blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-10 -left-10 w-72 h-72 rounded-full bg-[var(--accent)]/15 blur-3xl pointer-events-none" />
+
+            {/* Image Card Container */}
+            <div className="relative w-full max-w-2xl rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-2 sm:p-2.5 shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-3xl">
+              <div className="relative w-full aspect-[16/10] sm:aspect-[16/10.5] rounded-[22px] overflow-hidden bg-[var(--bg-alt)]">
+                <Image
+                  src="/hero-illustration.jpg"
+                  alt="طالب يدرس منهج الحاسب الآلي والبرمجة التفاعلية عبر منصة CodeWay"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 58vw, 680px"
+                  className="object-cover object-center select-none"
+                />
+              </div>
+
+              {/* Floating Pill: Official Ministry Curriculum */}
+              <div className="hidden sm:flex absolute top-5 right-5 z-10 items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--line)] shadow-lg text-xs font-semibold text-[var(--ink)]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  منهج معتمد ومطابق لوزارة التربية والتعليم
+                </span>
+              </div>
+
+              {/* Floating Pill: Practice & Simulation */}
+              <div className="hidden sm:flex absolute bottom-5 left-5 z-10 items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--line)] shadow-lg text-xs font-semibold text-[var(--ink)]">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>تدريب عملي ومحاكاة امتحان التابلت</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
