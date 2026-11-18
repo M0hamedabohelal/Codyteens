@@ -1,6 +1,5 @@
 export * from './components/MarketingNavbar';
 export * from './components/hero/HeroSection';
-export * from './components/hero/HeroShowcase';
 export * from './components/StepsSection';
 export * from './components/TracksSection';
 export * from './components/BenefitsSection';

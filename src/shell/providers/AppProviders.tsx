@@ -2,7 +2,6 @@
 
 import React, { ReactNode } from 'react';
 import { ErrorBoundary } from '@/shared/ui';
-import { NotificationProvider } from '@/shared/context';
 import { CurriculumProvider } from '@/features/curriculum';
 import { ProgressProvider } from '@/features/progress';
 
@@ -15,9 +14,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <ErrorBoundary>
       <CurriculumProvider>
         <ProgressProvider>
-          <NotificationProvider>
-            {children}
-          </NotificationProvider>
+          {children}
         </ProgressProvider>
       </CurriculumProvider>
     </ErrorBoundary>

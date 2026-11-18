@@ -5,6 +5,24 @@ import { StudentProgress, ExamResult } from '@/shared/types';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
 import { logger } from '@/shared/lib/logger';
+import {
+  emptyProgress,
+  migrateProgress,
+  isLessonLocked as checkLessonLocked,
+  isLessonCompleted as checkLessonCompleted,
+  isUnitExamLocked as checkUnitExamLocked,
+  isUnitExamCompleted as checkUnitExamCompleted,
+  isCumulativeExamLocked as checkCumulativeExamLocked,
+  isCumulativeExamCompleted as checkCumulativeExamCompleted,
+  isTopicLocked as checkTopicLocked,
+  isTopicCompleted as checkTopicCompleted,
+  isTopicCumulativeLocked as checkTopicCumulativeLocked,
+  isTopicCumulativeCompleted as checkTopicCumulativeCompleted,
+  recordExamResult as applyExamResult,
+  getTheoreticalProgress as calcTheoreticalProgress,
+  getPracticalProgress as calcPracticalProgress,
+  getOverallProgress as calcOverallProgress,
+} from '../lib/progressRules';
 
 interface ProgressContextType {
   progress: StudentProgress;
@@ -32,34 +50,6 @@ interface ProgressContextType {
   getOverallProgress: () => number;
   recentResults: ExamResult[];
 }
-
-const emptyProgress: StudentProgress = {
-  selectedGradeId: 'grade-2',
-  completedLessons: [],
-  completedUnitExams: [],
-  completedCumulativeExams: [],
-  completedTopics: [],
-  completedTopicCumulative: [],
-  examResults: {},
-  lastActiveItem: undefined
-};
-
-const migrateProgress = (data: StudentProgress): StudentProgress => {
-  if (!data) return emptyProgress;
-  const cleanedTopicCumulative = Array.from(
-    new Set((data.completedTopicCumulative || []).map(id => id.replace(/^cum-/, '')))
-  );
-  return {
-    ...emptyProgress,
-    ...data,
-    completedLessons: data.completedLessons || [],
-    completedUnitExams: data.completedUnitExams || [],
-    completedCumulativeExams: data.completedCumulativeExams || [],
-    completedTopics: data.completedTopics || [],
-    completedTopicCumulative: cleanedTopicCumulative,
-    examResults: data.examResults || {}
-  };
-};
 
 const isDevEnv =
   process.env.NODE_ENV === 'development' ||
@@ -121,96 +111,43 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isLessonLocked = (lessonId: string, unitId: string): boolean => {
-    if (demoUnlockAll) return false;
-    const unit = units.find(u => u.id === unitId);
-    if (!unit) return false;
-
-    // Check if prerequisite units are completed
-    const currentUnitOrder = unit.order;
-    for (const prevUnit of units) {
-      if (prevUnit.order < currentUnitOrder) {
-        if (!progress.completedUnitExams.includes(prevUnit.id)) {
-          return true;
-        }
-      }
-    }
-
-    const lesson = unit.lessons.find(l => l.id === lessonId);
-    if (!lesson) return false;
-
-    // First lesson of unit is open once unit is unlocked
-    if (lesson.order === 1) return false;
-
-    // Otherwise, previous lesson must be completed
-    const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
-    if (!prevLesson) return false;
-
-    return !progress.completedLessons.includes(prevLesson.id);
+    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll);
   };
 
   const isLessonCompleted = (lessonId: string): boolean => {
-    return progress.completedLessons.includes(lessonId);
+    return checkLessonCompleted(progress, lessonId);
   };
 
   const isUnitExamLocked = (unitId: string): boolean => {
-    if (demoUnlockAll) return false;
-    const unit = units.find(u => u.id === unitId);
-    if (!unit) return false;
-
-    // All lessons in this unit must be completed
-    return !unit.lessons.every(l => progress.completedLessons.includes(l.id));
+    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll);
   };
 
   const isUnitExamCompleted = (unitId: string): boolean => {
-    return progress.completedUnitExams.includes(unitId);
+    return checkUnitExamCompleted(progress, unitId);
   };
 
   const isCumulativeExamLocked = (examId: string): boolean => {
-    if (demoUnlockAll) return false;
-    const exam = cumulativeExams.find(e => e.id === examId);
-    if (!exam) return false;
-
-    return !exam.requiredUnitIds.every(uId => progress.completedUnitExams.includes(uId));
+    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll);
   };
 
   const isCumulativeExamCompleted = (examId: string): boolean => {
-    return progress.completedCumulativeExams.includes(examId);
+    return checkCumulativeExamCompleted(progress, examId);
   };
 
   const isTopicLocked = (topicId: string, languageId: string): boolean => {
-    if (demoUnlockAll) return false;
-    const language = programmingLanguages.find(l => l.id === languageId);
-    if (!language) return false;
-
-    const topic = language.topics.find(t => t.id === topicId);
-    if (!topic) return false;
-
-    if (topic.order === 1) return false;
-
-    const prevTopic = language.topics.find(t => t.order === topic.order - 1);
-    if (!prevTopic) return false;
-
-    return !progress.completedTopics.includes(prevTopic.id);
+    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll);
   };
 
   const isTopicCompleted = (topicId: string): boolean => {
-    return progress.completedTopics.includes(topicId);
+    return checkTopicCompleted(progress, topicId);
   };
 
   const isTopicCumulativeLocked = (topicId: string, languageId: string): boolean => {
-    if (demoUnlockAll) return false;
-    const language = programmingLanguages.find(l => l.id === languageId);
-    if (!language) return false;
-
-    const topic = language.topics.find(t => t.id === topicId);
-    if (!topic) return false;
-
-    return !progress.completedTopics.includes(topic.id);
+    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll);
   };
 
   const isTopicCumulativeCompleted = (topicId: string): boolean => {
-    const rawId = topicId.replace(/^cum-/, '');
-    return progress.completedTopicCumulative.includes(rawId);
+    return checkTopicCumulativeCompleted(progress, topicId);
   };
 
   const markLessonCompleted = (lessonId: string) => {
@@ -224,45 +161,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const recordExamResult = (result: ExamResult) => {
-    setProgress(prev => {
-      const newResults = {
-        ...prev.examResults,
-        [result.quizId]: result
-      };
-
-      const newCompletedUnitExams = [...prev.completedUnitExams];
-      const newCompletedCumulativeExams = [...prev.completedCumulativeExams];
-      const newCompletedLessons = [...prev.completedLessons];
-      const newCompletedTopics = [...prev.completedTopics];
-      const newCompletedTopicCumulative = [...prev.completedTopicCumulative];
-
-      if (result.passed) {
-        if (result.type === 'unit_exam' && !newCompletedUnitExams.includes(result.quizId)) {
-          newCompletedUnitExams.push(result.quizId);
-        } else if (result.type === 'cumulative_exam' && !newCompletedCumulativeExams.includes(result.quizId)) {
-          newCompletedCumulativeExams.push(result.quizId);
-        } else if (result.type === 'lesson' && !newCompletedLessons.includes(result.quizId)) {
-          newCompletedLessons.push(result.quizId);
-        } else if (result.type === 'topic' && !newCompletedTopics.includes(result.quizId)) {
-          newCompletedTopics.push(result.quizId);
-        } else if (result.type === 'topic_cumulative') {
-          const rawId = result.quizId.replace(/^cum-/, '');
-          if (!newCompletedTopicCumulative.includes(rawId)) {
-            newCompletedTopicCumulative.push(rawId);
-          }
-        }
-      }
-
-      return {
-        ...prev,
-        examResults: newResults,
-        completedUnitExams: newCompletedUnitExams,
-        completedCumulativeExams: newCompletedCumulativeExams,
-        completedLessons: newCompletedLessons,
-        completedTopics: newCompletedTopics,
-        completedTopicCumulative: newCompletedTopicCumulative
-      };
-    });
+    setProgress(prev => applyExamResult(prev, result));
   };
 
   const markTopicCompleted = (topicId: string) => {
@@ -332,24 +231,15 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const getTheoreticalProgress = (): number => {
-    const totalLessons = units.reduce((acc, u) => acc + u.lessons.length, 0);
-    if (totalLessons === 0) return 0;
-    return Math.round((progress.completedLessons.length / totalLessons) * 100);
+    return calcTheoreticalProgress(progress, units, cumulativeExams);
   };
 
   const getPracticalProgress = (): number => {
-    const totalTopics = programmingLanguages.reduce((acc, l) => acc + l.topics.length, 0);
-    if (totalTopics === 0) return 0;
-    return Math.round((progress.completedTopics.length / totalTopics) * 100);
+    return calcPracticalProgress(progress, programmingLanguages);
   };
 
   const getOverallProgress = (): number => {
-    const totalLessons = units.reduce((acc, u) => acc + u.lessons.length, 0);
-    const totalTopics = programmingLanguages.reduce((acc, l) => acc + l.topics.length, 0);
-    const totalItems = totalLessons + totalTopics;
-    if (totalItems === 0) return 0;
-    const completedItems = progress.completedLessons.length + progress.completedTopics.length;
-    return Math.round((completedItems / totalItems) * 100);
+    return calcOverallProgress(progress, units, programmingLanguages);
   };
 
   const recentResults = Object.values(progress.examResults || {}).sort(

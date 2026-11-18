@@ -2,140 +2,38 @@ import { describe, it, expect } from 'vitest';
 import { mockUnits, mockCumulativeExams } from '@/features/curriculum';
 import { mockProgrammingLanguages } from '@/features/programming';
 import { StudentProgress, ExamResult } from '@/shared/types';
+import {
+  isLessonCompleted,
+  isLessonLocked as checkLessonLocked,
+  isUnitExamLocked as checkUnitExamLocked,
+  isCumulativeExamLocked as checkCumulativeExamLocked,
+  isTopicCompleted,
+  isTopicLocked as checkTopicLocked,
+  isTopicCumulativeLocked,
+  getTheoreticalProgress as calcTheoreticalProgress,
+  getPracticalProgress as calcPracticalProgress,
+  recordExamResult,
+  emptyProgress,
+} from '@/features/progress';
 
-// Helper mock progress logic mirror
-function isLessonCompleted(progress: StudentProgress, lessonId: string): boolean {
-  return progress.completedLessons.includes(lessonId);
-}
+// Bind pure production rules to mock fixtures for testing
+const isLessonLocked = (progress: StudentProgress, lessonId: string, unitId: string) =>
+  checkLessonLocked(progress, lessonId, unitId, mockUnits);
 
-function isLessonLocked(progress: StudentProgress, lessonId: string, unitId: string): boolean {
-  const unitIndex = mockUnits.findIndex(u => u.id === unitId);
-  if (unitIndex === -1) return false;
+const isUnitExamLocked = (progress: StudentProgress, unitId: string) =>
+  checkUnitExamLocked(progress, unitId, mockUnits);
 
-  const unit = mockUnits[unitIndex];
-  const lessonIndex = unit.lessons.findIndex(l => l.id === lessonId);
-  if (lessonIndex === -1) return false;
+const isCumulativeExamLocked = (progress: StudentProgress, examId: string) =>
+  checkCumulativeExamLocked(progress, examId, mockCumulativeExams);
 
-  // First lesson of first unit is always unlocked
-  if (unitIndex === 0 && lessonIndex === 0) return false;
+const isTopicLocked = (progress: StudentProgress, topicId: string, languageId: string) =>
+  checkTopicLocked(progress, topicId, languageId, mockProgrammingLanguages);
 
-  // If not first lesson in unit, previous lesson in this unit must be completed
-  if (lessonIndex > 0) {
-    const prevLesson = unit.lessons[lessonIndex - 1];
-    return !isLessonCompleted(progress, prevLesson.id);
-  }
+const getTheoreticalProgress = (progress: StudentProgress) =>
+  calcTheoreticalProgress(progress, mockUnits, mockCumulativeExams);
 
-  // If first lesson of subsequent unit, previous unit exam must be completed
-  if (lessonIndex === 0 && unitIndex > 0) {
-    const prevUnit = mockUnits[unitIndex - 1];
-    return !progress.completedUnitExams.includes(prevUnit.id);
-  }
-
-  return false;
-}
-
-function isUnitExamLocked(progress: StudentProgress, unitId: string): boolean {
-  const unit = mockUnits.find(u => u.id === unitId);
-  if (!unit) return false;
-  return !unit.lessons.every(l => isLessonCompleted(progress, l.id));
-}
-
-function isCumulativeExamLocked(progress: StudentProgress, examId: string): boolean {
-  const exam = mockCumulativeExams.find(e => e.id === examId);
-  if (!exam) return false;
-  return !exam.requiredUnitIds.every(uid => progress.completedUnitExams.includes(uid));
-}
-
-function isTopicCompleted(progress: StudentProgress, topicId: string): boolean {
-  return progress.completedTopics.includes(topicId);
-}
-
-function isTopicLocked(progress: StudentProgress, topicId: string, languageId: string): boolean {
-  const lang = mockProgrammingLanguages.find(l => l.id === languageId);
-  if (!lang) return false;
-  const topicIndex = lang.topics.findIndex(t => t.id === topicId);
-  if (topicIndex === -1) return false;
-  if (topicIndex === 0) return false;
-  const prevTopic = lang.topics[topicIndex - 1];
-  return !isTopicCompleted(progress, prevTopic.id);
-}
-
-function isTopicCumulativeLocked(progress: StudentProgress, topicId: string): boolean {
-  return !isTopicCompleted(progress, topicId);
-}
-
-function getTheoreticalProgress(progress: StudentProgress): number {
-  const allLessonIds = new Set(mockUnits.flatMap(u => u.lessons.map(l => l.id)));
-  const allUnitIds = new Set(mockUnits.map(u => u.id));
-  const allCumulativeIds = new Set(mockCumulativeExams.map(e => e.id));
-
-  const totalItems = allLessonIds.size + allUnitIds.size + allCumulativeIds.size;
-  if (totalItems === 0) return 0;
-
-  const validCompletedLessons = progress.completedLessons.filter(id => allLessonIds.has(id));
-  const validCompletedUnitExams = progress.completedUnitExams.filter(id => allUnitIds.has(id));
-  const validCompletedCumulativeExams = progress.completedCumulativeExams.filter(id => allCumulativeIds.has(id));
-
-  const completed =
-    validCompletedLessons.length +
-    validCompletedUnitExams.length +
-    validCompletedCumulativeExams.length;
-
-  return Math.min(100, Math.round((completed / totalItems) * 100));
-}
-
-function getPracticalProgress(progress: StudentProgress): number {
-  const allTopicIds = new Set(
-    mockProgrammingLanguages.flatMap(l => l.topics.map(t => t.id))
-  );
-  const totalTopics = allTopicIds.size;
-  const totalItems = totalTopics * 2;
-  if (totalItems === 0) return 0;
-
-  const validCompletedTopics = progress.completedTopics.filter(id => allTopicIds.has(id));
-  const validCompletedCumulative = progress.completedTopicCumulative.filter(id => allTopicIds.has(id));
-
-  const completed = validCompletedTopics.length + validCompletedCumulative.length;
-  return Math.min(100, Math.round((completed / totalItems) * 100));
-}
-
-function recordExamResult(prev: StudentProgress, result: ExamResult): StudentProgress {
-  const cleanQuizId = result.quizId.replace(/^cum-/, '');
-  const nextResults = {
-    ...prev.examResults,
-    [result.quizId]: result
-  };
-
-  const completedUnitExams = [...prev.completedUnitExams];
-  const completedCumulativeExams = [...prev.completedCumulativeExams];
-  const completedLessons = [...prev.completedLessons];
-  const completedTopics = [...prev.completedTopics];
-  const completedTopicCumulative = [...prev.completedTopicCumulative];
-
-  if (result.passed) {
-    if (result.type === 'unit_exam' && !completedUnitExams.includes(result.quizId)) {
-      completedUnitExams.push(result.quizId);
-    } else if (result.type === 'cumulative_exam' && !completedCumulativeExams.includes(result.quizId)) {
-      completedCumulativeExams.push(result.quizId);
-    } else if (result.type === 'lesson' && !completedLessons.includes(result.quizId)) {
-      completedLessons.push(result.quizId);
-    } else if (result.type === 'topic' && !completedTopics.includes(result.quizId)) {
-      completedTopics.push(result.quizId);
-    } else if (result.type === 'topic_cumulative' && !completedTopicCumulative.includes(cleanQuizId)) {
-      completedTopicCumulative.push(cleanQuizId);
-    }
-  }
-
-  return {
-    ...prev,
-    examResults: nextResults,
-    completedUnitExams,
-    completedCumulativeExams,
-    completedLessons,
-    completedTopics,
-    completedTopicCumulative
-  };
-}
+const getPracticalProgress = (progress: StudentProgress) =>
+  calcPracticalProgress(progress, mockProgrammingLanguages);
 
 describe('Locking & Progress Logic Tests (T2-07)', () => {
   const createEmptyProgress = (): StudentProgress => ({

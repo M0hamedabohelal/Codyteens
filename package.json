@@ -7,8 +7,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "dev:vite": "vite",
-    "build:vite": "tsc && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run"
