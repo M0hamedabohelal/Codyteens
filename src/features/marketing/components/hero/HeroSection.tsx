@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { HeroScene } from './HeroScene';
+import { HeroShowcase } from './HeroShowcase';
 import { ArrowLeft, BookOpen, Code2, CheckCircle2 } from 'lucide-react';
 
 export function HeroSection() {
@@ -11,21 +11,21 @@ export function HeroSection() {
           {/* Right Column: Hero Copy & Actions (5 columns) */}
           <div className="lg:col-span-5 space-y-6 text-right">
             {/* Eyebrow Label */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-field bg-primary-soft text-primary font-title text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-primary" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-heading text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[var(--primary)]" />
               <span>منصة الثانوية العامة — شرح، تدريب، متابعة</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-title font-bold text-ink tracking-tight leading-[1.2]">
+            <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-heading font-bold text-[var(--ink)] tracking-tight leading-[1.2]">
               من الفهم إلى التفوق…
-              <span className="block mt-1.5 text-primary">
+              <span className="block mt-1.5 text-[var(--primary)]">
                 خطوة واحدة كل يوم.
               </span>
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg text-ink-muted leading-[1.8] max-w-[68ch]">
+            <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-[1.8] max-w-[68ch]">
               منهج منظّم لطلاب الصفين الأول والثاني الثانوي، شرح مبسّط، تدريب عملي بكتابة الكود، واختبارات تحاكي امتحان التابلت المدرسي — في مكان واحد هادئ ومنظّم.
             </p>
 
@@ -33,7 +33,7 @@ export function HeroSection() {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-btn bg-primary hover:bg-primary-hover text-surface font-title font-semibold text-base transition-colors shadow-nile-1 hover:shadow-nile-2 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-heading font-semibold text-base transition-colors shadow-xs hover:shadow-md cursor-pointer"
               >
                 <span>ابدأ التعلم مجاناً</span>
                 <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -41,34 +41,34 @@ export function HeroSection() {
 
               <Link
                 href="/curriculum"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-btn bg-surface hover:bg-bg-alt text-ink font-title font-semibold text-base border border-line transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[14px] bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink)] font-heading font-semibold text-base border border-[var(--line)] transition-colors cursor-pointer"
               >
                 <span>استعرض المنهج</span>
               </Link>
             </div>
 
             {/* Quiet Trust Line */}
-            <div className="pt-3 flex flex-wrap items-center gap-4 text-xs font-title text-ink-muted border-t border-line/60">
+            <div className="pt-3 flex flex-wrap items-center gap-4 text-xs font-heading text-[var(--ink-muted)] border-t border-[var(--line)]/60">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--primary)]" />
                 <span>منهج معتمد</span>
               </div>
               <span>•</span>
               <div className="flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-accent" />
+                <Code2 className="w-4 h-4 text-[var(--accent)]" />
                 <span>محرر كود بالمتصفح</span>
               </div>
               <span>•</span>
               <div className="flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-gold" />
+                <BookOpen className="w-4 h-4 text-[var(--gold)]" />
                 <span>متابعة تقدم حقيقية</span>
               </div>
             </div>
           </div>
 
-          {/* Left Column: 3D Learning Path Scene (7 columns) */}
-          <div className="lg:col-span-7 relative flex items-center justify-center min-h-[440px] sm:min-h-[520px]">
-            <HeroScene />
+          {/* Left Column: Interactive Platform Showcase (7 columns) */}
+          <div className="lg:col-span-7 relative flex items-center justify-center">
+            <HeroShowcase />
           </div>
         </div>
       </div>
