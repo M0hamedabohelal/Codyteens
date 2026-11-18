@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Unit, Lesson, ProgrammingLanguage, Topic, CumulativeExam, Question } from '@/shared/types';
 import { mockUnits, mockCumulativeExams } from '@/features/curriculum/data/mockCurriculum';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
@@ -31,80 +33,93 @@ interface CurriculumContextType {
 const CurriculumContext = createContext<CurriculumContextType | undefined>(undefined);
 
 export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [units, setUnits] = useState<Unit[]>(() => {
-    const saved = localStorage.getItem('egypt_edu_units');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        logger.error('Error parsing units', e);
-      }
-    }
-    return mockUnits;
-  });
-
-  const [cumulativeExams, setCumulativeExams] = useState<CumulativeExam[]>(() => {
-    const saved = localStorage.getItem('egypt_edu_cumulative_exams');
-    if (saved) {
-      try {
-        const parsed: CumulativeExam[] = JSON.parse(saved);
-        return parsed.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e));
-      } catch (e) {
-        logger.error('Error parsing cumulative exams', e);
-      }
-    }
-    return mockCumulativeExams;
-  });
-
-  const [programmingLanguages, setProgrammingLanguages] = useState<ProgrammingLanguage[]>(() => {
-    const saved = localStorage.getItem('egypt_edu_programming_languages');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        logger.error('Error parsing languages', e);
-      }
-    }
-    return mockProgrammingLanguages;
-  });
+  const [units, setUnits] = useState<Unit[]>(mockUnits);
+  const [cumulativeExams, setCumulativeExams] = useState<CumulativeExam[]>(mockCumulativeExams);
+  const [programmingLanguages, setProgrammingLanguages] = useState<ProgrammingLanguage[]>(mockProgrammingLanguages);
+  const isHydratedRef = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_units', JSON.stringify(units));
+    if (typeof window === 'undefined') return;
+    try {
+      const savedUnits = localStorage.getItem('egypt_edu_units');
+      if (savedUnits) {
+        setUnits(JSON.parse(savedUnits));
+      }
+      const savedExams = localStorage.getItem('egypt_edu_cumulative_exams');
+      if (savedExams) {
+        const parsed: CumulativeExam[] = JSON.parse(savedExams);
+        setCumulativeExams(parsed.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e)));
+      }
+      const savedLanguages = localStorage.getItem('egypt_edu_programming_languages');
+      if (savedLanguages) {
+        setProgrammingLanguages(JSON.parse(savedLanguages));
+      }
+    } catch (e) {
+      logger.error('Error hydrating curriculum data', e);
+    } finally {
+      isHydratedRef.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('egypt_edu_units', JSON.stringify(units));
+    } catch (e) {
+      logger.error('Error saving units to storage', e);
+    }
   }, [units]);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_cumulative_exams', JSON.stringify(cumulativeExams));
+    if (!isHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('egypt_edu_cumulative_exams', JSON.stringify(cumulativeExams));
+    } catch (e) {
+      logger.error('Error saving cumulative exams to storage', e);
+    }
   }, [cumulativeExams]);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_programming_languages', JSON.stringify(programmingLanguages));
+    if (!isHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('egypt_edu_programming_languages', JSON.stringify(programmingLanguages));
+    } catch (e) {
+      logger.error('Error saving programming languages to storage', e);
+    }
   }, [programmingLanguages]);
 
-  const getUnitById = (unitId: string) => units.find(u => u.id === unitId);
+  const getUnitById = (unitId: string): Unit | undefined => {
+    return units.find(u => u.id === unitId);
+  };
 
-  const getLessonById = (lessonId: string) => {
+  const getLessonById = (lessonId: string): { lesson: Lesson; unit: Unit } | undefined => {
     for (const unit of units) {
       const lesson = unit.lessons.find(l => l.id === lessonId);
-      if (lesson) return { lesson, unit };
+      if (lesson) {
+        return { lesson, unit };
+      }
     }
     return undefined;
   };
 
-  const getLanguageById = (langId: string) =>
-    programmingLanguages.find(l => l.id === langId);
+  const getLanguageById = (langId: string): ProgrammingLanguage | undefined => {
+    return programmingLanguages.find(l => l.id === langId);
+  };
 
-  const getTopicById = (topicId: string) => {
+  const getTopicById = (topicId: string): { topic: Topic; language: ProgrammingLanguage } | undefined => {
     for (const language of programmingLanguages) {
       const topic = language.topics.find(t => t.id === topicId);
-      if (topic) return { topic, language };
+      if (topic) {
+        return { topic, language };
+      }
     }
     return undefined;
   };
 
-  const getCumulativeExamById = (examId: string) =>
-    cumulativeExams.find(e => e.id === examId);
+  const getCumulativeExamById = (examId: string): CumulativeExam | undefined => {
+    return cumulativeExams.find(e => e.id === examId);
+  };
 
-  // Admin mutations
   const addUnit = (unitData: Omit<Unit, 'id' | 'lessons' | 'examQuestions' | 'order'>) => {
     const newUnit: Unit = {
       ...unitData,
@@ -125,29 +140,21 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const addLesson = (unitId: string, lessonData: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>) => {
-    const unit = getUnitById(unitId);
-    if (!unit) return;
-
-    const newLesson: Lesson = {
-      ...lessonData,
-      id: `lesson-${Date.now()}`,
-      unitId,
-      order: unit.lessons.length + 1,
-      questions: [
-        {
-          id: `q-${Date.now()}-1`,
-          text: `سؤال تقييمي لدرس: ${lessonData.title}`,
-          options: ['الإجابة الأولى النموذجية', 'الإجابة الثانية الخاطئة', 'الإجابة الثالثة', 'الإجابة الرابعة'],
-          correctOptionIndex: 0,
-          explanation: 'الشرح التوضيحي لحل السؤال النموذجي.'
-        }
-      ]
-    };
-
     setUnits(prev =>
-      prev.map(u =>
-        u.id === unitId ? { ...u, lessons: [...u.lessons, newLesson] } : u
-      )
+      prev.map(u => {
+        if (u.id !== unitId) return u;
+        const newLesson: Lesson = {
+          ...lessonData,
+          id: `lesson-${Date.now()}`,
+          unitId,
+          order: u.lessons.length + 1,
+          questions: []
+        };
+        return {
+          ...u,
+          lessons: [...u.lessons, newLesson]
+        };
+      })
     );
   };
 
@@ -169,48 +176,43 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     );
   };
 
-  const addTopic = (languageId: string, topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>) => {
-    const lang = getLanguageById(languageId);
-    if (!lang) return;
-
-    const newTopic: Topic = {
-      ...topicData,
-      id: `top-${Date.now()}`,
-      languageId,
-      order: lang.topics.length + 1,
-      questions: [
-        {
-          id: `tq-${Date.now()}-1`,
-          text: `سؤال تطبيقي لموضوع ${topicData.titleAr}`,
-          options: ['خيار صحيح', 'خيار غير صحيح', 'خيار بديل', 'خيار أخير'],
-          correctOptionIndex: 0,
-          explanation: 'تطبيق مفاهيم الموضوع البرمجي.'
-        }
-      ],
-      cumulativeQuestions: []
-    };
-
+  const addTopic = (
+    languageId: string,
+    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>
+  ) => {
     setProgrammingLanguages(prev =>
-      prev.map(l =>
-        l.id === languageId ? { ...l, topics: [...l.topics, newTopic] } : l
-      )
+      prev.map(lang => {
+        if (lang.id !== languageId) return lang;
+        const newTopic: Topic = {
+          ...topicData,
+          id: `topic-${Date.now()}`,
+          languageId,
+          order: lang.topics.length + 1,
+          questions: [],
+          cumulativeQuestions: []
+        };
+        return {
+          ...lang,
+          topics: [...lang.topics, newTopic]
+        };
+      })
     );
   };
 
   const updateTopic = (topicId: string, updates: Partial<Topic>) => {
     setProgrammingLanguages(prev =>
-      prev.map(l => ({
-        ...l,
-        topics: l.topics.map(t => (t.id === topicId ? { ...t, ...updates } : t))
+      prev.map(lang => ({
+        ...lang,
+        topics: lang.topics.map(t => (t.id === topicId ? { ...t, ...updates } : t))
       }))
     );
   };
 
   const deleteTopic = (topicId: string) => {
     setProgrammingLanguages(prev =>
-      prev.map(l => ({
-        ...l,
-        topics: l.topics.filter(t => t.id !== topicId)
+      prev.map(lang => ({
+        ...lang,
+        topics: lang.topics.filter(t => t.id !== topicId)
       }))
     );
   };
@@ -218,30 +220,32 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const addQuestionToCumulativeExam = (examId: string, questionData: Omit<Question, 'id'>) => {
     const newQuestion: Question = {
       ...questionData,
-      id: `q-cum-${Date.now()}`
+      id: `cum-q-${Date.now()}`
     };
     setCumulativeExams(prev =>
-      prev.map(e =>
-        e.id === examId ? { ...e, questions: [...e.questions, newQuestion] } : e
-      )
+      prev.map(e => (e.id === examId ? { ...e, questions: [...e.questions, newQuestion] } : e))
     );
   };
 
   const deleteQuestionFromCumulativeExam = (examId: string, questionId: string) => {
     setCumulativeExams(prev =>
       prev.map(e =>
-        e.id === examId ? { ...e, questions: e.questions.filter(q => q.id !== questionId) } : e
+        e.id === examId
+          ? { ...e, questions: e.questions.filter(q => q.id !== questionId) }
+          : e
       )
     );
   };
 
   const resetCurriculumToDefaults = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('egypt_edu_units');
+      localStorage.removeItem('egypt_edu_cumulative_exams');
+      localStorage.removeItem('egypt_edu_programming_languages');
+    }
     setUnits(mockUnits);
     setCumulativeExams(mockCumulativeExams);
     setProgrammingLanguages(mockProgrammingLanguages);
-    localStorage.removeItem('egypt_edu_units');
-    localStorage.removeItem('egypt_edu_cumulative_exams');
-    localStorage.removeItem('egypt_edu_programming_languages');
   };
 
   return (
@@ -282,3 +286,4 @@ export const useCurriculum = () => {
   return context;
 };
 
+export default CurriculumProvider;

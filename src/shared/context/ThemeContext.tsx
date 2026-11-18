@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
@@ -12,26 +14,33 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    // Check saved preference in localStorage
-    const saved = localStorage.getItem('egypt_edu_theme') as Theme | null;
-    if (saved === 'dark' || saved === 'light') {
-      return saved;
-    }
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  });
+  const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem('egypt_edu_theme') as Theme | null;
+      if (saved === 'dark' || saved === 'light') {
+        setThemeState(saved);
+        return;
+      }
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setThemeState('dark');
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    // toggle(class, force) is idempotent; the class is guaranteed to match
-    // the theme state exactly, in every mount/re-render path.
     root.classList.toggle('dark', theme === 'dark');
     root.style.colorScheme = theme;
-    localStorage.setItem('egypt_edu_theme', theme);
+    try {
+      localStorage.setItem('egypt_edu_theme', theme);
+    } catch {
+      // ignore
+    }
   }, [theme]);
 
   const toggleTheme = () => {
@@ -64,3 +73,4 @@ export const useTheme = () => {
   return context;
 };
 
+export default ThemeProvider;

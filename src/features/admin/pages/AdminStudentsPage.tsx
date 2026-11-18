@@ -21,20 +21,27 @@ import {
 } from 'lucide-react';
 
 export const AdminStudentsPage: React.FC = () => {
-  const [students, setStudents] = useState<StudentRecord[]>(() => {
-    const saved = localStorage.getItem('egypt_edu_admin_students');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        logger.error('Failed to parse admin students', e);
-      }
-    }
-    return mockStudentsList;
-  });
+  const [students, setStudents] = useState<StudentRecord[]>(mockStudentsList);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_admin_students', JSON.stringify(students));
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = localStorage.getItem('egypt_edu_admin_students');
+      if (saved) {
+        setStudents(JSON.parse(saved));
+      }
+    } catch (e) {
+      logger.error('Failed to parse admin students', e);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('egypt_edu_admin_students', JSON.stringify(students));
+    } catch (e) {
+      logger.error('Failed to save admin students', e);
+    }
   }, [students]);
 
   const [gradeFilter, setGradeFilter] = useState<string>('all');

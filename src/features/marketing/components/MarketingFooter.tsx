@@ -1,0 +1,87 @@
+import React from 'react';
+import Link from 'next/link';
+
+export function MarketingFooter() {
+  return (
+    <footer className="border-t border-line bg-surface/60 py-12 sm:py-16 text-xs text-ink-muted font-title">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-line/60 text-right">
+          {/* Brand */}
+          <div className="space-y-3 md:col-span-1">
+            <Link href="/" className="flex items-center gap-2 group">
+              <span className="w-7 h-7 rounded-field bg-primary text-surface flex items-center justify-center font-mono font-bold text-xs">
+                &lt;/&gt;
+              </span>
+              <span className="text-lg font-bold text-ink">CodeWay</span>
+            </Link>
+            <p className="text-xs text-ink-muted leading-relaxed font-body">
+              المنصة الأكاديمية المتخصصة لطلاب الصفين الأول والثاني الثانوي لتدريس الحاسب والبرمجة والتفكير الحوسبي.
+            </p>
+          </div>
+
+          {/* Links 1: Curriculum */}
+          <div className="space-y-2.5">
+            <h4 className="font-bold text-ink text-sm">المنهج الدراسي</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/curriculum" className="hover:text-primary transition-colors">
+                  المنهج النظري
+                </Link>
+              </li>
+              <li>
+                <Link href="/programming" className="hover:text-primary transition-colors">
+                  مسار بايثون العملي
+                </Link>
+              </li>
+              <li>
+                <Link href="/curriculum" className="hover:text-primary transition-colors">
+                  كتيب المفاهيم (PDF)
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Links 2: Platform */}
+          <div className="space-y-2.5">
+            <h4 className="font-bold text-ink text-sm">المنصة والاشتراك</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/pricing" className="hover:text-primary transition-colors">
+                  باقات الاشتراك
+                </Link>
+              </li>
+              <li>
+                <Link href="/#faq" className="hover:text-primary transition-colors">
+                  الأسئلة الشائعة
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-primary transition-colors">
+                  تسجيل الدخول
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Links 3: Contact */}
+          <div className="space-y-2.5">
+            <h4 className="font-bold text-ink text-sm">الدعم الأكاديمي</h4>
+            <p className="text-xs leading-relaxed font-body">
+              فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام الدراسي.
+            </p>
+            <span className="inline-block px-2.5 py-1 rounded-field bg-bg-alt text-ink font-mono text-[11px]">
+              support@codeway-edu.eg
+            </span>
+          </div>
+        </div>
+
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ink-muted">
+          <p>© {new Date().getFullYear()} منصة CodeWay التعليمية. جميع الحقوق محفوظة.</p>
+          <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية 🇪🇬</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default MarketingFooter;

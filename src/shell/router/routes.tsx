@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth';
-import { AppShell } from '@/app/layouts';
-import { LandingPage } from '@/app/pages/LandingPage';
-import { NotFoundPage } from '@/app/pages/NotFoundPage';
+import { AppShell } from '@/shell/layouts';
+import { LandingPage } from '@/shell/pages/LandingPage';
+import { NotFoundPage } from '@/shell/pages/NotFoundPage';
 
 // Features
 import { LoginPage } from '@/features/auth';

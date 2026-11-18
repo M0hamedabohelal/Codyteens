@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldCheck, LogIn } from 'lucide-react';
 import { Button } from '@/shared/ui';
-import { AppShell } from '@/app/layouts';
+import { AppShell } from '@/shell/layouts';
 
 export interface GuardNoticeProps {
   currentRoute: string;

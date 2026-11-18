@@ -1,9 +1,12 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '@/shared/types';
 import { logger } from '@/shared/lib/logger';
 
 interface AuthContextType {
   user: User | null;
+  isReady: boolean;
   login: (email: string, role?: UserRole, gradeId?: string) => void;
   logout: () => void;
   setGrade: (gradeId: string) => void;
@@ -33,28 +36,35 @@ const defaultAdmin: User = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    // If the user explicitly logged out, remain logged out
-    const isLoggedOut = localStorage.getItem('egypt_edu_logged_out') === 'true';
-    if (isLoggedOut) return null;
-
-    const saved = localStorage.getItem('egypt_edu_auth_user');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.avatar && parsed.avatar.includes('unsplash.com')) {
-          parsed.avatar = '';
-        }
-        return parsed;
-      } catch (e) {
-        logger.error('Failed to parse saved user', e);
-      }
-    }
-    // Default: Visitor starts unauthenticated on the landing page
-    return null;
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const isLoggedOut = localStorage.getItem('egypt_edu_logged_out') === 'true';
+        if (!isLoggedOut) {
+          const saved = localStorage.getItem('egypt_edu_auth_user');
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              if (parsed && parsed.avatar && parsed.avatar.includes('unsplash.com')) {
+                parsed.avatar = '';
+              }
+              setUser(parsed);
+            } catch (e) {
+              logger.error('Failed to parse saved user', e);
+            }
+          }
+        }
+      }
+    } finally {
+      setIsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isReady || typeof window === 'undefined') return;
     if (user) {
       localStorage.setItem('egypt_edu_auth_user', JSON.stringify(user));
       localStorage.removeItem('egypt_edu_logged_out');
@@ -62,10 +72,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.removeItem('egypt_edu_auth_user');
       localStorage.setItem('egypt_edu_logged_out', 'true');
     }
-  }, [user]);
+  }, [user, isReady]);
 
   const login = (email: string, role: UserRole = 'student', gradeId?: string) => {
-    localStorage.removeItem('egypt_edu_logged_out');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('egypt_edu_logged_out');
+    }
     if (role === 'admin') {
       setUser({
         ...defaultAdmin,
@@ -73,10 +85,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } else {
       const emailLower = (email || defaultStudent.email).toLowerCase().trim();
-      const resolvedGrade =
-        gradeId ||
-        localStorage.getItem(`egypt_edu_grade_${emailLower}`) ||
-        defaultStudent.gradeId;
+      let resolvedGrade = gradeId;
+      if (!resolvedGrade && typeof window !== 'undefined') {
+        resolvedGrade = localStorage.getItem(`egypt_edu_grade_${emailLower}`) || undefined;
+      }
+      resolvedGrade = resolvedGrade || defaultStudent.gradeId;
 
       setUser({
         ...defaultStudent,
@@ -87,17 +100,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    localStorage.setItem('egypt_edu_logged_out', 'true');
-    localStorage.removeItem('egypt_edu_auth_user');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('egypt_edu_logged_out', 'true');
+      localStorage.removeItem('egypt_edu_auth_user');
+    }
     setUser(null);
   };
 
   const setGrade = (gradeId: string) => {
     if (user) {
-      const emailLower = user.email.toLowerCase().trim();
-      localStorage.setItem(`egypt_edu_grade_${emailLower}`, gradeId);
-      localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
-      localStorage.setItem('egypt_edu_grade_selected', 'true');
+      if (typeof window !== 'undefined') {
+        const emailLower = user.email.toLowerCase().trim();
+        localStorage.setItem(`egypt_edu_grade_${emailLower}`, gradeId);
+        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
+        localStorage.setItem('egypt_edu_grade_selected', 'true');
+      }
       setUser({
         ...user,
         gradeId
@@ -121,6 +138,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
+        isReady,
         login,
         logout,
         setGrade,
@@ -143,3 +161,4 @@ export const useAuth = () => {
   return context;
 };
 
+export default AuthProvider;

@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #FAF6EF;
+    --bg-alt: #F3ECE0;
+    --surface: #FFFFFF;
+    --ink: #17211D;
+    --ink-muted: #5F6B64;
+    --line: #E5DED2;
+    --primary: #0E5E4E;
+    --primary-hover: #0B4C3F;
+    --primary-soft: #DDECE5;
+    --accent: #C96442;
+    --accent-soft: #F7E3D9;
+    --gold: #C98F2B;
+    --danger: #B4443A;
+    --success: #2F7D5C;
+  }
+
+  .dark {
+    --bg: #0B1411;
+    --bg-alt: #101C17;
+    --surface: #14211C;
+    --ink: #F2ECE1;
+    --ink-muted: #A7B3AC;
+    --line: #24352D;
+    --primary: #5BB9A0;
+    --primary-hover: #4FA890;
+    --primary-soft: #12352B;
+    --accent: #E08A6A;
+    --accent-soft: #2D1B15;
+    --gold: #D89F3C;
+    --danger: #D25C51;
+    --success: #3E9B73;
+  }
+
+  html {
+    font-family: var(--font-body), 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-alt);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

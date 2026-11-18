@@ -4,6 +4,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
   border?: boolean;
+  selected?: boolean;
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -11,24 +12,30 @@ export const Card: React.FC<CardProps> = ({
   hoverable = false,
   padding = 'md',
   border = true,
+  selected = false,
   className = '',
   ...props
 }) => {
   const paddingClasses = {
     none: 'p-0',
     sm: 'p-4',
-    md: 'p-5 sm:p-6',
-    lg: 'p-6 sm:p-8'
+    md: 'p-6',
+    lg: 'p-8',
   };
 
-  const borderClass = border ? 'border border-brand-border dark:border-slate-800' : '';
-  const hoverClass = hoverable
-    ? 'transition-all duration-300 hover:shadow-card-hover hover:-translate-y-0.5'
+  const borderClass = border
+    ? selected
+      ? 'border-2 border-[var(--primary)]'
+      : 'border border-[var(--line)]'
     : '';
+
+  const hoverClass = hoverable
+    ? 'transition-all duration-180 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
+    : 'shadow-xs';
 
   return (
     <div
-      className={`bg-brand-surface dark:bg-slate-900 text-brand-navy dark:text-slate-100 rounded-xl shadow-soft ${borderClass} ${paddingClasses[padding]} ${hoverClass} ${className}`}
+      className={`bg-[var(--surface)] text-[var(--ink)] rounded-[24px] ${borderClass} ${paddingClasses[padding]} ${hoverClass} ${className}`}
       {...props}
     >
       {children}
@@ -36,3 +43,4 @@ export const Card: React.FC<CardProps> = ({
   );
 };
 
+export default Card;

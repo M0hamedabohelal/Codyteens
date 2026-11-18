@@ -1,1 +1,1 @@
-export { App, default } from './app/App';
+export { App, default } from './shell/App';

@@ -1,0 +1,8 @@
+'use client';
+
+import React from 'react';
+import { AdminTheoreticalPage } from '@/features/admin/pages/AdminTheoreticalPage';
+
+export default function TheoreticalPage() {
+  return <AdminTheoreticalPage />;
+}

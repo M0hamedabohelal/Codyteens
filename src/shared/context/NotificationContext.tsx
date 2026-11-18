@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { logger } from '@/shared/lib/logger';
 
 export interface AppNotification {
@@ -72,20 +74,30 @@ const defaultNotifications: AppNotification[] = [
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [notifications, setNotifications] = useState<AppNotification[]>(() => {
-    const saved = localStorage.getItem('egypt_edu_notifications');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        logger.error('Failed to parse notifications', e);
-      }
-    }
-    return defaultNotifications;
-  });
+  const [notifications, setNotifications] = useState<AppNotification[]>(defaultNotifications);
+  const isHydratedRef = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_notifications', JSON.stringify(notifications));
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = localStorage.getItem('egypt_edu_notifications');
+      if (saved) {
+        setNotifications(JSON.parse(saved));
+      }
+    } catch (e) {
+      logger.error('Failed to parse notifications', e);
+    } finally {
+      isHydratedRef.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('egypt_edu_notifications', JSON.stringify(notifications));
+    } catch (e) {
+      logger.error('Failed to save notifications', e);
+    }
   }, [notifications]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -104,9 +116,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
-  const addNotification = (item: Omit<AppNotification, 'id' | 'time' | 'read'>) => {
+  const addNotification = (notificationData: Omit<AppNotification, 'id' | 'time' | 'read'>) => {
     const newNotif: AppNotification = {
-      ...item,
+      ...notificationData,
       id: `notif-${Date.now()}`,
       time: 'الآن',
       read: false
@@ -135,11 +147,19 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 };
 
-export const useNotifications = () => {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error('useNotifications must be used within a NotificationProvider');
-  }
-  return context;
+const defaultNotificationContextValue: NotificationContextType = {
+  notifications: defaultNotifications,
+  unreadCount: 0,
+  markAsRead: () => {},
+  markAllAsRead: () => {},
+  deleteNotification: () => {},
+  addNotification: () => {},
+  clearAll: () => {},
 };
 
+export const useNotifications = () => {
+  const context = useContext(NotificationContext);
+  return context || defaultNotificationContextValue;
+};
+
+export default NotificationProvider;

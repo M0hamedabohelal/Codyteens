@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
