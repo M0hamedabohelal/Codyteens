@@ -9,52 +9,65 @@ export function PathCurve() {
   const dot1Ref = useRef<THREE.Mesh>(null);
   const dot2Ref = useRef<THREE.Mesh>(null);
   const dot3Ref = useRef<THREE.Mesh>(null);
+  const dot4Ref = useRef<THREE.Mesh>(null);
 
-  // Smooth 3D curve through the islands
+  // Smooth CatmullRom curve connecting the 3 islands
   const curve = useMemo(() => {
-    const points = SCENE_CONFIG.pathPoints.map(p => new THREE.Vector3(...p));
+    const points = SCENE_CONFIG.pathPoints.map((p) => new THREE.Vector3(...p));
     return new THREE.CatmullRomCurve3(points);
   }, []);
 
-  // Moving particles along path
+  // Animate moving energy pulses along the path
   useFrame((state) => {
-    const t = (state.clock.getElapsedTime() * 0.12) % 1;
+    const t = (state.clock.getElapsedTime() * 0.14) % 1;
     if (dot1Ref.current) {
-      const pos1 = curve.getPointAt(t);
-      dot1Ref.current.position.copy(pos1);
+      dot1Ref.current.position.copy(curve.getPointAt(t));
     }
     if (dot2Ref.current) {
-      const pos2 = curve.getPointAt((t + 0.35) % 1);
-      dot2Ref.current.position.copy(pos2);
+      dot2Ref.current.position.copy(curve.getPointAt((t + 0.25) % 1));
     }
     if (dot3Ref.current) {
-      const pos3 = curve.getPointAt((t + 0.7) % 1);
-      dot3Ref.current.position.copy(pos3);
+      dot3Ref.current.position.copy(curve.getPointAt((t + 0.5) % 1));
+    }
+    if (dot4Ref.current) {
+      dot4Ref.current.position.copy(curve.getPointAt((t + 0.75) % 1));
     }
   });
 
   return (
     <group>
-      {/* The main path tube */}
+      {/* 1. Outer Translucent Glow Tube */}
       <mesh>
-        <tubeGeometry args={[curve, 64, 0.035, 12, false]} />
-        <meshStandardMaterial color="#C96442" roughness={0.3} metalness={0.1} />
+        <tubeGeometry args={[curve, 64, 0.055, 12, false]} />
+        <meshBasicMaterial color="#FDBA74" transparent opacity={0.25} />
       </mesh>
 
-      {/* Moving Energy Dots */}
+      {/* 2. Core Solid Luminous Path */}
+      <mesh>
+        <tubeGeometry args={[curve, 64, 0.028, 12, false]} />
+        <meshStandardMaterial
+          color="#C96442"
+          roughness={0.2}
+          metalness={0.2}
+        />
+      </mesh>
+
+      {/* 3. Traveling Energy Beads */}
       <mesh ref={dot1Ref}>
-        <sphereGeometry args={[0.075, 16, 16]} />
-        <meshStandardMaterial color="#FAF6EF" emissive="#C96442" emissiveIntensity={0.6} />
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshBasicMaterial color="#FFFFFF" />
       </mesh>
-
       <mesh ref={dot2Ref}>
-        <sphereGeometry args={[0.075, 16, 16]} />
-        <meshStandardMaterial color="#FAF6EF" emissive="#0E5E4E" emissiveIntensity={0.6} />
+        <sphereGeometry args={[0.065, 16, 16]} />
+        <meshBasicMaterial color="#34D399" />
       </mesh>
-
       <mesh ref={dot3Ref}>
-        <sphereGeometry args={[0.075, 16, 16]} />
-        <meshStandardMaterial color="#FAF6EF" emissive="#C98F2B" emissiveIntensity={0.6} />
+        <sphereGeometry args={[0.065, 16, 16]} />
+        <meshBasicMaterial color="#FBBF24" />
+      </mesh>
+      <mesh ref={dot4Ref}>
+        <sphereGeometry args={[0.065, 16, 16]} />
+        <meshBasicMaterial color="#F97316" />
       </mesh>
     </group>
   );
