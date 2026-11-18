@@ -101,9 +101,15 @@ npm run build
 
 ## 🛠️ التقنيات المستخدمة
 
-- **React 18** + **TypeScript**
+- **React 19.3.1** + **React DOM 19.3.1** (أحدث إصدار رسمي)
+- **TypeScript 5.6.3** + استيراد المسارات المختصرة عبر `@/`
+- **هيكلية معمارية قائمة على الخصائص (Feature-Based Architecture):**
+  - `src/app/`: التجميع، إدارة المسارات (`routes.tsx`, `guards.tsx`, `routeUtils.ts`)، المزودات (`AppProviders.tsx`)، والتخطيطات (`AppShell.tsx`, `Navbar`, `Footer`).
+  - `src/features/`: وحدات العمل المستقلة (`auth`, `curriculum`, `quiz`, `programming`, `progress`, `billing`, `admin`, `settings`, `dashboard`, `onboarding`).
+  - `src/shared/`: المكونات والأدوات المشتركة (`ui`, `icons`, `media`, `context`, `lib`, `config`, `types`).
 - **Tailwind CSS v3** + أنماط RTL المخصصة
-- **Vite 6** لبناء فائق السرعة
+- **Vite 6.4.6** لبناء فائق السرعة
+- **Vitest 5.1.1** لاختبارات منطق التقدم والامتحانات
 - **Lucide React** للأيقونات الأكاديمية
 - **Canvas-Confetti** للاحتفال بنجاح الطلاب في الامتحانات
 - **localStorage** لحفظ تقدم الطالب وتعديلات لوحة الإدارة محلياً بالكامل دون الحاجة لأي خادم خلفي.

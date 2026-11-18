@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { mockUnits, mockCumulativeExams } from '../data/mockCurriculum';
-import { mockProgrammingLanguages } from '../data/mockProgramming';
-import { StudentProgress, ExamResult } from '../types';
+import { mockUnits, mockCumulativeExams } from '@/features/curriculum';
+import { mockProgrammingLanguages } from '@/features/programming';
+import { StudentProgress, ExamResult } from '@/shared/types';
 
 // Helper mock progress logic mirror
 function isLessonCompleted(progress: StudentProgress, lessonId: string): boolean {
