@@ -48,19 +48,19 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   };
 
   return (
-    <Card padding="none" className={`border border-brand-border overflow-hidden ${className}`}>
+    <Card padding="none" className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-xs ${className}`}>
       {/* Top Action Bar */}
-      <div className="p-4 sm:p-5 bg-brand-surface dark:bg-slate-900 border-b border-brand-border dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 bg-[var(--surface)] border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-800">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent)]/20">
             <FileText className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-brand-purple">ملخص دراسي</span>
-              <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-textMuted px-2 py-0.5 rounded">معاينة تفاعلية</span>
+              <span className="text-xs font-heading font-semibold text-[var(--accent)]">ملخص دراسي</span>
+              <span className="text-[10px] bg-[var(--bg-alt)] text-[var(--ink-muted)] px-2 py-0.5 rounded-full font-heading font-medium">معاينة تفاعلية</span>
             </div>
-            <h4 className="text-sm sm:text-base font-bold text-brand-navy truncate max-w-md">
+            <h4 className="text-sm sm:text-base font-heading font-bold text-[var(--ink)] truncate max-w-md">
               {title}
             </h4>
           </div>
@@ -73,6 +73,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             size="sm"
             icon={<Eye className="w-4 h-4" />}
             onClick={() => setShowViewer(!showViewer)}
+            className="text-xs font-heading"
           >
             {showViewer ? 'إخفاء المعاينة' : 'عرض الملخص'}
           </Button>
@@ -82,6 +83,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             size="sm"
             icon={<Download className="w-4 h-4" />}
             onClick={handleDownload}
+            className="text-xs font-heading"
           >
             تحميل الملخص
           </Button>
@@ -89,7 +91,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       </div>
 
       {downloadNotice && (
-        <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2 animate-fade-in">
+        <div className="p-3 bg-amber-500/10 border-b border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2 animate-fade-in font-body">
           <Sparkles className="w-4 h-4 shrink-0 text-amber-500" />
           <span>{downloadNotice}</span>
         </div>
@@ -97,26 +99,26 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
       {/* PDF Document Preview Canvas */}
       {showViewer && (
-        <div className="bg-slate-100 dark:bg-slate-950 p-4 sm:p-6 flex flex-col items-center">
+        <div className="bg-[var(--bg-alt)]/60 p-4 sm:p-6 flex flex-col items-center">
           {/* PDF Viewer Controls Toolbar */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-brand-border dark:border-slate-800 px-4 py-2 mb-4 flex items-center justify-between gap-4 w-full max-w-2xl text-xs text-textSecondary">
+          <div className="bg-[var(--surface)] rounded-xl shadow-xs border border-[var(--line)] px-4 py-2 mb-4 flex items-center justify-between gap-4 w-full max-w-2xl text-xs text-[var(--ink-muted)] font-heading font-medium">
             {/* Page navigation */}
             <div className="flex items-center gap-2">
               <button
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                className="p-1 rounded-md hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                className="p-1 rounded-md hover:bg-[var(--bg-alt)] disabled:opacity-40 transition-colors cursor-pointer"
                 title="الصفحة السابقة"
               >
                 <ChevronRight className="w-4 h-4 rtl:rotate-0" />
               </button>
-              <span className="font-semibold text-brand-navy">
+              <span className="font-semibold text-[var(--ink)]">
                 صفحة {currentPage} من {pagesCount}
               </span>
               <button
                 disabled={currentPage >= pagesCount}
                 onClick={() => setCurrentPage(p => Math.min(pagesCount, p + 1))}
-                className="p-1 rounded-md hover:bg-slate-100 disabled:opacity-40 transition-colors"
+                className="p-1 rounded-md hover:bg-[var(--bg-alt)] disabled:opacity-40 transition-colors cursor-pointer"
                 title="الصفحة التالية"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-0" />
@@ -124,18 +126,18 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             </div>
 
             {/* Zoom Controls */}
-            <div className="flex items-center gap-2 border-r border-slate-200 pr-3">
+            <div className="flex items-center gap-2 border-r border-[var(--line)] pr-3">
               <button
                 onClick={() => setZoomLevel(z => Math.max(80, z - 10))}
-                className="p-1 rounded-md hover:bg-slate-100 transition-colors"
+                className="p-1 rounded-md hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="تصغير"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="font-mono text-[11px] font-bold text-textMuted">{zoomLevel}%</span>
+              <span className="font-mono text-[11px] font-bold text-[var(--ink)]">{zoomLevel}%</span>
               <button
                 onClick={() => setZoomLevel(z => Math.min(150, z + 10))}
-                className="p-1 rounded-md hover:bg-slate-100 transition-colors"
+                className="p-1 rounded-md hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="تكبير"
               >
                 <ZoomIn className="w-4 h-4" />
@@ -145,7 +147,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             {/* Print */}
             <button
               onClick={handlePrint}
-              className="p-1 rounded-md hover:bg-slate-100 text-slate-500 hover:text-brand-navy transition-colors hidden sm:block"
+              className="p-1 rounded-md hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors hidden sm:block cursor-pointer"
               title="طباعة الملخص"
             >
               <Printer className="w-4 h-4" />
@@ -155,51 +157,51 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           {/* Academic Document Sheet Simulation */}
           <div
             style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-            className="w-full max-w-2xl bg-white dark:bg-slate-900 shadow-soft-lg rounded-xl border border-slate-200 dark:border-slate-800 p-8 sm:p-12 min-h-[550px] transition-transform duration-200 select-none text-right"
+            className="w-full max-w-2xl bg-[var(--surface)] shadow-lg rounded-[20px] border border-[var(--line)] p-8 sm:p-12 min-h-[550px] transition-transform duration-200 select-none text-right font-body"
           >
             {/* Sheet Header */}
-            <div className="border-b-2 border-brand-primary/20 pb-4 mb-6 flex items-center justify-between">
+            <div className="border-b-2 border-[var(--primary)]/20 pb-4 mb-6 flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-bold text-brand-primary tracking-wide uppercase">
+                <span className="text-[11px] font-heading font-semibold text-[var(--primary)] tracking-wide">
                   جمهورية مصر العربية • وزارة التربية والتعليم
                 </span>
-                <h3 className="text-base font-black text-brand-navy dark:text-white mt-0.5">{title}</h3>
+                <h3 className="text-base font-heading font-bold text-[var(--ink)] mt-0.5">{title}</h3>
               </div>
-              <div className="w-10 h-10 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-xs">
+              <div className="w-10 h-10 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center font-bold text-xs font-mono">
                 {currentPage}
               </div>
             </div>
 
             {/* Document Content Simulation based on page */}
-            <div className="space-y-4 text-xs sm:text-sm text-textSecondary dark:text-slate-300 leading-relaxed">
-              <div className="p-3 bg-brand-secondaryBg dark:bg-slate-800/80 rounded-lg border-r-4 border-brand-primary flex items-start gap-2">
-                <BookMarked className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
-                <p className="font-semibold text-brand-navy">
+            <div className="space-y-4 text-xs sm:text-sm text-[var(--ink)] leading-relaxed">
+              <div className="p-3.5 bg-[var(--primary-soft)]/50 rounded-xl border-r-4 border-[var(--primary)] flex items-start gap-2.5">
+                <BookMarked className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
+                <p className="font-heading font-bold text-[var(--primary)] text-xs sm:text-sm">
                   المفاهيم الجوهرية للدرس (القسم {currentPage} من المنهج المقرّر)
                 </p>
               </div>
 
-              <p>
+              <p className="text-[var(--ink-muted)] text-xs sm:text-sm leading-relaxed">
                 تم إعداد هذا الملخص التعليمي بواسطة نخبة من موجهي الحاسب الآلي وتكنولوجيا المعلومات لتغطية نواتج التعلم المستهدفة طبقاً لكتيب المفاهيم المعتمد للثانوية العامة.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
-                <div className="p-3 rounded-lg border border-brand-border bg-slate-50/50">
-                  <h5 className="font-bold text-brand-navy text-xs mb-1">١. التعريفات والمصطلحات</h5>
-                  <p className="text-xs text-textMuted">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-4">
+                <div className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                  <h5 className="font-heading font-bold text-[var(--ink)] text-xs mb-1">١. التعريفات والمصطلحات</h5>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                     البيانات (Data) هي المدخلات الرقمية الخام، بينما المعلومات (Information) هي المخرجات ذات الدلالة بعد إتمام دورة المعالجة.
                   </p>
                 </div>
-                <div className="p-3 rounded-lg border border-brand-border bg-slate-50/50">
-                  <h5 className="font-bold text-brand-navy text-xs mb-1">٢. الأسئلة الشائعة</h5>
-                  <p className="text-xs text-textMuted">
-                    كيفية استنتاج ناتج خوارزمية البحث وتحديد كفاءة التنفيذ وتجنب الأخطاء التركيبية والمنطقية.
+                <div className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                  <h5 className="font-heading font-bold text-[var(--ink)] text-xs mb-1">٢. نواتج التعلم المستهدفة</h5>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    فهم دورة حياة معالجة البيانات، والتمييز بين وحدات الإدخال والإخراج ووسائط التخزين الثانوية.
                   </p>
                 </div>
               </div>
 
-              <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-brand-yellow shrink-0 mt-0.5" />
+              <div className="p-3.5 bg-amber-500/10 rounded-xl border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2">
+                <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <span>
                   <strong>تنبيه هام للاختبار:</strong> ركّز على جداول التتبع والتمييز الدقيق بين المعاملات المنطقية وحساب مساحة الذاكرة المخصصة.
                 </span>
@@ -207,8 +209,8 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             </div>
 
             {/* Sheet Footer */}
-            <div className="mt-12 pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-textMuted">
-              <span>منصة المتفوق التعليمية • المحتوى متاح مجاناً للطلاب</span>
+            <div className="mt-12 pt-4 border-t border-[var(--line)] flex items-center justify-between text-[11px] text-[var(--ink-muted)] font-mono">
+              <span>منصة CodeWay التعليمية • كتيب المفاهيم المعتمد</span>
               <span>الصفحة {currentPage} من {pagesCount}</span>
             </div>
           </div>

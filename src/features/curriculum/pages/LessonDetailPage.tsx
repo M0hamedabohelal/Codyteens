@@ -15,7 +15,8 @@ import {
   ArrowLeft,
   FileText,
   Play,
-  RotateCcw
+  RotateCcw,
+  Clock
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 
@@ -109,31 +110,68 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
       />
 
       {/* Lesson Header Banner */}
-      <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-brand-primary">الوحدة {unit.unitNumber}</span>
-            <span className="text-xs text-textMuted">• الدرس {lesson.lessonNumber}</span>
-            {completed && <Badge variant="success" size="sm">تم اجتياز اختبار الدرس بنجاح ✓</Badge>}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-heading font-semibold text-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
+              الوحدة {unit.unitNumber}: {unit.title}
+            </span>
+            <span className="px-3 py-1 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] font-heading font-medium text-xs">
+              الدرس {lesson.lessonNumber}
+            </span>
+            <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] font-mono text-xs">
+              <Clock className="w-3.5 h-3.5" />
+              {lesson.durationMinutes} دقيقة
+            </span>
+            {completed && (
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 font-heading font-semibold text-xs border border-emerald-500/20">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                تم اجتياز اختبار الدرس ({quizResult?.percentage || 100}%)
+              </span>
+            )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-brand-navy">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[var(--ink)] tracking-tight">
             {lesson.title}
           </h1>
+
+          {lesson.description && (
+            <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed max-w-3xl font-body">
+              {lesson.description}
+            </p>
+          )}
         </div>
 
+        {/* Quick Actions Anchor Pills */}
+        <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center flex-wrap">
+          <a
+            href="#video-section"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white transition-colors text-xs font-heading font-semibold cursor-pointer shadow-2xs"
+          >
+            <Play className="w-3.5 h-3.5 fill-current rtl:rotate-180" />
+            <span>فيديو الشرح</span>
+          </a>
+          <a
+            href="#summary-section"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--bg-alt)] text-[var(--ink)] hover:bg-[var(--line)] transition-colors text-xs font-heading font-semibold cursor-pointer border border-[var(--line)]"
+          >
+            <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+            <span>ملخص PDF</span>
+          </a>
+        </div>
       </div>
 
       {/* Main Content Areas */}
       <div className="space-y-10">
         {/* 1. Video Section */}
-        <section id="video-section" className="space-y-3">
+        <section id="video-section" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
-              <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
+            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
+              <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)] rtl:rotate-180" />
               <span>فيديو شرح الدرس التفاعلي</span>
             </h2>
-            <span className="text-xs text-textMuted">المدة: {lesson.durationMinutes} دقيقة</span>
+            <span className="text-xs font-mono text-[var(--ink-muted)]">المدة: {lesson.durationMinutes} دقيقة</span>
           </div>
 
           <VideoPlayer
@@ -144,11 +182,11 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         </section>
 
         {/* 2. Lesson Summary PDF Section */}
-        <section id="summary-section" className="space-y-3 scroll-mt-24">
+        <section id="summary-section" className="space-y-4 scroll-mt-24">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
-              <FileText className="w-5 h-5 text-brand-purple" />
-              <span>ملخص الدرس</span>
+            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
+              <FileText className="w-5 h-5 text-[var(--accent)]" />
+              <span>ملخص الدرس وكتيب المفاهيم</span>
             </h2>
           </div>
 
@@ -161,55 +199,55 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         </section>
 
         {/* 3. Next Step CTA: Go to Lesson Quiz Card / Page */}
-        <Card
-          padding="lg"
-          className="border-2 border-brand-purple/30 bg-gradient-to-r from-purple-50/60 via-white dark:via-slate-900 to-brand-primary/5 shadow-soft"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="flex items-start sm:items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-brand-purple text-white flex items-center justify-center shadow-lg shadow-brand-purple/20 shrink-0">
-                <QuizIcon className="w-8 h-8" />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="purple" size="sm">الخطوة التالية</Badge>
-                  {completed && (
-                    <Badge variant="success" size="sm">
-                      تم الاجتياز سابقاً ({quizResult?.percentage || 100}%) ✓
-                    </Badge>
-                  )}
-                </div>
-
-                <h3 className="text-lg sm:text-xl font-black text-brand-navy">
-                  اختبار درس: {lesson.title}
-                </h3>
-              </div>
+        <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
+              <QuizIcon className="w-7 h-7" />
             </div>
 
-            <div className="flex items-center gap-3 shrink-0 self-stretch sm:self-center">
-              <Button
-                variant="outline"
-                size="md"
-                onClick={() => onNavigate('/curriculum')}
-                className="w-full sm:w-auto text-xs"
-              >
-                العودة للمنهج
-              </Button>
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-[var(--primary-soft)] text-[var(--primary)]">
+                  الخطوة التالية
+                </span>
+                {completed && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    تم الاجتياز سابقاً ({quizResult?.percentage || 100}%) ✓
+                  </span>
+                )}
+              </div>
 
-              <Button
-                variant="primary"
-                size="md"
-                icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
-                iconPosition="end"
-                onClick={() => onNavigate(`/curriculum/quiz/${lesson.id}`)}
-                className="w-full sm:w-auto text-xs bg-brand-purple hover:bg-brand-purple/90 border-transparent shadow-md shadow-brand-purple/20"
-              >
-                {completed ? 'إعادة اختبار الدرس' : 'ابدأ اختبار الدرس الآن'}
-              </Button>
+              <h3 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
+                اختبار درس: {lesson.title}
+              </h3>
+              <p className="text-xs text-[var(--ink-muted)] font-body">
+                أسئلة اختيار من متعدد تحاكي نموذج امتحان التابلت المدرسي لقياس نواتج التعلم
+              </p>
             </div>
           </div>
-        </Card>
+
+          <div className="flex items-center gap-3 shrink-0 self-stretch sm:self-center">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => onNavigate('/curriculum')}
+              className="w-full sm:w-auto text-xs"
+            >
+              العودة للمنهج
+            </Button>
+
+            <Button
+              variant="primary"
+              size="md"
+              icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
+              iconPosition="end"
+              onClick={() => onNavigate(`/curriculum/quiz/${lesson.id}`)}
+              className="w-full sm:w-auto text-xs"
+            >
+              {completed ? 'إعادة اختبار الدرس' : 'ابدأ اختبار الدرس الآن'}
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

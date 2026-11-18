@@ -36,14 +36,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Check if videoUrl is a dummy Google sample video or missing
-  const isDummyOrMissing = !videoUrl || videoUrl.includes('commondatastorage.googleapis.com') || hasError;
+  // Check if videoUrl is missing or errored
+  const isDummyOrMissing = !videoUrl || hasError;
 
   if (isDummyOrMissing) {
     return (
-      <div className={`rounded-2xl border border-brand-border bg-slate-900 overflow-hidden shadow-soft-lg ${className}`}>
-        <div className="relative aspect-video w-full bg-gradient-to-br from-slate-900 via-brand-navy to-slate-950 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-brand-primary/10 border border-brand-primary/30 text-brand-primary flex items-center justify-center mb-4 shadow-lg">
+      <div className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-md ${className}`}>
+        <div className="relative aspect-video w-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center mb-4 shadow-lg">
             <Video className="w-8 h-8 sm:w-10 sm:h-10" />
           </div>
 
@@ -52,15 +52,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             <span>فيديو الشرح المعتمد قيد الإعداد النهائي</span>
           </div>
 
-          <h3 className="text-base sm:text-lg font-bold text-white max-w-lg mb-2">
+          <h3 className="text-base sm:text-xl font-heading font-bold text-white max-w-lg mb-2">
             {title}
           </h3>
 
-          <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed font-body">
             يجري حالياً تجهيز ورفع تسجيلات الشرح الرقمي المعتمدة بدقة عالية وفق أحدث تعديلات وزارة التربية والتعليم. يمكنك الآن دراسة الشرح التفصيلي والملخص التفاعلي أدناه وخوض الاختبار التقييمي.
           </p>
 
-          <div className="mt-4 flex items-center gap-4 text-xs text-slate-400">
+          <div className="mt-4 flex items-center gap-4 text-xs text-slate-400 font-body">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
               المدة المقدرة: {duration}
@@ -128,7 +128,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border border-brand-border bg-brand-navy overflow-hidden shadow-soft-lg ${className}`}>
+    <div className={`rounded-[24px] border border-[var(--line)] bg-slate-950 overflow-hidden shadow-xl ${className}`}>
       {/* Video Display Container */}
       <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center group overflow-hidden">
         <video
@@ -146,18 +146,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {/* Center Big Play Button Overlay when paused */}
         {!isPlaying && (
           <button
+            type="button"
             onClick={togglePlay}
-            className="absolute z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-primary/90 text-white flex items-center justify-center shadow-xl backdrop-blur-sm transform hover:scale-110 active:scale-95 transition-all duration-300"
+            className="absolute z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shadow-2xl backdrop-blur-sm transform hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer"
+            aria-label="تشغيل الفيديو"
           >
             <Play className="w-8 h-8 sm:w-10 sm:h-10 ml-0.5 fill-white" />
           </button>
         )}
 
         {/* Gradient Overlay for controls */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 pointer-events-none" />
 
         {/* Custom Controls Bar */}
-        <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 text-white z-10 flex flex-col gap-2">
+        <div className="absolute bottom-0 inset-x-0 p-3 sm:p-5 text-white z-10 flex flex-col gap-2.5">
           {/* Progress Scrub Bar */}
           <div className="relative w-full flex items-center">
             <input
@@ -166,7 +168,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               max="100"
               value={progress}
               onChange={handleSeek}
-              className="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-brand-primary focus:outline-none"
+              className="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[var(--primary)] focus:outline-none"
             />
           </div>
 

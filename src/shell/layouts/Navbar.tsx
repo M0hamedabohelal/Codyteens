@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {userDropdownOpen && (
                   <div
-                    className="absolute left-0 mt-2 w-60 bg-[var(--surface)] rounded-2xl shadow-lg border border-[var(--line)] p-2 z-50 text-right font-body animate-fade-in"
+                    className="absolute left-0 right-auto mt-2.5 w-64 bg-[var(--surface)] rounded-[20px] shadow-2xl border border-[var(--line)] p-2 z-50 text-right font-body animate-fade-in"
                     onClick={() => setUserDropdownOpen(false)}
                   >
                     <div className="p-3 border-b border-[var(--line)] mb-1">
