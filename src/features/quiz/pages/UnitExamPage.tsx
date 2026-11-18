@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
@@ -29,6 +30,7 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     isCumulativeExamCompleted,
     recordExamResult
   } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const [examResult, setExamResult] = useState<ExamResult | null>(null);
 
@@ -86,7 +88,7 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
           { label: 'المنهج النظري', onClick: () => onNavigate('/curriculum') },
           { label: title, active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {examResult ? (

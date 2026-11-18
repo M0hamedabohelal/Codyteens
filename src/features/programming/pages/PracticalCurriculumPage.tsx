@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
@@ -18,6 +19,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 }) => {
   const { programmingLanguages } = useCurriculum();
   const { isTopicCompleted } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -25,7 +27,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
       <div className="space-y-4">
         <Breadcrumb
           items={[{ label: 'المسار العملي البرمجي', active: true }]}
-          onHomeClick={() => onNavigate('/dashboard')}
+          onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
       </div>
 

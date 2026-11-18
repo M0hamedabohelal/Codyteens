@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { VideoPlayer } from '@/shared/media/VideoPlayer';
 import { PdfViewer } from '@/shared/media/PdfViewer';
 import { CodePlayground } from '@/features/programming/components/CodePlayground';
@@ -35,6 +36,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 }) => {
   const { getTopicById } = useCurriculum();
   const { isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
+  const { isAuthenticated } = useAuth();
   const [copiedSectionId, setCopiedSectionId] = useState<string | null>(null);
 
   const topicData = getTopicById(topicId);
@@ -50,7 +52,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         link: `/programming/topic/${topicData.topic.id}`
       });
     }
-  }, [topicId, topicData]);
+  }, [topicId]);
 
   if (!topicData) {
     return (
@@ -96,7 +98,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           { label: language.nameAr, onClick: () => onNavigate('/programming') },
           { label: `${topic.titleAr} (${topic.title})`, active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {/* Topic Header Banner */}

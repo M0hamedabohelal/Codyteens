@@ -32,18 +32,18 @@ export function HeroSection() {
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
-                href="/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-heading font-semibold text-base transition-colors shadow-xs hover:shadow-md cursor-pointer"
+                href="/curriculum"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-heading font-semibold text-base transition-colors shadow-xs hover:shadow-md cursor-pointer select-none"
               >
                 <span>ابدأ التعلم مجاناً</span>
                 <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
               </Link>
 
               <Link
-                href="/curriculum"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[14px] bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink)] font-heading font-semibold text-base border border-[var(--line)] transition-colors cursor-pointer"
+                href="/programming"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[14px] bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink)] font-heading font-semibold text-base border border-[var(--line)] transition-colors cursor-pointer select-none"
               >
-                <span>استعرض المنهج</span>
+                <span>المسار العملي</span>
               </Link>
             </div>
 

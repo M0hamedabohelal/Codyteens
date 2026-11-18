@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { StudentProgress, ExamResult } from '@/shared/types';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
@@ -286,12 +286,25 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
-  const setLastActive = (item: StudentProgress['lastActiveItem']) => {
-    setProgress(prev => ({
-      ...prev,
-      lastActiveItem: item
-    }));
-  };
+  const setLastActive = useCallback((item: StudentProgress['lastActiveItem']) => {
+    setProgress(prev => {
+      if (!item) {
+        if (!prev.lastActiveItem) return prev;
+        return { ...prev, lastActiveItem: undefined };
+      }
+      if (
+        prev.lastActiveItem?.id === item.id &&
+        prev.lastActiveItem?.type === item.type &&
+        prev.lastActiveItem?.link === item.link
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        lastActiveItem: item
+      };
+    });
+  }, []);
 
   const resetProgress = () => {
     if (typeof window !== 'undefined') {

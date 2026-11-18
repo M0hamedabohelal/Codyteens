@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
@@ -25,6 +26,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
     isTopicCumulativeCompleted,
     recordExamResult
   } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const [result, setResult] = useState<ExamResult | null>(null);
 
@@ -73,7 +75,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
           { label: `${topic.titleAr}`, onClick: () => onNavigate(`/programming/topic/${topic.id}`) },
           { label: 'الأسئلة التراكمية', active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {result ? (

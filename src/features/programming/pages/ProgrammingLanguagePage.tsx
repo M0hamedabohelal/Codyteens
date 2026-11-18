@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { TopicCard } from '@/features/programming/components/TopicCard';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
@@ -30,6 +31,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
     isTopicCumulativeLocked,
     isTopicCumulativeCompleted
   } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const language = programmingLanguages.find(l => l.id === languageId);
 
@@ -55,7 +57,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
             { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
             { label: language.nameAr, active: true }
           ]}
-          onHomeClick={() => onNavigate('/dashboard')}
+          onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
       </div>
 

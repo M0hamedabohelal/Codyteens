@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { VideoPlayer } from '@/shared/media/VideoPlayer';
 import { PdfViewer } from '@/shared/media/PdfViewer';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
@@ -31,6 +32,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 }) => {
   const { getLessonById } = useCurriculum();
   const { isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const shouldScrollToPdf =
@@ -63,7 +65,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         link: `/curriculum/lesson/${lessonData.lesson.id}`
       });
     }
-  }, [lessonId, lessonData]);
+  }, [lessonId]);
 
   if (!lessonData) {
     return (
@@ -103,7 +105,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
           { label: unit.title, onClick: () => onNavigate('/curriculum') },
           { label: `الدرس ${lesson.lessonNumber}: ${lesson.title}`, active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {/* Lesson Header Banner */}

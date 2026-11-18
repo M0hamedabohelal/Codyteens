@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
@@ -26,6 +27,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
     markLessonCompleted,
     recordExamResult
   } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const [quizSubmittedResult, setQuizSubmittedResult] = useState<ExamResult | null>(null);
 
@@ -96,7 +98,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
           { label: lesson.title, onClick: () => onNavigate(`/curriculum/lesson/${lesson.id}`) },
           { label: `اختبار درس ${lesson.lessonNumber}`, active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {quizSubmittedResult ? (

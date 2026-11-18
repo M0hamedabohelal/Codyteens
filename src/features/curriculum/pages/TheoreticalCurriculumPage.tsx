@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { AccordionUnit } from '@/features/curriculum/components/AccordionUnit';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
@@ -48,6 +49,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
     demoUnlockAll,
     toggleDemoUnlockAll
   } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const theoProgress = getTheoreticalProgress();
 
@@ -57,7 +59,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
       <div className="space-y-4">
         <Breadcrumb
           items={[{ label: 'المنهج النظري', active: true }]}
-          onHomeClick={() => onNavigate('/dashboard')}
+          onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">

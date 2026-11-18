@@ -78,8 +78,8 @@ export function MarketingNavbar() {
                 </Link>
 
                 <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-btn bg-primary hover:bg-primary-hover text-surface font-title font-semibold text-xs sm:text-sm transition-colors shadow-nile-1"
+                  href="/curriculum"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-btn bg-primary hover:bg-primary-hover text-surface font-title font-semibold text-xs sm:text-sm transition-colors shadow-nile-1 cursor-pointer select-none"
                 >
                   <span>ابدأ التعلم</span>
                   <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />

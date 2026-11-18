@@ -18,8 +18,9 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', o
     <nav className={`flex items-center text-xs sm:text-sm text-textMuted py-2 overflow-x-auto ${className}`}>
       {onHomeClick && (
         <button
+          type="button"
           onClick={onHomeClick}
-          className="flex items-center gap-1.5 text-textSecondary hover:text-brand-primary transition-colors shrink-0"
+          className="flex items-center gap-1.5 text-textSecondary hover:text-brand-primary transition-colors shrink-0 cursor-pointer select-none"
         >
           <Home className="w-4 h-4" />
           <span>الرئيسية</span>
@@ -37,8 +38,9 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', o
             </span>
           ) : (
             <button
+              type="button"
               onClick={item.onClick}
-              className="text-textSecondary hover:text-brand-primary transition-colors truncate max-w-[160px] sm:max-w-none"
+              className="text-textSecondary hover:text-brand-primary hover:underline transition-colors truncate max-w-[160px] sm:max-w-none cursor-pointer select-none"
             >
               {item.label}
             </button>

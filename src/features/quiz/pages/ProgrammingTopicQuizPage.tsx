@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
+import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
@@ -18,6 +19,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
 }) => {
   const { getTopicById } = useCurriculum();
   const { isTopicLocked, markTopicCompleted, recordExamResult } = useProgress();
+  const { isAuthenticated } = useAuth();
 
   const [quizSubmittedResult, setQuizSubmittedResult] = useState<ExamResult | null>(null);
 
@@ -87,7 +89,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
           { label: language.nameAr, onClick: () => onNavigate(`/programming/lang/${language.id}`) },
           { label: `اختبار فهم: ${topic.titleAr}`, active: true }
         ]}
-        onHomeClick={() => onNavigate('/dashboard')}
+        onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
       {quizSubmittedResult ? (
