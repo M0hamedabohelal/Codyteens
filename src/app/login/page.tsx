@@ -2,7 +2,7 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   Mail,
   Lock,
@@ -16,7 +16,6 @@ import {
 import { useAuth } from '@/features/auth';
 
 function LoginFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
   const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
@@ -68,8 +67,17 @@ function LoginFormContent() {
 
     if (isAdmin) {
       if (trimmedPass === 'admin123' || trimmedPass === 'admin' || trimmedPass === 'Admin@2026') {
-        login(trimmedEmail, 'admin');
-        router.push(safeNext && safeNext.startsWith('/admin') ? safeNext : '/admin');
+        // A bare "admin" maps to the demo admin account; the server decides the role.
+        const adminEmail = trimmedEmail.includes('@') ? trimmedEmail : 'admin@motafawweq.edu.eg';
+        const signedIn = await login(adminEmail, 'admin');
+        if (!signedIn || signedIn.role !== 'admin') {
+          setError('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.');
+          setLoading(false);
+          return;
+        }
+        // Hard navigation: guarantees the browser sends the new session cookie
+        // with the very next request, so middleware sees it immediately.
+        window.location.assign(safeNext && safeNext.startsWith('/admin') ? safeNext : '/admin');
         return;
       } else {
         setError('بيانات الدخول غير صحيحة. يرجى التأكد من كلمة المرور.');
@@ -79,9 +87,14 @@ function LoginFormContent() {
     }
 
     // Student login
-    login(trimmedEmail, 'student');
-    const destination = safeNext || '/dashboard';
-    router.push(destination);
+    const signedIn = await login(trimmedEmail, 'student');
+    if (!signedIn) {
+      setError('تعذر إنشاء الجلسة. يرجى المحاولة مرة أخرى.');
+      setLoading(false);
+      return;
+    }
+    // Hard navigation so the freshly set cookie is present for the next request.
+    window.location.assign(safeNext || '/dashboard');
   };
 
   return (
