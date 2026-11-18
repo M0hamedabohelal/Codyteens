@@ -76,7 +76,7 @@ export function HeroSection() {
             <div className="relative w-full max-w-2xl rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-2 sm:p-2.5 shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-3xl">
               <div className="relative w-full aspect-[16/10] sm:aspect-[16/10.5] rounded-[22px] overflow-hidden bg-[var(--bg-alt)]">
                 <Image
-                  src="/hero-illustration.webp"
+                  src="/hero-cinematic.webp"
                   alt="طالب يدرس منهج الحاسب الآلي والبرمجة التفاعلية عبر منصة CodeWay"
                   fill
                   priority
