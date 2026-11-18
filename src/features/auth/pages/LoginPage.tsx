@@ -30,6 +30,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [showSignupModal, setShowSignupModal] = useState(false);
@@ -78,7 +79,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     return false;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -108,7 +109,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     if (isAdminEmail) {
       if (isAdminPassword) {
         sessionStorage.removeItem('redirect_after_login');
-        login(trimmedEmail, 'admin');
+        setSubmitting(true);
+        // A bare "admin" login maps to the demo admin account.
+        const adminEmail = trimmedEmail.includes('@') ? trimmedEmail : 'admin@motafawweq.edu.eg';
+        const signedIn = await login(adminEmail, 'admin');
+        setSubmitting(false);
+        if (!signedIn || signedIn.role !== 'admin') {
+          setError('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.');
+          return;
+        }
         if (redirectUrl && redirectUrl.startsWith('/admin')) {
           onNavigate(redirectUrl);
         } else {
@@ -149,7 +158,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     if (isOfficialStudentEmail) {
       if (isStudentPassword) {
         const savedGrade = localStorage.getItem('egypt_edu_grade_student@motafawweq.edu.eg') || 'grade-2';
-        login('student@motafawweq.edu.eg', 'student', savedGrade);
+        setSubmitting(true);
+        await login('student@motafawweq.edu.eg', 'student', savedGrade);
+        setSubmitting(false);
         navigateStudentDestination(true);
         return;
       } else {
@@ -168,11 +179,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     const alreadyChosen = hasStudentChosenGrade(trimmedEmail);
     const userGrade = localStorage.getItem(`egypt_edu_grade_${trimmedEmail}`) || 'grade-2';
 
-    login(trimmedEmail, 'student', userGrade);
+    setSubmitting(true);
+    await login(trimmedEmail, 'student', userGrade);
+    setSubmitting(false);
     navigateStudentDestination(alreadyChosen);
   };
 
-  const handleSignupSubmit = (e: React.FormEvent) => {
+  const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const emailNorm = signupEmail.trim().toLowerCase();
     if (!emailNorm) return;
@@ -181,7 +194,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     localStorage.setItem(`egypt_edu_grade_${emailNorm}`, signupGrade);
     localStorage.setItem('egypt_edu_grade_selected', 'true');
 
-    login(emailNorm, 'student', signupGrade);
+    setSubmitting(true);
+    await login(emailNorm, 'student', signupGrade);
+    setSubmitting(false);
     setShowSignupModal(false);
 
     const redirectUrl = sessionStorage.getItem('redirect_after_login');
@@ -289,11 +304,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               variant="primary"
               size="md"
               fullWidth
+              disabled={submitting}
               icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
               iconPosition="end"
               className="mt-2"
             >
-              تسجيل الدخول
+              {submitting ? 'جاري الدخول...' : 'تسجيل الدخول'}
             </Button>
           </form>
 

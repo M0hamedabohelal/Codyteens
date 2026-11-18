@@ -12,7 +12,6 @@ export default function robots(): MetadataRoute.Robots {
           '/pricing',
           '/login',
           '/curriculum',
-          '/curriculum/unit/*',
           '/curriculum/lesson/*',
           '/programming',
           '/programming/lang/*',

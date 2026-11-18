@@ -1,76 +1,38 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, UserRole } from '@/shared/types';
 import { logger } from '@/shared/lib/logger';
+
+/**
+ * Identity comes from the server, not from localStorage.
+ *
+ * The session cookie is httpOnly and HMAC-signed by /api/auth/session, so the
+ * client can neither read nor forge it. Every field below mirrors what
+ * GET /api/auth/session reports. localStorage keeps only cosmetic preferences
+ * (the selected grade), never identity or role.
+ */
 
 interface AuthContextType {
   user: User | null;
   isReady: boolean;
-  login: (email: string, role?: UserRole, gradeId?: string) => void;
-  logout: () => void;
+  login: (email: string, role?: UserRole, gradeId?: string) => Promise<User | null>;
+  logout: () => Promise<void>;
   setGrade: (gradeId: string) => void;
-  switchRole: (role: UserRole) => void;
   updateUser: (updates: Partial<User>) => void;
   isAuthenticated: boolean;
   isAdmin: boolean;
 }
 
-const defaultStudent: User = {
-  id: 'std-1',
-  name: 'أحمد مصطفى كامل',
-  email: 'ahmed.mostafa@student.edu.eg',
-  role: 'student',
-  gradeId: 'grade-2',
-  avatar: ''
-};
+const gradeKey = (email: string) => `egypt_edu_grade_${email.toLowerCase().trim()}`;
 
-const defaultAdmin: User = {
-  id: 'adm-1',
-  name: 'أ.د. سامح عبد الرحمن',
-  email: 'sameh.prof@edu.gov.eg',
-  role: 'admin',
-  avatar: ''
-};
-
-function setSessionCookie(user: User | null) {
-  if (typeof document === 'undefined') return;
-  if (user) {
-    const sessionData = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      gradeId: user.gradeId,
-      name: user.name,
-    };
-    const value = encodeURIComponent(JSON.stringify(sessionData));
-    document.cookie = `codeway_session=${value}; path=/; max-age=604800; SameSite=Lax`;
-  } else {
-    document.cookie = 'codeway_session=; path=/; max-age=0; SameSite=Lax';
-  }
-}
-
-function getSessionFromCookie(): User | null {
-  if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(?:^|;\s*)codeway_session=([^;]+)/);
-  if (!match) return null;
+function readStoredGrade(email: string | undefined): string | undefined {
+  if (!email || typeof window === 'undefined') return undefined;
   try {
-    const decoded = decodeURIComponent(match[1]);
-    const parsed = JSON.parse(decoded);
-    if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
-      return {
-        id: parsed.id || (parsed.role === 'admin' ? defaultAdmin.id : defaultStudent.id),
-        name: parsed.name || (parsed.role === 'admin' ? defaultAdmin.name : defaultStudent.name),
-        email: parsed.email,
-        role: parsed.role,
-        gradeId: parsed.gradeId || defaultStudent.gradeId,
-        avatar: '',
-      };
-    }
-  } catch (e) {
-    logger.error('Failed to parse session cookie', e);
+    return localStorage.getItem(gradeKey(email)) || undefined;
+  } catch {
+    return undefined;
   }
-  return null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -79,122 +41,94 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [isReady, setIsReady] = useState(false);
 
+  // Hydrate once from the signed server session.
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const isLoggedOut = localStorage.getItem('egypt_edu_logged_out') === 'true';
-        if (!isLoggedOut) {
-          // Priority 1: Check server cookie
-          const cookieUser = getSessionFromCookie();
-          if (cookieUser) {
-            setUser(cookieUser);
-            localStorage.setItem('egypt_edu_auth_user', JSON.stringify(cookieUser));
-          } else {
-            // Priority 2: Fall back to localStorage if cookie not yet set
-            const saved = localStorage.getItem('egypt_edu_auth_user');
-            if (saved) {
-              try {
-                const parsed = JSON.parse(saved);
-                if (parsed && parsed.avatar && parsed.avatar.includes('unsplash.com')) {
-                  parsed.avatar = '';
-                }
-                setUser(parsed);
-                setSessionCookie(parsed);
-              } catch (e) {
-                logger.error('Failed to parse saved user', e);
-              }
-            }
-          }
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`session GET failed: ${res.status}`);
+        const data = (await res.json()) as { user: User | null };
+        if (cancelled) return;
+        if (data.user) {
+          const stored = readStoredGrade(data.user.email);
+          setUser(stored ? { ...data.user, gradeId: stored } : data.user);
         } else {
-          setSessionCookie(null);
+          setUser(null);
         }
+      } catch (e) {
+        logger.error('Failed to load session', e);
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setIsReady(true);
       }
-    } finally {
-      setIsReady(true);
-    }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    if (!isReady || typeof window === 'undefined') return;
-    if (user) {
-      localStorage.setItem('egypt_edu_auth_user', JSON.stringify(user));
-      localStorage.removeItem('egypt_edu_logged_out');
-      setSessionCookie(user);
-    } else {
-      localStorage.removeItem('egypt_edu_auth_user');
-      localStorage.setItem('egypt_edu_logged_out', 'true');
-      setSessionCookie(null);
-    }
-  }, [user, isReady]);
+  const login = useCallback(
+    async (email: string, _role: UserRole = 'student', gradeId?: string): Promise<User | null> => {
+      // The role argument is intentionally ignored - the server decides it.
+      try {
+        const res = await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, gradeId }),
+        });
+        if (!res.ok) {
+          logger.error('Login failed', res.status);
+          return null;
+        }
+        const data = (await res.json()) as { user: User | null };
+        if (!data.user) return null;
 
-  const login = (email: string, role: UserRole = 'student', gradeId?: string) => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('egypt_edu_logged_out');
-    }
-    let newUser: User;
-    if (role === 'admin') {
-      newUser = {
-        ...defaultAdmin,
-        email: email || defaultAdmin.email,
-      };
-    } else {
-      const emailLower = (email || defaultStudent.email).toLowerCase().trim();
-      let resolvedGrade = gradeId;
-      if (!resolvedGrade && typeof window !== 'undefined') {
-        resolvedGrade = localStorage.getItem(`egypt_edu_grade_${emailLower}`) || undefined;
+        const stored = readStoredGrade(data.user.email);
+        const resolved: User = stored ? { ...data.user, gradeId: stored } : data.user;
+        setUser(resolved);
+        return resolved;
+      } catch (e) {
+        logger.error('Login request failed', e);
+        return null;
       }
-      resolvedGrade = resolvedGrade || defaultStudent.gradeId;
+    },
+    []
+  );
 
-      newUser = {
-        ...defaultStudent,
-        email: email || defaultStudent.email,
-        gradeId: resolvedGrade,
-      };
+  const logout = useCallback(async () => {
+    try {
+      await fetch('/api/auth/session', { method: 'DELETE', credentials: 'same-origin' });
+    } catch (e) {
+      logger.error('Logout request failed', e);
     }
-    setUser(newUser);
-    setSessionCookie(newUser);
-  };
-
-  const logout = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('egypt_edu_logged_out', 'true');
-      localStorage.removeItem('egypt_edu_auth_user');
-    }
-    setSessionCookie(null);
     setUser(null);
-  };
+  }, []);
 
-  const setGrade = (gradeId: string) => {
-    if (user) {
-      if (typeof window !== 'undefined') {
-        const emailLower = user.email.toLowerCase().trim();
-        localStorage.setItem(`egypt_edu_grade_${emailLower}`, gradeId);
-        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
-        localStorage.setItem('egypt_edu_grade_selected', 'true');
-      }
-      const updatedUser = {
-        ...user,
-        gradeId,
-      };
-      setUser(updatedUser);
-      setSessionCookie(updatedUser);
-    }
-  };
-
-  const switchRole = (role: UserRole) => {
-    const newUser = role === 'admin' ? defaultAdmin : defaultStudent;
-    setUser(newUser);
-    setSessionCookie(newUser);
-  };
-
-  const updateUser = (updates: Partial<User>) => {
+  const setGrade = useCallback((gradeId: string) => {
     setUser((prev) => {
       if (!prev) return prev;
-      const updated = { ...prev, ...updates };
-      setSessionCookie(updated);
-      return updated;
+      try {
+        const emailLower = prev.email.toLowerCase().trim();
+        localStorage.setItem(gradeKey(prev.email), gradeId);
+        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
+        localStorage.setItem('egypt_edu_grade_selected', 'true');
+      } catch {
+        /* storage unavailable - keep the in-memory value */
+      }
+      return { ...prev, gradeId };
     });
-  };
+  }, []);
+
+  const updateUser = useCallback((updates: Partial<User>) => {
+    setUser((prev) => (prev ? { ...prev, ...updates } : prev));
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -204,7 +138,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         logout,
         setGrade,
-        switchRole,
         updateUser,
         isAuthenticated: !!user,
         isAdmin: user?.role === 'admin',

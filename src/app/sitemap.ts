@@ -40,21 +40,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  // Dynamic curriculum unit & lesson routes
-  const curriculumRoutes: MetadataRoute.Sitemap = mockUnits.flatMap((unit) => [
-    {
-      url: `${baseUrl}/curriculum/unit/${unit.id}`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    ...unit.lessons.map((lesson) => ({
+  // Dynamic curriculum lesson routes
+  // NOTE: there is no /curriculum/unit/[unitId] route in the app router, so
+  // advertising it here made the sitemap list URLs that returned 404.
+  const curriculumRoutes: MetadataRoute.Sitemap = mockUnits.flatMap((unit) =>
+    unit.lessons.map((lesson) => ({
       url: `${baseUrl}/curriculum/lesson/${lesson.id}`,
       lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
-    })),
-  ]);
+    }))
+  );
 
   // Dynamic programming languages & topics routes
   const programmingRoutes: MetadataRoute.Sitemap = mockProgrammingLanguages.flatMap((lang) => [

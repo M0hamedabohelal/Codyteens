@@ -1,41 +1,17 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
 
-interface SessionData {
-  id: string;
-  email: string;
-  role: 'student' | 'admin';
-  gradeId?: string;
-}
-
-function parseSession(cookieValue?: string): SessionData | null {
-  if (!cookieValue) return null;
-  try {
-    const decoded = decodeURIComponent(cookieValue);
-    const parsed = JSON.parse(decoded);
-    if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
-      return parsed;
-    }
-  } catch {
-    try {
-      const json = atob(cookieValue);
-      const parsed = JSON.parse(json);
-      if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
-        return parsed;
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const sessionCookie = request.cookies.get('codeway_session')?.value;
-  const session = parseSession(sessionCookie);
 
-  // 1. Admin route protection - Strictly enforced on the server
+  // A missing secret makes every session invalid (fail closed).
+  const secret = getSessionSecret();
+  const session = secret
+    ? await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret)
+    : null;
+
+  // 1. Admin routes - require a validly signed session whose role is admin.
   if (pathname.startsWith('/admin')) {
     if (!session || session.role !== 'admin') {
       const loginUrl = new URL('/login', request.url);
@@ -45,7 +21,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Private student routes protection (dashboard, progress, settings)
+  // 2. Private student routes
   const isPrivateStudentRoute =
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/progress') ||
@@ -63,6 +39,7 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/admin/:path*',
+    '/admin',
     '/dashboard/:path*',
     '/progress/:path*',
     '/settings/:path*',
