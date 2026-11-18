@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   const isPricingActive = currentPath === '/pricing';
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#DCE6FC] dark:border-slate-800 shadow-soft-sm transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18 sm:h-20">
           {/* Right: CodeWay Logo & Slogan */}
@@ -96,17 +96,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 }
               }}
               className="flex items-center gap-2.5 text-right focus:outline-none group cursor-pointer select-none"
-              title="CodeWay"
+              title="CodeWay - منصة المتفوق"
             >
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-cyan-400 p-0.5 shadow-md shadow-indigo-500/20 group-hover:scale-105 group-hover:shadow-indigo-500/40 transition-all flex items-center justify-center text-white">
+                <Code2 className="w-5 h-5 text-white" />
+              </div>
               <div className="text-right">
                 <div className="flex items-center gap-1.5 leading-none">
-                  <span className="text-xl sm:text-2xl font-black text-[#1C276A] dark:text-white tracking-tight font-mono transition-colors">
+                  <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono transition-colors">
                     CodeWay
                   </span>
-                  <span className="text-lg sm:text-xl font-black text-[#315BEF] dark:text-sky-400 font-mono">
-                    &lt;/&gt;
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-cyan-400 border border-indigo-200/60 dark:border-indigo-800/60">
+                    PRO
                   </span>
                 </div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">منصة المتفوق التعليمية</span>
               </div>
             </button>
           </div>
@@ -116,24 +120,23 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           {/* ======================================================== */}
           {showPublicNav ? (
             /* Mode 1: Public / Landing Page Navigation */
-            <nav className="hidden lg:flex items-center gap-2 text-sm font-bold text-[#475569] dark:text-slate-300">
+            <nav className="hidden lg:flex items-center gap-1.5 text-sm font-bold text-slate-600 dark:text-slate-300">
               <button
                 type="button"
                 onClick={() => scrollToLandingSection('hero')}
-                className={`relative px-3.5 py-2 transition-colors hover:text-[#315BEF] dark:hover:text-sky-400 cursor-pointer ${
-                  isLandingPage ? 'text-[#315BEF] dark:text-sky-400 font-black' : 'text-[#475569] dark:text-slate-300'
+                className={`px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isLandingPage
+                    ? 'bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400 font-black shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <span>الرئيسية</span>
-                {isLandingPage && (
-                  <span className="absolute bottom-0 inset-x-2 h-1 bg-[#315BEF] dark:bg-sky-400 rounded-full" />
-                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollToLandingSection('about')}
-                className="px-3.5 py-2 transition-colors hover:text-[#315BEF] dark:hover:text-sky-400 cursor-pointer text-[#475569] dark:text-slate-300"
+                className="px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50"
               >
                 <span>عن المنصة</span>
               </button>
@@ -147,56 +150,52 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                     handleLinkClick('/pricing');
                   }
                 }}
-                className={`relative px-3.5 py-2 transition-colors hover:text-[#315BEF] dark:hover:text-sky-400 cursor-pointer ${
-                  isPricingActive ? 'text-[#315BEF] dark:text-sky-400 font-black' : 'text-[#475569] dark:text-slate-300'
+                className={`px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isPricingActive
+                    ? 'bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400 font-black shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <span>الاشتراك</span>
-                {isPricingActive && (
-                  <span className="absolute bottom-0 inset-x-2 h-1 bg-[#315BEF] dark:bg-sky-400 rounded-full" />
-                )}
               </button>
             </nav>
           ) : (
             /* Mode 2: Authenticated Learning Platform Navigation */
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-bold text-[#475569] dark:text-slate-300">
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-bold text-slate-600 dark:text-slate-300">
               {/* لوحة الطالب */}
               <button
                 onClick={() => handleLinkClick('/dashboard')}
-                className={`relative px-3.5 py-2 transition-colors hover:text-[#315BEF] dark:hover:text-sky-400 cursor-pointer ${
-                  isDashboardActive ? 'text-[#315BEF] dark:text-sky-400 font-black' : ''
+                className={`px-3.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isDashboardActive
+                    ? 'bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400 font-black shadow-xs'
+                    : 'hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <span>نظرة عامة</span>
-                {isDashboardActive && (
-                  <span className="absolute bottom-0 inset-x-2 h-1 bg-[#315BEF] dark:bg-sky-400 rounded-full" />
-                )}
               </button>
 
               {/* المنهج النظري */}
               <button
                 onClick={() => handleLinkClick('/curriculum')}
-                className={`relative px-3.5 py-2 transition-colors hover:text-[#315BEF] dark:hover:text-sky-400 cursor-pointer ${
-                  isCurriculumActive ? 'text-[#315BEF] dark:text-sky-400 font-black' : ''
+                className={`px-3.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isCurriculumActive
+                    ? 'bg-indigo-50 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400 font-black shadow-xs'
+                    : 'hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <span>المنهج النظري</span>
-                {isCurriculumActive && (
-                  <span className="absolute bottom-0 inset-x-2 h-1 bg-[#315BEF] dark:bg-sky-400 rounded-full" />
-                )}
               </button>
 
               {/* المسار العملي */}
               <button
                 onClick={() => handleLinkClick('/programming')}
-                className={`relative px-3.5 py-2 transition-colors hover:text-[#8B5CF6] dark:hover:text-purple-400 cursor-pointer ${
-                  isProgrammingActive ? 'text-[#8B5CF6] dark:text-purple-400 font-black' : ''
+                className={`px-3.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer ${
+                  isProgrammingActive
+                    ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 font-black shadow-xs'
+                    : 'hover:text-purple-600 dark:hover:text-purple-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                 }`}
               >
                 <span>المسار العملي</span>
-                {isProgrammingActive && (
-                  <span className="absolute bottom-0 inset-x-2 h-1 bg-[#8B5CF6] dark:bg-purple-400 rounded-full" />
-                )}
               </button>
 
               {/* الاختبارات والإنجاز */}
@@ -316,18 +315,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 {/* Secondary Button: تسجيل الدخول */}
                 <button
                   onClick={() => handleLinkClick('/login')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#315BEF] dark:text-sky-400 font-bold text-xs sm:text-sm border border-[#DCE6FC] dark:border-slate-700 shadow-soft-sm transition-all cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
                 >
-                  <User className="w-3.5 h-3.5 text-[#315BEF] dark:text-sky-400" />
+                  <User className="w-3.5 h-3.5 text-indigo-600 dark:text-cyan-400" />
                   <span>تسجيل الدخول</span>
                 </button>
 
                 {/* Primary Button: ابدأ التعلم */}
                 <button
                   onClick={handleStartLearning}
-                  className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-[#315BEF] hover:bg-[#254CD3] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#315BEF]/25 hover:shadow-lg transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                 >
-                  <span>ابدأ التعلم</span>
+                  <span>ابدأ التعلم الآن</span>
                   <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
                 </button>
               </div>
