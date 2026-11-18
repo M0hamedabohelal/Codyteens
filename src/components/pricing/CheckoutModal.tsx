@@ -528,7 +528,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           />
                         </div>
                         <p className="text-[11px] text-[#64748B] dark:text-slate-400">
-                          * يمكنك الحصول على كروت الشحن من السناتر والمكتبات المعتمدة، أو تجربة الكود: <code className="font-bold text-[#2563EB] bg-blue-50 dark:bg-slate-700 px-1 py-0.5 rounded">STUDENT2026</code>.
+                          * يمكنك الحصول على كروت الشحن والأكواد الأكاديمية من السناتر والمكتبات المعتمدة، أو التواصل عبر واتساب لتأكيد تفعيل الاشتراك.
                         </p>
                       </div>
 

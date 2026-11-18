@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Question, ExamResult } from '../../types';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -9,14 +9,13 @@ import {
   ChevronRight,
   CheckCircle2,
   Clock,
-  AlertCircle,
-  HelpCircle
+  AlertCircle
 } from 'lucide-react';
 
 export interface QuizEngineProps {
   title: string;
   subtitle?: string;
-  questions: Question[];
+  questions?: Question[];
   quizId: string;
   quizType: ExamResult['type'];
   passingScorePercentage?: number;
@@ -40,46 +39,30 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
 
-  // Timer state (if timeLimitMinutes is provided)
+  // Timer state
   const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(initialSeconds);
   const submittedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
-  // Empty questions guard
-  if (!questions || questions.length === 0) {
-    return (
-      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-white dark:bg-slate-900 rounded-xl border border-brand-border dark:border-slate-800 shadow-soft">
-        <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center">
-          <AlertCircle className="w-6 h-6" />
-        </div>
-        <h3 className="text-lg font-bold text-brand-navy dark:text-white">لا توجد أسئلة متوفرة حالياً</h3>
-        <p className="text-xs text-textSecondary dark:text-slate-400 max-w-md mx-auto">
-          لم يتم رصد أي أسئلة لهذا الاختبار في قاعدة المنهج حتى الآن، أو أن بنك الأسئلة قيد التحديث الأكاديمي.
-        </p>
-        {onCancel && (
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            الرجوع للصفحة السابقة
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  const totalQuestions = questions.length;
-  const currentQuestion = questions[currentIndex] || questions[0];
+  const totalQuestions = questions ? questions.length : 0;
+  const currentQuestion = questions && questions.length > 0 ? questions[currentIndex] || questions[0] : null;
   const answeredCount = Object.keys(answers).length;
-  const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
+  const progressPercent = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
 
     let score = 0;
-    questions.forEach(q => {
-      if (answers[q.id] === q.correctOptionIndex) {
-        score += 1;
-      }
-    });
+    if (questions) {
+      questions.forEach(q => {
+        if (answers[q.id] === q.correctOptionIndex) {
+          score += 1;
+        }
+      });
+    }
 
     const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
     const passed = percentage >= passingScorePercentage;
@@ -105,10 +88,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       answers
     };
 
-    onComplete(result);
-  };
+    onCompleteRef.current(result);
+  }, [answers, passingScorePercentage, questions, quizId, quizType, title, totalQuestions]);
 
-  // Timer countdown hook
+  // Timer countdown hook (Rules of Hooks: runs consistently regardless of questions length)
   useEffect(() => {
     if (secondsRemaining === null) return;
     if (secondsRemaining <= 0) {
@@ -127,7 +110,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [secondsRemaining]);
+  }, [secondsRemaining, handleSubmit]);
 
   const formatTimer = (totalSecs: number) => {
     const mins = Math.floor(totalSecs / 60);
@@ -136,6 +119,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   };
 
   const handleSelectOption = (optionIndex: number) => {
+    if (!currentQuestion) return;
     setAnswers(prev => ({
       ...prev,
       [currentQuestion.id]: optionIndex
@@ -155,6 +139,26 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       setCurrentIndex(c => c - 1);
     }
   };
+
+  // Safe empty state render (AFTER all hooks have been called!)
+  if (!questions || questions.length === 0 || !currentQuestion) {
+    return (
+      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-white dark:bg-slate-900 rounded-xl border border-brand-border dark:border-slate-800 shadow-soft">
+        <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <h3 className="text-lg font-bold text-brand-navy dark:text-white">لا توجد أسئلة متوفرة حالياً</h3>
+        <p className="text-xs text-textSecondary dark:text-slate-400 max-w-md mx-auto">
+          لم يتم رصد أي أسئلة لهذا الاختبار في قاعدة المنهج حتى الآن، أو أن بنك الأسئلة قيد التحديث الأكاديمي.
+        </p>
+        {onCancel && (
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            الرجوع للصفحة السابقة
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   const isLowTime = secondsRemaining !== null && secondsRemaining <= 60;
 
@@ -177,6 +181,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <div className="flex items-center gap-3 self-end sm:self-center">
             {secondsRemaining !== null && (
               <div
+                aria-live="polite"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-xs font-bold transition-colors ${
                   isLowTime
                     ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 text-rose-600 animate-pulse'
@@ -215,6 +220,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               <button
                 key={q.id}
                 onClick={() => setCurrentIndex(idx)}
+                aria-label={`الانتقال للسؤال ${idx + 1}`}
                 className={`w-7 h-7 rounded-lg text-xs font-bold transition-all shrink-0 ${
                   isCurrent
                     ? 'bg-brand-primary text-white shadow-sm ring-2 ring-brand-primary/30'
@@ -243,8 +249,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </h3>
           </div>
 
-          {/* MCQ Options */}
-          <div className="space-y-3 pt-2">
+          {/* MCQ Options with Radio Accessibility */}
+          <div className="space-y-3 pt-2" role="radiogroup" aria-label={`خيارات السؤال ${currentIndex + 1}`}>
             {currentQuestion.options.map((optionText, optIdx) => {
               const isSelected = answers[currentQuestion.id] === optIdx;
 
@@ -252,6 +258,15 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <label
                   key={optIdx}
                   onClick={() => handleSelectOption(optIdx)}
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={0}
+                  onKeyDown={e => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSelectOption(optIdx);
+                    }
+                  }}
                   className={`flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none ${
                     isSelected
                       ? 'border-brand-primary bg-brand-primary/5 dark:bg-brand-primary/10 shadow-sm'
@@ -317,7 +332,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
       {/* Confirmation Modal */}
       {showConfirmSubmit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-navy/40 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-navy/40 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
           <Card padding="lg" className="w-full max-w-md shadow-2xl border border-brand-border text-center">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center mb-4">
               <AlertCircle className="w-6 h-6" />

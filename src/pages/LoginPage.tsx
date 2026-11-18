@@ -106,7 +106,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         onNavigate('/admin');
         return;
       } else {
-        setError('كلمة المرور غير صحيحة لحساب المشرف الإداري (كلمة المرور: admin123).');
+        setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
         return;
       }
     }
@@ -136,14 +136,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         }
         return;
       } else {
-        setError('كلمة المرور غير صحيحة لحساب الطالب (كلمة المرور: student123).');
+        setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
         return;
       }
     }
 
-    // Any other custom email
-    if (trimmedPass.length < 4) {
-      setError('كلمة المرور يجب أن لا تقل عن 4 خانات.');
+    // Password length validation
+    if (trimmedPass.length < 6) {
+      setError('كلمة المرور يجب أن لا تقل عن 6 خانات.');
       return;
     }
 

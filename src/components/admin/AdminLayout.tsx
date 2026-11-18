@@ -168,6 +168,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
       {/* Main Content Area */}
       <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        {/* Sandbox Warning Banner (T0-02) */}
+        <div className="mb-6 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>لوحة التحكم الإدارية (وضع المعاينة التجريبي — Sandbox Mode)</span>
+          </div>
+          <span className="text-[11px] text-textMuted dark:text-slate-400 font-normal hidden sm:inline">
+            التعديلات تُحفظ محلياً في المتصفح لحين ربط الخادم السحابي
+          </span>
+        </div>
+
         <div className="max-w-6xl mx-auto space-y-6">
           {children}
         </div>
