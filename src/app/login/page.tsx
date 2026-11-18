@@ -25,7 +25,12 @@ function LoginFormContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const errorParam = searchParams.get('error');
+  const [error, setError] = useState<string | null>(
+    errorParam === 'admin_required'
+      ? 'هذه الصفحة مخصصة للمشرفين فقط. يرجى تسجيل الدخول بحساب المشرف للمتابعة.'
+      : null
+  );
   const [loading, setLoading] = useState(false);
 
   // Quick fill demo accounts

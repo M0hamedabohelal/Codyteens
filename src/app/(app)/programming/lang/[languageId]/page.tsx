@@ -1,4 +1,6 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
+import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { LanguageClient } from './LanguageClient';
 
 export default async function LanguagePage({
@@ -7,5 +9,12 @@ export default async function LanguagePage({
   params: Promise<{ languageId: string }>;
 }) {
   const { languageId } = await params;
+
+  const langExists = mockProgrammingLanguages.some((l) => l.id === languageId);
+
+  if (!langExists) {
+    notFound();
+  }
+
   return <LanguageClient languageId={languageId} />;
 }

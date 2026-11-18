@@ -106,11 +106,11 @@ function recordExamResult(prev: StudentProgress, result: ExamResult): StudentPro
     [result.quizId]: result
   };
 
-  let completedUnitExams = [...prev.completedUnitExams];
-  let completedCumulativeExams = [...prev.completedCumulativeExams];
-  let completedLessons = [...prev.completedLessons];
-  let completedTopics = [...prev.completedTopics];
-  let completedTopicCumulative = [...prev.completedTopicCumulative];
+  const completedUnitExams = [...prev.completedUnitExams];
+  const completedCumulativeExams = [...prev.completedCumulativeExams];
+  const completedLessons = [...prev.completedLessons];
+  const completedTopics = [...prev.completedTopics];
+  const completedTopicCumulative = [...prev.completedTopicCumulative];
 
   if (result.passed) {
     if (result.type === 'unit_exam' && !completedUnitExams.includes(result.quizId)) {

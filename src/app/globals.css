@@ -38,8 +38,12 @@
   }
 
   html {
-    font-family: var(--font-body), 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    font-family: var(--font-body), 'IBM Plex Sans Arabic', sans-serif;
     scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-title), 'Alexandria', sans-serif;
   }
 
   body {

@@ -1,4 +1,6 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
+import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { TopicClient } from './TopicClient';
 
 export default async function TopicPage({
@@ -7,5 +9,14 @@ export default async function TopicPage({
   params: Promise<{ topicId: string }>;
 }) {
   const { topicId } = await params;
+
+  const topicExists = mockProgrammingLanguages.some((l) =>
+    l.topics.some((t) => t.id === topicId)
+  );
+
+  if (!topicExists) {
+    notFound();
+  }
+
   return <TopicClient topicId={topicId} />;
 }

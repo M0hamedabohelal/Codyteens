@@ -1,4 +1,6 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
+import { mockCumulativeExams } from '@/features/curriculum/data/mockCurriculum';
 import { CumulativeClient } from './CumulativeClient';
 
 export default async function CumulativeExamPage({
@@ -7,5 +9,12 @@ export default async function CumulativeExamPage({
   params: Promise<{ examId: string }>;
 }) {
   const { examId } = await params;
+
+  const examExists = mockCumulativeExams.some((e) => e.id === examId);
+
+  if (!examExists) {
+    notFound();
+  }
+
   return <CumulativeClient examId={examId} />;
 }

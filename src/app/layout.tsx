@@ -4,14 +4,14 @@ import './globals.css';
 import { RootProviders } from '@/shell/RootProviders';
 
 const fontTitle = Alexandria({
-  subsets: ['arabic', 'latin'],
+  subsets: ['arabic'],
   weight: ['600', '700'],
   variable: '--font-title',
   display: 'swap',
 });
 
 const fontBody = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
+  subsets: ['arabic'],
   weight: ['400', '500', '600'],
   variable: '--font-body',
   display: 'swap',

@@ -33,6 +33,46 @@ const defaultAdmin: User = {
   avatar: ''
 };
 
+function setSessionCookie(user: User | null) {
+  if (typeof document === 'undefined') return;
+  if (user) {
+    const sessionData = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      gradeId: user.gradeId,
+      name: user.name,
+    };
+    const value = encodeURIComponent(JSON.stringify(sessionData));
+    document.cookie = `codeway_session=${value}; path=/; max-age=604800; SameSite=Lax`;
+  } else {
+    document.cookie = 'codeway_session=; path=/; max-age=0; SameSite=Lax';
+  }
+}
+
+function getSessionFromCookie(): User | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)codeway_session=([^;]+)/);
+  if (!match) return null;
+  try {
+    const decoded = decodeURIComponent(match[1]);
+    const parsed = JSON.parse(decoded);
+    if (parsed && (parsed.role === 'student' || parsed.role === 'admin')) {
+      return {
+        id: parsed.id || (parsed.role === 'admin' ? defaultAdmin.id : defaultStudent.id),
+        name: parsed.name || (parsed.role === 'admin' ? defaultAdmin.name : defaultStudent.name),
+        email: parsed.email,
+        role: parsed.role,
+        gradeId: parsed.gradeId || defaultStudent.gradeId,
+        avatar: '',
+      };
+    }
+  } catch (e) {
+    logger.error('Failed to parse session cookie', e);
+  }
+  return null;
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -44,18 +84,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (typeof window !== 'undefined') {
         const isLoggedOut = localStorage.getItem('egypt_edu_logged_out') === 'true';
         if (!isLoggedOut) {
-          const saved = localStorage.getItem('egypt_edu_auth_user');
-          if (saved) {
-            try {
-              const parsed = JSON.parse(saved);
-              if (parsed && parsed.avatar && parsed.avatar.includes('unsplash.com')) {
-                parsed.avatar = '';
+          // Priority 1: Check server cookie
+          const cookieUser = getSessionFromCookie();
+          if (cookieUser) {
+            setUser(cookieUser);
+            localStorage.setItem('egypt_edu_auth_user', JSON.stringify(cookieUser));
+          } else {
+            // Priority 2: Fall back to localStorage if cookie not yet set
+            const saved = localStorage.getItem('egypt_edu_auth_user');
+            if (saved) {
+              try {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.avatar && parsed.avatar.includes('unsplash.com')) {
+                  parsed.avatar = '';
+                }
+                setUser(parsed);
+                setSessionCookie(parsed);
+              } catch (e) {
+                logger.error('Failed to parse saved user', e);
               }
-              setUser(parsed);
-            } catch (e) {
-              logger.error('Failed to parse saved user', e);
             }
           }
+        } else {
+          setSessionCookie(null);
         }
       }
     } finally {
@@ -68,9 +119,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (user) {
       localStorage.setItem('egypt_edu_auth_user', JSON.stringify(user));
       localStorage.removeItem('egypt_edu_logged_out');
+      setSessionCookie(user);
     } else {
       localStorage.removeItem('egypt_edu_auth_user');
       localStorage.setItem('egypt_edu_logged_out', 'true');
+      setSessionCookie(null);
     }
   }, [user, isReady]);
 
@@ -78,11 +131,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (typeof window !== 'undefined') {
       localStorage.removeItem('egypt_edu_logged_out');
     }
+    let newUser: User;
     if (role === 'admin') {
-      setUser({
+      newUser = {
         ...defaultAdmin,
-        email: email || defaultAdmin.email
-      });
+        email: email || defaultAdmin.email,
+      };
     } else {
       const emailLower = (email || defaultStudent.email).toLowerCase().trim();
       let resolvedGrade = gradeId;
@@ -91,12 +145,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       resolvedGrade = resolvedGrade || defaultStudent.gradeId;
 
-      setUser({
+      newUser = {
         ...defaultStudent,
         email: email || defaultStudent.email,
-        gradeId: resolvedGrade
-      });
+        gradeId: resolvedGrade,
+      };
     }
+    setUser(newUser);
+    setSessionCookie(newUser);
   };
 
   const logout = () => {
@@ -104,6 +160,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('egypt_edu_logged_out', 'true');
       localStorage.removeItem('egypt_edu_auth_user');
     }
+    setSessionCookie(null);
     setUser(null);
   };
 
@@ -115,23 +172,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
         localStorage.setItem('egypt_edu_grade_selected', 'true');
       }
-      setUser({
+      const updatedUser = {
         ...user,
-        gradeId
-      });
+        gradeId,
+      };
+      setUser(updatedUser);
+      setSessionCookie(updatedUser);
     }
   };
 
   const switchRole = (role: UserRole) => {
-    if (role === 'admin') {
-      setUser(defaultAdmin);
-    } else {
-      setUser(defaultStudent);
-    }
+    const newUser = role === 'admin' ? defaultAdmin : defaultStudent;
+    setUser(newUser);
+    setSessionCookie(newUser);
   };
 
   const updateUser = (updates: Partial<User>) => {
-    setUser(prev => (prev ? { ...prev, ...updates } : prev));
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...updates };
+      setSessionCookie(updated);
+      return updated;
+    });
   };
 
   return (
@@ -145,7 +207,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         switchRole,
         updateUser,
         isAuthenticated: !!user,
-        isAdmin: user?.role === 'admin'
+        isAdmin: user?.role === 'admin',
       }}
     >
       {children}

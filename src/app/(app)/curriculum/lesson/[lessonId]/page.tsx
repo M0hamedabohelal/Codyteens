@@ -1,4 +1,6 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
+import { mockUnits } from '@/features/curriculum/data/mockCurriculum';
 import { LessonDetailClient } from './LessonDetailClient';
 
 export default async function LessonPage({
@@ -10,6 +12,14 @@ export default async function LessonPage({
 }) {
   const { lessonId } = await params;
   const { section } = await searchParams;
+
+  const lessonExists = mockUnits.some((unit) =>
+    unit.lessons.some((lesson) => lesson.id === lessonId)
+  );
+
+  if (!lessonExists) {
+    notFound();
+  }
 
   return (
     <LessonDetailClient

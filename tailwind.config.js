@@ -28,7 +28,8 @@ export default {
       },
       fontFamily: {
         title: ['var(--font-title)', 'Alexandria', 'sans-serif'],
-        body: ['var(--font-body)', 'IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
+        heading: ['var(--font-title)', 'Alexandria', 'sans-serif'],
+        body: ['var(--font-body)', 'IBM Plex Sans Arabic', 'sans-serif'],
         mono: ['var(--font-mono)', 'JetBrains Mono', 'monospace'],
       },
       borderRadius: {

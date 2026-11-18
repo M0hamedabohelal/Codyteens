@@ -1,0 +1,22 @@
+import { MetadataRoute } from 'next';
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Codeway — منصة الحاسب الآلي للمرحلة الثانوية',
+    short_name: 'Codeway',
+    description: 'منصة تعليمية متكاملة لمنهج الحاسب وتكنولوجيا المعلومات للصفين الأول والثاني الثانوي',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#FBFBFA',
+    theme_color: '#155DFC',
+    dir: 'rtl',
+    lang: 'ar',
+    icons: [
+      {
+        src: '/icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+      },
+    ],
+  };
+}

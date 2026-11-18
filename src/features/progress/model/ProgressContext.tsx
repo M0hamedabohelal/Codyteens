@@ -230,11 +230,11 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         [result.quizId]: result
       };
 
-      let newCompletedUnitExams = [...prev.completedUnitExams];
-      let newCompletedCumulativeExams = [...prev.completedCumulativeExams];
-      let newCompletedLessons = [...prev.completedLessons];
-      let newCompletedTopics = [...prev.completedTopics];
-      let newCompletedTopicCumulative = [...prev.completedTopicCumulative];
+      const newCompletedUnitExams = [...prev.completedUnitExams];
+      const newCompletedCumulativeExams = [...prev.completedCumulativeExams];
+      const newCompletedLessons = [...prev.completedLessons];
+      const newCompletedTopics = [...prev.completedTopics];
+      const newCompletedTopicCumulative = [...prev.completedTopicCumulative];
 
       if (result.passed) {
         if (result.type === 'unit_exam' && !newCompletedUnitExams.includes(result.quizId)) {
