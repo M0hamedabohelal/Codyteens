@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23315BEF'><path d='M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 12l-7-3.18V17c0 3.31 3.13 6 7 6s7-2.69 7-6v-6.18L12 14z'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة المتفوق | التعليم الثانوي والبرمجة</title>
+    <script>
+      /* Pre-paint theme boot: applies the saved (or system) theme BEFORE the
+         app renders, so light mode can never flash or stick as dark. */
+      (function () {
+        try {
+          var saved = localStorage.getItem('egypt_edu_theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var root = document.documentElement;
+          root.classList.toggle('dark', theme === 'dark');
+          root.style.colorScheme = theme;
+        } catch (e) { /* non-fatal */ }
+      })();
+    </script>
+    <!-- Cairo Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-brand-mainBg text-textPrimary font-cairo antialiased selection:bg-brand-primary selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

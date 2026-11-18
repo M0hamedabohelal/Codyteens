@@ -1,0 +1,109 @@
+import React, { useState } from 'react';
+import { useCurriculum } from '../context/CurriculumContext';
+import { useProgress } from '../context/ProgressContext';
+import { QuizEngine } from '../components/quiz/QuizEngine';
+import { ResultCard } from '../components/quiz/ResultCard';
+import { LockedNotice } from '../components/curriculum/LockedNotice';
+import { Breadcrumb } from '../components/common/Breadcrumb';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { ExamResult } from '../types';
+import { Sparkles, ArrowLeft } from 'lucide-react';
+
+export interface CumulativeQuizPageProps {
+  topicId: string;
+  onNavigate: (path: string, param?: string) => void;
+}
+
+export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
+  topicId,
+  onNavigate
+}) => {
+  const { getTopicById } = useCurriculum();
+  const {
+    isTopicCumulativeLocked,
+    isTopicCumulativeCompleted,
+    recordExamResult
+  } = useProgress();
+
+  const [result, setResult] = useState<ExamResult | null>(null);
+
+  const topicData = getTopicById(topicId);
+
+  if (!topicData) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <h2 className="text-xl font-bold text-brand-navy">الموضوع البرمجي غير موجود</h2>
+        <Button variant="primary" onClick={() => onNavigate('/programming')}>
+          العودة للمسار العملي
+        </Button>
+      </div>
+    );
+  }
+
+  const { topic, language } = topicData;
+  const locked = isTopicCumulativeLocked(topic.id, language.id);
+  const questions = topic.cumulativeQuestions || [];
+
+  const title = `أسئلة تراكمية: مسار ${language.nameAr} (الموضوعات 1–${topic.topicNumber})`;
+
+  const handleComplete = (res: ExamResult) => {
+    setResult(res);
+    recordExamResult(res);
+  };
+
+  if (locked) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16">
+        <LockedNotice
+          title={`${title} مغلقة حالياً`}
+          reason={`يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`}
+          recommendedAction={`الانتقال لموضوع ${topic.titleAr}`}
+          onAction={() => onNavigate(`/programming/topic/${topic.id}`)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+      <Breadcrumb
+        items={[
+          { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
+          { label: `${topic.titleAr}`, onClick: () => onNavigate(`/programming/topic/${topic.id}`) },
+          { label: 'الأسئلة التراكمية', active: true }
+        ]}
+        onHomeClick={() => onNavigate('/dashboard')}
+      />
+
+      {result ? (
+        <ResultCard
+          result={result}
+          questions={questions}
+          onRetry={() => setResult(null)}
+          onContinue={() => onNavigate('/programming')}
+          onReviewLesson={() => onNavigate(`/programming/topic/${topic.id}`)}
+          continueLabel="العودة لصفحة المسار العملي ومتابعة التعلم"
+        />
+      ) : (
+        <div className="space-y-6">
+          <div className="text-center space-y-2">
+            <Badge variant="purple" size="md" icon={<Sparkles className="w-3.5 h-3.5" />}>
+              تقييم تراكمي برمجي
+            </Badge>
+            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">{title}</h1>
+          </div>
+
+          <QuizEngine
+            title={title}
+            questions={questions}
+            quizId={topic.id}
+            quizType="topic_cumulative"
+            onComplete={handleComplete}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+

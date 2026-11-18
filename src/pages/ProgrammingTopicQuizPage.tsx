@@ -1,0 +1,118 @@
+import React, { useState } from 'react';
+import { useCurriculum } from '../context/CurriculumContext';
+import { useProgress } from '../context/ProgressContext';
+import { QuizEngine } from '../components/quiz/QuizEngine';
+import { ResultCard } from '../components/quiz/ResultCard';
+import { LockedNotice } from '../components/curriculum/LockedNotice';
+import { Breadcrumb } from '../components/common/Breadcrumb';
+import { ExamResult } from '../types';
+
+export interface ProgrammingTopicQuizPageProps {
+  topicId: string;
+  onNavigate: (path: string, param?: string) => void;
+}
+
+export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> = ({
+  topicId,
+  onNavigate
+}) => {
+  const { getTopicById } = useCurriculum();
+  const { isTopicLocked, markTopicCompleted, recordExamResult } = useProgress();
+
+  const [quizSubmittedResult, setQuizSubmittedResult] = useState<ExamResult | null>(null);
+
+  const topicData = getTopicById(topicId);
+
+  if (!topicData) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <h2 className="text-xl font-bold text-brand-navy">اختبار الموضوع البرمجي غير موجود</h2>
+        <button
+          onClick={() => onNavigate('/programming')}
+          className="text-brand-primary font-bold hover:underline"
+        >
+          العودة للمسار العملي
+        </button>
+      </div>
+    );
+  }
+
+  const { topic, language } = topicData;
+  const locked = isTopicLocked(topic.id, language.id);
+
+  // Next topic in the same language (for the continue action after passing)
+  const currentTopics = language.topics;
+  const currentIndex = currentTopics.findIndex(t => t.id === topic.id);
+  const nextTopic =
+    currentIndex !== -1 && currentIndex < currentTopics.length - 1
+      ? currentTopics[currentIndex + 1]
+      : null;
+
+  const handleQuizComplete = (result: ExamResult) => {
+    setQuizSubmittedResult(result);
+    recordExamResult(result);
+    if (result.passed) {
+      markTopicCompleted(topic.id);
+    }
+  };
+
+  const handleNextAction = () => {
+    if (nextTopic) {
+      setQuizSubmittedResult(null);
+      onNavigate(`/programming/topic/${nextTopic.id}`);
+    } else {
+      onNavigate(`/programming/lang/${language.id}`);
+    }
+  };
+
+  if (locked) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16">
+        <LockedNotice
+          title={`اختبار الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
+          reason="يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار."
+          recommendedAction="العودة إلى قائمة الموضوعات"
+          onAction={() => onNavigate(`/programming/lang/${language.id}`)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+      {/* Breadcrumb Navigation */}
+      <Breadcrumb
+        items={[
+          { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
+          { label: language.nameAr, onClick: () => onNavigate(`/programming/lang/${language.id}`) },
+          { label: `اختبار فهم: ${topic.titleAr}`, active: true }
+        ]}
+        onHomeClick={() => onNavigate('/dashboard')}
+      />
+
+      {quizSubmittedResult ? (
+        <ResultCard
+          result={quizSubmittedResult}
+          questions={topic.questions}
+          onRetry={() => setQuizSubmittedResult(null)}
+          onContinue={handleNextAction}
+          onReviewLesson={() => onNavigate(`/programming/topic/${topic.id}`)}
+          continueLabel={
+            nextTopic
+              ? `الانتقال إلى الموضوع التالي (${nextTopic.titleAr})`
+              : 'العودة إلى قائمة الموضوعات'
+          }
+        />
+      ) : (
+        <QuizEngine
+          title={`اختبار تقييم: ${topic.titleAr}`}
+          subtitle={`لغة ${language.nameAr} • ${topic.questions.length} أسئلة`}
+          questions={topic.questions}
+          quizId={topic.id}
+          quizType="topic"
+          onComplete={handleQuizComplete}
+        />
+      )}
+    </div>
+  );
+};

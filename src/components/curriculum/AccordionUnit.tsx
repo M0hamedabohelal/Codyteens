@@ -1,0 +1,443 @@
+import React, { useState } from 'react';
+import { Unit, Lesson, ExamResult } from '../../types';
+import { Card } from '../common/Card';
+import { Badge } from '../common/Badge';
+import { Button } from '../common/Button';
+import {
+  ChevronDown,
+  Award,
+  Lock,
+  CheckCircle2,
+  Check,
+  ArrowLeft,
+  Play,
+  FileText,
+  HelpCircle
+} from 'lucide-react';
+
+export interface AccordionUnitProps {
+  unit: Unit;
+  defaultExpanded?: boolean;
+  isLessonLocked: (lessonId: string, unitId: string) => boolean;
+  isLessonCompleted: (lessonId: string) => boolean;
+  isUnitExamLocked: (unitId: string) => boolean;
+  isUnitExamCompleted: (unitId: string) => boolean;
+  examResults?: Record<string, ExamResult>;
+  onSelectLesson: (lesson: Lesson) => void;
+  onSelectLessonQuiz?: (lesson: Lesson) => void;
+  onSelectLessonPdf?: (lesson: Lesson) => void;
+  onStartUnitExam: (unit: Unit) => void;
+}
+
+const renderUnitIcon = (unitNumber: number) => {
+  if (unitNumber === 1) {
+    return (
+      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-[#EEF4FF] dark:bg-slate-800 flex items-center justify-center shrink-0 border border-[#DCE6FC]/60 dark:border-slate-700/60 shadow-soft-sm">
+        <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Screen Outer */}
+          <rect x="6" y="5" width="20" height="15" rx="2.5" className="fill-[#315BEF]/15 stroke-[#315BEF]" strokeWidth="1.8" />
+          {/* Display Inner Screen */}
+          <rect x="8.5" y="7.5" width="15" height="10" rx="1" className="fill-[#315BEF]/25 stroke-[#315BEF]/40" strokeWidth="0.8" />
+          {/* Screen graphics / code */}
+          <path d="M12 11.5L14.5 12.5L12 13.5" stroke="#315BEF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M17 13.5H20" stroke="#315BEF" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Laptop Base */}
+          <path d="M3 22C3 21.4477 3.44772 21 4 21H28C28.5523 21 29 21.4477 29 22V23C29 24.1046 28.1046 25 27 25H5C3.89543 25 3 24.1046 3 23V22Z" className="fill-[#315BEF]/20 stroke-[#315BEF]" strokeWidth="1.8" />
+          <path d="M14 22H18" stroke="#315BEF" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      </div>
+    );
+  }
+  if (unitNumber === 2) {
+    return (
+      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-[#EEF4FF] dark:bg-slate-800 flex items-center justify-center shrink-0 border border-[#DCE6FC]/60 dark:border-slate-700/60 shadow-soft-sm relative">
+        <svg className="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Sparkles on top-right */}
+          <path d="M30 6L32 4M33 9L35 9M29 3L29 1" stroke="#F59E0B" strokeWidth="1.5" strokeLinecap="round" />
+          
+          {/* Chip Pins */}
+          {/* Top pins */}
+          <line x1="12" y1="5" x2="12" y2="8" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="16" y1="5" x2="16" y2="8" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="20" y1="5" x2="20" y2="8" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="24" y1="5" x2="24" y2="8" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Bottom pins */}
+          <line x1="12" y1="28" x2="12" y2="31" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="16" y1="28" x2="16" y2="31" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="20" y1="28" x2="20" y2="31" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="24" y1="28" x2="24" y2="31" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Left pins */}
+          <line x1="5" y1="12" x2="8" y2="12" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="5" y1="16" x2="8" y2="16" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="5" y1="20" x2="8" y2="20" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="5" y1="24" x2="8" y2="24" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Right pins */}
+          <line x1="28" y1="12" x2="31" y2="12" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="28" y1="16" x2="31" y2="16" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="28" y1="20" x2="31" y2="20" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="28" y1="24" x2="31" y2="24" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" />
+          
+          {/* Chip Body */}
+          <rect x="8" y="8" width="20" height="20" rx="4" fill="#2563EB" stroke="#1D4ED8" strokeWidth="1.5" />
+          <rect x="10.5" y="10.5" width="15" height="15" rx="2.5" fill="#1E40AF" />
+          
+          {/* CPU Text */}
+          <text x="18" y="20.5" textAnchor="middle" fill="white" fontSize="7.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">CPU</text>
+        </svg>
+      </div>
+    );
+  }
+  if (unitNumber === 3) {
+    return (
+      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-[#EEF4FF] dark:bg-slate-800 flex items-center justify-center shrink-0 border border-[#DCE6FC]/60 dark:border-slate-700/60 shadow-soft-sm">
+        <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="5" width="22" height="22" rx="4" className="fill-[#315BEF]/15 stroke-[#315BEF]" strokeWidth="1.8" />
+          <path d="M12 12L8.5 16L12 20" stroke="#315BEF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M20 12L23.5 16L20 20" stroke="#315BEF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M17 11L15 21" stroke="#315BEF" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-[#EEF4FF] dark:bg-slate-800 flex items-center justify-center shrink-0 border border-[#DCE6FC]/60 dark:border-slate-700/60 shadow-soft-sm">
+      <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 4L18.5 11.5L26 14L18.5 16.5L16 24L13.5 16.5L6 14L13.5 11.5L16 4Z" className="fill-[#315BEF]/25 stroke-[#315BEF]" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="23" cy="23" r="3" className="fill-[#315BEF]/20 stroke-[#315BEF]" strokeWidth="1.5" />
+      </svg>
+    </div>
+  );
+};
+
+export const AccordionUnit: React.FC<AccordionUnitProps> = ({
+  unit,
+  defaultExpanded = true,
+  isLessonLocked,
+  isLessonCompleted,
+  isUnitExamLocked,
+  isUnitExamCompleted,
+  onSelectLesson,
+  onSelectLessonQuiz,
+  onSelectLessonPdf,
+  onStartUnitExam
+}) => {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+
+  const completedLessonsCount = unit.lessons.filter(l => isLessonCompleted(l.id)).length;
+  const totalLessons = unit.lessons.length;
+  const examDone = isUnitExamCompleted(unit.id);
+  const examLocked = isUnitExamLocked(unit.id);
+  const progressPercent = totalLessons > 0 ? Math.round((completedLessonsCount / totalLessons) * 100) : 0;
+
+  return (
+    <div
+      className={`rounded-xl border border-brand-border/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-soft overflow-hidden transition-all duration-300 border-r-4 ${
+        examDone
+          ? 'border-r-[#12B76A]'
+          : !examLocked
+          ? 'border-r-[#315BEF]'
+          : 'border-r-slate-300 dark:border-r-slate-700'
+      }`}
+    >
+      {/* Accordion Header */}
+      <div
+        onClick={() => setExpanded(!expanded)}
+        className="p-4 sm:p-5 cursor-pointer hover:bg-brand-secondaryBg/30 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between gap-4"
+      >
+        {/* Right Section in RTL: Icon + Unit Info */}
+        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+          {renderUnitIcon(unit.unitNumber)}
+
+          <div className="space-y-1 min-w-0">
+            {/* Pill Badge: الوحدة X */}
+            <div>
+              <span className="inline-block px-3 py-0.5 rounded-full bg-[#EEF4FF] dark:bg-blue-950/60 text-[#315BEF] dark:text-blue-400 text-xs font-bold">
+                الوحدة {unit.unitNumber}
+              </span>
+            </div>
+
+            {/* Title */}
+            <h3 className="text-sm sm:text-base lg:text-lg font-black text-brand-navy dark:text-slate-100 truncate sm:whitespace-normal">
+              {unit.title}
+            </h3>
+
+            {/* Meta Row: X دروس • اختبار الوحدة */}
+            <div className="flex items-center gap-3 pt-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Play className="w-3.5 h-3.5 fill-[#315BEF] text-[#315BEF] rtl:rotate-180" />
+                <span>{totalLessons} دروس</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
+                <span>اختبار الوحدة</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Left Section in RTL: Status Badge or Progress Bar + Expand Button */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          {/* Status Badge (Completed) or Progress Bar (In-progress) */}
+          {examDone ? (
+            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#EBF9F1] dark:bg-emerald-950/50 text-[#12B76A] dark:text-emerald-400 border border-[#D1FADF] dark:border-emerald-800/60 font-bold text-xs shadow-soft-sm">
+              <span>مكتملة</span>
+              <CheckCircle2 className="w-4 h-4 fill-[#12B76A] text-white" />
+            </div>
+          ) : (
+            <div className="flex flex-col items-start gap-1">
+              <span className="text-xs sm:text-sm font-black text-brand-navy dark:text-slate-100">
+                {progressPercent}%
+              </span>
+              <div className="w-24 sm:w-32 md:w-36 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/50 dark:border-slate-700/50">
+                <div
+                  className="h-full bg-[#12B76A] rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                {completedLessonsCount} من {totalLessons} دروس
+              </span>
+            </div>
+          )}
+
+          {/* Expand / Collapse Chevron Button */}
+          <div
+            className="w-9 h-9 rounded-full bg-[#F0F5FF] dark:bg-slate-800 text-[#315BEF] dark:text-blue-400 flex items-center justify-center transition-all hover:bg-blue-100 dark:hover:bg-slate-700 shadow-soft-sm shrink-0"
+          >
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-300 ${
+                expanded ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Accordion Body */}
+      {expanded && (
+        <div className="p-3.5 sm:p-5 bg-white dark:bg-slate-900 space-y-2.5 sm:space-y-3 border-t border-brand-border/60 dark:border-slate-800 animate-fade-in">
+          {/* Lessons Horizontal Rows */}
+          {unit.lessons.map(lesson => {
+            const completed = isLessonCompleted(lesson.id);
+            const locked = isLessonLocked(lesson.id, unit.id);
+            const isCurrent = !completed && !locked;
+
+            return (
+              <div
+                key={lesson.id}
+                className={`p-3 sm:p-3.5 rounded-lg border transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 ${
+                  isCurrent
+                    ? 'bg-[#F2F6FE] dark:bg-blue-950/30 border-[#D4E2FD] dark:border-blue-900/60 shadow-soft-sm'
+                    : completed
+                    ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800/80 hover:border-slate-200 dark:hover:border-slate-700 shadow-soft-sm'
+                    : 'bg-white/80 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800/50 opacity-80'
+                }`}
+              >
+                {/* Right side in RTL: Lesson number + Status + Title */}
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Number or Active Circle */}
+                  {isCurrent ? (
+                    <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-black shrink-0 shadow-sm">
+                      {lesson.lessonNumber}
+                    </div>
+                  ) : (
+                    <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 w-5 text-center shrink-0">
+                      {lesson.lessonNumber}
+                    </span>
+                  )}
+
+                  {/* Status Indicator (Completed check / Locked lock) */}
+                  {completed ? (
+                    <div className="w-5 h-5 rounded-full bg-[#12B76A] text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </div>
+                  ) : locked ? (
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                  ) : null}
+
+                  {/* Lesson Title */}
+                  <h4
+                    className={`text-xs sm:text-sm font-bold truncate sm:whitespace-normal ${
+                      isCurrent
+                        ? 'text-[#1E3A8A] dark:text-blue-300 font-extrabold'
+                        : completed
+                        ? 'text-brand-navy dark:text-slate-100'
+                        : 'text-slate-600 dark:text-slate-400'
+                    }`}
+                  >
+                    {lesson.title}
+                  </h4>
+                </div>
+
+                {/* Left side in RTL: 3 Action Pill Buttons */}
+                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 self-end md:self-center flex-wrap sm:flex-nowrap">
+                  {/* 1. حل الأسئلة */}
+                  {locked ? (
+                    <button
+                      disabled
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                    >
+                      <span>حل الأسئلة</span>
+                      <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => (onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson))}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                    >
+                      <span>حل الأسئلة</span>
+                      <HelpCircle className="w-3.5 h-3.5 text-[#315BEF]" />
+                    </button>
+                  )}
+
+                  {/* 2. ملف PDF */}
+                  {locked ? (
+                    <button
+                      disabled
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                    >
+                      <span>ملف PDF</span>
+                      <Lock className="w-3 h-3 text-slate-400" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        sessionStorage.setItem('scroll_to_section', 'summary-section');
+                        if (onSelectLessonPdf) {
+                          onSelectLessonPdf(lesson);
+                        } else {
+                          onSelectLesson(lesson);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                    >
+                      <span>ملف PDF</span>
+                      <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
+                    </button>
+                  )}
+
+                  {/* 3. مشاهدة / متابعة الدرس */}
+                  {locked ? (
+                    <button
+                      disabled
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                    >
+                      <span>مشاهدة الدرس</span>
+                      <Lock className="w-3 h-3 text-slate-400" />
+                    </button>
+                  ) : isCurrent ? (
+                    <button
+                      onClick={() => onSelectLesson(lesson)}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-500/25 cursor-pointer"
+                    >
+                      <span>متابعة الدرس</span>
+                      <Play className="w-3.5 h-3.5 fill-white text-white rtl:rotate-180" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onSelectLesson(lesson)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                    >
+                      <span>مشاهدة الدرس</span>
+                      <Play className="w-3.5 h-3.5 fill-[#315BEF] text-[#315BEF] rtl:rotate-180" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Unit Exam Sleek Card */}
+          <div className="pt-2">
+            <Card
+              padding="sm"
+              className={`border transition-all duration-300 rounded-lg ${
+                examDone
+                  ? 'border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/20'
+                  : !examLocked
+                  ? 'border-brand-purple/40 bg-purple-50/30 dark:bg-purple-950/20'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 opacity-75'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1 sm:p-2">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      examDone
+                        ? 'bg-emerald-100 text-brand-green'
+                        : !examLocked
+                        ? 'bg-brand-purple text-white shadow-sm'
+                        : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {examDone ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : !examLocked ? (
+                      <Award className="w-4 h-4" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                      <Badge
+                        variant={examDone ? 'success' : !examLocked ? 'purple' : 'muted'}
+                        size="sm"
+                      >
+                        اختبار نهاية الوحدة {unit.unitNumber}
+                      </Badge>
+                      <span className="text-xs text-textMuted">• {unit.examQuestions.length} أسئلة</span>
+                    </div>
+
+                    <h4 className="text-xs sm:text-sm font-bold text-brand-navy dark:text-slate-200">
+                      الاختبار التقييمي الشامل لجميع دروس الوحدة
+                    </h4>
+                  </div>
+                </div>
+
+                <div className="shrink-0 self-end sm:self-center w-full sm:w-auto">
+                  {examDone ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => onStartUnitExam(unit)}
+                      className="sm:w-auto text-xs"
+                    >
+                      إعادة اختبار الوحدة
+                    </Button>
+                  ) : examLocked ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled
+                      fullWidth
+                      icon={<Lock className="w-3 h-3" />}
+                      className="sm:w-auto text-slate-400 text-xs"
+                    >
+                      أكمل جميع دروس الوحدة لفتح الاختبار
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                      icon={<ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />}
+                      iconPosition="end"
+                      onClick={() => onStartUnitExam(unit)}
+                      className="sm:w-auto bg-brand-purple hover:bg-brand-purple/90 border-transparent shadow-sm text-xs"
+                    >
+                      بدء اختبار الوحدة
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

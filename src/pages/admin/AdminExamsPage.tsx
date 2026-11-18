@@ -1,0 +1,171 @@
+import React, { useState } from 'react';
+import { useCurriculum } from '../../context/CurriculumContext';
+import { CumulativeExam, Question } from '../../types';
+import { Card } from '../../components/common/Card';
+import { Button } from '../../components/common/Button';
+import { Badge } from '../../components/common/Badge';
+import { QuestionModal } from '../../components/admin/QuestionModal';
+import {
+  FileCheck2,
+  Plus,
+  HelpCircle,
+  Clock,
+  Sparkles,
+  Award,
+  CheckCircle2,
+  Layers
+} from 'lucide-react';
+
+export const AdminExamsPage: React.FC = () => {
+  const { cumulativeExams, units } = useCurriculum();
+  const [selectedExamId, setSelectedExamId] = useState<string>(cumulativeExams[0]?.id || '');
+  const [questionModalOpen, setQuestionModalOpen] = useState(false);
+
+  const activeExam =
+    cumulativeExams.find(e => e.id === selectedExamId) || cumulativeExams[0];
+
+  const handleSaveQuestion = (qData: any) => {
+    // In real app, adds to exam.questions. In mock, we can show instant feedback.
+    setQuestionModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+        <div className="space-y-1">
+          <Badge variant="cyan" size="sm">بنك الأسئلة والتقييمات التراكمية</Badge>
+          <h1 className="text-xl sm:text-2xl font-black text-brand-navy">
+            إدارة الامتحانات التراكمية والشاملة
+          </h1>
+          <p className="text-xs text-textSecondary">
+            ضبط معايير الاختبارات التراكمية التي تجمع نواتج تعلم وحدات متعددة وأسئلة نهاية المنهج
+          </p>
+        </div>
+
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Plus className="w-4 h-4" />}
+          onClick={() => setQuestionModalOpen(true)}
+        >
+          إضافة سؤال جديد للاختبار
+        </Button>
+      </div>
+
+      {/* Cumulative Exams Selector Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {cumulativeExams.map(exam => {
+          const isSelected = selectedExamId === exam.id;
+
+          return (
+            <Card
+              key={exam.id}
+              padding="md"
+              hoverable
+              onClick={() => setSelectedExamId(exam.id)}
+              className={`cursor-pointer transition-all border-2 ${
+                isSelected
+                  ? 'border-brand-primary ring-2 ring-brand-primary/10 shadow-soft-lg bg-white dark:bg-slate-900'
+                  : 'border-brand-border dark:border-slate-800 hover:border-brand-primary/30 bg-white dark:bg-slate-900'
+              }`}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="purple" size="sm">
+                  {exam.requiredUnitIds.length} وحدات مغطاة
+                </Badge>
+                {isSelected && <Badge variant="primary" size="sm">محدد</Badge>}
+              </div>
+
+              <h3 className="text-sm font-bold text-brand-navy line-clamp-1">{exam.title}</h3>
+              <p className="text-xs text-textSecondary mt-1 line-clamp-2 leading-relaxed">
+                {exam.description}
+              </p>
+
+              <div className="flex items-center justify-between text-xs text-textMuted pt-3 mt-3 border-t border-brand-border/60">
+                <span className="flex items-center gap-1">
+                  <HelpCircle className="w-3.5 h-3.5 text-brand-yellow" />
+                  {exam.questions.length} أسئلة
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  {exam.timeLimitMinutes} دقيقة
+                </span>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Active Exam Questions Review */}
+      {activeExam && (
+        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-brand-border">
+            <div>
+              <h3 className="text-base font-bold text-brand-navy">
+                أسئلة: {activeExam.title}
+              </h3>
+              <p className="text-xs text-textMuted">
+                نسبة النجاح المشروطة: {activeExam.passingScorePercentage}%
+              </p>
+            </div>
+            <span className="text-xs font-bold text-brand-green bg-emerald-50 px-2.5 py-1 rounded-lg">
+              {activeExam.questions.length} أسئلة معتمدة
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {activeExam.questions.map((q, idx) => (
+              <div
+                key={q.id || idx}
+                className="p-4 rounded-xl border border-brand-border bg-slate-50/50 space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between font-bold text-brand-navy text-sm">
+                  <span>
+                    س {idx + 1}: {q.text}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  {q.options.map((opt, oIdx) => {
+                    const isRight = oIdx === q.correctOptionIndex;
+                    return (
+                      <div
+                        key={oIdx}
+                        className={`p-2 rounded-lg border text-xs flex items-center justify-between ${
+                          isRight
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
+                            : 'bg-white border-slate-200 text-textSecondary'
+                        }`}
+                      >
+                        <span>{opt}</span>
+                        {isRight && (
+                          <span className="text-[10px] text-brand-green">✓ الإجابة الصحيحة</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {q.explanation && (
+                  <p className="text-[11px] text-textMuted pt-1">
+                    <strong>التفسير:</strong> {q.explanation}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Question Modal */}
+      <QuestionModal
+        isOpen={questionModalOpen}
+        onClose={() => setQuestionModalOpen(false)}
+        onSave={handleSaveQuestion}
+        targetTitle={activeExam?.title}
+      />
+    </div>
+  );
+};
+
