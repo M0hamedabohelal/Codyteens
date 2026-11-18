@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { StudentProgress, ExamResult } from '../types';
 import { useCurriculum } from './CurriculumContext';
 import { useAuth } from './AuthContext';
+import { logger } from '../utils/logger';
 
 interface ProgressContextType {
   progress: StudentProgress;
@@ -81,7 +82,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       try {
         return migrateProgress(JSON.parse(saved));
       } catch (e) {
-        console.error('Failed to parse progress', e);
+        logger.error('Failed to parse progress', e);
       }
     }
     return emptyProgress;
@@ -101,7 +102,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       try {
         setProgress(migrateProgress(JSON.parse(saved)));
       } catch (e) {
-        console.error('Failed to parse progress for user', e);
+        logger.error('Failed to parse progress for user', e);
         setProgress(emptyProgress);
       }
     } else {

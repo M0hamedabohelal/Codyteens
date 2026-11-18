@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Unit, Lesson, ProgrammingLanguage, Topic, CumulativeExam, Question } from '../types';
 import { mockUnits, mockCumulativeExams } from '../data/mockCurriculum';
 import { mockProgrammingLanguages } from '../data/mockProgramming';
+import { logger } from '../utils/logger';
 
 interface CurriculumContextType {
   units: Unit[];
@@ -36,7 +37,7 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error('Error parsing units', e);
+        logger.error('Error parsing units', e);
       }
     }
     return mockUnits;
@@ -49,7 +50,7 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const parsed: CumulativeExam[] = JSON.parse(saved);
         return parsed.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e));
       } catch (e) {
-        console.error('Error parsing cumulative exams', e);
+        logger.error('Error parsing cumulative exams', e);
       }
     }
     return mockCumulativeExams;
@@ -61,7 +62,7 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error('Error parsing languages', e);
+        logger.error('Error parsing languages', e);
       }
     }
     return mockProgrammingLanguages;

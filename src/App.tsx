@@ -135,7 +135,43 @@ function MainRouter() {
       );
     }
 
-    // 2. All Internal Pages Guard (Requires Authentication)
+    // 2. Check for Unknown Route 404 first (T1-04 / D-23: public 404 outside auth barrier)
+    const isKnownRoute =
+      currentRoute === '/' ||
+      currentRoute === '' ||
+      currentRoute === '/landing' ||
+      currentRoute === '/pricing' ||
+      currentRoute === '/login' ||
+      currentRoute === '/grades' ||
+      currentRoute === '/dashboard' ||
+      currentRoute === '/curriculum' ||
+      currentRoute === '/programming' ||
+      currentRoute === '/progress' ||
+      currentRoute === '/settings' ||
+      currentRoute === '/admin' ||
+      currentRoute.startsWith('/admin/') ||
+      currentRoute.startsWith('/curriculum/lesson/') ||
+      currentRoute.startsWith('/curriculum/quiz/') ||
+      currentRoute.startsWith('/curriculum/exam/') ||
+      currentRoute.startsWith('/curriculum/cumulative/') ||
+      currentRoute.startsWith('/programming/lang/') ||
+      currentRoute.startsWith('/programming/topic/') ||
+      currentRoute.startsWith('/programming/quiz/') ||
+      currentRoute.startsWith('/programming/cumulative/');
+
+    if (!isKnownRoute) {
+      return (
+        <div className="min-h-screen flex flex-col justify-between bg-brand-mainBg dark:bg-slate-950 text-brand-navy dark:text-slate-100 font-cairo transition-colors duration-200">
+          <Navbar currentPath={currentRoute} onNavigate={navigate} />
+          <main className="flex-1">
+            <NotFoundPage onNavigate={navigate} />
+          </main>
+          <Footer onNavigate={navigate} />
+        </div>
+      );
+    }
+
+    // 3. All Internal Pages Guard (Requires Authentication, preserves intended URL - T1-04 / D-16)
     const isPublicPage =
       currentRoute === '/' ||
       currentRoute === '' ||
@@ -144,6 +180,9 @@ function MainRouter() {
       currentRoute === '/login';
 
     if (!isPublicPage && !isAuthenticated) {
+      // Remember where the user was heading so they return after login
+      sessionStorage.setItem('redirect_after_login', currentRoute);
+
       return (
         <div className="min-h-screen flex flex-col justify-between bg-brand-mainBg dark:bg-slate-950 text-brand-navy dark:text-slate-100 font-cairo transition-colors duration-200">
           <Navbar currentPath={currentRoute} onNavigate={navigate} />

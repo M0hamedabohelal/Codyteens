@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { logger } from '../utils/logger';
 
 export interface AppNotification {
   id: string;
@@ -77,7 +78,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error('Failed to parse notifications', e);
+        logger.error('Failed to parse notifications', e);
       }
     }
     return defaultNotifications;

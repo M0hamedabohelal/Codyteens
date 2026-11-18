@@ -100,10 +100,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
       trimmedPass === 'admin' ||
       trimmedPass === 'Admin@2026';
 
+    const pendingPlan = sessionStorage.getItem('pending_plan');
+    const redirectUrl = sessionStorage.getItem('redirect_after_login');
+
     if (isAdminEmail) {
       if (isAdminPassword) {
+        sessionStorage.removeItem('redirect_after_login');
         login(trimmedEmail, 'admin');
-        onNavigate('/admin');
+        if (redirectUrl && redirectUrl.startsWith('/admin')) {
+          onNavigate(redirectUrl);
+        } else {
+          onNavigate('/admin');
+        }
         return;
       } else {
         setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
@@ -123,17 +131,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
       trimmedPass === 'student' ||
       trimmedPass === '123456';
 
-    const pendingPlan = sessionStorage.getItem('pending_plan');
+    const navigateStudentDestination = (alreadySelectedGrade: boolean) => {
+      sessionStorage.removeItem('redirect_after_login');
+      if (pendingPlan) {
+        onNavigate('/pricing');
+      } else if (redirectUrl && redirectUrl !== '/login' && redirectUrl !== '/') {
+        onNavigate(redirectUrl);
+      } else if (alreadySelectedGrade) {
+        onNavigate('/dashboard');
+      } else {
+        onNavigate('/grades');
+      }
+    };
 
     if (isOfficialStudentEmail) {
       if (isStudentPassword) {
         const savedGrade = localStorage.getItem('egypt_edu_grade_student@motafawweq.edu.eg') || 'grade-2';
         login('student@motafawweq.edu.eg', 'student', savedGrade);
-        if (pendingPlan) {
-          onNavigate('/pricing');
-        } else {
-          onNavigate('/dashboard');
-        }
+        navigateStudentDestination(true);
         return;
       } else {
         setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
@@ -147,19 +162,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
       return;
     }
 
-    // Standard Student Login: Route to dashboard if already chosen grade before, otherwise to grades
+    // Standard Student Login: Route to destination (preserved route -> dashboard -> grades)
     const alreadyChosen = hasStudentChosenGrade(trimmedEmail);
     const userGrade = localStorage.getItem(`egypt_edu_grade_${trimmedEmail}`) || 'grade-2';
 
     login(trimmedEmail, 'student', userGrade);
-
-    if (pendingPlan) {
-      onNavigate('/pricing');
-    } else if (alreadyChosen) {
-      onNavigate('/dashboard');
-    } else {
-      onNavigate('/grades');
-    }
+    navigateStudentDestination(alreadyChosen);
   };
 
   const handleSignupSubmit = (e: React.FormEvent) => {
@@ -173,6 +181,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
     login(emailNorm, 'student', signupGrade);
     setShowSignupModal(false);
+
+    const redirectUrl = sessionStorage.getItem('redirect_after_login');
+    sessionStorage.removeItem('redirect_after_login');
+    if (redirectUrl && redirectUrl !== '/login' && redirectUrl !== '/') {
+      onNavigate(redirectUrl);
+    } else {
+      onNavigate('/dashboard');
+    }
     onNavigate('/dashboard');
   };
 

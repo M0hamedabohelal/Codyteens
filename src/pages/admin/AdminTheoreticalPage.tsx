@@ -70,7 +70,7 @@ export const AdminTheoreticalPage: React.FC = () => {
     setEditingUnit(null);
   };
 
-  const handleSaveLesson = (lessonData: any) => {
+  const handleSaveLesson = (lessonData: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>) => {
     if (editingLesson) {
       updateLesson(editingLesson.id, lessonData);
     } else if (targetUnitForLesson) {

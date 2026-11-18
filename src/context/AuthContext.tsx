@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '../types';
+import { logger } from '../utils/logger';
 
 interface AuthContextType {
   user: User | null;
@@ -46,7 +47,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         return parsed;
       } catch (e) {
-        console.error('Failed to parse saved user', e);
+        logger.error('Failed to parse saved user', e);
       }
     }
     // Default: Visitor starts unauthenticated on the landing page

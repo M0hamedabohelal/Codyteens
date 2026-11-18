@@ -40,7 +40,7 @@ export const AdminPracticalPage: React.FC = () => {
   const currentLanguage =
     programmingLanguages.find(l => l.id === selectedLangId) || programmingLanguages[0];
 
-  const handleSaveTopic = (topicData: any) => {
+  const handleSaveTopic = (topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>) => {
     if (editingTopic) {
       updateTopic(editingTopic.id, topicData);
     } else {

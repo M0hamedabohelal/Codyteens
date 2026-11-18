@@ -176,9 +176,10 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
       let result: RunResult;
       try {
         result = await runPython(code);
-      } catch (err: any) {
+      } catch (err: unknown) {
+        const errorMsg = err instanceof Error ? err.message : String(err);
         result = {
-          lines: [`خطأ في تنفيذ كود بايثون: ${err?.message || 'تعذر تحميل أو تشغيل مفسر بايثون'}`],
+          lines: [`خطأ في تنفيذ كود بايثون: ${errorMsg || 'تعذر تحميل أو تشغيل مفسر بايثون'}`],
           ok: false,
           ms: 0
         };

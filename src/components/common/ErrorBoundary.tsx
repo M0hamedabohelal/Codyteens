@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
 import { Button } from './Button';
+import { logger } from '../../utils/logger';
 
 interface Props {
   children: ReactNode;
@@ -22,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Uncaught error inside ErrorBoundary:', error, errorInfo);
+    logger.error('Uncaught error inside ErrorBoundary:', error, errorInfo);
   }
 
   private handleReset = () => {

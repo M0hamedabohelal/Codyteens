@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { mockStudentsList, StudentRecord } from '../../data/mockStudents';
+import { logger } from '../../utils/logger';
 import { AdminTable, Column } from '../../components/admin/AdminTable';
 import { Modal } from '../../components/common/Modal';
 import { Button } from '../../components/common/Button';
@@ -26,7 +27,7 @@ export const AdminStudentsPage: React.FC = () => {
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error('Failed to parse admin students', e);
+        logger.error('Failed to parse admin students', e);
       }
     }
     return mockStudentsList;
