@@ -30,7 +30,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   onNavigate
 }) => {
   const { getLessonById } = useCurriculum();
-  const { isLessonLocked, isLessonCompleted, progress } = useProgress();
+  const { isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
 
   useEffect(() => {
     const shouldScrollToPdf =
@@ -51,6 +51,19 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   }, [lessonId, initialSection]);
 
   const lessonData = getLessonById(lessonId);
+
+  // Update lastActiveItem when student visits an unlocked lesson (T2-03 / D-09)
+  useEffect(() => {
+    if (lessonData && !isLessonLocked(lessonData.lesson.id, lessonData.unit.id)) {
+      setLastActive({
+        type: 'lesson',
+        id: lessonData.lesson.id,
+        title: lessonData.lesson.title,
+        subtitle: `${lessonData.unit.title} • الدرس ${lessonData.lesson.lessonNumber}`,
+        link: `/curriculum/lesson/${lessonData.lesson.id}`
+      });
+    }
+  }, [lessonId, lessonData]);
 
   if (!lessonData) {
     return (

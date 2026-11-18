@@ -97,7 +97,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
           <QuizEngine
             title={title}
             questions={questions}
-            quizId={topic.id}
+            quizId={`cum-${topic.id}`}
             quizType="topic_cumulative"
             onComplete={handleComplete}
           />

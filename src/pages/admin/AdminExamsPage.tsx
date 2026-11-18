@@ -13,24 +13,48 @@ import {
   Sparkles,
   Award,
   CheckCircle2,
-  Layers
+  Layers,
+  Trash2
 } from 'lucide-react';
 
 export const AdminExamsPage: React.FC = () => {
-  const { cumulativeExams, units } = useCurriculum();
+  const { cumulativeExams, units, addQuestionToCumulativeExam, deleteQuestionFromCumulativeExam } = useCurriculum();
   const [selectedExamId, setSelectedExamId] = useState<string>(cumulativeExams[0]?.id || '');
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
+  const [saveSuccessNotice, setSaveSuccessNotice] = useState<string | null>(null);
 
   const activeExam =
     cumulativeExams.find(e => e.id === selectedExamId) || cumulativeExams[0];
 
-  const handleSaveQuestion = (qData: any) => {
-    // In real app, adds to exam.questions. In mock, we can show instant feedback.
+  const handleSaveQuestion = (qData: {
+    text: string;
+    options: string[];
+    correctOptionIndex: number;
+    explanation: string;
+  }) => {
+    if (!activeExam) return;
+    addQuestionToCumulativeExam(activeExam.id, qData);
     setQuestionModalOpen(false);
+    setSaveSuccessNotice('تم إضافة السؤال بنجاح إلى بنك أسئلة الامتحان وحفظه محلياً.');
+    setTimeout(() => setSaveSuccessNotice(null), 4000);
+  };
+
+  const handleDeleteQuestion = (qId: string) => {
+    if (!activeExam) return;
+    deleteQuestionFromCumulativeExam(activeExam.id, qId);
+    setSaveSuccessNotice('تم حذف السؤال من بنك أسئلة الامتحان.');
+    setTimeout(() => setSaveSuccessNotice(null), 4000);
   };
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {saveSuccessNotice && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2 animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{saveSuccessNotice}</span>
+        </div>
+      )}
+
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
@@ -124,6 +148,13 @@ export const AdminExamsPage: React.FC = () => {
                   <span>
                     س {idx + 1}: {q.text}
                   </span>
+                  <button
+                    onClick={() => handleDeleteQuestion(q.id)}
+                    className="p-1.5 text-textMuted hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                    title="حذف هذا السؤال"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">

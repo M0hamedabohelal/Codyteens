@@ -9,35 +9,9 @@ export interface CodePlaygroundProps {
   className?: string;
 }
 
-/* ---------------- Python: real interpreter (Pyodide, loaded on demand) ---------------- */
+/* ---------------- Python: sandboxed Web Worker with infinite-loop guard (T4-05 / D-14) ---------------- */
 
-const PYODIDE_VERSION = 'v0.26.4';
-const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
-
-let pyodidePromise: Promise<any> | null = null;
-
-const loadPyodideInstance = (): Promise<any> => {
-  if (!pyodidePromise) {
-    pyodidePromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = `${PYODIDE_URL}pyodide.js`;
-      script.onload = () => {
-        (window as any)
-          .loadPyodide({ indexURL: PYODIDE_URL })
-          .then(resolve)
-          .catch(reject);
-      };
-      script.onerror = () =>
-        reject(new Error('تعذر تحميل مفسر بايثون، يُرجى التحقق من اتصالك بالإنترنت'));
-      document.head.appendChild(script);
-    });
-    // If loading fails once, allow a retry on the next Run click
-    pyodidePromise.catch(() => {
-      pyodidePromise = null;
-    });
-  }
-  return pyodidePromise;
-};
+const PYTHON_TIMEOUT_MS = 6000;
 
 interface RunResult {
   lines: string[];
@@ -45,21 +19,70 @@ interface RunResult {
   ms: number;
 }
 
-const runPython = async (code: string): Promise<RunResult> => {
-  const lines: string[] = [];
-  const start = performance.now();
-  try {
-    const pyodide = await loadPyodideInstance();
-    pyodide.setStdout({ batched: (s: string) => lines.push(s) });
-    pyodide.setStderr({ batched: (s: string) => lines.push(s) });
-    await pyodide.runPythonAsync(code);
-    return { lines, ok: true, ms: performance.now() - start };
-  } catch (err: any) {
-    // Show only the tail of the traceback (the actual error)
-    const raw = String(err?.message || err).trim();
-    const tail = raw.split('\n').filter(Boolean).slice(-3).join('\n');
-    return { lines: [...lines, tail], ok: false, ms: performance.now() - start };
-  }
+const runPython = (code: string): Promise<RunResult> => {
+  return new Promise(resolve => {
+    const workerSource = `
+      let pyodide = null;
+      self.onmessage = async (e) => {
+        const logs = [];
+        try {
+          if (!pyodide) {
+            importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+            pyodide = await self.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+          }
+          pyodide.setStdout({ batched: (s) => logs.push(s) });
+          pyodide.setStderr({ batched: (s) => logs.push(s) });
+          await pyodide.runPythonAsync(e.data);
+          self.postMessage({ logs, done: true, ok: true });
+        } catch (err) {
+          const raw = String(err?.message || err).trim();
+          const tail = raw.split('\\n').filter(Boolean).slice(-3).join('\\n');
+          logs.push(tail);
+          self.postMessage({ logs, done: true, ok: false });
+        }
+      };
+    `;
+    const blob = new Blob([workerSource], { type: 'application/javascript' });
+    const worker = new Worker(URL.createObjectURL(blob));
+    const logs: string[] = [];
+    const start = performance.now();
+
+    const timeout = setTimeout(() => {
+      worker.terminate();
+      resolve({
+        lines: [
+          ...logs,
+          'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود بايثون.'
+        ],
+        ok: false,
+        ms: PYTHON_TIMEOUT_MS
+      });
+    }, PYTHON_TIMEOUT_MS);
+
+    worker.onmessage = e => {
+      if (Array.isArray(e.data.logs)) logs.push(...e.data.logs);
+      if (e.data.done) {
+        clearTimeout(timeout);
+        worker.terminate();
+        resolve({ lines: logs, ok: e.data.ok, ms: performance.now() - start });
+      }
+    };
+
+    worker.onerror = () => {
+      clearTimeout(timeout);
+      worker.terminate();
+      resolve({
+        lines: [
+          ...logs,
+          'تعذر الاتصال ببيئة تشغيل بايثون السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'
+        ],
+        ok: false,
+        ms: performance.now() - start
+      });
+    };
+
+    worker.postMessage(code);
+  });
 };
 
 /* ---------------- JavaScript: sandboxed Web Worker with infinite-loop guard ---------------- */

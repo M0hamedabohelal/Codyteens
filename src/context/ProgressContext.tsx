@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { StudentProgress, ExamResult } from '../types';
 import { useCurriculum } from './CurriculumContext';
 import { useAuth } from './AuthContext';
@@ -72,6 +72,9 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     ? `egypt_edu_student_progress_${userEmail}`
     : 'egypt_edu_student_progress_guest';
 
+  // Track the key for which progress was loaded to prevent cross-account write race (T2-06 / D-19)
+  const loadedKeyRef = useRef<string>(storageKey);
+
   const [progress, setProgress] = useState<StudentProgress>(() => {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
@@ -85,39 +88,51 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   const [demoUnlockAll, setDemoUnlockAll] = useState<boolean>(() => {
+    if (!import.meta.env.DEV) return false;
     return localStorage.getItem('egypt_edu_demo_unlock') === 'true';
   });
 
   // Switch/reload progress when logged in user changes
   useEffect(() => {
+    if (loadedKeyRef.current === storageKey) return;
+
     const saved = localStorage.getItem(storageKey);
     if (saved) {
       try {
         setProgress(migrateProgress(JSON.parse(saved)));
-        return;
       } catch (e) {
         console.error('Failed to parse progress for user', e);
+        setProgress(emptyProgress);
       }
+    } else {
+      setProgress(emptyProgress);
     }
-    setProgress(emptyProgress);
+    loadedKeyRef.current = storageKey;
   }, [storageKey]);
 
-  // Sync state to storage
+  // Sync state to storage ONLY when loadedKeyRef matches current storageKey
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(progress));
+    if (loadedKeyRef.current === storageKey) {
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+    }
   }, [progress, storageKey]);
 
   useEffect(() => {
-    localStorage.setItem('egypt_edu_demo_unlock', demoUnlockAll ? 'true' : 'false');
+    if (import.meta.env.DEV) {
+      localStorage.setItem('egypt_edu_demo_unlock', demoUnlockAll ? 'true' : 'false');
+    }
   }, [demoUnlockAll]);
 
-  const toggleDemoUnlockAll = () => setDemoUnlockAll(prev => !prev);
+  const toggleDemoUnlockAll = () => {
+    if (!import.meta.env.DEV) return;
+    setDemoUnlockAll(prev => !prev);
+  };
 
   // Lesson locking logic
   const isLessonCompleted = (lessonId: string) => progress.completedLessons.includes(lessonId);
 
   const isLessonLocked = (lessonId: string, unitId: string): boolean => {
-    if (demoUnlockAll) return false;
+    if (import.meta.env.DEV && demoUnlockAll) return false;
 
     // Find the unit and lesson index
     const unitIndex = units.findIndex(u => u.id === unitId);
@@ -149,7 +164,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const isUnitExamCompleted = (unitId: string) => progress.completedUnitExams.includes(unitId);
 
   const isUnitExamLocked = (unitId: string): boolean => {
-    if (demoUnlockAll) return false;
+    if (import.meta.env.DEV && demoUnlockAll) return false;
     const unit = units.find(u => u.id === unitId);
     if (!unit) return false;
     // All lessons of this unit must be completed
@@ -161,7 +176,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     progress.completedCumulativeExams.includes(examId);
 
   const isCumulativeExamLocked = (examId: string): boolean => {
-    if (demoUnlockAll) return false;
+    if (import.meta.env.DEV && demoUnlockAll) return false;
     const exam = cumulativeExams.find(e => e.id === examId);
     if (!exam) return false;
     // All required units must have their exams completed
@@ -172,7 +187,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const isTopicCompleted = (topicId: string) => progress.completedTopics.includes(topicId);
 
   const isTopicLocked = (topicId: string, languageId: string): boolean => {
-    if (demoUnlockAll) return false;
+    if (import.meta.env.DEV && demoUnlockAll) return false;
     const lang = programmingLanguages.find(l => l.id === languageId);
     if (!lang) return false;
     const topicIndex = lang.topics.findIndex(t => t.id === topicId);
@@ -192,7 +207,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicCumulativeLocked = (topicId: string, _languageId: string): boolean => {
-    if (demoUnlockAll) return false;
+    if (import.meta.env.DEV && demoUnlockAll) return false;
     // Topic itself must be completed before taking its cumulative questions
     return !isTopicCompleted(topicId);
   };
@@ -286,30 +301,39 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.removeItem(storageKey);
   };
 
-  // Progress percentages
+  // Progress percentages (T2-02 / D-08: accurate cross-language calculation)
   const getTheoreticalProgress = (): number => {
-    const totalLessons = units.reduce((acc, u) => acc + u.lessons.length, 0);
-    const totalExams = units.length + cumulativeExams.length;
-    const totalItems = totalLessons + totalExams;
+    const allLessonIds = new Set(units.flatMap(u => u.lessons.map(l => l.id)));
+    const allUnitIds = new Set(units.map(u => u.id));
+    const allCumulativeIds = new Set(cumulativeExams.map(e => e.id));
+
+    const totalItems = allLessonIds.size + allUnitIds.size + allCumulativeIds.size;
     if (totalItems === 0) return 0;
 
+    const validCompletedLessons = progress.completedLessons.filter(id => allLessonIds.has(id));
+    const validCompletedUnitExams = progress.completedUnitExams.filter(id => allUnitIds.has(id));
+    const validCompletedCumulativeExams = progress.completedCumulativeExams.filter(id => allCumulativeIds.has(id));
+
     const completed =
-      progress.completedLessons.length +
-      progress.completedUnitExams.length +
-      progress.completedCumulativeExams.length;
+      validCompletedLessons.length +
+      validCompletedUnitExams.length +
+      validCompletedCumulativeExams.length;
 
     return Math.min(100, Math.round((completed / totalItems) * 100));
   };
 
   const getPracticalProgress = (): number => {
-    const python = programmingLanguages.find(p => p.id === 'python');
-    const totalTopics = python ? python.topics.length : 5;
-    const totalItems = totalTopics * 2; // topics + cumulative questions
+    const allTopicIds = new Set(
+      programmingLanguages.flatMap(l => l.topics.map(t => t.id))
+    );
+    const totalTopics = allTopicIds.size;
+    const totalItems = totalTopics * 2; // each topic has understanding questions + cumulative challenge
     if (totalItems === 0) return 0;
 
-    const completed =
-      progress.completedTopics.length + progress.completedTopicCumulative.length;
+    const validCompletedTopics = progress.completedTopics.filter(id => allTopicIds.has(id));
+    const validCompletedCumulative = progress.completedTopicCumulative.filter(id => allTopicIds.has(id));
 
+    const completed = validCompletedTopics.length + validCompletedCumulative.length;
     return Math.min(100, Math.round((completed / totalItems) * 100));
   };
 

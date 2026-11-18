@@ -22,6 +22,8 @@ interface CurriculumContextType {
   addTopic: (languageId: string, topic: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>) => void;
   updateTopic: (topicId: string, updates: Partial<Topic>) => void;
   deleteTopic: (topicId: string) => void;
+  addQuestionToCumulativeExam: (examId: string, question: Omit<Question, 'id'>) => void;
+  deleteQuestionFromCumulativeExam: (examId: string, questionId: string) => void;
   resetCurriculumToDefaults: () => void;
 }
 
@@ -212,6 +214,26 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     );
   };
 
+  const addQuestionToCumulativeExam = (examId: string, questionData: Omit<Question, 'id'>) => {
+    const newQuestion: Question = {
+      ...questionData,
+      id: `q-cum-${Date.now()}`
+    };
+    setCumulativeExams(prev =>
+      prev.map(e =>
+        e.id === examId ? { ...e, questions: [...e.questions, newQuestion] } : e
+      )
+    );
+  };
+
+  const deleteQuestionFromCumulativeExam = (examId: string, questionId: string) => {
+    setCumulativeExams(prev =>
+      prev.map(e =>
+        e.id === examId ? { ...e, questions: e.questions.filter(q => q.id !== questionId) } : e
+      )
+    );
+  };
+
   const resetCurriculumToDefaults = () => {
     setUnits(mockUnits);
     setCumulativeExams(mockCumulativeExams);
@@ -241,6 +263,8 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         addTopic,
         updateTopic,
         deleteTopic,
+        addQuestionToCumulativeExam,
+        deleteQuestionFromCumulativeExam,
         resetCurriculumToDefaults
       }}
     >

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { mockStudentsList, StudentRecord } from '../../data/mockStudents';
 import { AdminTable, Column } from '../../components/admin/AdminTable';
 import { Modal } from '../../components/common/Modal';
@@ -20,10 +20,27 @@ import {
 } from 'lucide-react';
 
 export const AdminStudentsPage: React.FC = () => {
-  const [students, setStudents] = useState<StudentRecord[]>(mockStudentsList);
+  const [students, setStudents] = useState<StudentRecord[]>(() => {
+    const saved = localStorage.getItem('egypt_edu_admin_students');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error('Failed to parse admin students', e);
+      }
+    }
+    return mockStudentsList;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('egypt_edu_admin_students', JSON.stringify(students));
+  }, [students]);
+
   const [gradeFilter, setGradeFilter] = useState<string>('all');
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
   // Form states for new student
   const [newName, setNewName] = useState('');
@@ -52,12 +69,31 @@ export const AdminStudentsPage: React.FC = () => {
 
   const handleAddStudent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    setErrorMessage(null);
+
+    const trimmedName = newName.trim();
+    const trimmedEmail = newEmail.trim().toLowerCase();
+
+    if (!trimmedName) {
+      setErrorMessage('يرجى إدخال اسم الطالب كاملاً.');
+      return;
+    }
+
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setErrorMessage('يرجى إدخال بريد إلكتروني صحيح.');
+      return;
+    }
+
+    // Check duplicate email
+    if (students.some(s => s.email.toLowerCase() === trimmedEmail)) {
+      setErrorMessage('البريد الإلكتروني مسجل لطالب آخر بالفعل.');
+      return;
+    }
 
     const newStudent: StudentRecord = {
       id: `std-${Date.now()}`,
-      name: newName.trim(),
-      email: newEmail.trim() || 'student@edu.eg',
+      name: trimmedName,
+      email: trimmedEmail,
       nationalId: newNationalId.trim() || '30800000000000',
       gradeId: newGradeId,
       gradeName: newGradeId === 'grade-1' ? 'الصف الأول الثانوي' : 'الصف الثاني الثانوي',
@@ -72,6 +108,9 @@ export const AdminStudentsPage: React.FC = () => {
     };
 
     setStudents(prev => [newStudent, ...prev]);
+    setSuccessNotice(`تم تسجيل الطالب "${trimmedName}" بنجاح وحفظ البيانات محلياً.`);
+    setTimeout(() => setSuccessNotice(null), 4000);
+
     setAddModalOpen(false);
     setNewName('');
     setNewEmail('');
@@ -135,6 +174,12 @@ export const AdminStudentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {successNotice && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2 animate-fade-in">
+          <span>{successNotice}</span>
+        </div>
+      )}
+
       <AdminTable<StudentRecord>
         title="شؤون الطلاب وسجلات التعلم"
         subtitle="متابعة الحسابات الطلابية ونسب الإنجاز في المسارات النظرية والعملية"
@@ -248,6 +293,11 @@ export const AdminStudentsPage: React.FC = () => {
         maxWidth="md"
       >
         <form onSubmit={handleAddStudent} className="space-y-4">
+          {errorMessage && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold animate-fade-in">
+              {errorMessage}
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold text-brand-navy mb-1.5">
               الاسم الكامل للطالب <span className="text-rose-500">*</span>

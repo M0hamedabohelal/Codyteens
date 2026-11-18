@@ -85,16 +85,13 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
       {/* 4 Accordion Units List with Interleaved Cumulative Exams */}
       <div className="space-y-6">
         {units.map((unit, index) => {
-          // Check if there is a cumulative exam after this unit:
-          // e.g., cum-exam-1-2 after Unit 2 (index 1), cum-exam-1-3 after Unit 3 (index 2), cum-exam-1-4 after Unit 4 (index 3)
-          let associatedCumulativeExam: CumulativeExam | undefined = undefined;
-          if (index === 1) {
-            associatedCumulativeExam = cumulativeExams.find(e => e.id === 'cum-exam-1-2');
-          } else if (index === 2) {
-            associatedCumulativeExam = cumulativeExams.find(e => e.id === 'cum-exam-1-3');
-          } else if (index === 3) {
-            associatedCumulativeExam = cumulativeExams.find(e => e.id === 'cum-exam-1-4');
-          }
+          // Dynamic data-driven placement of cumulative exams (T2-04 / D-12)
+          // Matches exam by explicit afterUnitId or by the last required unit in requiredUnitIds
+          const associatedCumulativeExam = cumulativeExams.find(e =>
+            e.afterUnitId
+              ? e.afterUnitId === unit.id
+              : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
+          );
 
           return (
             <React.Fragment key={unit.id}>
@@ -185,8 +182,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                           </h3>
 
                           {associatedCumulativeExam.description &&
-                          associatedCumulativeExam.description.trim() !== '' &&
-                          !associatedCumulativeExam.description.includes('تقييم شامل يقيس استيعاب المفاهيم الأساسية') && (
+                          associatedCumulativeExam.description.trim() !== '' && (
                             <p className="text-xs text-textSecondary max-w-xl leading-relaxed">
                               {associatedCumulativeExam.description}
                             </p>

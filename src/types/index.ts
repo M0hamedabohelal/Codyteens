@@ -71,6 +71,7 @@ export interface CumulativeExam {
   questions: Question[];
   passingScorePercentage: number;
   timeLimitMinutes: number;
+  afterUnitId?: string; // unit ID after which this exam is placed
 }
 
 export interface TopicContentSection {

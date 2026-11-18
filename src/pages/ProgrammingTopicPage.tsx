@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCurriculum } from '../context/CurriculumContext';
 import { useProgress } from '../context/ProgressContext';
 import { VideoPlayer } from '../components/media/VideoPlayer';
@@ -8,11 +8,18 @@ import { LockedNotice } from '../components/curriculum/LockedNotice';
 import { Breadcrumb } from '../components/common/Breadcrumb';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { Card } from '../components/common/Card';
 import {
   Play,
   FileText,
   Terminal,
-  Sparkles
+  Sparkles,
+  BookOpen,
+  CheckCircle2,
+  HelpCircle,
+  Copy,
+  Check,
+  Code2
 } from 'lucide-react';
 
 export interface ProgrammingTopicPageProps {
@@ -27,9 +34,23 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   onStartCumulative
 }) => {
   const { getTopicById } = useCurriculum();
-  const { isTopicLocked, isTopicCompleted } = useProgress();
+  const { isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
+  const [copiedSectionId, setCopiedSectionId] = useState<string | null>(null);
 
   const topicData = getTopicById(topicId);
+
+  // Update last active topic for the student (T2-03 / D-09)
+  useEffect(() => {
+    if (topicData && !isTopicLocked(topicData.topic.id, topicData.language.id)) {
+      setLastActive({
+        type: 'topic',
+        id: topicData.topic.id,
+        title: topicData.topic.titleAr,
+        subtitle: `${topicData.language.nameAr} • الموضوع ${topicData.topic.topicNumber}`,
+        link: `/programming/topic/${topicData.topic.id}`
+      });
+    }
+  }, [topicId, topicData]);
 
   if (!topicData) {
     return (
@@ -45,6 +66,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const { topic, language } = topicData;
   const locked = isTopicLocked(topic.id, language.id);
   const completed = isTopicCompleted(topic.id);
+  const quizResult = progress.examResults[topic.id];
 
   if (locked) {
     return (
@@ -59,6 +81,12 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
     );
   }
 
+  const handleCopyCode = (code: string, secId: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedSectionId(secId);
+    setTimeout(() => setCopiedSectionId(null), 2000);
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
       {/* Breadcrumb Navigation */}
@@ -72,42 +100,62 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
       />
 
       {/* Topic Header Banner */}
-      <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="purple" size="sm">{language.nameAr}</Badge>
             <span className="text-xs text-textMuted">• الموضوع {topic.topicNumber}</span>
-            {completed && <Badge variant="success" size="sm">مكتمل بالكامل ✓</Badge>}
+            {completed && (
+              <Badge variant="success" size="sm" icon={<CheckCircle2 className="w-3 h-3" />}>
+                تم اجتياز الموضوع {quizResult ? `(${quizResult.percentage}%)` : '✓'}
+              </Badge>
+            )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-brand-navy dark:text-white">
             {topic.titleAr}
           </h1>
+
+          <p className="text-xs sm:text-sm text-textSecondary dark:text-slate-300 max-w-2xl leading-relaxed">
+            {topic.description}
+          </p>
         </div>
 
-        {/* Cumulative Questions Shortcut if completed */}
-        {completed && topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (
+        {/* Action Buttons: Topic Quiz & Cumulative */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <Button
-            variant="secondary"
-            size="sm"
-            icon={<Sparkles className="w-4 h-4 text-brand-purple" />}
-            onClick={() => onStartCumulative(topic.id)}
-            className="self-start md:self-center shrink-0 border border-brand-purple/20 bg-purple-50 dark:bg-purple-950/40 text-brand-purple dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+            variant={completed ? 'outline' : 'primary'}
+            size="md"
+            icon={<HelpCircle className="w-4 h-4" />}
+            onClick={() => onNavigate(`/programming/quiz/${topic.id}`)}
           >
-            حل الأسئلة التراكمية (1–{topic.topicNumber})
+            {completed ? 'إعادة اختبار الفهم' : `اختبار الفهم (${topic.questions?.length || 5} أسئلة)`}
           </Button>
-        )}
+
+          {completed && topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (
+            <Button
+              variant="secondary"
+              size="md"
+              icon={<Sparkles className="w-4 h-4 text-brand-purple" />}
+              onClick={() => onStartCumulative(topic.id)}
+              className="border border-brand-purple/20 bg-purple-50 dark:bg-purple-950/40 text-brand-purple dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+            >
+              الأسئلة التراكمية (1–{topic.topicNumber})
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Main Sections */}
+      {/* Main Content Sections */}
       <div className="space-y-10">
         {/* 1. Video Explanation */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
+            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
-              <span>فيديو الشرح</span>
+              <span>فيديو الشرح العملي</span>
             </h2>
+            <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
           </div>
 
           <VideoPlayer
@@ -117,26 +165,99 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           />
         </section>
 
-        {/* 3. Interactive Code Playground */}
+        {/* 2. Structured Learning Content (T4-04 / D-13) */}
+        {topic.contentSections && topic.contentSections.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-brand-purple" />
+                <span>الشرح النظري والمفاهيم البرمجية</span>
+              </h2>
+              <span className="text-xs text-textMuted">
+                {topic.contentSections.length} أجزاء تفصيلية
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              {topic.contentSections.map(sec => (
+                <Card key={sec.id} padding="lg" className="border border-brand-border dark:border-slate-800 space-y-4 bg-white dark:bg-slate-900">
+                  <h3 className="text-base sm:text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-brand-primary" />
+                    <span>{sec.title}</span>
+                  </h3>
+
+                  <p className="text-sm text-textSecondary dark:text-slate-300 leading-relaxed">
+                    {sec.body}
+                  </p>
+
+                  {sec.codeSnippet && (
+                    <div className="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 font-mono text-xs text-left" dir="ltr">
+                      <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800 text-[11px] text-slate-400">
+                        <span className="flex items-center gap-1.5 font-bold text-slate-300">
+                          <Code2 className="w-3.5 h-3.5 text-brand-primary" />
+                          <span>{topic.codeLanguage || 'code'}</span>
+                        </span>
+                        <button
+                          onClick={() => handleCopyCode(sec.codeSnippet!, sec.id)}
+                          className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                        >
+                          {copiedSectionId === sec.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">تم النسخ</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>نسخ الكود</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <pre className="p-4 text-slate-200 overflow-x-auto whitespace-pre">
+                        <code>{sec.codeSnippet}</code>
+                      </pre>
+                    </div>
+                  )}
+
+                  {sec.tip && (
+                    <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/50 flex items-start gap-2.5 text-xs text-purple-900 dark:text-purple-200">
+                      <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <span className="font-bold block text-purple-950 dark:text-purple-300">معلومة مهمة / نصيحة برمجية:</span>
+                        <span>{sec.tip}</span>
+                      </div>
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 3. Interactive Code Playground with Topic Starter Code (T4-04 / D-13) */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
+            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <Terminal className="w-5 h-5 text-brand-cyan" />
-              <span>محرر الكود</span>
+              <span>محرر الكود التفاعلي والتنفيذ الفوري</span>
             </h2>
-            <span className="text-xs text-brand-green font-semibold">بيئة تشغيل تفاعلية</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              بيئة تشغيل تفاعلية
+            </span>
           </div>
 
           <CodePlayground
-            initialCode=""
-            language={topic.codeLanguage || 'python'}
+            initialCode={topic.codeSnippet || `# مسار ${language.nameAr}: ${topic.titleAr}\n# اكتب كودك هنا وجرّب تشغيله مباشرة`}
+            language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
           />
         </section>
 
         {/* 4. Learning Material PDF */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy flex items-center gap-2">
+            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <FileText className="w-5 h-5 text-brand-purple" />
               <span>دليل الموضوع البرمجي (PDF)</span>
             </h2>

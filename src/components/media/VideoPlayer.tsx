@@ -5,9 +5,11 @@ import {
   Volume2,
   VolumeX,
   Maximize2,
-  RotateCcw,
   Settings,
-  Clock
+  Clock,
+  Video,
+  Sparkles,
+  AlertCircle
 } from 'lucide-react';
 
 export interface VideoPlayerProps {
@@ -22,7 +24,7 @@ export interface VideoPlayerProps {
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   title,
   duration = '25:40',
-  videoUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  videoUrl,
   onEnded,
   className = ''
 }) => {
@@ -31,7 +33,45 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState('00:00');
+  const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Check if videoUrl is a dummy Google sample video or missing
+  const isDummyOrMissing = !videoUrl || videoUrl.includes('commondatastorage.googleapis.com') || hasError;
+
+  if (isDummyOrMissing) {
+    return (
+      <div className={`rounded-2xl border border-brand-border bg-slate-900 overflow-hidden shadow-soft-lg ${className}`}>
+        <div className="relative aspect-video w-full bg-gradient-to-br from-slate-900 via-brand-navy to-slate-950 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-brand-primary/10 border border-brand-primary/30 text-brand-primary flex items-center justify-center mb-4 shadow-lg">
+            <Video className="w-8 h-8 sm:w-10 sm:h-10" />
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>فيديو الشرح المعتمد قيد الإعداد النهائي</span>
+          </div>
+
+          <h3 className="text-base sm:text-lg font-bold text-white max-w-lg mb-2">
+            {title}
+          </h3>
+
+          <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
+            يجري حالياً تجهيز ورفع تسجيلات الشرح الرقمي المعتمدة بدقة عالية وفق أحدث تعديلات وزارة التربية والتعليم. يمكنك الآن دراسة الشرح التفصيلي والملخص التفاعلي أدناه وخوض الاختبار التقييمي.
+          </p>
+
+          <div className="mt-4 flex items-center gap-4 text-xs text-slate-400">
+            <span className="flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" />
+              المدة المقدرة: {duration}
+            </span>
+            <span>•</span>
+            <span className="text-emerald-400 font-medium">الشرح النظري والأسئلة متاحة بالكامل</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const togglePlay = () => {
     if (!videoRef.current) return;
@@ -39,7 +79,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       videoRef.current.pause();
       setIsPlaying(false);
     } else {
-      videoRef.current.play();
+      videoRef.current.play().catch(() => setHasError(true));
       setIsPlaying(true);
     }
   };
@@ -94,6 +134,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         <video
           ref={videoRef}
           src={videoUrl}
+          onError={() => setHasError(true)}
           onTimeUpdate={handleTimeUpdate}
           onEnded={() => {
             setIsPlaying(false);
