@@ -171,7 +171,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     let progress = createEmptyProgress();
     const topicQuizRes: ExamResult = {
       quizId: 'py-top-1',
-      title: 'اختبار موضوع بايثون 1',
+      title: 'اختبار موضوع Python 1',
       type: 'topic',
       score: 5,
       totalQuestions: 5,
@@ -182,7 +182,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     };
     const cumQuizRes: ExamResult = {
       quizId: 'cum-py-top-1',
-      title: 'أسئلة تراكمية بايثون 1',
+      title: 'أسئلة تراكمية Python 1',
       type: 'topic_cumulative',
       score: 4,
       totalQuestions: 5,
@@ -207,7 +207,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     let progress = createEmptyProgress();
     const cumQuizRes: ExamResult = {
       quizId: 'cum-py-top-2',
-      title: 'أسئلة تراكمية بايثون 2',
+      title: 'أسئلة تراكمية Python 2',
       type: 'topic_cumulative',
       score: 5,
       totalQuestions: 5,

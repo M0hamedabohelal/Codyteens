@@ -25,20 +25,10 @@ const GRADES_OPTIONS = [
   {
     id: 'grade-1',
     name: 'الصف الأول الثانوي',
-    description: 'أساسيات تكنولوجيا المعلومات، التفكير الخوارزمي، وتصميم الويب HTML',
-    badge: 'أولى ثانوي',
   },
   {
     id: 'grade-2',
     name: 'الصف الثاني الثانوي',
-    description: 'نظم المعلومات، قواعد البيانات SQL، والبرمجة التفاعلية بلغة بايثون',
-    badge: 'تانية ثانوي',
-  },
-  {
-    id: 'grade-3',
-    name: 'الصف الثالث الثانوي',
-    description: 'تحليل وتصميم النظم، هياكل البيانات، وأمن المعلومات ونماذج امتحانات التابلت',
-    badge: 'تالتة ثانوي',
   },
 ];
 
@@ -278,7 +268,7 @@ function SignUpFormContent() {
                 <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                   الصف الدراسي <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {GRADES_OPTIONS.map(opt => {
                     const isSelected = gradeId === opt.id;
                     return (
@@ -286,29 +276,21 @@ function SignUpFormContent() {
                         key={opt.id}
                         type="button"
                         onClick={() => setGradeId(opt.id)}
-                        className={`p-3 rounded-xl border-2 text-right transition-all flex flex-col justify-between cursor-pointer ${
+                        className={`p-3 rounded-xl border-2 text-right transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
                             ? 'border-[var(--primary)] bg-[var(--primary-soft)]/60 shadow-xs ring-1 ring-[var(--primary)]/30'
                             : 'border-[var(--line)] bg-[var(--surface)] hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-1.5 gap-1">
-                          <span className={`text-xs font-bold flex items-center gap-1 ${isSelected ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}>
-                            {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />}
-                            <span>{opt.name}</span>
-                          </span>
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded-md font-semibold shrink-0 transition-colors ${
-                              isSelected
-                                ? 'bg-[var(--primary)] text-white'
-                                : 'bg-[var(--surface)] text-[var(--ink-muted)] border border-[var(--line)]'
-                            }`}
-                          >
-                            {opt.badge}
-                          </span>
-                        </div>
-                        <span className="text-[11px] text-[var(--ink-muted)] line-clamp-2 leading-tight">
-                          {opt.description}
+                        <span
+                          className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
+                            isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-slate-300 dark:border-slate-600'
+                          }`}
+                        >
+                          {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
+                        </span>
+                        <span className={`text-xs font-bold ${isSelected ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}>
+                          {opt.name}
                         </span>
                       </button>
                     );
@@ -410,14 +392,8 @@ function SignUpFormContent() {
             </div>
             <div>
               <span className="font-heading font-extrabold text-2xl tracking-tight text-white leading-none block">CodyTeens</span>
-              <span className="text-xs text-white/70 font-medium block mt-1">منصة المتفوق التعليمية</span>
             </div>
           </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-amber-300 border border-amber-300/20 backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>منصة الثانوية العامة المعتمدة</span>
-          </span>
         </div>
 
         {/* Center: Hero Cartoon Mascot Showcase */}
@@ -452,17 +428,14 @@ function SignUpFormContent() {
 
           <div className="grid grid-cols-3 gap-2.5 w-full max-w-md pt-4 border-t border-white/10 text-xs">
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">📚</span>
               <span className="font-bold text-white block font-heading">منهج معتمد</span>
               <span className="text-[10px] text-white/60 block mt-0.5">أولى وتانية ثانوي</span>
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">💻</span>
               <span className="font-bold text-white block font-heading">محرر كود</span>
-              <span className="text-[10px] text-white/60 block mt-0.5">بايثون مباشر</span>
+              <span className="text-[10px] text-white/60 block mt-0.5">Python مباشر</span>
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">🎯</span>
               <span className="font-bold text-white block font-heading">امتحان تابلت</span>
               <span className="text-[10px] text-white/60 block mt-0.5">تصحيح فوري</span>
             </div>

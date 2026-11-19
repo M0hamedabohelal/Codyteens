@@ -123,7 +123,6 @@ export interface ProgrammingLanguage {
   id: string;
   name: string;
   nameAr: string;
-  badge: string;
   description: string;
   topics: Topic[];
 }

@@ -13,8 +13,7 @@ export default function ErrorPage({
     <div className="min-h-screen flex items-center justify-center p-6 bg-bg text-ink">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="space-y-2">
-          <span className="text-4xl text-danger block">⚠️</span>
-          <h1 className="text-xl font-title font-bold text-ink">
+                    <h1 className="text-xl font-title font-bold text-ink">
             حدث خطأ غير متوقع
           </h1>
           <p className="text-xs text-ink-muted leading-relaxed">

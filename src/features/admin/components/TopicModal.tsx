@@ -50,7 +50,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
       setTitleAr('');
       setDescription('');
       setDurationMinutes(45);
-      setCodeSnippet('# كود بايثون توضيحي للموضوع الجديد\n');
+      setCodeSnippet('# كود Python توضيحي للموضوع الجديد\n');
     }
   }, [initialTopic, isOpen]);
 

@@ -190,7 +190,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
                   <span className="w-6 h-6 rounded-lg bg-purple-100 text-brand-purple font-mono font-bold flex items-center justify-center">
                     {lang.id === 'python' ? 'Py' : 'JS'}
                   </span>
-                  <span className="font-bold text-brand-navy">{lang.nameAr} ({lang.name})</span>
+                  <span className="font-bold text-brand-navy">{lang.name}</span>
                 </div>
                 <div className="flex items-center gap-3 text-textMuted">
                   <span>{lang.topics.length} موضوعات برمجية</span>

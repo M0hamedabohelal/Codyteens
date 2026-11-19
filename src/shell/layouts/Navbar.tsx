@@ -94,7 +94,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
                   CodyTeens
                 </span>
-                <span className="text-[10px] text-[var(--ink-muted)] font-medium block mt-0.5">منصة المتفوق التعليمية</span>
               </div>
             </button>
           </div>

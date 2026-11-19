@@ -26,7 +26,7 @@ interface NotificationContextType {
 const defaultNotifications: AppNotification[] = [
   {
     id: 'notif-1',
-    title: 'إنجاز متميز! 🏆',
+    title: 'إنجاز متميز! ',
     message: 'حصلت على 100% في اختبار الوحدة الأولى: أساسيات نظم المعلومات.',
     time: 'منذ 15 دقيقة',
     read: false,
@@ -35,7 +35,7 @@ const defaultNotifications: AppNotification[] = [
   },
   {
     id: 'notif-2',
-    title: 'درس جديد متاح 📖',
+    title: 'درس جديد متاح ',
     message: 'تم فتح الدرس التالي: مبادئ التفكير الحوسبي وحل المشكلات.',
     time: 'منذ ساعتين',
     read: false,
@@ -44,7 +44,7 @@ const defaultNotifications: AppNotification[] = [
   },
   {
     id: 'notif-3',
-    title: 'تطبيق برمجي عملي 💻',
+    title: 'تطبيق برمجي عملي ',
     message: 'تم إضافة تمارين تفاعلية جديدة في مسار لغة Python: الشروط والحلقات التكرارية.',
     time: 'منذ يوم',
     read: false,
@@ -53,7 +53,7 @@ const defaultNotifications: AppNotification[] = [
   },
   {
     id: 'notif-4',
-    title: 'ملخص دراسي جديد 📄',
+    title: 'ملخص دراسي جديد ',
     message: 'ملخص الوحدة الأولى بصيغة PDF متاح الآن للتحميل والطباعة للمراجعة السريعة.',
     time: 'منذ يومين',
     read: true,
@@ -62,7 +62,7 @@ const defaultNotifications: AppNotification[] = [
   },
   {
     id: 'notif-5',
-    title: 'مرحباً بك في CodyTeens ✨',
+    title: 'مرحباً بك في CodyTeens ',
     message: 'ابدأ رحلتك التعليمية في منهج الحاسب الآلي والبرمجة لطلاب الثانوية العامة.',
     time: 'منذ 3 أيام',
     read: true,

@@ -11,8 +11,7 @@ import {
   EyeOff,
   ArrowRight,
   ShieldCheck,
-  GraduationCap,
-  Sparkles,
+  GraduationCap
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { getSafeRedirectPath } from '@/lib/session';
@@ -193,11 +192,6 @@ function LoginFormContent() {
               <span className="text-xs text-white/70 font-medium block mt-1">منصة المتفوق لطلاب الثانوية</span>
             </div>
           </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-amber-300 border border-amber-300/20 backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>نظام تعلّم مصري متطور</span>
-          </span>
         </div>
 
         {/* Center: Hero Cartoon Mascot Showcase */}
@@ -233,18 +227,15 @@ function LoginFormContent() {
           {/* 3 Quick Visual Summary Chips */}
           <div className="grid grid-cols-3 gap-2.5 w-full max-w-md mt-6 pt-5 border-t border-white/10 text-xs">
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">💻</span>
-              <span className="font-bold text-white block font-heading">محرر كود فوري</span>
-              <span className="text-[10px] text-white/60 block mt-0.5">تطبيق بايثون</span>
+                            <span className="font-bold text-white block font-heading">محرر كود فوري</span>
+              <span className="text-[10px] text-white/60 block mt-0.5">تطبيق Python</span>
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">📱</span>
-              <span className="font-bold text-white block font-heading">امتحان التابلت</span>
+                            <span className="font-bold text-white block font-heading">امتحان التابلت</span>
               <span className="text-[10px] text-white/60 block mt-0.5">محاكاة الوزارة</span>
             </div>
             <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
-              <span className="block text-lg mb-1">🎯</span>
-              <span className="font-bold text-white block font-heading">توجيه ذكي</span>
+                            <span className="font-bold text-white block font-heading">توجيه ذكي</span>
               <span className="text-[10px] text-white/60 block mt-0.5">متابعة دقيقة</span>
             </div>
           </div>

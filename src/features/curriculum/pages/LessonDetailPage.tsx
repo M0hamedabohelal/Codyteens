@@ -165,7 +165,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
             title="التطبيق العملي بالكود بجانب الفيديو"
           >
             <Code2 className="w-4 h-4 animate-pulse" />
-            <span>{splitPracticeMode ? 'إغلاق المحرر الجانبي' : '💻 التطبيق العملي بجانب الفيديو'}</span>
+            <span>{splitPracticeMode ? 'إغلاق المحرر الجانبي' : ' التطبيق العملي بجانب الفيديو'}</span>
             <span className="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-mono">LIVE</span>
           </button>
 
@@ -212,7 +212,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
                 }`}
               >
                 <Code2 className="w-4 h-4" />
-                <span>{splitPracticeMode ? 'إلغاء التقسيم الجانبي' : 'فتح محرر الأكواد بجانب الفيديو 💻'}</span>
+                <span>{splitPracticeMode ? 'إلغاء التقسيم الجانبي' : 'فتح محرر الأكواد بجانب الفيديو '}</span>
               </button>
             </div>
           </div>
@@ -228,8 +228,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
                   videoUrl={lesson.videoUrl}
                 />
                 <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--ink-muted)] flex items-center gap-2.5 shadow-2xs font-body">
-                  <span className="text-base">💡</span>
-                  <span>
+                                    <span>
                     شغّل الفيديو الآن وقم بتطبيق وتجربة الأكواد مباشرة على اليسار دون مغادرة الدرس!
                   </span>
                 </div>

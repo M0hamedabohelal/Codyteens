@@ -52,7 +52,7 @@ const runPython = (code: string): Promise<RunResult> => {
       resolve({
         lines: [
           ...logs,
-          'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود بايثون.'
+          'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود Python.'
         ],
         ok: false,
         ms: PYTHON_TIMEOUT_MS
@@ -74,7 +74,7 @@ const runPython = (code: string): Promise<RunResult> => {
       resolve({
         lines: [
           ...logs,
-          'تعذر الاتصال ببيئة تشغيل بايثون السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'
+          'تعذر الاتصال ببيئة تشغيل Python السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'
         ],
         ok: false,
         ms: performance.now() - start
@@ -179,7 +179,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : String(err);
         result = {
-          lines: [`خطأ في تنفيذ كود بايثون: ${errorMsg || 'تعذر تحميل أو تشغيل مفسر بايثون'}`],
+          lines: [`خطأ في تنفيذ كود Python: ${errorMsg || 'تعذر تحميل أو تشغيل مفسر Python'}`],
           ok: false,
           ms: 0
         };
@@ -247,7 +247,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
         <textarea
           value={code}
           onChange={e => setCode(e.target.value)}
-          placeholder={language === 'python' ? '# اكتب كود بايثون هنا...' : '// اكتب كود جافاسكريبت هنا...'}
+          placeholder={language === 'python' ? '# اكتب كود Python هنا...' : '// اكتب كود JavaScript هنا...'}
           rows={Math.max(8, code.split('\n').length + 1)}
           dir="ltr"
           className="w-full bg-transparent text-emerald-300 placeholder:text-slate-500 font-mono resize-none focus:outline-none border-none selection:bg-brand-primary/40 leading-6"

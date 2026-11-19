@@ -40,9 +40,6 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
               <Sparkles className="w-3.5 h-3.5" />
               المعمل البرمجي التفاعلي 2.0
             </span>
-            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-bold border border-emerald-500/20">
-              بايثون • جافاسكريبت • ويب • C++ • SQL
-            </span>
           </div>
           <h3 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)] leading-snug">
             تريد تجربة وكتابة كود حر دون التقيد بدرس معين؟
@@ -59,7 +56,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
           onClick={() => onNavigate('/playground')}
           className="shrink-0 text-xs sm:text-sm font-bold whitespace-nowrap px-6 py-3 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         >
-          فتح محرر الأكواد 🚀
+          فتح محرر الأكواد 
         </Button>
       </div>
 
@@ -95,9 +92,8 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 
                     <div>
                       <h3 className="text-base sm:text-lg font-bold text-[var(--ink)] group-hover:text-[var(--primary)] transition-colors">
-                        {lang.nameAr} ({lang.name})
+                        <span dir="ltr" className="inline-block">{lang.name}</span>
                       </h3>
-                      <span className="text-xs text-[var(--ink-muted)]">{lang.badge}</span>
                     </div>
                   </div>
 

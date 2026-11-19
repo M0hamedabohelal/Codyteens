@@ -4,8 +4,7 @@ export const mockProgrammingLanguages: ProgrammingLanguage[] = [
   {
     id: 'python',
     name: 'Python',
-    nameAr: 'بايثون',
-    badge: 'اللغة المعتمدة للمرحلة الثانوية',
+    nameAr: 'Python',
     description: 'لغة برمجة عصرية، سهلة التعلم وواسعة الانتشار في علوم البيانات، الذكاء الاصطناعي، وبناء التطبيقات المتقدمة.',
     topics: [
       {
@@ -19,7 +18,7 @@ export const mockProgrammingLanguages: ProgrammingLanguage[] = [
         videoUrl: '',
         videoDuration: '45:10',
         pdfUrl: '/materials/python-topic1-guide.pdf',
-        pdfTitle: 'دليل بايثون العملي - المتغيرات والأنواع.pdf',
+        pdfTitle: 'دليل Python العملي - المتغيرات والأنواع.pdf',
         pdfPages: 14,
         order: 1,
         codeSnippet: `# تعريف المتغيرات بأنواع بيانات مختلفة
@@ -39,13 +38,13 @@ print("النتيجة بعد النشاط الإضافي:", final_score)`,
         contentSections: [
           {
             id: 'sec-1-1',
-            title: '1. ما هو المتغير في لغة بايثون؟',
+            title: '1. ما هو المتغير في لغة Python؟',
             body: 'المتغير هو مساحة محجوزة في ذاكرة الحاسوب (RAM) لتخزين قيمة معينة تحت اسم محدد، ليتمكن البرنامج من قراءتها وتعديلها أثناء التشغيل.',
-            tip: 'في بايثون، لا تحتاج لتحديد نوع المتغير مسبقاً (Dynamic Typing)، فالمفسر يكتشف نوع البيانات تلقائياً.'
+            tip: 'في Python، لا تحتاج لتحديد نوع المتغير مسبقاً (Dynamic Typing)، فالمفسر يكتشف نوع البيانات تلقائياً.'
           },
           {
             id: 'sec-1-2',
-            title: '2. قواعد تسمية المتغيرات في بايثون',
+            title: '2. قواعد تسمية المتغيرات في Python',
             body: 'يجب أن يبدأ اسم المتغير بحرف أو شرطة سفلية (_) ولا يجوز أن يبدأ برقم. كما لا يُسمح باستخدام الكلمات المحجوزة مثل if, while, for.',
             codeSnippet: `# أسماء صحيحة:
 total_score = 100
@@ -68,7 +67,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
         questions: [
           {
             id: 'q-py-1-1',
-            text: 'ما هو نوع البيانات الناتج من التعبير البرمجي: type(15.5) في بايثون؟',
+            text: 'ما هو نوع البيانات الناتج من التعبير البرمجي: type(15.5) في Python؟',
             options: [
               '<class "int">',
               '<class "float">',
@@ -76,7 +75,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               '<class "bool">'
             ],
             correctOptionIndex: 1,
-            explanation: 'الأرقام ذات الفواصل العشرية تتبع الفئة float في بايثون.'
+            explanation: 'الأرقام ذات الفواصل العشرية تتبع الفئة float في Python.'
           },
           {
             id: 'q-py-1-2',
@@ -92,7 +91,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
           },
           {
             id: 'q-py-1-3',
-            text: 'أي من الأسماء التالية يُعد اسماً غير صالح لمتغير في بايثون؟',
+            text: 'أي من الأسماء التالية يُعد اسماً غير صالح لمتغير في Python؟',
             options: [
               'student_age',
               '_total',
@@ -106,7 +105,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
         cumulativeQuestions: [
           {
             id: 'cum-py-1-1',
-            text: 'أسئلة تراكمية (الموضوع 1): إذا كان x = 7 و y = 2، فما ناتج القسمة الصحيحة x // y في بايثون؟',
+            text: 'أسئلة تراكمية (الموضوع 1): إذا كان x = 7 و y = 2، فما ناتج القسمة الصحيحة x // y في Python؟',
             options: [
               '3.5',
               '3',
@@ -118,7 +117,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
           },
           {
             id: 'cum-py-1-2',
-            text: 'ما هو ناتج التعبير: str(50) * 3 في بايثون؟',
+            text: 'ما هو ناتج التعبير: str(50) * 3 في Python؟',
             options: [
               '150',
               '"505050"',
@@ -141,7 +140,7 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
         videoUrl: '',
         videoDuration: '50:20',
         pdfUrl: '/materials/python-topic2-guide.pdf',
-        pdfTitle: 'دليل بايثون العملي - الشروط والتحكم.pdf',
+        pdfTitle: 'دليل Python العملي - الشروط والتحكم.pdf',
         pdfPages: 16,
         order: 2,
         codeSnippet: `score = 85
@@ -163,9 +162,9 @@ print(f"درجة الطالب: {score} | التقدير: {grade}")`,
         contentSections: [
           {
             id: 'sec-2-1',
-            title: '1. بنية الجملة الشرطية if في بايثون',
-            body: 'تعتمد لغة بايثون على المسافات البادئة (Indentation) بدلاً من الأقواس المعقوفة لتحديد كتلة الكود التابعة للشرط.',
-            tip: 'المسافة البادئة القياسية في بايثون هي 4 مسافات، ويؤدي خلط المسافات مع علامات Tab لحدوث IndentationError.'
+            title: '1. بنية الجملة الشرطية if في Python',
+            body: 'تعتمد لغة Python على المسافات البادئة (Indentation) بدلاً من الأقواس المعقوفة لتحديد كتلة الكود التابعة للشرط.',
+            tip: 'المسافة البادئة القياسية في Python هي 4 مسافات، ويؤدي خلط المسافات مع علامات Tab لحدوث IndentationError.'
           },
           {
             id: 'sec-2-2',
@@ -197,7 +196,7 @@ else:
               'switch'
             ],
             correctOptionIndex: 1,
-            explanation: 'في بايثون تُستخدم كلمة elif المدمجة بديلاً عن else if.'
+            explanation: 'في Python تُستخدم كلمة elif المدمجة بديلاً عن else if.'
           },
           {
             id: 'q-py-2-2',
@@ -250,7 +249,7 @@ else:
         videoUrl: '',
         videoDuration: '55:40',
         pdfUrl: '/materials/python-topic3-guide.pdf',
-        pdfTitle: 'دليل بايثون العملي - حلقات التكرار.pdf',
+        pdfTitle: 'دليل Python العملي - حلقات التكرار.pdf',
         pdfPages: 18,
         order: 3,
         codeSnippet: `# حساب مجموع الأعداد الزوجية من 2 إلى 20
@@ -351,7 +350,7 @@ while attempts > 0:
         videoUrl: '',
         videoDuration: '60:15',
         pdfUrl: '/materials/python-topic4-guide.pdf',
-        pdfTitle: 'دليل بايثون العملي - الدوال البرمجية.pdf',
+        pdfTitle: 'دليل Python العملي - الدوال البرمجية.pdf',
         pdfPages: 20,
         order: 4,
         codeSnippet: `def calculate_final_grade(exam_score, homework_score, attendance=10):
@@ -399,7 +398,7 @@ print("حالة النجاح:", result)  # يطبع True`
         questions: [
           {
             id: 'q-py-4-1',
-            text: 'ما هي الكلمة المحجوزة المستخدمة لتعريف دالة جديدة في لغة بايثون؟',
+            text: 'ما هي الكلمة المحجوزة المستخدمة لتعريف دالة جديدة في لغة Python؟',
             options: [
               'function',
               'def',
@@ -407,11 +406,11 @@ print("حالة النجاح:", result)  # يطبع True`
               'define'
             ],
             correctOptionIndex: 1,
-            explanation: 'تُعرَّف الدوال في بايثون باستخدام الكلمة المفتاحية def.'
+            explanation: 'تُعرَّف الدوال في Python باستخدام الكلمة المفتاحية def.'
           },
           {
             id: 'q-py-4-2',
-            text: 'ماذا تُرجع دالة في بايثون إذا لم تحتوي على أي عبارة return؟',
+            text: 'ماذا تُرجع دالة في Python إذا لم تحتوي على أي عبارة return؟',
             options: [
               '0',
               'False',
@@ -460,7 +459,7 @@ print("حالة النجاح:", result)  # يطبع True`
         videoUrl: '',
         videoDuration: '65:30',
         pdfUrl: '/materials/python-topic5-guide.pdf',
-        pdfTitle: 'دليل بايثون العملي - القوائم وهياكل البيانات.pdf',
+        pdfTitle: 'دليل Python العملي - القوائم وهياكل البيانات.pdf',
         pdfPages: 22,
         order: 5,
         codeSnippet: `# إنشاء قائمة بالدرجات وحساب المتوسط
@@ -488,7 +487,7 @@ print("ملف الطالب الرقمي:", student["name"], "–", student["aver
         contentSections: [
           {
             id: 'sec-5-1',
-            title: '1. القوائم في بايثون (Lists)',
+            title: '1. القوائم في Python (Lists)',
             body: 'القائمة هي تسلسل مرتب وقابل للتعديل (Mutable) من العناصر التي توضع بين قوسين مربعين []. تبدأ الفهرسة دائماً من الصفر (Zero-indexed).',
             tip: 'يمكن الوصول للعنصر الأخير في القائمة مباشرة باستخدام الفهرس السالب -1.'
           },
@@ -524,7 +523,7 @@ print(capitals["مصر"])  # يطبع: القاهرة`
           },
           {
             id: 'q-py-5-2',
-            text: 'ما هي الطريقة الصحيحة لإضافة عنصر جديد إلى نهاية قائمة في بايثون؟',
+            text: 'ما هي الطريقة الصحيحة لإضافة عنصر جديد إلى نهاية قائمة في Python؟',
             options: [
               'list.push("عنصر")',
               'list.append("عنصر")',
@@ -532,7 +531,7 @@ print(capitals["مصر"])  # يطبع: القاهرة`
               'list.insert_end("عنصر")'
             ],
             correctOptionIndex: 1,
-            explanation: 'تُستخدم دالة append() لإلحاق العناصر بنهاية القوائم في بايثون.'
+            explanation: 'تُستخدم دالة append() لإلحاق العناصر بنهاية القوائم في Python.'
           }
         ],
         cumulativeQuestions: [
@@ -567,8 +566,7 @@ print(capitals["مصر"])  # يطبع: القاهرة`
   {
     id: 'javascript',
     name: 'JavaScript',
-    nameAr: 'جافاسكريبت',
-    badge: 'لغة برمجة الويب والتطبيقات',
+    nameAr: 'JavaScript',
     description: 'لغة تفاعلية حديثة، تدير سلوك صفحات الويب، تبني واجهات المستخدم المعاصرة، وتعمل على جميع المتصفحات والأجهزة.',
     topics: [
       {
@@ -576,13 +574,13 @@ print(capitals["مصر"])  # يطبع: القاهرة`
         languageId: 'javascript',
         topicNumber: 1,
         title: 'المتغيرات والإعلانات الحديثة (let, const) والطباعة',
-        titleAr: 'أساسيات جافاسكريبت والمتغيرات',
+        titleAr: 'أساسيات JavaScript والمتغيرات',
         description: 'الفارق بين var و let و const، أنواع البيانات الأولية، واستخدام console.log والـ Template Literals.',
         durationMinutes: 40,
         videoUrl: '',
         videoDuration: '40:30',
         pdfUrl: '/materials/js-topic1-guide.pdf',
-        pdfTitle: 'دليل جافاسكريبت العملي - المتغيرات الحديثة.pdf',
+        pdfTitle: 'دليل JavaScript العملي - المتغيرات الحديثة.pdf',
         pdfPages: 12,
         order: 1,
         codeSnippet: `// إعلان المتغيرات الحديثة
@@ -631,7 +629,7 @@ console.log(\`الإجمالي بالضريبة: \${price * (1 + tax)} جنيه\
         cumulativeQuestions: [
           {
             id: 'cum-js-1-1',
-            text: 'أسئلة تراكمية (الموضوع 1): ما ناتج: typeof "100" في جافاسكريبت؟',
+            text: 'أسئلة تراكمية (الموضوع 1): ما ناتج: typeof "100" في JavaScript؟',
             options: [
               '"string"',
               '"number"',
@@ -654,7 +652,7 @@ console.log(\`الإجمالي بالضريبة: \${price * (1 + tax)} جنيه\
         videoUrl: '',
         videoDuration: '45:15',
         pdfUrl: '/materials/js-topic2-guide.pdf',
-        pdfTitle: 'دليل جافاسكريبت - الشروط والمقارنات.pdf',
+        pdfTitle: 'دليل JavaScript - الشروط والمقارنات.pdf',
         pdfPages: 15,
         order: 2,
         codeSnippet: `const userAge = 17;
@@ -683,7 +681,7 @@ console.log(a == b);  // true بسبب التحويل التلقائي للأن�
         questions: [
           {
             id: 'q-js-2-1',
-            text: 'ما ناتج التعبير: (5 === "5") في لغة جافاسكريبت؟',
+            text: 'ما ناتج التعبير: (5 === "5") في لغة JavaScript؟',
             options: [
               'true',
               'false',
@@ -720,7 +718,7 @@ console.log(a == b);  // true بسبب التحويل التلقائي للأن�
         videoUrl: '',
         videoDuration: '50:40',
         pdfUrl: '/materials/js-topic3-guide.pdf',
-        pdfTitle: 'دليل جافاسكريبت - الدوال السهمية.pdf',
+        pdfTitle: 'دليل JavaScript - الدوال السهمية.pdf',
         pdfPages: 16,
         order: 3,
         codeSnippet: `// دالة عادية

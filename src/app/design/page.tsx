@@ -188,9 +188,9 @@ export default function DesignSystemPage() {
                 <Select
                   label="المسار العملي المفضل"
                   options={[
-                    { value: 'python', label: 'لغة بايثون (Python) — المنهج الأساسي' },
-                    { value: 'js', label: 'لغة جافاسكريبت (JavaScript)' },
-                    { value: 'cpp', label: 'لغة سي بلس بلس (C++)' },
+                    { value: 'python', label: 'لغة Python (Python) — المنهج الأساسي' },
+                    { value: 'js', label: 'لغة JavaScript (JavaScript)' },
+                    { value: 'cpp', label: 'لغة C++ (C++)' },
                   ]}
                   value={selectValue}
                   onChange={e => setSelectValue(e.target.value)}

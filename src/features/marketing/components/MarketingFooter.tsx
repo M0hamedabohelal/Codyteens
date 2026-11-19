@@ -37,7 +37,7 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link href="/programming" className="hover:text-primary transition-colors">
-                  مسار بايثون العملي
+                  مسار Python العملي
                 </Link>
               </li>
               <li>
@@ -84,7 +84,7 @@ export function MarketingFooter() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ink-muted">
           <p>© {new Date().getFullYear()} منصة CodyTeens التعليمية. جميع الحقوق محفوظة.</p>
-          <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية 🇪🇬</p>
+          <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية </p>
         </div>
       </div>
     </footer>

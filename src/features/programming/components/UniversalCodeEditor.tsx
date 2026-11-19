@@ -13,9 +13,7 @@ import {
   Globe,
   Trash2,
   Loader2,
-  Code2,
-  Sparkles,
-  ChevronDown
+  Code2
 } from 'lucide-react';
 
 export type SupportedLanguage = 'python' | 'javascript' | 'html' | 'cpp' | 'sql';
@@ -35,7 +33,6 @@ interface LanguageMeta {
   nameEn: string;
   fileName: string;
   extension: string;
-  icon: string;
   badgeColor: string;
   defaultCode: string;
   templates: { title: string; code: string }[];
@@ -44,38 +41,12 @@ interface LanguageMeta {
 const LANGUAGES: Record<SupportedLanguage, LanguageMeta> = {
   python: {
     id: 'python',
-    nameAr: 'بايثون',
+    nameAr: 'Python',
     nameEn: 'Python 3',
     fileName: 'main.py',
     extension: '.py',
-    icon: '🐍',
     badgeColor: 'text-sky-400 bg-sky-500/15 border-sky-500/30',
-    defaultCode: `# ================================================
-# محرر بايثون التفاعلي - منصة CodyTeens التعليمية
-# ================================================
-
-def calculate_grades(scores):
-    """دالة لحساب مجموع ومتوسط درجات الطالب"""
-    total = sum(scores)
-    average = total / len(scores)
-    return total, average
-
-# درجات الطالب في المواد الدراسية
-student_scores = [85, 92, 78, 95, 88]
-
-total, avg = calculate_grades(student_scores)
-print(f"📊 مجموع الدرجات: {total} من {len(student_scores) * 100}")
-print(f"🎯 المتوسط الحسابي: {avg:.2f}%")
-
-if avg >= 90:
-    print("🌟 التقدير العام: ممتاز (Excellent)")
-elif avg >= 80:
-    print("👍 التقدير العام: جيد جداً (Very Good)")
-elif avg >= 65:
-    print("✅ التقدير العام: جيد (Good)")
-else:
-    print("⚠️ يحتاج إلى تحسين ومراجعة")
-`,
+    defaultCode: '',
     templates: [
       {
         title: 'حساب الدرجات والتقدير (مبسط)',
@@ -83,7 +54,7 @@ else:
       },
       {
         title: 'حلقات التكرار (for & while)',
-        code: `print("--- جدول الضرب للعدد 5 ---")\nfor i in range(1, 6):\n    print(f"5 × {i} = {5 * i}")\n\nprint("\\n--- العد التنازلي ---")\ncount = 3\nwhile count > 0:\n    print(f"المتبقي: {count}")\n    count -= 1\nprint("انطلاق! 🚀")`
+        code: `print("--- جدول الضرب للعدد 5 ---")\nfor i in range(1, 6):\n    print(f"5 × {i} = {5 * i}")\n\nprint("\\n--- العد التنازلي ---")\ncount = 3\nwhile count > 0:\n    print(f"المتبقي: {count}")\n    count -= 1\nprint("انطلاق! ")`
       },
       {
         title: 'القوائم والدوال (Lists & Functions)',
@@ -93,31 +64,12 @@ else:
   },
   javascript: {
     id: 'javascript',
-    nameAr: 'جافاسكريبت',
+    nameAr: 'JavaScript',
     nameEn: 'JavaScript',
     fileName: 'script.js',
     extension: '.js',
-    icon: '⚡',
     badgeColor: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
-    defaultCode: `// ================================================
-// محرر جافاسكريبت التفاعلي - منصة CodyTeens
-// ================================================
-
-const students = [
-  { id: 1, name: "أحمد محمود", score: 95, grade: "تانية ثانوي" },
-  { id: 2, name: "سارة خالد", score: 88, grade: "تانية ثانوي" },
-  { id: 3, name: "يوسف إبراهيم", score: 92, grade: "أولى ثانوي" }
-];
-
-console.log("📋 قائمة الطلاب المسجلين:");
-students.forEach((s, idx) => {
-  console.log(\`\${idx + 1}. \${s.name} - الدرجة: \${s.score}% (\${s.grade})\`);
-});
-
-const topStudent = students.reduce((max, s) => s.score > max.score ? s : max);
-console.log("\\n🏆 الطالب الأول على الدفعة:");
-console.log(\`الطالب: \${topStudent.name} بنسبة تفوق \${topStudent.score}%\`);
-`,
+    defaultCode: '',
     templates: [
       {
         title: 'مصفوفات وكائنات (Objects & Arrays)',
@@ -131,99 +83,16 @@ console.log(\`الطالب: \${topStudent.name} بنسبة تفوق \${topStuden
   },
   html: {
     id: 'html',
-    nameAr: 'ويب (HTML)',
+    nameAr: 'HTML',
     nameEn: 'HTML / CSS / JS',
     fileName: 'index.html',
     extension: '.html',
-    icon: '🌐',
     badgeColor: 'text-orange-400 bg-orange-500/15 border-orange-500/30',
-    defaultCode: `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body {
-      background: #0B1411;
-      color: #F2ECE1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 16px;
-    }
-    .card {
-      background: #14211C;
-      border: 1px solid #24352D;
-      border-radius: 20px;
-      padding: 24px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(91, 185, 160, 0.15);
-      color: #5BB9A0;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 12px;
-    }
-    h2 { margin: 0 0 8px 0; color: #FFF; font-size: 20px; }
-    p { color: #A7B3AC; font-size: 13px; margin-bottom: 20px; }
-    .display {
-      font-size: 38px;
-      font-weight: 800;
-      color: #5BB9A0;
-      margin-bottom: 20px;
-      font-family: monospace;
-    }
-    .actions { display: flex; gap: 8px; justify-content: center; }
-    button {
-      background: #5BB9A0;
-      color: #0B1411;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 13px;
-      transition: 0.15s;
-    }
-    button:hover { background: #4FA890; transform: scale(1.02); }
-    button.reset { background: #24352D; color: #A7B3AC; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="badge">CodyTeens Interactive Preview</span>
-    <h2>عداد تفاعلي مباشر</h2>
-    <p>طبق مهارات HTML و CSS و JavaScript وشاهد النتيجة فوراً</p>
-    <div class="display" id="count">0</div>
-    <div class="actions">
-      <button onclick="add(1)">+ زيادة</button>
-      <button onclick="add(-1)">- إنقاص</button>
-      <button class="reset" onclick="reset()">إعادة تعيين</button>
-    </div>
-  </div>
-
-  <script>
-    let c = 0;
-    const el = document.getElementById('count');
-    function add(v) { c += v; el.innerText = c; }
-    function reset() { c = 0; el.innerText = c; }
-  </script>
-</body>
-</html>
-`,
+    defaultCode: '',
     templates: [
       {
         title: 'بطاقة تعريفية لطالب ثانوي',
-        code: `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<body style="font-family:sans-serif;padding:20px;background:#111;color:#fff;">\n  <h1 style="color:#5BB9A0;">مرحباً بكم في منصة CodyTeens 🚀</h1>\n  <p>هذه صفحة تجريبية تم إنشاؤها عبر محرر الويب التفاعلي.</p>\n</body>\n</html>`
+        code: `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<body style="font-family:sans-serif;padding:20px;background:#111;color:#fff;">\n  <h1 style="color:#5BB9A0;">مرحباً بكم في منصة CodyTeens </h1>\n  <p>هذه صفحة تجريبية تم إنشاؤها عبر محرر الويب التفاعلي.</p>\n</body>\n</html>`
       }
     ]
   },
@@ -233,40 +102,8 @@ console.log(\`الطالب: \${topStudent.name} بنسبة تفوق \${topStuden
     nameEn: 'C++',
     fileName: 'main.cpp',
     extension: '.cpp',
-    icon: '⚙️',
     badgeColor: 'text-indigo-400 bg-indigo-500/15 border-indigo-500/30',
-    defaultCode: `// ================================================
-// محرر C++ التفاعلي - منصة CodyTeens
-// ================================================
-
-#include <iostream>
-using namespace std;
-
-int main() {
-    int scores[] = {85, 92, 78, 95, 88};
-    int total = 0;
-    int n = 5;
-
-    for (int i = 0; i < n; i++) {
-        total += scores[i];
-    }
-
-    double average = (double)total / n;
-
-    cout << "مجموع درجات الطالب: " << total << " من 500" << endl;
-    cout << "المتوسط الحسابي: " << average << "%" << endl;
-
-    if (average >= 90) {
-        cout << "التقدير: ممتاز (Excellent)" << endl;
-    } else if (average >= 80) {
-        cout << "التقدير: جيد جداً (Very Good)" << endl;
-    } else {
-        cout << "التقدير: جيد (Good)" << endl;
-    }
-
-    return 0;
-}
-`,
+    defaultCode: '',
     templates: [
       {
         title: 'طباعة نص ترحيبي وحسابات بسيطة',
@@ -284,18 +121,8 @@ int main() {
     nameEn: 'SQL',
     fileName: 'query.sql',
     extension: '.sql',
-    icon: '🗄️',
     badgeColor: 'text-purple-400 bg-purple-500/15 border-purple-500/30',
-    defaultCode: `-- ================================================
--- محرر استعلامات SQL التفاعلي - منصة CodyTeens
--- جدول الطلاب (students) جاهز للاستعلام المباشر
--- ================================================
-
-SELECT name, score, city
-FROM students
-WHERE score >= 85
-ORDER BY score DESC;
-`,
+    defaultCode: '',
     templates: [
       {
         title: 'عرض جميع الطلاب',
@@ -303,7 +130,7 @@ ORDER BY score DESC;
       },
       {
         title: 'إنشاء جدول جديد وإضافة بيانات',
-        code: `CREATE TABLE courses (id INTEGER, name TEXT, hours INTEGER);\nINSERT INTO courses VALUES (1, 'برمجة بايثون', 30);\nINSERT INTO courses VALUES (2, 'تصميم الويب', 25);\nSELECT * FROM courses;`
+        code: `CREATE TABLE courses (id INTEGER, name TEXT, hours INTEGER);\nINSERT INTO courses VALUES (1, 'برمجة Python', 30);\nINSERT INTO courses VALUES (2, 'تصميم الويب', 25);\nSELECT * FROM courses;`
       },
       {
         title: 'تصفية الطلاب حسب المدينة',
@@ -500,7 +327,7 @@ function executePython(code: string): { lines: string[]; ok: boolean; ms: number
 
     const outputLines = Array.isArray(result) && result.length > 0
       ? result
-      : ['(تم تنفيذ كود بايثون بنجاح - لا توجد مخرجات print)'];
+      : ['(تم تنفيذ كود Python بنجاح - لا توجد مخرجات print)'];
 
     return {
       lines: outputLines,
@@ -509,7 +336,7 @@ function executePython(code: string): { lines: string[]; ok: boolean; ms: number
     };
   } catch (err: any) {
     return {
-      lines: [`خطأ في تنفيذ كود بايثون: ${err?.message || 'تأكد من صحة الصياغة وتناسق المسافات البادئة'}`],
+      lines: [`خطأ في تنفيذ كود Python: ${err?.message || 'تأكد من صحة الصياغة وتناسق المسافات البادئة'}`],
       ok: false,
       ms: Math.round(performance.now() - start)
     };
@@ -547,7 +374,7 @@ function executeJavaScript(code: string): { lines: string[]; ok: boolean; ms: nu
 
     const outputLines = logs.length > 0
       ? logs
-      : ['(تم تنفيذ كود جافاسكريبت بنجاح - لا توجد مخرجات console.log)'];
+      : ['(تم تنفيذ كود JavaScript بنجاح - لا توجد مخرجات console.log)'];
 
     return {
       lines: outputLines,
@@ -556,7 +383,7 @@ function executeJavaScript(code: string): { lines: string[]; ok: boolean; ms: nu
     };
   } catch (err: any) {
     return {
-      lines: [`خطأ في تشغيل جافاسكريبت: ${err?.message || err}`],
+      lines: [`خطأ في تشغيل JavaScript: ${err?.message || err}`],
       ok: false,
       ms: Math.round(performance.now() - start)
     };
@@ -663,7 +490,7 @@ function executeSql(code: string): { lines: string[]; ok: boolean; ms: number } 
     courses: {
       columns: ['id', 'title', 'hours', 'term'],
       rows: [
-        [1, 'أساسيات بايثون', 30, 'الترم الأول'],
+        [1, 'أساسيات Python', 30, 'الترم الأول'],
         [2, 'تصميم الويب HTML/CSS', 25, 'الترم الأول'],
         [3, 'قواعد البيانات SQL', 20, 'الترم الثاني']
       ]
@@ -694,7 +521,7 @@ function executeSql(code: string): { lines: string[]; ok: boolean; ms: number } 
       if (insertMatch) {
         const tableName = insertMatch[1].toLowerCase();
         if (!tables[tableName]) {
-          logs.push(`⚠️ خطأ: الجدول [${tableName}] غير موجود.`);
+          logs.push(`خطأ: الجدول [${tableName}] غير موجود.`);
           continue;
         }
         const values = insertMatch[2].split(',').map(v => {
@@ -719,7 +546,7 @@ function executeSql(code: string): { lines: string[]; ok: boolean; ms: number } 
 
         const table = tables[tableName];
         if (!table) {
-          logs.push(`⚠️ خطأ: الجدول [${tableName}] غير موجود في قاعدة البيانات.`);
+          logs.push(`خطأ: الجدول [${tableName}] غير موجود في قاعدة البيانات.`);
           continue;
         }
 
@@ -783,7 +610,7 @@ function executeSql(code: string): { lines: string[]; ok: boolean; ms: number } 
         }
 
         // Format clean table
-        logs.push(`📊 نتيجة الاستعلام من جدول [${tableName}] (${filteredRows.length} صفوف):`);
+        logs.push(`نتيجة الاستعلام من جدول [${tableName}] (${filteredRows.length} صفوف):`);
         const headerLine = `| ` + headerCols.join(' | ') + ` |`;
         const sepLine = `|` + headerCols.map(() => '------------').join('|') + `|`;
         logs.push(headerLine);
@@ -842,7 +669,6 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console');
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showTemplatesDropdown, setShowTemplatesDropdown] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -940,13 +766,6 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const handleSelectTemplate = (code: string) => {
-    setCodes(prev => ({ ...prev, [selectedLang]: code }));
-    setShowTemplatesDropdown(false);
-    setOutput(null);
-    setIsSuccess(null);
-  };
-
   return (
     <div
       className={`rounded-2xl border border-slate-800 bg-[#0B0F19] text-slate-100 shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
@@ -986,54 +805,20 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                     }`}
                   >
-                    <span>{lang.nameAr}</span>
+                    <span dir="ltr" className="inline-block">{lang.nameAr}</span>
                   </button>
                 );
               })}
             </div>
           ) : (
             <div className="flex items-center gap-2 px-3 py-1 bg-slate-800/50 rounded-lg border border-slate-700">
-              <span className="font-heading text-xs font-bold text-white">{currentLang.nameAr}</span>
+              <span className="font-heading text-xs font-bold text-white" dir="ltr">{currentLang.nameAr}</span>
             </div>
           )}
         </div>
 
-        {/* Right: Actions (Run, Templates, Copy, Reset, Fullscreen) */}
+        {/* Right: Actions (Run, Copy, Reset, Fullscreen) */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Templates Dropdown */}
-          {currentLang.templates.length > 0 && (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowTemplatesDropdown(!showTemplatesDropdown)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-body transition-colors cursor-pointer"
-                title="أمثلة تدريبية سريعة"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">أمثلة جاهزة</span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
-              </button>
-
-              {showTemplatesDropdown && (
-                <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-[#161F30] border border-slate-700 p-1 shadow-2xl z-30 space-y-0.5 animate-in fade-in zoom-in-95">
-                  <div className="px-2.5 py-1.5 text-[11px] font-bold text-slate-400 border-b border-slate-700/50 font-heading">
-                    أمثلة {currentLang.nameAr}:
-                  </div>
-                  {currentLang.templates.map((tpl, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSelectTemplate(tpl.code)}
-                      className="w-full text-right px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-emerald-600/20 hover:text-emerald-300 font-body transition-colors cursor-pointer block truncate"
-                    >
-                      {tpl.title}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Copy Button */}
           <button
             type="button"
@@ -1094,12 +879,12 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
         {/* ======================================================== */}
         {/* Editor Pane: STRICTLY dir="ltr" so line numbers are LEFT */}
         {/* ======================================================== */}
-        <div className="flex-1 flex flex-col bg-[#080C14] overflow-hidden" dir="ltr">
+        <div className="flex-1 flex flex-col bg-[#080C14] overflow-hidden md:order-2" dir="ltr">
           {/* File Label Tab */}
-          <div className="bg-[#0B0F19] px-3 py-1.5 border-b border-slate-800/60 flex items-center justify-between text-xs text-slate-400 font-mono select-none">
-            <span className="flex items-center gap-1.5 text-slate-300 font-heading text-xs font-semibold">
-              <span>{currentLang.nameAr}</span>
-              <span className="text-slate-600 font-mono text-[11px]">({currentLang.fileName})</span>
+          <div className="bg-[#0B0F19] px-3 py-2 border-b border-slate-800/60 flex items-center justify-between text-xs text-slate-400 font-mono select-none">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-emerald-400 border border-slate-700 shadow-xs">
+              <Code2 className="w-3.5 h-3.5" />
+              <span>Editor</span>
             </span>
             <span className="text-[11px] text-slate-500">{lineCount} lines</span>
           </div>
@@ -1139,10 +924,10 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
         {/* ======================================================== */}
         {/* Terminal / Output Pane (Clean & Focused)                 */}
         {/* ======================================================== */}
-        <div className="flex-1 flex flex-col bg-[#0A0E18] overflow-hidden">
+        <div className="flex-1 flex flex-col bg-[#0A0E18] overflow-hidden md:order-1">
           {/* Output Toolbar Tabs */}
-          <div className="bg-[#0D121F] px-3 py-2 border-b border-slate-800/80 flex items-center justify-between gap-2 select-none">
-            <div className="flex items-center gap-1.5">
+          <div className="bg-[#0D121F] px-3 py-2 border-b border-slate-800/80 flex flex-row-reverse items-center justify-between gap-2 select-none">
+            <div className="flex items-center gap-1.5" dir="ltr">
               <button
                 type="button"
                 onClick={() => setActiveTab('console')}
@@ -1153,7 +938,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
                 }`}
               >
                 <Terminal className="w-3.5 h-3.5" />
-                <span>المخرجات (Console)</span>
+                <span>Console</span>
               </button>
 
               {selectedLang === 'html' && (
@@ -1176,7 +961,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
             <div className="flex items-center gap-2">
               {execTimeMs !== null && (
                 <span className="text-[10px] font-mono text-slate-400 px-2 py-0.5 rounded bg-slate-800/60 border border-slate-700/50">
-                  ⚡ {execTimeMs}ms
+                   {execTimeMs}ms
                 </span>
               )}
 
@@ -1188,7 +973,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
                       : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                   }`}
                 >
-                  {isSuccess ? '✓ تم بنجاح' : '⚠️ خطأ في الكود'}
+                  {isSuccess ? '✓ تم بنجاح' : ' خطأ في الكود'}
                 </span>
               )}
 

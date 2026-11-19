@@ -9,7 +9,6 @@ interface TechMascot {
   characterName: string;
   techRole: string;
   techBadge: string;
-  icon: string;
   imageSrc: string;
   positionClass: string;
   glowClass: string;
@@ -24,8 +23,7 @@ const TECH_MASCOTS: TechMascot[] = [
     id: 'coderunner',
     characterName: 'بيب بيب',
     techRole: 'كود رانر السريع',
-    techBadge: 'Python 3.12 ⚡',
-    icon: '⚡',
+    techBadge: 'Python 3.12 ',
     imageSrc: '/mascots/mascot-coderunner.png',
     positionClass: 'top-[8%] right-[0.8%] xl:right-[1.5%]',
     glowClass: 'from-amber-500/30 via-orange-500/20 to-transparent shadow-amber-500/20',
@@ -38,8 +36,7 @@ const TECH_MASCOTS: TechMascot[] = [
     id: 'byte',
     characterName: 'باجز باني',
     techRole: 'بايت الخوارزمي',
-    techBadge: 'Algorithms 💡',
-    icon: '💡',
+    techBadge: 'Algorithms ',
     imageSrc: '/mascots/mascot-byte.png',
     positionClass: 'top-[12%] left-[0.8%] xl:left-[1.5%]',
     glowClass: 'from-yellow-400/30 via-amber-400/20 to-transparent shadow-yellow-500/20',
@@ -52,8 +49,7 @@ const TECH_MASCOTS: TechMascot[] = [
     id: 'pixel',
     characterName: 'تويتي',
     techRole: 'بيكسل آرت',
-    techBadge: 'Web UI/UX 🎨',
-    icon: '🎨',
+    techBadge: 'Web UI/UX ',
     imageSrc: '/mascots/mascot-pixel.png',
     positionClass: 'top-[36%] right-[0.8%] xl:right-[1.5%]',
     glowClass: 'from-sky-500/30 via-cyan-500/20 to-transparent shadow-sky-500/20',
@@ -66,8 +62,7 @@ const TECH_MASCOTS: TechMascot[] = [
     id: 'logic',
     characterName: 'دافي داك',
     techRole: 'لوجيك جيت',
-    techBadge: 'Boolean Logic ⚙️',
-    icon: '⚙️',
+    techBadge: 'Boolean Logic ',
     imageSrc: '/mascots/mascot-logic.png',
     positionClass: 'top-[54%] left-[0.8%] xl:left-[1.5%]',
     glowClass: 'from-purple-500/30 via-indigo-500/20 to-transparent shadow-purple-500/20',
@@ -80,8 +75,7 @@ const TECH_MASCOTS: TechMascot[] = [
     id: 'cyber',
     characterName: 'سلفستر',
     techRole: 'سايبر جارد',
-    techBadge: 'Cyber Defense 🛡️',
-    icon: '🛡️',
+    techBadge: 'Cyber Defense ',
     imageSrc: '/mascots/mascot-cyber.png',
     positionClass: 'top-[88%] right-[0.8%] xl:right-[1.5%]',
     glowClass: 'from-emerald-500/30 via-teal-500/20 to-transparent shadow-emerald-500/20',
@@ -143,11 +137,6 @@ export function AnimatedBackground() {
                 className="w-full h-full object-contain p-0.5 select-none"
               />
             </div>
-
-            {/* Micro Specialty Emoji Token */}
-            <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border ${m.ringBorder} shadow-2xs flex items-center justify-center text-[9px] select-none`}>
-              {m.icon}
-            </div>
           </div>
 
           {/* Compact Mini Popover Card */}
@@ -156,9 +145,6 @@ export function AnimatedBackground() {
             <div className="flex items-center justify-between gap-1 leading-tight">
               <span className="text-[11px] font-black text-[var(--ink)] font-heading truncate">
                 {m.characterName}
-              </span>
-              <span className="text-[9px] font-bold shrink-0 opacity-70">
-                {m.icon}
               </span>
             </div>
 

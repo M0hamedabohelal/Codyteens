@@ -1,6 +1,5 @@
 import { Grade, Semester, Unit, CumulativeExam } from '@/shared/types';
 import { mockGrade1Units, mockGrade1CumulativeExams } from './curriculumGrade1';
-import { mockGrade3Units, mockGrade3CumulativeExams } from './curriculumGrade3';
 
 export const mockGrades: Grade[] = [
   {
@@ -16,13 +15,6 @@ export const mockGrades: Grade[] = [
     code: '2-sec',
     description: 'تعمق في هياكل البيانات، قواعد البيانات، وبناء البرمجيات والتطبيقات التفاعلية.',
     badge: 'تانية ثانوي'
-  },
-  {
-    id: 'grade-3',
-    name: 'الصف الثالث الثانوي',
-    code: '3-sec',
-    description: 'تحليل وتصميم النظم البرمجية، هياكل البيانات المتقدمة، أمن المعلومات، ونماذج امتحانات التابلت.',
-    badge: 'تالتة ثانوي'
   }
 ];
 
@@ -862,8 +854,7 @@ const mockGrade2Units: Unit[] = [
 
 export const mockUnits: Unit[] = [
   ...mockGrade1Units,
-  ...mockGrade2Units,
-  ...mockGrade3Units,
+  ...mockGrade2Units
 ];
 
 const mockGrade2CumulativeExams: CumulativeExam[] = [
@@ -1087,8 +1078,7 @@ const mockGrade2CumulativeExams: CumulativeExam[] = [
 
 export const mockCumulativeExams: CumulativeExam[] = [
   ...mockGrade1CumulativeExams,
-  ...mockGrade2CumulativeExams,
-  ...mockGrade3CumulativeExams,
+  ...mockGrade2CumulativeExams
 ];
 
 

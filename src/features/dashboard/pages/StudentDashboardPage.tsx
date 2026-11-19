@@ -189,7 +189,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
                       المسار العملي البرمجي
                     </h3>
-                    <p className="text-xs text-[var(--ink-muted)]">بايثون وجافاسكريبت • تشغيل كود فوري</p>
+                    <p className="text-xs text-[var(--ink-muted)]">Python وJavaScript • تشغيل كود فوري</p>
                   </div>
                 </div>
                 <Badge variant="purple" size="sm">تطبيق عملي</Badge>

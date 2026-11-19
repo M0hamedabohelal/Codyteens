@@ -53,9 +53,6 @@ export function MarketingNavbar() {
               <span className="text-xl sm:text-2xl font-heading font-black text-[var(--ink)] tracking-tight group-hover:text-[var(--primary)] transition-colors leading-none block">
                 CodyTeens
               </span>
-              <span className="text-[11px] font-heading font-medium text-[var(--ink-muted)] block mt-0.5 tracking-wide">
-                منصة المتفوق التعليمية
-              </span>
             </div>
           </Link>
 

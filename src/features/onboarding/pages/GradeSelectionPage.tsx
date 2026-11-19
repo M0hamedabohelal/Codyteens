@@ -114,7 +114,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                   </div>
                   <div className="flex items-center gap-2 font-semibold text-brand-navy">
                     <Code2 className="w-3.5 h-3.5 text-brand-purple" />
-                    <span>المسار البرمجي: بايثون وتطبيقات عملية مع بيئة تشغيل فورية</span>
+                    <span>المسار البرمجي: Python وتطبيقات عملية مع بيئة تشغيل فورية</span>
                   </div>
                 </div>
 

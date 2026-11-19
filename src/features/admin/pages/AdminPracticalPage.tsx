@@ -106,7 +106,7 @@ export const AdminPracticalPage: React.FC = () => {
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>{lang.nameAr} ({lang.name})</span>
+            <span>{lang.name}</span>
           </button>
         ))}
       </div>

@@ -174,7 +174,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       // Add system notification
       addNotification({
-        title: '🎉 تم تفعيل الاشتراك بنجاح!',
+        title: 'تم تفعيل الاشتراك بنجاح!',
         message: `تم تفعيل ${currentPlanTitle} لحسابك بواسطة كود الشحن. جميع المواد والميزات متاحة الآن.`,
         type: 'achievement',
         link: selectedItem.category === 'practical' ? '/programming' : '/curriculum'
@@ -364,14 +364,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onChange={e => setSelectedUnit(e.target.value)}
                       className="w-full text-xs font-bold bg-white dark:bg-slate-900 border border-[#DCE6FC] dark:border-slate-700 rounded-lg p-2.5 text-[#1C276A] dark:text-white focus:outline-none focus:border-[#2563EB] cursor-pointer"
                     >
-                      <optgroup label={`📘 الوحدات الدراسية (${gradePricing.perUnitPrice} ج.م للوحدة)`}>
+                      <optgroup label={`الوحدات الدراسية (${gradePricing.perUnitPrice} ج.م للوحدة)`}>
                         {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => (
                           <option key={u.id} value={u.id}>
                             {u.name} — {u.price} ج.م
                           </option>
                         ))}
                       </optgroup>
-                      <optgroup label="💻 مسارات البرمجة والتطبيق العملي">
+                      <optgroup label="مسارات البرمجة والتطبيق العملي">
                         {gradePricing.individualItems.filter(u => u.category === 'practical').map(u => (
                           <option key={u.id} value={u.id}>
                             {u.name} — {u.price} ج.م
