@@ -49,6 +49,8 @@ interface ProgressContextType {
   getPracticalProgress: () => number;
   getOverallProgress: () => number;
   recentResults: ExamResult[];
+  setSubscription: (type: 'term' | 'unit', unitIds?: string[]) => void;
+  isUnitPurchased: (unitId: string) => boolean;
 }
 
 const isDevEnv =
@@ -80,16 +82,45 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       const saved = localStorage.getItem(storageKey);
       if (saved) {
-        setProgress(migrateProgress(JSON.parse(saved)));
+        const loaded = migrateProgress(JSON.parse(saved));
+        if (user?.gradeId) {
+          loaded.selectedGradeId = user.gradeId;
+        }
+        setProgress(loaded);
       } else {
-        setProgress(emptyProgress);
+        const init = { ...emptyProgress };
+        if (user?.gradeId) {
+          init.selectedGradeId = user.gradeId;
+        }
+        setProgress(init);
       }
     } catch (e) {
       logger.error('Failed to load progress from storage', e);
       setProgress(emptyProgress);
     }
     loadedKeyRef.current = storageKey;
-  }, [storageKey]);
+  }, [storageKey, user?.gradeId]);
+
+  // Sync subscription state from authenticated server session
+  useEffect(() => {
+    if (user) {
+      setProgress(prev => ({
+        ...prev,
+        subscriptionType: user.subscriptionType || prev.subscriptionType || 'none',
+        subscribedUnitIds: user.subscribedUnitIds || prev.subscribedUnitIds || [],
+      }));
+    }
+  }, [user?.subscriptionType, user?.subscribedUnitIds]);
+
+  // Sync selectedGradeId whenever user.gradeId updates
+  useEffect(() => {
+    if (user?.gradeId && user.gradeId !== progress.selectedGradeId) {
+      setProgress(prev => ({
+        ...prev,
+        selectedGradeId: user.gradeId!
+      }));
+    }
+  }, [user?.gradeId]);
 
   // Sync state to storage ONLY when loadedKeyRef matches current storageKey
   useEffect(() => {
@@ -231,7 +262,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const getTheoreticalProgress = (): number => {
-    return calcTheoreticalProgress(progress, units, cumulativeExams);
+    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+    const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+    const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
+    return calcTheoreticalProgress(progress, gradeUnits.length > 0 ? gradeUnits : units, gradeExams);
   };
 
   const getPracticalProgress = (): number => {
@@ -239,12 +273,51 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const getOverallProgress = (): number => {
-    return calcOverallProgress(progress, units, programmingLanguages);
+    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+    const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+    return calcOverallProgress(progress, gradeUnits.length > 0 ? gradeUnits : units, programmingLanguages);
   };
 
   const recentResults = Object.values(progress.examResults || {}).sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
+
+  const setSubscription = (type: 'term' | 'unit', unitIds?: string[]) => {
+    // Only permitted in dev/test environment without server session
+    if (isDevEnv) {
+      setProgress(prev => {
+        const activeGradeId = user?.gradeId || prev.selectedGradeId || 'grade-2';
+        const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+        const allUnitIds = gradeUnits.map(u => u.id);
+
+        const nextSubscribedUnits = type === 'term'
+          ? Array.from(new Set([...(prev.subscribedUnitIds || []), ...allUnitIds]))
+          : Array.from(new Set([...(prev.subscribedUnitIds || []), ...(unitIds || [])]));
+
+        const next = {
+          ...prev,
+          subscriptionType: type === 'term' ? ('term' as const) : (prev.subscriptionType === 'term' ? ('term' as const) : ('unit' as const)),
+          subscribedUnitIds: nextSubscribedUnits
+        };
+
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(next));
+          } catch (e) {
+            logger.error('Failed to save subscription progress', e);
+          }
+        }
+
+        return next;
+      });
+    }
+  };
+
+  const isUnitPurchased = (unitId: string): boolean => {
+    if (demoUnlockAll) return true;
+    if (progress.subscriptionType === 'term') return true;
+    return (progress.subscribedUnitIds || []).includes(unitId);
+  };
 
   return (
     <ProgressContext.Provider
@@ -272,7 +345,9 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getTheoreticalProgress,
         getPracticalProgress,
         getOverallProgress,
-        recentResults
+        recentResults,
+        setSubscription,
+        isUnitPurchased
       }}
     >
       {children}

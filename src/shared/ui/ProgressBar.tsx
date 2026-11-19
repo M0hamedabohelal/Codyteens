@@ -26,22 +26,22 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   };
 
   const colorClasses = {
-    primary: 'bg-brand-primary',
-    green: 'bg-brand-green',
-    yellow: 'bg-brand-yellow',
-    purple: 'bg-brand-purple',
-    cyan: 'bg-brand-cyan'
+    primary: 'bg-[var(--primary)]',
+    green: 'bg-[var(--success)]',
+    yellow: 'bg-[var(--gold)]',
+    purple: 'bg-[var(--accent)]',
+    cyan: 'bg-[var(--primary)]'
   };
 
   return (
     <div className={`w-full ${className}`}>
       {(showLabel || label) && (
-        <div className="flex items-center justify-between text-xs font-semibold mb-1.5 text-textSecondary">
+        <div className="flex items-center justify-between text-xs font-semibold mb-1.5 text-[var(--ink-muted)]">
           <span>{label || 'التقدم المُحرز'}</span>
-          <span className="font-bold text-brand-navy">{clampedValue}%</span>
+          <span className="font-bold text-[var(--ink)]">{clampedValue}%</span>
         </div>
       )}
-      <div className={`w-full bg-brand-secondaryBg rounded-full overflow-hidden ${sizeClasses[size]}`}>
+      <div className={`w-full bg-[var(--bg-alt)] border border-[var(--line)]/50 rounded-full overflow-hidden ${sizeClasses[size]}`}>
         <div
           className={`${sizeClasses[size]} ${colorClasses[color]} rounded-full transition-all duration-500 ease-out`}
           style={{ width: `${clampedValue}%` }}

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export function MarketingFooter() {
   return (
@@ -8,11 +9,17 @@ export function MarketingFooter() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-line/60 text-right">
           {/* Brand */}
           <div className="space-y-3 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2 group">
-              <span className="w-7 h-7 rounded-field bg-primary text-surface flex items-center justify-center font-mono font-bold text-xs">
-                &lt;/&gt;
-              </span>
-              <span className="text-lg font-bold text-ink">CodeWay</span>
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-slate-900">
+                <Image
+                  src="/logo-mascot-characters-v2.png"
+                  alt="CodyTeens Logo"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain p-0.5 select-none"
+                />
+              </div>
+              <span className="text-lg font-bold text-ink font-heading group-hover:text-primary transition-colors">CodyTeens</span>
             </Link>
             <p className="text-xs text-ink-muted leading-relaxed font-body">
               المنصة الأكاديمية المتخصصة لطلاب الصفين الأول والثاني الثانوي لتدريس الحاسب والبرمجة والتفكير الحوسبي.
@@ -70,13 +77,13 @@ export function MarketingFooter() {
               فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام الدراسي.
             </p>
             <span className="inline-block px-2.5 py-1 rounded-field bg-bg-alt text-ink font-mono text-[11px]">
-              support@codeway-edu.eg
+              support@codyteens.com
             </span>
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ink-muted">
-          <p>© {new Date().getFullYear()} منصة CodeWay التعليمية. جميع الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} منصة CodyTeens التعليمية. جميع الحقوق محفوظة.</p>
           <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية 🇪🇬</p>
         </div>
       </div>

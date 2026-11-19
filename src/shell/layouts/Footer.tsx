@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Code2, ShieldCheck, Heart } from 'lucide-react';
 
@@ -22,18 +23,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="flex items-center gap-2.5 cursor-pointer group w-fit select-none"
               onClick={() => handleNav('/')}
             >
-              <div className="w-9 h-9 rounded-xl bg-[var(--primary)] text-white flex items-center justify-center font-bold">
-                <Code2 className="w-5 h-5" />
+              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-slate-900">
+                <Image
+                  src="/logo-mascot-characters-v2.png"
+                  alt="CodyTeens Logo"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain p-0.5 select-none"
+                />
               </div>
               <div className="text-right">
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="text-xl font-bold text-[var(--ink)] tracking-tight font-heading">
-                    CodeWay
-                  </span>
-                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] font-mono">
-                    2.0
-                  </span>
-                </div>
+                <span className="text-xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
+                  CodyTeens
+                </span>
                 <span className="text-[10px] font-medium text-[var(--ink-muted)] block mt-1 tracking-wide">
                   تعلّم .. طبّق .. تنجح
                 </span>
@@ -72,6 +74,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 >
                   <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>المسار البرمجي العملي</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/playground')}
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>محرر الأكواد أونلاين (IDE)</span>
                 </button>
               </li>
               <li>
@@ -129,7 +140,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-6 border-t border-[var(--line)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--ink-muted)]">
-          <p>© 2026 CodeWay. جميع الحقوق محفوظة لطلاب مصر.</p>
+          <p>© 2026 CodyTeens. جميع الحقوق محفوظة لطلاب مصر.</p>
           <div className="flex items-center gap-1">
             <span>صُنع بإتقان وتفانٍ لتعليم أفضل في مصر</span>
           </div>

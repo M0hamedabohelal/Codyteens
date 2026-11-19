@@ -2,8 +2,8 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Codeway — منصة الحاسب الآلي للمرحلة الثانوية',
-    short_name: 'Codeway',
+    name: 'CodyTeens — منصة الحاسب الآلي للمرحلة الثانوية',
+    short_name: 'CodyTeens',
     description: 'منصة تعليمية متكاملة لمنهج الحاسب وتكنولوجيا المعلومات للصفين الأول والثاني الثانوي',
     start_url: '/',
     display: 'standalone',

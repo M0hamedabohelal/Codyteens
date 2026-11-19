@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
-import { useCurriculum } from '@/features/curriculum';
+import { useCurriculum, mockGrades } from '@/features/curriculum';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
@@ -40,14 +40,17 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   const pracPercent = getPracticalProgress();
   const overallPercent = getOverallProgress();
 
-  const gradeName =
-    progress.selectedGradeId === 'grade-1' ? 'الصف الأول الثانوي' : 'الصف الثاني الثانوي';
+  const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+  const gradeObj = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
+  const gradeName = gradeObj.name;
 
   const handleContinueLearning = () => {
     if (progress.lastActiveItem?.link) {
       onNavigate(progress.lastActiveItem.link);
     } else {
-      onNavigate('/curriculum/lesson/u1-l1');
+      const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+      const firstLessonId = gradeUnits[0]?.lessons[0]?.id || 'u1-l1';
+      onNavigate(`/curriculum/lesson/${firstLessonId}`);
     }
   };
 
@@ -68,13 +71,13 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         </div>
 
         {/* Overall Progress Badge Ring */}
-        <div className="flex items-center gap-4 bg-brand-secondaryBg/70 dark:bg-slate-800/80 p-4 rounded-xl border border-brand-border dark:border-slate-700 shrink-0">
-          <div className="w-14 h-14 rounded-xl bg-brand-primary text-white flex flex-col items-center justify-center font-black shadow-md shadow-brand-primary/20">
+        <div className="flex items-center gap-4 bg-[var(--bg-alt)] p-4 rounded-xl border border-[var(--line)] shrink-0">
+          <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex flex-col items-center justify-center font-black shadow-md shadow-[var(--primary)]/20">
             <span className="text-lg leading-none">{overallPercent}%</span>
             <span className="text-[9px] font-normal opacity-90 mt-0.5">الإنجاز</span>
           </div>
           <div>
-            <span className="text-xs font-bold text-brand-navy block">المستوى العام</span>
+            <span className="text-xs font-bold text-[var(--ink)] block">المستوى العام</span>
           </div>
         </div>
       </div>
@@ -82,17 +85,17 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
       {/* 2. Continue Learning Hero Card */}
       <Card
         padding="lg"
-        className="border-2 border-brand-primary/30 bg-gradient-to-r from-brand-primary/5 via-white dark:via-slate-900 to-brand-purple/5 shadow-soft"
+        className="border-2 border-[var(--primary)]/30 bg-gradient-to-r from-[var(--primary)]/5 via-[var(--surface)] to-[var(--accent)]/5 shadow-soft"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
-            <div className="w-14 h-14 rounded-xl bg-brand-primary text-white flex items-center justify-center shadow-lg shadow-brand-primary/25 shrink-0">
-              <Play className="w-7 h-7 fill-white ml-0.5" />
+            <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center shadow-lg shadow-[var(--primary)]/25 shrink-0">
+              <Play className="w-7 h-7 fill-current ml-0.5" />
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-brand-primary">
+                <span className="text-xs font-bold text-[var(--primary)]">
                   {progress.lastActiveItem ? 'آخر درس وصلت له' : 'نقطة الانطلاق'}
                 </span>
                 <span className="text-[10px] bg-brand-primary/10 text-brand-primary px-2 py-0.5 rounded-md font-bold">
@@ -138,14 +141,14 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center group-hover:scale-105 transition-transform">
                     <BookOpen className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-brand-navy group-hover:text-brand-primary transition-colors">
+                    <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--primary)] transition-colors">
                       المنهج النظري
                     </h3>
-                    <p className="text-xs text-textMuted">4 وحدات • شرح وفيديوهات وملخصات</p>
+                    <p className="text-xs text-[var(--ink-muted)]">4 وحدات • شرح وفيديوهات وملخصات</p>
                   </div>
                 </div>
                 <Badge variant="primary" size="sm">المنهج الوزاري</Badge>
@@ -153,15 +156,15 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-textSecondary">التقدم في المنهج النظري</span>
-                  <span className="text-brand-primary text-sm">{theoPercent}%</span>
+                  <span className="text-[var(--ink-muted)]">التقدم في المنهج النظري</span>
+                  <span className="text-[var(--primary)] text-sm">{theoPercent}%</span>
                 </div>
                 <ProgressBar value={theoPercent} color="primary" size="md" />
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-brand-border text-xs text-textSecondary">
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--line)] text-xs text-[var(--ink-muted)]">
                 <span>تم إنجاز {progress.completedLessons.length} دروس واختبارات</span>
-                <span className="text-brand-primary font-bold flex items-center gap-1 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
+                <span className="text-[var(--primary)] font-bold flex items-center gap-1 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
                   <span>فتح المنهج</span>
                   <ChevronLeft className="w-4 h-4 rtl:rotate-0" />
                 </span>
@@ -174,19 +177,19 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
             padding="lg"
             hoverable
             onClick={() => onNavigate('/programming')}
-            className="border border-brand-border dark:border-slate-800 cursor-pointer bg-white dark:bg-slate-900 group"
+            className="border border-[var(--line)] cursor-pointer bg-[var(--surface)] group"
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center group-hover:scale-105 transition-transform">
                     <Code2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-brand-navy group-hover:text-brand-purple transition-colors">
+                    <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
                       المسار العملي البرمجي
                     </h3>
-                    <p className="text-xs text-textMuted">بايثون وجافاسكريبت • تشغيل كود فوري</p>
+                    <p className="text-xs text-[var(--ink-muted)]">بايثون وجافاسكريبت • تشغيل كود فوري</p>
                   </div>
                 </div>
                 <Badge variant="purple" size="sm">تطبيق عملي</Badge>
@@ -194,15 +197,15 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-textSecondary">التقدم في المسار العملي</span>
-                  <span className="text-brand-purple text-sm">{pracPercent}%</span>
+                  <span className="text-[var(--ink-muted)]">التقدم في المسار العملي</span>
+                  <span className="text-[var(--accent)] text-sm">{pracPercent}%</span>
                 </div>
                 <ProgressBar value={pracPercent} color="purple" size="md" />
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-brand-border dark:border-slate-800 text-xs text-textSecondary">
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--line)] text-xs text-[var(--ink-muted)]">
                 <span>تم إنجاز {progress.completedTopics.length} موضوعات برمجية</span>
-                <span className="text-brand-purple font-bold flex items-center gap-1 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
+                <span className="text-[var(--accent)] font-bold flex items-center gap-1 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform">
                   <span>فتح المسار</span>
                   <ChevronLeft className="w-4 h-4 rtl:rotate-0" />
                 </span>

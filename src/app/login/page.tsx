@@ -2,6 +2,7 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import {
   Mail,
@@ -14,11 +15,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
+import { getSafeRedirectPath } from '@/lib/session';
 
 function LoginFormContent() {
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
-  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+  const safeNext = getSafeRedirectPath(nextParam, '/dashboard');
 
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -31,19 +33,6 @@ function LoginFormContent() {
       : null
   );
   const [loading, setLoading] = useState(false);
-
-  // Quick fill demo accounts
-  const fillStudent = () => {
-    setEmail('student@motafawweq.edu.eg');
-    setPassword('student123');
-    setError(null);
-  };
-
-  const fillAdmin = () => {
-    setEmail('admin@motafawweq.edu.eg');
-    setPassword('admin123');
-    setError(null);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,46 +48,22 @@ function LoginFormContent() {
       return;
     }
 
-    const isAdmin =
-      trimmedEmail === 'admin@motafawweq.edu.eg' ||
-      trimmedEmail === 'admin@edu.eg' ||
-      trimmedEmail === 'sameh.prof@edu.gov.eg' ||
-      trimmedEmail === 'admin';
-
-    if (isAdmin) {
-      if (trimmedPass === 'admin123' || trimmedPass === 'admin' || trimmedPass === 'Admin@2026') {
-        // A bare "admin" maps to the demo admin account; the server decides the role.
-        const adminEmail = trimmedEmail.includes('@') ? trimmedEmail : 'admin@motafawweq.edu.eg';
-        const signedIn = await login(adminEmail, 'admin');
-        if (!signedIn || signedIn.role !== 'admin') {
-          setError('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.');
-          setLoading(false);
-          return;
-        }
-        // Hard navigation: guarantees the browser sends the new session cookie
-        // with the very next request, so middleware sees it immediately.
-        window.location.assign(safeNext && safeNext.startsWith('/admin') ? safeNext : '/admin');
-        return;
-      } else {
-        setError('بيانات الدخول غير صحيحة. يرجى التأكد من كلمة المرور.');
-        setLoading(false);
-        return;
-      }
-    }
-
-    // Student login
-    const signedIn = await login(trimmedEmail, 'student');
+    const signedIn = await login(trimmedEmail, trimmedPass);
     if (!signedIn) {
-      setError('تعذر إنشاء الجلسة. يرجى المحاولة مرة أخرى.');
+      setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
       setLoading(false);
       return;
     }
-    // Hard navigation so the freshly set cookie is present for the next request.
-    window.location.assign(safeNext || '/dashboard');
+
+    if (signedIn.role === 'admin') {
+      window.location.assign(safeNext.startsWith('/admin') ? safeNext : '/admin');
+    } else {
+      window.location.assign(safeNext);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] font-body flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
       {/* Right Column: Login Form (5 cols on 12-col scale) */}
       <div className="w-full lg:w-5/12 flex flex-col justify-between p-6 sm:p-12 lg:p-16">
         <div>
@@ -118,28 +83,7 @@ function LoginFormContent() {
               أهلاً بك مجدداً في منصة المتفوق. أدخل بياناتك لمتابعة دروسك وتدريباتك.
             </p>
 
-            {/* Quick Demo Fill Buttons */}
-            <div className="mb-6 p-3.5 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]">
-              <span className="block text-xs font-semibold text-[var(--ink-muted)] mb-2">
-                حسابات تجريبية سريعة:
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={fillStudent}
-                  className="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium bg-[var(--surface)] text-[var(--primary)] border border-[var(--line)] hover:border-[var(--primary)] transition-colors"
-                >
-                  حساب طالب (أحمد)
-                </button>
-                <button
-                  type="button"
-                  onClick={fillAdmin}
-                  className="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)] hover:border-[var(--ink)] transition-colors"
-                >
-                  حساب المشرف
-                </button>
-              </div>
-            </div>
+
 
             {error && (
               <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent)] text-xs font-medium mb-6">
@@ -172,7 +116,7 @@ function LoginFormContent() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => alert('يمكنك استخدام كلمة المرور الافتراضية student123 للحساب التجريبي.')}
+                    onClick={() => alert('لاستعادة كلمة المرور، يرجى التواصل مع الدعم الفني عبر واتساب المنصة.')}
                     className="text-xs text-[var(--primary)] hover:underline"
                   >
                     نسيت كلمة المرور؟
@@ -205,55 +149,114 @@ function LoginFormContent() {
                 {loading ? 'جاري التحقق...' : 'تسجيل الدخول'}
               </button>
             </form>
+
+            {/* Link to Signup */}
+            <div className="mt-6 pt-5 border-t border-[var(--line)] text-center text-xs text-[var(--ink-muted)]">
+              <span>ليس لديك حساب على المنصة؟ </span>
+              <Link
+                href="/signup"
+                className="text-[var(--primary)] hover:underline font-bold inline-flex items-center gap-1"
+              >
+                <span>إنشاء حساب جديد</span>
+              </Link>
+            </div>
           </div>
         </div>
 
         <div className="mt-8 text-center text-xs text-[var(--ink-muted)]">
-          CodeWay &copy; 2026. جميع الحقوق محفوظة لطلاب جمهورية مصر العربية.
+          CodyTeens &copy; 2026. جميع الحقوق محفوظة لطلاب جمهورية مصر العربية.
         </div>
       </div>
 
-      {/* Left Column: Nile Green Quiet Visual Panel (7 cols) */}
-      <div className="hidden lg:flex w-7/12 bg-[var(--primary)] text-white p-12 lg:p-16 flex-col justify-between relative overflow-hidden">
-        {/* Subtle decorative geometric circles */}
+      {/* Left Column: Nile Green Branded Mascot Visual Panel (7 cols) */}
+      <div className="hidden lg:flex w-7/12 bg-gradient-to-br from-[#07241B] via-[#0E3A2E] to-[#051A13] text-white p-10 lg:p-14 flex-col justify-between relative overflow-hidden">
+        {/* Subtle decorative geometric ambient circles */}
         <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
-        <div className="absolute top-1/4 -left-10 w-60 h-60 rounded-full border border-white/5 pointer-events-none" />
+        <div className="absolute top-1/4 -left-10 w-60 h-60 rounded-full border border-amber-400/10 pointer-events-none" />
         <div className="absolute bottom-10 right-10 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-mono font-bold text-base text-white">
-            &lt;/&gt;
+        {/* Top Header: Brand & Badge */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="relative w-11 h-11 rounded-full border-2 border-amber-400/80 shadow-md shadow-amber-500/20 overflow-hidden shrink-0 bg-white/10 flex items-center justify-center">
+              <Image
+                src="/logo-mascot-characters-v2.png"
+                alt="CodyTeens Mascot"
+                width={44}
+                height={44}
+                className="w-full h-full object-contain p-0.5 select-none"
+                priority
+              />
+            </div>
+            <div>
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-white leading-none block">CodyTeens</span>
+              <span className="text-xs text-white/70 font-medium block mt-1">منصة المتفوق لطلاب الثانوية</span>
+            </div>
           </div>
-          <span className="font-heading font-bold text-xl tracking-tight">CodeWay</span>
-        </div>
 
-        <div className="relative z-10 max-w-lg">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/90 mb-4 backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-amber-300 border border-amber-300/20 backdrop-blur-xs">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>نظام تعلّم مصري متطور</span>
           </span>
-          <h2 className="text-3xl lg:text-4xl font-bold font-heading leading-tight mb-4 text-white">
-            «من الفهم إلى التفوق… خطوة واحدة كل يوم.»
+        </div>
+
+        {/* Center: Hero Cartoon Mascot Showcase */}
+        <div className="relative z-10 my-auto py-6 flex flex-col items-center text-center">
+          {/* Circular Glowing Pedestal for Mascot */}
+          <div className="relative w-56 h-56 sm:w-64 sm:h-64 mb-6 flex items-center justify-center">
+            {/* Ambient Golden / Emerald Soft Glow */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-400/30 via-emerald-400/20 to-teal-400/20 blur-3xl pointer-events-none" />
+            
+            {/* Circular Showcase Container */}
+            <div className="relative w-full h-full rounded-full border-4 border-amber-400/90 shadow-2xl shadow-black/60 overflow-hidden bg-gradient-to-b from-[#0F382C] to-[#07241B] flex items-center justify-center">
+              <Image
+                src="/logo-mascot-characters-v2.png"
+                alt="شخصيات منصة المتفوق CodyTeens"
+                fill
+                priority
+                sizes="(max-width: 640px) 224px, 256px"
+                className="object-contain select-none p-3 drop-shadow-xl"
+              />
+            </div>
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-white leading-snug mb-3 max-w-md">
+            من الفهم إلى التفوق…
+            <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-emerald-200 to-white">
+              خطوة واحدة كل يوم
+            </span>
           </h2>
-          <p className="text-white/80 text-base leading-relaxed mb-6">
-            منهج الثانوية العامة التفاعلي في الحاسب الآلي وتكنولوجيا المعلومات، مشروح بأسلوب معتمد وتدريب عملي حقيقي داخل المتصفح.
+          <p className="text-white/80 text-sm leading-relaxed max-w-md font-body">
+            منهج الحاسب الآلي والبرمجة للمرحلة الثانوية بأسلوب تفاعلي ممتع، تدريب عملي بكتابة الكود، وامتحانات تابلت بتصحيح فوري.
           </p>
 
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/15 text-sm">
-            <div>
-              <span className="block font-bold text-lg font-heading text-white">100%</span>
-              <span className="text-white/70 text-xs">مطابق لمواصفات الوزارة والتابلت</span>
+          {/* 3 Quick Visual Summary Chips */}
+          <div className="grid grid-cols-3 gap-2.5 w-full max-w-md mt-6 pt-5 border-t border-white/10 text-xs">
+            <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+              <span className="block text-lg mb-1">💻</span>
+              <span className="font-bold text-white block font-heading">محرر كود فوري</span>
+              <span className="text-[10px] text-white/60 block mt-0.5">تطبيق بايثون</span>
             </div>
-            <div>
-              <span className="block font-bold text-lg font-heading text-white">فوري</span>
-              <span className="text-white/70 text-xs">تصحيح تلقائي وتدريب بالكود</span>
+            <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+              <span className="block text-lg mb-1">📱</span>
+              <span className="font-bold text-white block font-heading">امتحان التابلت</span>
+              <span className="text-[10px] text-white/60 block mt-0.5">محاكاة الوزارة</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+              <span className="block text-lg mb-1">🎯</span>
+              <span className="font-bold text-white block font-heading">توجيه ذكي</span>
+              <span className="text-[10px] text-white/60 block mt-0.5">متابعة دقيقة</span>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-white/60">
-          <span>منصة الثانوية العامة التفاعلية</span>
-          <span>نسخة التطبيق 2.0</span>
+        {/* Bottom Bar */}
+        <div className="relative z-10 flex items-center justify-between text-xs text-white/60 pt-4 border-t border-white/10">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>منظومة التعليم الثانوي التفاعلية</span>
+          </span>
+          <span>مطابق لكتيب مفاهيم وزارة التربية والتعليم 2026</span>
         </div>
       </div>
     </div>

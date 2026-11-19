@@ -49,7 +49,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
       setDescription('');
       setLessonNumber(5);
       setDurationMinutes(30);
-      setVideoUrl('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
+      setVideoUrl('');
       setPdfTitle('ملخص الدرس الجديد المعتمد.pdf');
     }
   }, [initialLesson, isOpen]);
@@ -63,7 +63,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
       description: description.trim(),
       lessonNumber,
       durationMinutes,
-      videoUrl: videoUrl || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      videoUrl: videoUrl || '',
       videoDuration: `${durationMinutes}:00`,
       pdfUrl: '/materials/sample-lesson.pdf',
       pdfTitle: pdfTitle || 'ملخص الدرس.pdf',

@@ -39,15 +39,15 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           {/* Status Indicator Icon */}
           <div className="shrink-0 mt-0.5">
             {isCompleted ? (
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-brand-green flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center justify-center">
                 <LessonIcon className="w-5 h-5" />
               </div>
             ) : isLocked ? (
-              <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center">
                 <Lock className="w-4 h-4" />
               </div>
             ) : (
-              <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
                 <LessonIcon className="w-5 h-5" />
               </div>
             )}

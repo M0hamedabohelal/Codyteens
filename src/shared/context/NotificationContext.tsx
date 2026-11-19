@@ -62,7 +62,7 @@ const defaultNotifications: AppNotification[] = [
   },
   {
     id: 'notif-5',
-    title: 'مرحباً بك في CodeWay ✨',
+    title: 'مرحباً بك في CodyTeens ✨',
     message: 'ابدأ رحلتك التعليمية في منهج الحاسب الآلي والبرمجة لطلاب الثانوية العامة.',
     time: 'منذ 3 أيام',
     read: true,

@@ -47,15 +47,15 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
             {/* Status Icon */}
             <div className="shrink-0">
               {isCompleted ? (
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-brand-green flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center justify-center">
                   <QuizIcon className="w-6 h-6" />
                 </div>
               ) : isLocked ? (
-                <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center">
                   <Lock className="w-4 h-4" />
                 </div>
               ) : (
-                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-brand-purple flex items-center justify-center font-bold">
+                <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold">
                   <QuizIcon className="w-6 h-6" />
                 </div>
               )}

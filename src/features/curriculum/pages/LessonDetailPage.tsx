@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
 import { VideoPlayer } from '@/shared/media/VideoPlayer';
 import { PdfViewer } from '@/shared/media/PdfViewer';
+import { UniversalCodeEditor } from '@/features/programming';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Card } from '@/shared/ui/Card';
@@ -16,7 +17,9 @@ import {
   FileText,
   Play,
   RotateCcw,
-  Clock
+  Clock,
+  Code2,
+  Sparkles
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 
@@ -34,6 +37,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   const { getLessonById } = useCurriculum();
   const { isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
   const { isAuthenticated } = useAuth();
+  const [splitPracticeMode, setSplitPracticeMode] = useState(false);
 
   useEffect(() => {
     const shouldScrollToPdf =
@@ -98,7 +102,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+    <div className={`mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in transition-all duration-300 ${splitPracticeMode ? 'max-w-[1700px]' : 'max-w-5xl'}`}>
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
@@ -145,6 +149,26 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
         {/* Quick Actions Anchor Pills */}
         <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center flex-wrap">
+          {/* Distinctive Split Screen Practice Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setSplitPracticeMode(prev => !prev);
+              const el = document.getElementById('video-section');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-heading font-bold transition-all shadow-md cursor-pointer select-none ${
+              splitPracticeMode
+                ? 'bg-[var(--accent)] text-white shadow-[var(--accent)]/30 ring-2 ring-[var(--accent)]/40'
+                : 'bg-gradient-to-r from-[var(--primary)] via-emerald-600 to-teal-600 hover:opacity-95 text-white shadow-emerald-700/20'
+            }`}
+            title="التطبيق العملي بالكود بجانب الفيديو"
+          >
+            <Code2 className="w-4 h-4 animate-pulse" />
+            <span>{splitPracticeMode ? 'إغلاق المحرر الجانبي' : '💻 التطبيق العملي بجانب الفيديو'}</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-mono">LIVE</span>
+          </button>
+
           <a
             href="#video-section"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white transition-colors text-xs font-heading font-semibold cursor-pointer shadow-2xs"
@@ -164,21 +188,70 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
       {/* Main Content Areas */}
       <div className="space-y-10">
-        {/* 1. Video Section */}
-        <section id="video-section" className="space-y-4">
-          <div className="flex items-center justify-between">
+        {/* 1. Video Section (with Split-Screen Live Coding Option) */}
+        <section id="video-section" className="space-y-4 scroll-mt-24">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
               <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)] rtl:rotate-180" />
               <span>فيديو شرح الدرس التفاعلي</span>
             </h2>
-            <span className="text-xs font-mono text-[var(--ink-muted)]">المدة: {lesson.durationMinutes} دقيقة</span>
+
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-mono text-[var(--ink-muted)] hidden sm:inline">
+                المدة: {lesson.durationMinutes} دقيقة
+              </span>
+
+              {/* Distinctive Button on Video Header */}
+              <button
+                type="button"
+                onClick={() => setSplitPracticeMode(prev => !prev)}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold transition-all shadow-xs cursor-pointer select-none ${
+                  splitPracticeMode
+                    ? 'bg-[var(--accent)] text-white ring-2 ring-[var(--accent)]/30'
+                    : 'bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white border border-[var(--primary)]/20'
+                }`}
+              >
+                <Code2 className="w-4 h-4" />
+                <span>{splitPracticeMode ? 'إلغاء التقسيم الجانبي' : 'فتح محرر الأكواد بجانب الفيديو 💻'}</span>
+              </button>
+            </div>
           </div>
 
-          <VideoPlayer
-            title={lesson.title}
-            duration={lesson.videoDuration}
-            videoUrl={lesson.videoUrl}
-          />
+          {/* Conditional Split-Screen vs Standard Video View */}
+          {splitPracticeMode ? (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start animate-fade-in">
+              {/* Right Side (in RTL): Explanation Video */}
+              <div className="space-y-3">
+                <VideoPlayer
+                  title={lesson.title}
+                  duration={lesson.videoDuration}
+                  videoUrl={lesson.videoUrl}
+                />
+                <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--ink-muted)] flex items-center gap-2.5 shadow-2xs font-body">
+                  <span className="text-base">💡</span>
+                  <span>
+                    شغّل الفيديو الآن وقم بتطبيق وتجربة الأكواد مباشرة على اليسار دون مغادرة الدرس!
+                  </span>
+                </div>
+              </div>
+
+              {/* Left Side (in RTL): Universal Live Code Editor */}
+              <div className="space-y-2">
+                <UniversalCodeEditor
+                  initialLanguage="python"
+                  lessonContext={lesson.title}
+                  height="540px"
+                  showLanguageSelector={true}
+                />
+              </div>
+            </div>
+          ) : (
+            <VideoPlayer
+              title={lesson.title}
+              duration={lesson.videoDuration}
+              videoUrl={lesson.videoUrl}
+            />
+          )}
         </section>
 
         {/* 2. Lesson Summary PDF Section */}

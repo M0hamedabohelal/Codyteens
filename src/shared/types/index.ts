@@ -7,6 +7,10 @@ export interface User {
   role: UserRole;
   gradeId?: string;
   avatar?: string;
+  studentPhone?: string;
+  parentPhone?: string;
+  subscriptionType?: 'none' | 'unit' | 'term';
+  subscribedUnitIds?: string[];
 }
 
 export interface StudentProfile {
@@ -17,6 +21,8 @@ export interface StudentProfile {
   nationalId?: string;
   schoolName?: string;
   governorate?: string;
+  studentPhone?: string;
+  parentPhone?: string;
 }
 
 export interface Grade {
@@ -150,4 +156,6 @@ export interface StudentProgress {
     subtitle: string;
     link: string;
   };
+  subscriptionType?: 'term' | 'unit' | 'none';
+  subscribedUnitIds?: string[]; // IDs of units unlocked/purchased
 }

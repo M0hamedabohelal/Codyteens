@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Alexandria, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { RootProviders } from '@/shell/RootProviders';
+import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
 
 const fontTitle = Alexandria({
   subsets: ['arabic'],
@@ -25,10 +26,12 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'منصة المتفوق | CodeWay للثانوية العامة',
+  title: 'منصة المتفوق | CodyTeens للثانوية العامة',
   description: 'منصة تعليمية متكاملة لطلاب الصفين الأول والثاني الثانوي — شرح نواتج التعلم، محاكي كتابة الكود العملي، وبنك أسئلة مطابق لامتحانات التابلت.',
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
   },
 };
 
@@ -51,9 +54,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-bg text-ink min-h-screen antialiased selection:bg-primary-soft selection:text-primary">
+      <body className="bg-bg text-ink min-h-screen antialiased selection:bg-primary-soft selection:text-primary relative overflow-x-hidden">
         <RootProviders>
-          {children}
+          <AnimatedBackground />
+          <div className="relative z-10 flex flex-col min-h-screen">
+            {children}
+          </div>
         </RootProviders>
       </body>
     </html>

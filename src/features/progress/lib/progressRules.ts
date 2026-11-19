@@ -8,7 +8,9 @@ export const emptyProgress: StudentProgress = {
   completedTopics: [],
   completedTopicCumulative: [],
   examResults: {},
-  lastActiveItem: undefined
+  lastActiveItem: undefined,
+  subscriptionType: 'none',
+  subscribedUnitIds: []
 };
 
 export function migrateProgress(data: StudentProgress | null | undefined): StudentProgress {
@@ -24,7 +26,9 @@ export function migrateProgress(data: StudentProgress | null | undefined): Stude
     completedCumulativeExams: data.completedCumulativeExams || [],
     completedTopics: data.completedTopics || [],
     completedTopicCumulative: cleanedTopicCumulative,
-    examResults: data.examResults || {}
+    examResults: data.examResults || {},
+    subscriptionType: data.subscriptionType || 'none',
+    subscribedUnitIds: data.subscribedUnitIds || []
   };
 }
 
@@ -43,10 +47,27 @@ export function isLessonLocked(
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
 
-  // Prerequisite units must have their exams completed
+  // PAYMENT / SUBSCRIPTION UNLOCK LOGIC:
+  // 1. If student paid for full term ('term') -> ALL units in this grade are unlocked!
+  // 2. If student paid for a specific unit ('unit') -> THAT specific unit is unlocked!
+  // 3. Otherwise -> Student follows the standard curriculum progression (prerequisite exams).
+  const hasTermSubscription = progress.subscriptionType === 'term';
+  const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
+
+  // If the unit is unlocked via subscription (Term or Single Unit purchase):
+  if (hasTermSubscription || hasUnitSubscription) {
+    const lesson = unit.lessons.find(l => l.id === lessonId);
+    if (!lesson) return false;
+    if (lesson.order === 1) return false;
+    const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
+    if (!prevLesson) return false;
+    return !progress.completedLessons.includes(prevLesson.id);
+  }
+
+  // Standard prerequisite check for non-subscribed units:
   const currentUnitOrder = unit.order;
   for (const prevUnit of units) {
-    if (prevUnit.order < currentUnitOrder) {
+    if (prevUnit.gradeId === unit.gradeId && prevUnit.order < currentUnitOrder) {
       if (!progress.completedUnitExams.includes(prevUnit.id)) {
         return true;
       }
@@ -56,10 +77,8 @@ export function isLessonLocked(
   const lesson = unit.lessons.find(l => l.id === lessonId);
   if (!lesson) return false;
 
-  // First lesson of unlocked unit is accessible
   if (lesson.order === 1) return false;
 
-  // Otherwise, previous lesson in this unit must be completed
   const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
   if (!prevLesson) return false;
 

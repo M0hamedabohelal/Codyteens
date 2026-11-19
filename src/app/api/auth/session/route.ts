@@ -53,7 +53,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { email?: string; name?: string; gradeId?: string } = {};
+  let body: {
+    email?: string;
+    password?: string;
+    name?: string;
+    gradeId?: string;
+    studentPhone?: string;
+    parentPhone?: string;
+  } = {};
   try {
     body = await request.json();
   } catch {
@@ -62,11 +69,33 @@ export async function POST(request: NextRequest) {
 
   const email = (body.email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) {
-    return NextResponse.json({ error: 'invalid_email' }, { status: 400 });
+    return NextResponse.json({ error: 'invalid_email', message: 'صيغة البريد الإلكتروني غير صحيحة.' }, { status: 400 });
   }
 
-  // Server decides the role. A client claiming "admin" gets nothing.
-  const role: SessionPayload['role'] = getAdminEmails().includes(email) ? 'admin' : 'student';
+  const password = (body.password || '').trim();
+  if (!password || password.length < 6) {
+    return NextResponse.json(
+      { error: 'invalid_password', message: 'كلمة المرور مطلوبة ويجب أن لا تقل عن 6 أحرف.' },
+      { status: 400 }
+    );
+  }
+
+  // Server decides the role based on explicit ADMIN_EMAILS allowlist
+  const adminEmails = getAdminEmails();
+  const isAdmin = adminEmails.length > 0 && adminEmails.includes(email);
+
+  if (isAdmin) {
+    // Admin password must be explicitly set and matched
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminPassword || password !== adminPassword) {
+      return NextResponse.json(
+        { error: 'invalid_credentials', message: 'بيانات الدخول غير صحيحة.' },
+        { status: 401 }
+      );
+    }
+  }
+
+  const role: SessionPayload['role'] = isAdmin ? 'admin' : 'student';
 
   const payload: SessionPayload = {
     id: `${role}-${email}`,
@@ -74,6 +103,8 @@ export async function POST(request: NextRequest) {
     role,
     name: (body.name || '').trim() || (role === 'admin' ? 'مشرف المنصة' : 'طالب'),
     gradeId: body.gradeId || 'grade-2',
+    studentPhone: (body.studentPhone || '').trim() || undefined,
+    parentPhone: (body.parentPhone || '').trim() || undefined,
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
   };
 

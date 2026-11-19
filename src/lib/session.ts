@@ -3,7 +3,7 @@
  *
  * The token is the only thing the middleware trusts to decide whether a request
  * may reach /admin, /dashboard, /progress or /settings. It is signed with a
- * server-only secret, so a client that writes its own `codeway_session` cookie
+ * server-only secret, so a client that writes its own `codyteens_session` cookie
  * (which is how the previous JSON-in-a-cookie scheme could be forged with a
  * single devtools line) produces a token that fails verification.
  *
@@ -11,7 +11,7 @@
  * middleware runtime and Node route handlers.
  */
 
-const COOKIE_NAME = 'codeway_session';
+const COOKIE_NAME = 'codyteens_session';
 export const SESSION_COOKIE = COOKIE_NAME;
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days, in seconds
 
@@ -23,6 +23,10 @@ export interface SessionPayload {
   role: 'student' | 'admin';
   name: string;
   gradeId?: string;
+  studentPhone?: string;
+  parentPhone?: string;
+  subscriptionType?: 'none' | 'unit' | 'term';
+  subscribedUnitIds?: string[];
   /** Expiry, unix seconds. */
   exp: number;
 }
@@ -33,7 +37,11 @@ export interface PublicUser {
   role: 'student' | 'admin';
   name: string;
   gradeId?: string;
+  studentPhone?: string;
+  parentPhone?: string;
   avatar: string;
+  subscriptionType?: 'none' | 'unit' | 'term';
+  subscribedUnitIds?: string[];
 }
 
 /**
@@ -47,13 +55,37 @@ export function getSessionSecret(): string | null {
   return secret;
 }
 
-/** Emails allowed to obtain an admin session. Server-side only. */
+/** Emails allowed to obtain an admin session. Server-side only. Requires ADMIN_EMAILS to be explicitly set. */
 export function getAdminEmails(): string[] {
-  const raw = process.env.ADMIN_EMAILS || 'admin@motafawweq.edu.eg,admin@edu.eg,sameh.prof@edu.gov.eg';
+  const raw = process.env.ADMIN_EMAILS;
+  if (!raw || !raw.trim()) return [];
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/**
+ * Validates and normalizes redirect destinations (preventing Open Redirect attacks).
+ * Strictly requires paths starting with a single '/' and rejects protocol-relative ('//', '/\'),
+ * control characters, and foreign origins.
+ */
+export function getSafeRedirectPath(raw: string | null | undefined, fallback = '/dashboard'): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return fallback;
+  }
+  if (/[\r\n\t]/.test(trimmed)) {
+    return fallback;
+  }
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    if (parsed.origin !== 'http://localhost') return fallback;
+    return parsed.pathname + parsed.search + parsed.hash;
+  } catch {
+    return fallback;
+  }
 }
 
 function bytesToB64url(bytes: Uint8Array): string {
@@ -125,6 +157,10 @@ export function toPublicUser(payload: SessionPayload): PublicUser {
     role: payload.role,
     name: payload.name,
     gradeId: payload.gradeId,
+    studentPhone: payload.studentPhone,
+    parentPhone: payload.parentPhone,
     avatar: '',
+    subscriptionType: payload.subscriptionType || 'none',
+    subscribedUnitIds: payload.subscribedUnitIds || [],
   };
 }

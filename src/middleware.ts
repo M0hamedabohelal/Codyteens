@@ -21,13 +21,20 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Private student routes
-  const isPrivateStudentRoute =
+  // 2. Private student & paid learning content routes
+  const isProtectedLearningRoute =
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/progress') ||
-    pathname.startsWith('/settings');
+    pathname.startsWith('/settings') ||
+    pathname.startsWith('/curriculum/lesson') ||
+    pathname.startsWith('/curriculum/quiz') ||
+    pathname.startsWith('/curriculum/exam') ||
+    pathname.startsWith('/curriculum/cumulative') ||
+    pathname.startsWith('/programming/topic') ||
+    pathname.startsWith('/programming/quiz') ||
+    pathname.startsWith('/programming/cumulative');
 
-  if (isPrivateStudentRoute && !session) {
+  if (isProtectedLearningRoute && !session) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname);
     return NextResponse.redirect(loginUrl);
@@ -43,5 +50,12 @@ export const config = {
     '/dashboard/:path*',
     '/progress/:path*',
     '/settings/:path*',
+    '/curriculum/lesson/:path*',
+    '/curriculum/quiz/:path*',
+    '/curriculum/exam/:path*',
+    '/curriculum/cumulative/:path*',
+    '/programming/topic/:path*',
+    '/programming/quiz/:path*',
+    '/programming/cumulative/:path*',
   ],
 };

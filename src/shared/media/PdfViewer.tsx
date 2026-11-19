@@ -78,15 +78,21 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             {showViewer ? 'إخفاء المعاينة' : 'عرض الملخص'}
           </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Download className="w-4 h-4" />}
-            onClick={handleDownload}
-            className="text-xs font-heading"
-          >
-            تحميل الملخص
-          </Button>
+          {pdfUrl && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://')) ? (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Download className="w-4 h-4" />}
+              onClick={handleDownload}
+              className="text-xs font-heading"
+            >
+              تحميل الملخص
+            </Button>
+          ) : (
+            <span className="text-[11px] font-heading font-medium text-[var(--ink-muted)] bg-[var(--bg-alt)] px-3 py-1.5 rounded-lg border border-[var(--line)]">
+              نسخة الطباعة قيد التجهيز
+            </span>
+          )}
         </div>
       </div>
 
@@ -210,7 +216,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
             {/* Sheet Footer */}
             <div className="mt-12 pt-4 border-t border-[var(--line)] flex items-center justify-between text-[11px] text-[var(--ink-muted)] font-mono">
-              <span>منصة CodeWay التعليمية • كتيب المفاهيم المعتمد</span>
+              <span>منصة CodyTeens التعليمية • كتيب المفاهيم المعتمد</span>
               <span>الصفحة {currentPage} من {pagesCount}</span>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { mockUnits } from '@/features/curriculum/data/mockCurriculum';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://codeway.edu.eg';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://codyteens.edu.eg';
   const currentDate = new Date();
 
   // Static marketing & public pages

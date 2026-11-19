@@ -43,10 +43,10 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
               isCompleted
-                ? 'bg-emerald-100 text-brand-green'
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : !isLocked
-                ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/20'
-                : 'bg-slate-200 text-slate-400'
+                ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-md shadow-[var(--primary)]/20'
+                : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
             }`}
           >
             {!isLocked ? (

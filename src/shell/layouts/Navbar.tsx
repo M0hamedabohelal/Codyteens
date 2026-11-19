@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth';
 import { ThemeToggle } from './ThemeToggle';
@@ -65,44 +66,46 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isDashboardActive = currentPath === '/dashboard';
   const isCurriculumActive = currentPath.startsWith('/curriculum');
   const isProgrammingActive = currentPath.startsWith('/programming');
+  const isPlaygroundActive = currentPath === '/playground';
   const isProgressActive = currentPath === '/progress';
   const isPricingActive = currentPath === '/pricing';
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--line)] shadow-xs transition-colors duration-200">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 sm:h-20">
-          {/* Right: CodeWay Logo & Slogan */}
-          <div className="flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-18">
+          {/* Right: CodyTeens Logo & Slogan */}
+          <div className="flex items-center gap-3 shrink-0 me-4 lg:me-8">
             <button
               onClick={() => handleLinkClick('/')}
-              className="flex items-center gap-2.5 text-right focus:outline-none group cursor-pointer select-none"
-              title="CodeWay - منصة المتفوق"
+              className="flex items-center gap-3 text-right focus:outline-none group cursor-pointer select-none"
+              title="CodyTeens - منصة المتفوق"
             >
-              <div className="w-10 h-10 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
-                <Code2 className="w-5 h-5 text-white" />
+              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400/80 shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-slate-900">
+                <Image
+                  src="/logo-mascot-characters-v2.png"
+                  alt="CodyTeens Logo"
+                  width={48}
+                  height={48}
+                  className="w-full h-full object-contain p-0.5"
+                />
               </div>
               <div className="text-right">
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading">
-                    CodeWay
-                  </span>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20 font-mono">
-                    2.0
-                  </span>
-                </div>
-                <span className="text-[10px] text-[var(--ink-muted)] font-medium">منصة المتفوق التعليمية</span>
+                <span className="text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
+                  CodyTeens
+                </span>
+                <span className="text-[10px] text-[var(--ink-muted)] font-medium block mt-0.5">منصة المتفوق التعليمية</span>
               </div>
             </button>
           </div>
 
           {/* Center Links */}
           {showPublicNav ? (
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)]">
+            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => handleLinkClick('/')}
-                className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isLandingPage
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -113,21 +116,33 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleLinkClick('/curriculum')}
-                className="px-4 py-2 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]"
+                className="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] whitespace-nowrap shrink-0"
               >
                 <span>المنهج</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleLinkClick('/programming')}
-                className="px-4 py-2 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]"
+                className="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] whitespace-nowrap shrink-0"
               >
                 <span>المسار العملي</span>
               </button>
               <button
                 type="button"
+                onClick={() => handleLinkClick('/playground')}
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  isPlaygroundActive
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <span>محرر الأكواد</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => handleLinkClick('/pricing')}
-                className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isPricingActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -137,10 +152,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
           ) : (
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)]">
+            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
               <button
                 onClick={() => handleLinkClick('/dashboard')}
-                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isDashboardActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -151,18 +166,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <button
                 onClick={() => handleLinkClick('/curriculum')}
-                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isCurriculumActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                 }`}
               >
-                <span>المنهج النظري</span>
+                <span>المنهج</span>
               </button>
 
               <button
                 onClick={() => handleLinkClick('/programming')}
-                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isProgrammingActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -172,19 +187,31 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               <button
+                onClick={() => handleLinkClick('/playground')}
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  isPlaygroundActive
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <span>محرر الأكواد</span>
+              </button>
+
+              <button
                 onClick={() => handleLinkClick('/progress')}
-                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isProgressActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                 }`}
               >
-                <span>التقدم والاختبارات</span>
+                <span>الاختبارات</span>
               </button>
 
               <button
                 onClick={() => handleLinkClick('/pricing')}
-                className={`px-3.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isPricingActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -198,8 +225,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleLinkClick('/admin')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border ${
                     currentPath.startsWith('/admin')
-                      ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
-                      : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white border-[var(--primary)]/30'
+                      ? 'bg-[var(--primary)] text-white dark:text-slate-950 border-[var(--primary)]'
+                      : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-slate-950 border-[var(--primary)]/30'
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -281,7 +308,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={handleStartLearning}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <span>ابدأ التعلم الآن</span>
                   <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
@@ -325,6 +352,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 المسار العملي
               </button>
               <button
+                onClick={() => handleLinkClick('/playground')}
+                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)] flex items-center justify-between"
+              >
+                <span>محرر الأكواد أونلاين</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] font-mono">IDE</span>
+              </button>
+              <button
                 onClick={() => handleLinkClick('/pricing')}
                 className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
               >
@@ -356,6 +390,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
               >
                 المسار العملي
+              </button>
+              <button
+                onClick={() => handleLinkClick('/playground')}
+                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)] flex items-center justify-between"
+              >
+                <span>محرر الأكواد أونلاين</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] font-mono">IDE</span>
               </button>
               <button
                 onClick={() => handleLinkClick('/progress')}

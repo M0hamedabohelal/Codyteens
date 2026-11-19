@@ -13,11 +13,11 @@ import {
 } from '@/features/marketing';
 
 export const metadata: Metadata = {
-  title: 'CodeWay — منصة المتفوق | الحاسب الآلي والبرمجة للثانوية العامة',
+  title: 'CodyTeens — منصة المتفوق | الحاسب الآلي والبرمجة للثانوية العامة',
   description:
     'من الفهم إلى التفوق خطوة واحدة كل يوم. شرح معتمد لوزارة التربية والتعليم، تدريب عملي بكتابة الكود ومحاكاة حقيقية لامتحانات التابلت.',
   openGraph: {
-    title: 'CodeWay — منصة المتفوق',
+    title: 'CodyTeens — منصة المتفوق',
     description: 'شرح مبسط، تطبيق عملي بالكود، واختبارات تفاعلية تقيس تقدمك بصدق.',
     type: 'website',
     locale: 'ar_EG',
@@ -26,18 +26,20 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] font-body flex flex-col selection:bg-[var(--primary)] selection:text-white">
-      <MarketingNavbar />
-      <main id="main-content" className="flex-1">
-        <HeroSection />
-        <StepsSection />
-        <TracksSection />
-        <BenefitsSection />
-        <PricingSection />
-        <FaqSection />
-        <FinalCtaSection />
-      </main>
-      <MarketingFooter />
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col selection:bg-[var(--primary)] selection:text-white relative">
+      <div className="relative z-10 flex flex-col flex-1">
+        <MarketingNavbar />
+        <main id="main-content" className="flex-1">
+          <HeroSection />
+          <StepsSection />
+          <TracksSection />
+          <BenefitsSection />
+          <PricingSection />
+          <FaqSection />
+          <FinalCtaSection />
+        </main>
+        <MarketingFooter />
+      </div>
     </div>
   );
 }

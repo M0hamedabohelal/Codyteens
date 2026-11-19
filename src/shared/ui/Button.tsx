@@ -33,7 +33,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] focus:ring-[var(--primary)]/30 shadow-xs active:scale-[0.99]',
+      'bg-[var(--primary)] text-white dark:text-slate-950 font-bold hover:bg-[var(--primary-hover)] focus:ring-[var(--primary)]/30 shadow-xs active:scale-[0.99]',
     secondary:
       'bg-[var(--bg-alt)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--line)]/50 focus:ring-[var(--primary)]/20 active:scale-[0.99]',
     outline:
@@ -43,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
     danger:
       'bg-[var(--danger)] text-white hover:opacity-90 focus:ring-[var(--danger)]/30 shadow-xs',
     accent:
-      'bg-[var(--accent)] text-white hover:opacity-90 focus:ring-[var(--accent)]/30 shadow-xs',
+      'bg-[var(--accent)] text-white dark:text-slate-950 font-bold hover:opacity-90 focus:ring-[var(--accent)]/30 shadow-xs',
     success:
       'bg-[var(--success)] text-white hover:opacity-90 focus:ring-[var(--success)]/30 shadow-xs',
   };

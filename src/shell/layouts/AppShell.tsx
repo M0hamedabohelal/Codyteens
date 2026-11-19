@@ -25,7 +25,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const handleNavigate = propOnNavigate ?? ((path: string) => router.push(path));
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg)] text-[var(--ink)] font-body transition-colors duration-200">
+    <div className="min-h-screen flex flex-col justify-between bg-transparent text-[var(--ink)] font-body transition-colors duration-200">
       <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
       <main className="flex-1">
         {children}

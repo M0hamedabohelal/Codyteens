@@ -43,12 +43,18 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const savedUnits = localStorage.getItem('egypt_edu_units');
       if (savedUnits) {
-        setUnits(JSON.parse(savedUnits));
+        const parsed: Unit[] = JSON.parse(savedUnits);
+        const existingIds = new Set(parsed.map(u => u.id));
+        const missing = mockUnits.filter(u => !existingIds.has(u.id));
+        setUnits(missing.length > 0 ? [...parsed, ...missing] : parsed);
       }
       const savedExams = localStorage.getItem('egypt_edu_cumulative_exams');
       if (savedExams) {
         const parsed: CumulativeExam[] = JSON.parse(savedExams);
-        setCumulativeExams(parsed.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e)));
+        const existingIds = new Set(parsed.map(e => e.id));
+        const missing = mockCumulativeExams.filter(e => !existingIds.has(e.id));
+        const merged = missing.length > 0 ? [...parsed, ...missing] : parsed;
+        setCumulativeExams(merged.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e)));
       }
       const savedLanguages = localStorage.getItem('egypt_edu_programming_languages');
       if (savedLanguages) {

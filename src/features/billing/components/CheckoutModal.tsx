@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
+import { useProgress } from '@/features/progress';
 import {
   INDIVIDUAL_ITEMS,
   FULL_TERM_PLAN,
   getItemById,
+  getPricingForGrade,
   PricingItem
 } from '@/features/billing/data/pricingPlans';
 import {
@@ -34,6 +36,7 @@ export interface CheckoutModalProps {
   onClose: () => void;
   initialPlan?: 'unit' | 'term';
   initialUnitId?: string;
+  gradeId?: string;
   onSuccess?: (planTitle: string) => void;
   onNavigate?: (path: string) => void;
 }
@@ -43,14 +46,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onClose,
   initialPlan = 'term',
   initialUnitId = 'unit-1',
+  gradeId,
   onSuccess,
   onNavigate
 }) => {
-  const { user } = useAuth();
+  const { user, updateUser, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
+  const { setSubscription } = useProgress();
+
+  const activeGradeId = gradeId || user?.gradeId || 'grade-2';
+  const gradePricing = getPricingForGrade(activeGradeId);
+
+  // Default unit for this grade if initialUnitId not in grade items
+  const defaultUnitForGrade = gradePricing.individualItems[0]?.id || initialUnitId;
+  const resolvedInitialUnit = gradePricing.individualItems.some(i => i.id === initialUnitId)
+    ? initialUnitId
+    : defaultUnitForGrade;
 
   const [selectedPlan, setSelectedPlan] = useState<'unit' | 'term'>(initialPlan);
-  const [selectedUnit, setSelectedUnit] = useState<string>(initialUnitId);
+  const [selectedUnit, setSelectedUnit] = useState<string>(resolvedInitialUnit);
   const [activeTab, setActiveTab] = useState<'wallets' | 'instapay' | 'code' | 'fawry'>('wallets');
 
   const [copiedType, setCopiedType] = useState<string | null>(null);
@@ -66,21 +80,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setSelectedPlan(initialPlan);
-      setSelectedUnit(initialUnitId);
+      const matched = gradePricing.individualItems.some(i => i.id === initialUnitId)
+        ? initialUnitId
+        : gradePricing.individualItems[0]?.id || initialUnitId;
+      setSelectedUnit(matched);
       setIsSuccess(false);
       setVoucherError(null);
       setVoucherCode('');
       setCopiedType(null);
     }
-  }, [isOpen, initialPlan, initialUnitId]);
+  }, [isOpen, initialPlan, initialUnitId, gradePricing]);
 
   if (!isOpen) return null;
 
-  const selectedItem: PricingItem = getItemById(selectedUnit);
-  const currentPrice = selectedPlan === 'term' ? FULL_TERM_PLAN.price : selectedItem.price;
+  const selectedItem: PricingItem = getItemById(selectedUnit, activeGradeId);
+  const currentPrice = selectedPlan === 'term' ? gradePricing.fullTermPlan.price : selectedItem.price;
   const currentPlanTitle =
     selectedPlan === 'term'
-      ? FULL_TERM_PLAN.name
+      ? gradePricing.fullTermPlan.name
       : `${selectedItem.shortName} (${selectedItem.price} ج.م)`;
 
   const copyToClipboard = (text: string, type: string) => {
@@ -89,7 +106,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setTimeout(() => setCopiedType(null), 2500);
   };
 
-  const handleVoucherRedeem = (e: React.FormEvent) => {
+  const handleVoucherRedeem = async (e: React.FormEvent) => {
     e.preventDefault();
     setVoucherError(null);
 
@@ -106,15 +123,39 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     setVoucherLoading(true);
 
-    // Valid demo vouchers for testing (T0.1)
-    const VALID_TEST_VOUCHERS = ['STUDENT2026', 'MOTAFAWWEQ2026', 'CODEWAY-VIP', 'DEMO-2026', 'THANWEYA-2026'];
+    try {
+      const res = await fetch('/api/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          action: 'redeem',
+          code: cleanCode,
+          plan: selectedPlan,
+          unitId: selectedUnit,
+        }),
+      });
 
-    setTimeout(() => {
+      const data = await res.json();
       setVoucherLoading(false);
 
-      if (!VALID_TEST_VOUCHERS.includes(cleanCode)) {
-        setVoucherError('كود الشحن المدخل غير صالح أو منتهي الصلاحية. يرجى التحقق من الكود أو التواصل عبر واتساب لتفعيل الاشتراك.');
+      if (!res.ok) {
+        setVoucherError(data.message || 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.');
         return;
+      }
+
+      // Update user state immediately in AuthContext & refresh session (R-03)
+      if (data.user) {
+        updateUser(data.user);
+      }
+      try {
+        await refreshSession();
+      } catch {
+        // ignore
+      }
+
+      if (setSubscription && data.user) {
+        setSubscription(data.user.subscriptionType || 'term', data.user.subscribedUnitIds || []);
       }
 
       setIsSuccess(true);
@@ -142,13 +183,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       if (onSuccess) {
         onSuccess(currentPlanTitle);
       }
-    }, 900);
+    } catch {
+      setVoucherLoading(false);
+      setVoucherError('تعذر الاتصال بالخادم للتحقق من الكود. يرجى المحاولة مرة أخرى.');
+    }
   };
 
   const handleWhatsAppConfirm = () => {
+    // Notify student that order is pending confirmation (not activated before verification)
+    addNotification({
+      title: '⏳ تم تسجيل طلب التحويل',
+      message: 'تم إرسال بيانات التحويل بنجاح. سيتم مراجعة الإيصال وتفعيل الحساب بعد التحقق من المشرف.',
+      type: 'system'
+    });
+
     const studentName = user?.name || 'طالب';
     const message = encodeURIComponent(
-      `السلام عليكم، أنا ${studentName}، قمت بتحويل مبلغ ${currentPrice} ج.م للاشتراك في "${currentPlanTitle}" عبر منصة CodeWay التعليمية، وأرفق لكم إيصال التحويل لتفعيل حسابي.`
+      `السلام عليكم، أنا ${studentName}، قمت بتحويل مبلغ ${currentPrice} ج.م للاشتراك في "${currentPlanTitle}" عبر منصة CodyTeens التعليمية، وأرفق لكم إيصال التحويل لتفعيل حسابي.`
     );
     const whatsappUrl = `https://wa.me/201023456789?text=${message}`;
     window.open(whatsappUrl, '_blank');
@@ -178,7 +229,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   إتمام الاشتراك وتأكيد الدفع
                 </h3>
                 <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
-                  طرق دفع آمنة وسهلة مع تفعيل فوري لحسابك
+                  طرق دفع سهلة مع تفعيل الحساب بعد مراجعة المشرف أو عبر كود السنتر
                 </p>
               </div>
             </div>
@@ -257,12 +308,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           باقة الترم بالكامل
                         </span>
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#2563EB] text-white">
-                          وفر 44%
+                          {gradePricing.fullTermPlan.discountPercentage ? `وفر ${gradePricing.fullTermPlan.discountPercentage}` : 'الأوفر'}
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1">
                         <span className="text-lg font-black text-[#2563EB] dark:text-sky-400">
-                          {FULL_TERM_PLAN.price}
+                          {gradePricing.fullTermPlan.price}
                         </span>
                         <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">ج.م / ترم كامل</span>
                       </div>
@@ -313,15 +364,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onChange={e => setSelectedUnit(e.target.value)}
                       className="w-full text-xs font-bold bg-white dark:bg-slate-900 border border-[#DCE6FC] dark:border-slate-700 rounded-lg p-2.5 text-[#1C276A] dark:text-white focus:outline-none focus:border-[#2563EB] cursor-pointer"
                     >
-                      <optgroup label="📘 الوحدات الدراسية النظرية (75 ج.م للوحدة)">
-                        {INDIVIDUAL_ITEMS.filter(u => u.category === 'theoretical').map(u => (
+                      <optgroup label={`📘 الوحدات الدراسية (${gradePricing.perUnitPrice} ج.م للوحدة)`}>
+                        {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => (
                           <option key={u.id} value={u.id}>
                             {u.name} — {u.price} ج.م
                           </option>
                         ))}
                       </optgroup>
-                      <optgroup label="💻 مسارات البرمجة العملية التفاعلية (100 - 120 ج.م)">
-                        {INDIVIDUAL_ITEMS.filter(u => u.category === 'practical').map(u => (
+                      <optgroup label="💻 مسارات البرمجة والتطبيق العملي">
+                        {gradePricing.individualItems.filter(u => u.category === 'practical').map(u => (
                           <option key={u.id} value={u.id}>
                             {u.name} — {u.price} ج.م
                           </option>
@@ -397,6 +448,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     >
                       <CreditCard className="w-3.5 h-3.5 shrink-0" />
                       <span>فوري / فيزا</span>
+                      <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">قريباً</span>
                     </button>
                   </div>
                 </div>
@@ -475,12 +527,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             عنوان الدفع اللحظي (InstaPay IPA):
                           </p>
                           <p className="text-base sm:text-lg font-mono font-black text-[#1C276A] dark:text-white tracking-wider dir-ltr text-right mt-0.5">
-                            codeway@instapay
+                            codyteens@instapay
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => copyToClipboard('codeway@instapay', 'instapay')}
+                          onClick={() => copyToClipboard('codyteens@instapay', 'instapay')}
                           className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 hover:bg-[#DCE6FC] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           {copiedType === 'instapay' ? (
@@ -563,46 +615,31 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   {/* TAB 4: FAWRY & CARD */}
                   {activeTab === 'fawry' && (
-                    <div className="space-y-3 animate-fade-in">
-                      <div className="flex items-center justify-between bg-white dark:bg-slate-800 p-3 rounded-lg border border-[#DCE6FC] dark:border-slate-700">
-                        <div>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400">
-                            رقم دفع فوري المرجعي (صالح 24 ساعة):
-                          </p>
-                          <p className="text-base sm:text-lg font-mono font-black text-[#1C276A] dark:text-white tracking-widest dir-ltr text-right mt-0.5">
-                            984 215 673
-                          </p>
-                        </div>
+                    <div className="space-y-3 animate-fade-in text-center p-5 bg-white dark:bg-slate-800 rounded-lg border border-[#DCE6FC] dark:border-slate-700">
+                      <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                        <CreditCard className="w-5 h-5" />
+                      </div>
+                      <h4 className="text-sm font-bold text-[#1C276A] dark:text-white">
+                        بوابات الدفع الإلكتروني (قيد الربط والتجهيز)
+                      </h4>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed max-w-md mx-auto">
+                        يجري حالياً إنهاء الربط المصرفي الرسمي للبوابات الإلكترونية وماكينات فوري وبطاقات ميزة وفيزا. في هذه الأثناء، يمكنك تفعيل حسابك فوراً عبر:
+                      </p>
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1 text-xs">
                         <button
                           type="button"
-                          onClick={() => copyToClipboard('984215673', 'fawry')}
-                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 hover:bg-[#DCE6FC] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                          onClick={() => setActiveTab('instapay')}
+                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 font-bold hover:bg-[#DCE6FC] transition-colors cursor-pointer"
                         >
-                          {copiedType === 'fawry' ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>تم النسخ!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>نسخ الكود</span>
-                            </>
-                          )}
+                          تحويل إنستاباي / محفظة
                         </button>
-                      </div>
-
-                      <p className="text-xs text-[#475569] dark:text-slate-300 leading-relaxed pr-1">
-                        توجّه لأي ماكينة فوري، اختر خدمة <strong>(فوري باي - FawryPay)</strong> وأدخل الكود أعلاه، ثم سدد مبلغ <strong>{currentPrice} ج.م</strong> وسيتم تفعيل حسابك تلقائياً خلال دقائق.
-                      </p>
-
-                      <div className="pt-1 flex items-center justify-center gap-3 text-xs text-[#64748B] dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-2">
-                        <span className="flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                          دفع إلكتروني مشفّر وآمن 100%
-                        </span>
-                        <span>•</span>
-                        <span>بطاقات ميزة، فيزا، ماستركارد</span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('code')}
+                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 font-bold hover:bg-[#DCE6FC] transition-colors cursor-pointer"
+                        >
+                          كود شحن السنتر
+                        </button>
                       </div>
                     </div>
                   )}

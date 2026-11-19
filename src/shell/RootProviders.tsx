@@ -3,16 +3,25 @@
 import React, { ReactNode } from 'react';
 import { ThemeProvider, NotificationProvider } from '@/shared/context';
 import { AuthProvider } from '@/features/auth';
+import { CurriculumProvider } from '@/features/curriculum';
+import { ProgressProvider } from '@/features/progress';
+import { ErrorBoundary } from '@/shared/ui';
 
 export function RootProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <NotificationProvider>
-          {children}
-        </NotificationProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <CurriculumProvider>
+              <ProgressProvider>
+                {children}
+              </ProgressProvider>
+            </CurriculumProvider>
+          </NotificationProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

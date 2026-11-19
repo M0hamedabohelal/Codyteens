@@ -22,17 +22,8 @@ export interface GradeSelectionPageProps {
 export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNavigate }) => {
   const { setGrade, user } = useAuth();
   const { progress, setSelectedGradeId } = useProgress();
-  const [warningMessage, setWarningMessage] = React.useState<string | null>(null);
 
   const handleSelectGrade = (gradeId: string) => {
-    // Check if grade has active content
-    if (gradeId === 'grade-1') {
-      setWarningMessage('مقرر الصف الأول الثانوي قيد الإعداد النهائي للتيرم الثاني. تم توجيهك حالياً لمقرر الصف الثاني الثانوي للاطلاع على الدروس والبيئة التطبيقية.');
-      gradeId = 'grade-2';
-    } else {
-      setWarningMessage(null);
-    }
-
     setGrade(gradeId);
     setSelectedGradeId(gradeId);
     if (user?.email) {
@@ -43,36 +34,29 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
     localStorage.setItem('egypt_edu_grade_selected', 'true');
     setTimeout(() => {
       onNavigate('/dashboard');
-    }, warningMessage ? 2000 : 100);
+    }, 100);
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 animate-fade-in text-center space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 animate-fade-in text-center space-y-8">
       {/* Header */}
       <div className="space-y-3">
         <Badge variant="primary" size="md">
-          الخطوة التالية
+          تخصيص المنهج
         </Badge>
         <h1 className="text-3xl sm:text-4xl font-black text-brand-navy">
           اختار صفك الدراسي
         </h1>
         <p className="text-sm sm:text-base text-textSecondary max-w-lg mx-auto">
-          اختر المرحلة الدراسية لتخصيص محتوى المنهج النظري والمسارات التطبيقية المناسبة لك.
+          اختر المرحلة الدراسية لتخصيص محتوى المنهج النظري والمسارات التطبيقية ونماذج الامتحانات المناسبة لصفك.
         </p>
       </div>
 
-      {warningMessage && (
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-xl text-amber-800 dark:text-amber-200 text-sm font-semibold animate-fade-in">
-          {warningMessage}
-        </div>
-      )}
-
       {/* Grade Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-right">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-right">
         {mockGrades.map((grade, index) => {
-          const isCurrentSelected = progress.selectedGradeId === grade.id;
+          const isCurrentSelected = (user?.gradeId || progress.selectedGradeId) === grade.id;
           const isFirst = index === 0;
-          const isUpcoming = grade.id === 'grade-1';
 
           return (
             <Card
@@ -94,24 +78,18 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                 </div>
               )}
 
-              {isUpcoming && !isCurrentSelected && (
-                <div className="absolute top-4 left-4">
-                  <Badge variant="warning" size="sm" icon={<Sparkles className="w-3 h-3" />}>
-                    متاح قريباً للتيرم الثاني
-                  </Badge>
-                </div>
-              )}
-
               <div className="space-y-5">
                 <div className="flex items-center gap-3.5">
                   <div
                     className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shrink-0 shadow-sm ${
-                      isFirst
+                      index === 0
                         ? 'bg-brand-primary text-white shadow-brand-primary/20'
-                        : 'bg-brand-purple text-white shadow-brand-purple/20'
+                        : index === 1
+                        ? 'bg-brand-purple text-white shadow-brand-purple/20'
+                        : 'bg-emerald-600 text-white shadow-emerald-600/20'
                     }`}
                   >
-                    {isFirst ? '1' : '2'}
+                    {index + 1}
                   </div>
 
                   <div>
@@ -132,16 +110,16 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                 <div className="p-3.5 rounded-xl bg-brand-secondaryBg/60 border border-brand-border space-y-2 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-brand-navy">
                     <BookOpen className="w-3.5 h-3.5 text-brand-primary" />
-                    <span>{isUpcoming ? 'المنهج النظري: قيد التجهيز والمراجعة الأكاديمية' : 'المنهج النظري: 4 وحدات (16 درساً واختبارات معتمدة)'}</span>
+                    <span>المنهج النظري: 4 وحدات (16 درساً واختبارات معتمدة)</span>
                   </div>
                   <div className="flex items-center gap-2 font-semibold text-brand-navy">
                     <Code2 className="w-3.5 h-3.5 text-brand-purple" />
-                    <span>المسار البرمجي: بايثون وجافاسكريبت مع بيئة تشغيل فورية</span>
+                    <span>المسار البرمجي: بايثون وتطبيقات عملية مع بيئة تشغيل فورية</span>
                   </div>
                 </div>
 
                 <Button
-                  variant={isCurrentSelected ? 'primary' : isUpcoming ? 'outline' : 'secondary'}
+                  variant={isCurrentSelected ? 'primary' : 'secondary'}
                   size="md"
                   fullWidth
                   icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
@@ -151,7 +129,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                     handleSelectGrade(grade.id);
                   }}
                 >
-                  {isUpcoming ? 'قريباً (استكشف مقرر تانية ثانوي)' : `الدخول لمقرر ${grade.name}`}
+                  {isCurrentSelected ? 'محدد حالياً (الدخول للمقرر)' : `الدخول لمقرر ${grade.name}`}
                 </Button>
               </div>
             </Card>

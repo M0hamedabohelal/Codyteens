@@ -63,7 +63,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
       titleAr: titleAr.trim(),
       description: description.trim(),
       durationMinutes,
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      videoUrl: '',
       videoDuration: `${durationMinutes}:00`,
       pdfUrl: '/materials/sample-topic.pdf',
       pdfTitle: `دليل تطبيقي - ${titleAr}.pdf`,

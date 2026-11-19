@@ -1,11 +1,13 @@
 import { Grade, Semester, Unit, CumulativeExam } from '@/shared/types';
+import { mockGrade1Units, mockGrade1CumulativeExams } from './curriculumGrade1';
+import { mockGrade3Units, mockGrade3CumulativeExams } from './curriculumGrade3';
 
 export const mockGrades: Grade[] = [
   {
     id: 'grade-1',
     name: 'الصف الأول الثانوي',
     code: '1-sec',
-    description: 'تأسيس متكامل في علوم الحاسب، التفكير الخوارزمي، وأساسيات البرمجة الحديثة.',
+    description: 'تأسيس متكامل في علوم الحاسب، التفكير الخوارزمي، وتصميم صفحات الويب وتأمين البيانات.',
     badge: 'أولى ثانوي'
   },
   {
@@ -14,6 +16,13 @@ export const mockGrades: Grade[] = [
     code: '2-sec',
     description: 'تعمق في هياكل البيانات، قواعد البيانات، وبناء البرمجيات والتطبيقات التفاعلية.',
     badge: 'تانية ثانوي'
+  },
+  {
+    id: 'grade-3',
+    name: 'الصف الثالث الثانوي',
+    code: '3-sec',
+    description: 'تحليل وتصميم النظم البرمجية، هياكل البيانات المتقدمة، أمن المعلومات، ونماذج امتحانات التابلت.',
+    badge: 'تالتة ثانوي'
   }
 ];
 
@@ -32,7 +41,7 @@ export const mockSemesters: Semester[] = [
   }
 ];
 
-export const mockUnits: Unit[] = [
+const mockGrade2Units: Unit[] = [
   {
     id: 'unit-1',
     gradeId: 'grade-2',
@@ -49,7 +58,7 @@ export const mockUnits: Unit[] = [
         title: 'مدخل إلى تكنولوجيا المعلومات والمفاهيم الأساسية',
         description: 'التعرف على الفرق الجوهري بين البيانات والمعلومات والمعرفة، وأهمية نظم إدارة المعلومات في العصر الرقمي.',
         durationMinutes: 24,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '24:15',
         pdfUrl: '/materials/unit1-lesson1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - المفاهيم التكنولوجية الأساسية.pdf',
@@ -102,7 +111,7 @@ export const mockUnits: Unit[] = [
         title: 'مكونات الحاسب المادية ووحدة المعالجة المركزية (CPU)',
         description: 'شرح تفصيلي لدور المعالج المركزي، سجلات التخزين المؤقت، دورة جلب وتنفيذ التعليمات، ووحدات الإدخال والإخراج.',
         durationMinutes: 30,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        videoUrl: '',
         videoDuration: '30:40',
         pdfUrl: '/materials/unit1-lesson2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - بنية الحاسب والمعالجات.pdf',
@@ -143,7 +152,7 @@ export const mockUnits: Unit[] = [
         title: 'أنظمة التشغيل والبرمجيات التطبيقية',
         description: 'التعرف على طبقات نظام التشغيل، إدارة الذاكرة، جدولة المعالج، والواجهات البرمجية للمستخدم GUI.',
         durationMinutes: 28,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         videoDuration: '28:10',
         pdfUrl: '/materials/unit1-lesson3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - أنظمة التشغيل وإدارة الموارد.pdf',
@@ -172,7 +181,7 @@ export const mockUnits: Unit[] = [
         title: 'أمن المعلومات وحماية البيانات الرقمية والخصوصية',
         description: 'مبادئ ثالوث أمن المعلومات (CIA Triad)، تقنيات التشفير المتماثل وغير المتماثل، وإجراءات حماية الحسابات المدرسية.',
         durationMinutes: 35,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        videoUrl: '',
         videoDuration: '35:20',
         pdfUrl: '/materials/unit1-lesson4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - الأمن السيبراني وحماية الخصوصية.pdf',
@@ -286,7 +295,7 @@ export const mockUnits: Unit[] = [
         title: 'مبادئ التفكير الحوسبي وتفكيك المشكلات (Decomposition)',
         description: 'ركائز التفكير الحوسبي الأربعة: التفكيك، التعرف على الأنماط، التجريد، وبناء الخوارزميات.',
         durationMinutes: 26,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+        videoUrl: '',
         videoDuration: '26:50',
         pdfUrl: '/materials/unit2-lesson1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - ركائز التفكير الحوسبي.pdf',
@@ -315,7 +324,7 @@ export const mockUnits: Unit[] = [
         title: 'خرائط التدفق (Flowcharts) والرموز القياسية',
         description: 'رسم المخططات الانسيابية لتمثيل مسار تنفيذ العمليات الرياضية والشروط التفرعية والتكرار.',
         durationMinutes: 32,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4',
+        videoUrl: '',
         videoDuration: '32:15',
         pdfUrl: '/materials/unit2-lesson2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - تصميم خرائط التدفق القياسية.pdf',
@@ -356,7 +365,7 @@ export const mockUnits: Unit[] = [
         title: 'بناء الخوارزميات والكود الزائف (Pseudocode)',
         description: 'صياغة خطوات الحل بترتيب منطقي دقيق ومستقل عن أي لغة برمجة بعينها.',
         durationMinutes: 29,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+        videoUrl: '',
         videoDuration: '29:40',
         pdfUrl: '/materials/unit2-lesson3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - كتابة الخوارزميات والكود الزائف.pdf',
@@ -385,7 +394,7 @@ export const mockUnits: Unit[] = [
         title: 'تتبع الخوارزميات واكتشاف الأخطاء المنطقية والتركيبية',
         description: 'استخدام جداول التتبع (Trace Tables)، التمييز بين خطأ النحو (Syntax Error) والخطأ المنطقي (Logic Error).',
         durationMinutes: 34,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+        videoUrl: '',
         videoDuration: '34:00',
         pdfUrl: '/materials/unit2-lesson4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - تصحيح الأخطاء وجداول التتبع.pdf',
@@ -487,7 +496,7 @@ export const mockUnits: Unit[] = [
         title: 'مفاهيم قواعد البيانات والجداول والحقول والسجلات',
         description: 'الفارق بين جداول البيانات العادية ونظم إدارة قواعد البيانات العلائقية RDBMS.',
         durationMinutes: 27,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackSeeTheWorld.mp4',
+        videoUrl: '',
         videoDuration: '27:30',
         pdfUrl: '/materials/unit3-lesson1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - بنية قواعد البيانات.pdf',
@@ -516,7 +525,7 @@ export const mockUnits: Unit[] = [
         title: 'المفاتيح الأساسية (Primary Keys) والروابط العلائقية',
         description: 'شروط المفتاح الأساسي، والمفتاح الأجنبي (Foreign Key)، وعلاقة واحد لمتعدد (1:M).',
         durationMinutes: 31,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+        videoUrl: '',
         videoDuration: '31:10',
         pdfUrl: '/materials/unit3-lesson2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - المفاتيح والروابط.pdf',
@@ -545,7 +554,7 @@ export const mockUnits: Unit[] = [
         title: 'الاستعلامات الأساسية واسترجاع البيانات (SELECT & WHERE)',
         description: 'بناء استعلامات استخراج البيانات والشروط والترتيب والتصفية المتقدمة.',
         durationMinutes: 30,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4',
+        videoUrl: '',
         videoDuration: '30:00',
         pdfUrl: '/materials/unit3-lesson3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - استعلامات قواعد البيانات.pdf',
@@ -574,7 +583,7 @@ export const mockUnits: Unit[] = [
         title: 'تكامل ونزاهة البيانات (Data Integrity) والتقارير',
         description: 'قواعد النزاهة المرجعية، تجنب التكرار الزائد، وتوليد التقارير المدرسية المطبوعة.',
         durationMinutes: 28,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4',
+        videoUrl: '',
         videoDuration: '28:15',
         pdfUrl: '/materials/unit3-lesson4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - نزاهة البيانات والتقارير.pdf',
@@ -676,7 +685,7 @@ export const mockUnits: Unit[] = [
         title: 'أساسيات شبكات الحاسب وتصنيفاتها وبروتوكول TCP/IP',
         description: 'الفرق بين LAN و WAN، النموذج الطبقي، وعناوين IPv4 و IPv6.',
         durationMinutes: 28,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '28:45',
         pdfUrl: '/materials/unit4-lesson1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - بنية شبكات الحاسوب.pdf',
@@ -705,7 +714,7 @@ export const mockUnits: Unit[] = [
         title: 'هندسة صفحات الويب ولغات التطوير الأساسية (HTML/CSS)',
         description: 'بنية مستند الويب، الوسوم الهيكلية، التنسيقات البصرية، وتوافق الشاشات Responsive Design.',
         durationMinutes: 30,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        videoUrl: '',
         videoDuration: '30:15',
         pdfUrl: '/materials/unit4-lesson2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - تصميم وهندسة الويب.pdf',
@@ -734,7 +743,7 @@ export const mockUnits: Unit[] = [
         title: 'الحوسبة السحابية ونماذج الخدمات (SaaS, PaaS, IaaS)',
         description: 'مفهوم الخدمات المدارة، الخوادم الافتراضية، ومزايا الحوسبة السحابية للمؤسسات والمدارس.',
         durationMinutes: 26,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        videoUrl: '',
         videoDuration: '26:20',
         pdfUrl: '/materials/unit4-lesson3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - الحوسبة السحابية ونماذجها.pdf',
@@ -763,7 +772,7 @@ export const mockUnits: Unit[] = [
         title: 'مقدمة في الذكاء الاصطناعي (AI) وتطبيقاته والمسؤولية الأخلاقية',
         description: 'تعلم الآلة (Machine Learning)، معالجة اللغات الطبيعية، وأخلاقيات استخدام أدوات الذكاء الاصطناعي في التعليم.',
         durationMinutes: 33,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        videoUrl: '',
         videoDuration: '33:50',
         pdfUrl: '/materials/unit4-lesson4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - مبادئ الذكاء الاصطناعي والأخلاقيات.pdf',
@@ -851,7 +860,13 @@ export const mockUnits: Unit[] = [
   }
 ];
 
-export const mockCumulativeExams: CumulativeExam[] = [
+export const mockUnits: Unit[] = [
+  ...mockGrade1Units,
+  ...mockGrade2Units,
+  ...mockGrade3Units,
+];
+
+const mockGrade2CumulativeExams: CumulativeExam[] = [
   {
     id: 'cum-exam-1-2',
     gradeId: 'grade-2',
@@ -1069,4 +1084,11 @@ export const mockCumulativeExams: CumulativeExam[] = [
     ]
   }
 ];
+
+export const mockCumulativeExams: CumulativeExam[] = [
+  ...mockGrade1CumulativeExams,
+  ...mockGrade2CumulativeExams,
+  ...mockGrade3CumulativeExams,
+];
+
 

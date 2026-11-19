@@ -9,6 +9,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { Lesson, Unit, CumulativeExam } from '@/shared/types';
+import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import {
   BookOpen,
   Award,
@@ -16,7 +17,8 @@ import {
   CheckCircle2,
   Sparkles,
   ArrowLeft,
-  FileCheck2
+  FileCheck2,
+  GraduationCap
 } from 'lucide-react';
 
 export interface TheoreticalCurriculumPageProps {
@@ -46,10 +48,21 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
     isCumulativeExamCompleted,
     getTheoreticalProgress,
     progress,
+    setSelectedGradeId,
     demoUnlockAll,
     toggleDemoUnlockAll
   } = useProgress();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, setGrade } = useAuth();
+
+  const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+  const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+  const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
+  const currentGrade = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
+
+  const handleGradeChange = (newGradeId: string) => {
+    setSelectedGradeId(newGradeId);
+    setGrade(newGradeId);
+  };
 
   const theoProgress = getTheoreticalProgress();
 
@@ -62,13 +75,41 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
           onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
 
+        {/* Grade Switcher Tabs */}
+        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit overflow-x-auto border border-brand-border/60">
+          {mockGrades.map((g) => {
+            const isSelected = g.id === activeGradeId;
+            const isEnrolled = user?.gradeId === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => handleGradeChange(g.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer select-none ${
+                  isSelected
+                    ? 'bg-white dark:bg-slate-900 text-brand-primary shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy'
+                }`}
+              >
+                <span>{g.name}</span>
+                {isEnrolled && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+                    صفك المسجل
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-textMuted font-bold">4 وحدات دراسية</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge variant="primary" size="sm">{currentGrade.name}</Badge>
+              <span className="text-xs text-textMuted font-bold">{gradeUnits.length} وحدات دراسية</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
-              منهج تكنولوجيا المعلومات والاتصالات
+              منهج تكنولوجيا المعلومات والاتصالات — {currentGrade.badge}
             </h1>
           </div>
 
@@ -84,16 +125,19 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
         </div>
       </div>
 
-      {/* 4 Accordion Units List with Interleaved Cumulative Exams */}
+      {/* Accordion Units List with Interleaved Cumulative Exams */}
       <div className="space-y-6">
-        {units.map((unit, index) => {
-          // Dynamic data-driven placement of cumulative exams (T2-04 / D-12)
-          // Matches exam by explicit afterUnitId or by the last required unit in requiredUnitIds
-          const associatedCumulativeExam = cumulativeExams.find(e =>
-            e.afterUnitId
-              ? e.afterUnitId === unit.id
-              : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
-          );
+        {gradeUnits.length === 0 ? (
+          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-brand-border text-sm text-textMuted">
+            لا توجد وحدات مسجلة لهذه المرحلة حالياً.
+          </div>
+        ) : (
+          gradeUnits.map((unit, index) => {
+            const associatedCumulativeExam = gradeExams.find(e =>
+              e.afterUnitId
+                ? e.afterUnitId === unit.id
+                : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
+            );
 
           return (
             <React.Fragment key={unit.id}>
@@ -131,10 +175,10 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                     padding="lg"
                     className={`border-2 transition-all duration-300 ${
                       isCumulativeExamCompleted(associatedCumulativeExam.id)
-                        ? 'border-emerald-300 bg-gradient-to-r from-emerald-50/70 to-white'
+                        ? 'border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/20'
                         : !isCumulativeExamLocked(associatedCumulativeExam.id)
-                        ? 'border-brand-purple/60 bg-gradient-to-r from-purple-50/70 via-white to-brand-secondaryBg ring-2 ring-brand-purple/20 shadow-soft'
-                        : 'border-dashed border-slate-300 bg-slate-50/70 opacity-75'
+                        ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
+                        : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
@@ -142,10 +186,10 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                         <div
                           className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                             isCumulativeExamCompleted(associatedCumulativeExam.id)
-                              ? 'bg-emerald-100 text-brand-green'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                               : !isCumulativeExamLocked(associatedCumulativeExam.id)
-                              ? 'bg-brand-purple text-white shadow-md shadow-brand-purple/20'
-                              : 'bg-slate-200 text-slate-400'
+                              ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
+                              : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
                           }`}
                         >
                           {isCumulativeExamCompleted(associatedCumulativeExam.id) ? (
@@ -234,7 +278,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
               )}
             </React.Fragment>
           );
-        })}
+        }))}
       </div>
     </div>
   );
