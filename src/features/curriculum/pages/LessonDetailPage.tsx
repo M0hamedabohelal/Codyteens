@@ -139,50 +139,6 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[var(--ink)] tracking-tight">
             {lesson.title}
           </h1>
-
-          {lesson.description && (
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed max-w-3xl font-body">
-              {lesson.description}
-            </p>
-          )}
-        </div>
-
-        {/* Quick Actions Anchor Pills */}
-        <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center flex-wrap">
-          {/* Distinctive Split Screen Practice Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setSplitPracticeMode(prev => !prev);
-              const el = document.getElementById('video-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-heading font-bold transition-all shadow-md cursor-pointer select-none ${
-              splitPracticeMode
-                ? 'bg-[var(--accent)] text-white shadow-[var(--accent)]/30 ring-2 ring-[var(--accent)]/40'
-                : 'bg-gradient-to-r from-[var(--primary)] via-emerald-600 to-teal-600 hover:opacity-95 text-white shadow-emerald-700/20'
-            }`}
-            title="التطبيق العملي بالكود بجانب الفيديو"
-          >
-            <Code2 className="w-4 h-4 animate-pulse" />
-            <span>{splitPracticeMode ? 'إغلاق المحرر الجانبي' : ' التطبيق العملي بجانب الفيديو'}</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-mono">LIVE</span>
-          </button>
-
-          <a
-            href="#video-section"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white transition-colors text-xs font-heading font-semibold cursor-pointer shadow-2xs"
-          >
-            <Play className="w-3.5 h-3.5 fill-current rtl:rotate-180" />
-            <span>فيديو الشرح</span>
-          </a>
-          <a
-            href="#summary-section"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--bg-alt)] text-[var(--ink)] hover:bg-[var(--line)] transition-colors text-xs font-heading font-semibold cursor-pointer border border-[var(--line)]"
-          >
-            <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
-            <span>ملخص PDF</span>
-          </a>
         </div>
       </div>
 
@@ -292,22 +248,10 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
               <h3 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
                 اختبار درس: {lesson.title}
               </h3>
-              <p className="text-xs text-[var(--ink-muted)] font-body">
-                أسئلة اختيار من متعدد تحاكي نموذج امتحان التابلت المدرسي لقياس نواتج التعلم
-              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0 self-stretch sm:self-center">
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => onNavigate('/curriculum')}
-              className="w-full sm:w-auto text-xs"
-            >
-              العودة للمنهج
-            </Button>
-
             <Button
               variant="primary"
               size="md"

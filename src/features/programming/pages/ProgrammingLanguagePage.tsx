@@ -9,20 +9,23 @@ import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { Terminal, Lock, Sparkles } from 'lucide-react';
-import { QuizIcon } from '@/shared/icons/QuizIcon';
 
 export interface ProgrammingLanguagePageProps {
   languageId: string;
   onNavigate: (path: string, param?: string) => void;
   onSelectTopic: (topicId: string) => void;
   onSelectCumulative: (topicId: string) => void;
+  onSelectTopicQuiz?: (topicId: string) => void;
+  onOpenTopicPdf?: (topicId: string) => void;
 }
 
 export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = ({
   languageId,
   onNavigate,
   onSelectTopic,
-  onSelectCumulative
+  onSelectCumulative,
+  onSelectTopicQuiz,
+  onOpenTopicPdf
 }) => {
   const { programmingLanguages } = useCurriculum();
   const {
@@ -103,75 +106,16 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
 
             return (
               <div key={topic.id} className="space-y-3">
-                {/* Lesson (Topic) Card */}
+                {/* Lesson (Topic) Card — same design as the theoretical curriculum lesson card */}
                 <TopicCard
                   topic={topic}
                   language={language}
                   isCompleted={completed}
                   isLocked={locked}
                   onSelectTopic={t => onSelectTopic(t.id)}
+                  onQuiz={t => onSelectTopicQuiz?.(t.id)}
+                  onOpenPdf={t => onOpenTopicPdf?.(t.id)}
                 />
-
-                {/* Topic Comprehension Quiz Card (opens in a separate page) */}
-                <Card
-                  padding="md"
-                  className={`border-r-4 transition-all duration-300 ${
-                    completed
-                      ? 'border-r-brand-green border-y border-l border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900'
-                      : locked
-                      ? 'border-r-slate-300 dark:border-r-slate-700 border-y border-l border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 opacity-75'
-                      : 'border-r-brand-purple border-y border-l border-brand-purple/30 bg-white dark:bg-slate-900 hover:border-brand-purple/60 hover:shadow-card-hover cursor-pointer'
-                  }`}
-                  onClick={!locked ? () => onNavigate(`/programming/quiz/${topic.id}`) : undefined}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          completed
-                            ? 'bg-emerald-100 text-brand-green'
-                            : locked
-                            ? 'bg-slate-200 text-slate-400'
-                            : 'bg-purple-50 text-brand-purple'
-                        }`}
-                      >
-                        {locked ? (
-                          <Lock className="w-4.5 h-4.5" />
-                        ) : (
-                          <QuizIcon className="w-6 h-6" />
-                        )}
-                      </div>
-
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-sm font-bold text-brand-navy">
-                            اختبار فهم الموضوع {topic.topicNumber}: {topic.titleAr}
-                          </h4>
-                          {!completed && !locked && (
-                            <Badge variant="primary" size="sm">متاح الآن</Badge>
-                          )}
-                        </div>
-                        <p className="text-xs text-textMuted mt-0.5">
-                          {topic.questions.length} أسئلة اختيار من متعدد • اجتز الاختبار لاعتماد إكمال الموضوع وفتح الموضوع التالي
-                        </p>
-                      </div>
-                    </div>
-
-                    <Button
-                      variant={completed ? 'secondary' : 'primary'}
-                      size="sm"
-                      disabled={locked}
-                      icon={locked ? <Lock className="w-3.5 h-3.5" /> : undefined}
-                      onClick={e => {
-                        e.stopPropagation();
-                        if (!locked) onNavigate(`/programming/quiz/${topic.id}`);
-                      }}
-                      className="shrink-0 w-full sm:w-auto"
-                    >
-                      {completed ? 'مراجعة الاختبار' : locked ? 'أكمل الموضوع السابق أولاً' : 'ابدأ الاختبار'}
-                    </Button>
-                  </div>
-                </Card>
 
                 {/* Cumulative Questions Card (separate from the lesson) */}
                 {topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
@@ -9,19 +9,15 @@ import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import { Card } from '@/shared/ui/Card';
 import {
   Play,
   FileText,
   Terminal,
   Sparkles,
-  BookOpen,
   CheckCircle2,
-  HelpCircle,
-  Copy,
-  Check,
-  Code2
+  ArrowLeft
 } from 'lucide-react';
+import { QuizIcon } from '@/shared/icons/QuizIcon';
 
 export interface ProgrammingTopicPageProps {
   topicId: string;
@@ -37,7 +33,6 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const { getTopicById } = useCurriculum();
   const { isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
   const { isAuthenticated } = useAuth();
-  const [copiedSectionId, setCopiedSectionId] = useState<string | null>(null);
 
   const topicData = getTopicById(topicId);
 
@@ -83,12 +78,6 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
     );
   }
 
-  const handleCopyCode = (code: string, secId: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedSectionId(secId);
-    setTimeout(() => setCopiedSectionId(null), 2000);
-  };
-
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
       {/* Breadcrumb Navigation */}
@@ -117,23 +106,10 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-brand-navy dark:text-white">
             {topic.titleAr}
           </h1>
-
-          <p className="text-xs sm:text-sm text-textSecondary dark:text-slate-300 max-w-2xl leading-relaxed">
-            {topic.description}
-          </p>
         </div>
 
-        {/* Action Buttons: Topic Quiz & Cumulative */}
+        {/* Action Buttons: Cumulative (quiz moved to the page-bottom CTA) */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-          <Button
-            variant={completed ? 'outline' : 'primary'}
-            size="md"
-            icon={<HelpCircle className="w-4 h-4" />}
-            onClick={() => onNavigate(`/programming/quiz/${topic.id}`)}
-          >
-            {completed ? 'إعادة اختبار الفهم' : `اختبار الفهم (${topic.questions?.length || 5} أسئلة)`}
-          </Button>
-
           {completed && topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (
             <Button
               variant="secondary"
@@ -155,7 +131,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
-              <span>فيديو الشرح العملي</span>
+              <span>فيديو الشرح</span>
             </h2>
             <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
           </div>
@@ -167,97 +143,23 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           />
         </section>
 
-        {/* 2. Structured Learning Content (T4-04 / D-13) */}
-        {topic.contentSections && topic.contentSections.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-brand-purple" />
-                <span>الشرح النظري والمفاهيم البرمجية</span>
-              </h2>
-              <span className="text-xs text-textMuted">
-                {topic.contentSections.length} أجزاء تفصيلية
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {topic.contentSections.map(sec => (
-                <Card key={sec.id} padding="lg" className="border border-brand-border dark:border-slate-800 space-y-4 bg-white dark:bg-slate-900">
-                  <h3 className="text-base sm:text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-brand-primary" />
-                    <span>{sec.title}</span>
-                  </h3>
-
-                  <p className="text-sm text-textSecondary dark:text-slate-300 leading-relaxed">
-                    {sec.body}
-                  </p>
-
-                  {sec.codeSnippet && (
-                    <div className="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 font-mono text-xs text-left" dir="ltr">
-                      <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800 text-[11px] text-slate-400">
-                        <span className="flex items-center gap-1.5 font-bold text-slate-300">
-                          <Code2 className="w-3.5 h-3.5 text-brand-primary" />
-                          <span>{topic.codeLanguage || 'code'}</span>
-                        </span>
-                        <button
-                          onClick={() => handleCopyCode(sec.codeSnippet!, sec.id)}
-                          className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
-                        >
-                          {copiedSectionId === sec.id ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400">تم النسخ</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>نسخ الكود</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                      <pre className="p-4 text-slate-200 overflow-x-auto whitespace-pre">
-                        <code>{sec.codeSnippet}</code>
-                      </pre>
-                    </div>
-                  )}
-
-                  {sec.tip && (
-                    <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/50 flex items-start gap-2.5 text-xs text-purple-900 dark:text-purple-200">
-                      <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="font-bold block text-purple-950 dark:text-purple-300">معلومة مهمة / نصيحة برمجية:</span>
-                        <span>{sec.tip}</span>
-                      </div>
-                    </div>
-                  )}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 3. Interactive Code Playground with Topic Starter Code (T4-04 / D-13) */}
+        {/* 2. Interactive Code Playground (blank starter — students write from scratch) */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <Terminal className="w-5 h-5 text-brand-cyan" />
-              <span>محرر الكود التفاعلي والتنفيذ الفوري</span>
+              <span>محرر الأكواد</span>
             </h2>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              بيئة تشغيل تفاعلية
-            </span>
           </div>
 
           <CodePlayground
-            initialCode={topic.codeSnippet || `# مسار ${language.nameAr}: ${topic.titleAr}\n# اكتب كودك هنا وجرّب تشغيله مباشرة`}
+            initialCode=""
             language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
           />
         </section>
 
         {/* 4. Learning Material PDF */}
-        <section className="space-y-3">
+        <section id="pdf-section" className="space-y-3 scroll-mt-24">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <FileText className="w-5 h-5 text-brand-purple" />
@@ -273,6 +175,45 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             fileSize="2.8 MB"
           />
         </section>
+
+        {/* 5. Next Step CTA: Topic Quiz — same pattern as the theoretical curriculum lesson page */}
+        <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
+              <QuizIcon className="w-7 h-7" />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-[var(--primary-soft)] text-[var(--primary)]">
+                  الخطوة التالية
+                </span>
+                {completed && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    تم الاجتياز سابقاً ({quizResult?.percentage || 100}%) ✓
+                  </span>
+                )}
+              </div>
+
+              <h3 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
+                اختبار الموضوع: {topic.titleAr}
+              </h3>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0 self-stretch sm:self-center">
+            <Button
+              variant="primary"
+              size="md"
+              icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
+              iconPosition="end"
+              onClick={() => onNavigate(`/programming/quiz/${topic.id}`)}
+              className="w-full sm:w-auto text-xs"
+            >
+              {completed ? 'إعادة اختبار الموضوع' : 'ابدأ اختبار الموضوع الآن'}
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );
