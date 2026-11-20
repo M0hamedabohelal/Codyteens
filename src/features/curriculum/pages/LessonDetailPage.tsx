@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
 import { VideoPlayer } from '@/shared/media/VideoPlayer';
 import { PdfViewer } from '@/shared/media/PdfViewer';
-import { UniversalCodeEditor } from '@/features/programming';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Card } from '@/shared/ui/Card';
@@ -18,7 +17,6 @@ import {
   Play,
   RotateCcw,
   Clock,
-  Code2,
   Sparkles
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
@@ -37,7 +35,6 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   const { getLessonById } = useCurriculum();
   const { isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
   const { isAuthenticated } = useAuth();
-  const [splitPracticeMode, setSplitPracticeMode] = useState(false);
 
   useEffect(() => {
     const shouldScrollToPdf =
@@ -102,7 +99,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   }
 
   return (
-    <div className={`mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in transition-all duration-300 ${splitPracticeMode ? 'max-w-[1700px]' : 'max-w-5xl'}`}>
+    <div className={`mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in transition-all duration-300 max-w-5xl`}>
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
@@ -149,64 +146,21 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
               <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)] rtl:rotate-180" />
-              <span>فيديو شرح الدرس التفاعلي</span>
+              <span>فيديو الدرس</span>
             </h2>
 
             <div className="flex items-center gap-2.5">
               <span className="text-xs font-mono text-[var(--ink-muted)] hidden sm:inline">
                 المدة: {lesson.durationMinutes} دقيقة
               </span>
-
-              {/* Distinctive Button on Video Header */}
-              <button
-                type="button"
-                onClick={() => setSplitPracticeMode(prev => !prev)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold transition-all shadow-xs cursor-pointer select-none ${
-                  splitPracticeMode
-                    ? 'bg-[var(--accent)] text-white ring-2 ring-[var(--accent)]/30'
-                    : 'bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white border border-[var(--primary)]/20'
-                }`}
-              >
-                <Code2 className="w-4 h-4" />
-                <span>{splitPracticeMode ? 'إلغاء التقسيم الجانبي' : 'فتح محرر الأكواد بجانب الفيديو '}</span>
-              </button>
             </div>
           </div>
 
-          {/* Conditional Split-Screen vs Standard Video View */}
-          {splitPracticeMode ? (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start animate-fade-in">
-              {/* Right Side (in RTL): Explanation Video */}
-              <div className="space-y-3">
-                <VideoPlayer
-                  title={lesson.title}
-                  duration={lesson.videoDuration}
-                  videoUrl={lesson.videoUrl}
-                />
-                <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--ink-muted)] flex items-center gap-2.5 shadow-2xs font-body">
-                                    <span>
-                    شغّل الفيديو الآن وقم بتطبيق وتجربة الأكواد مباشرة على اليسار دون مغادرة الدرس!
-                  </span>
-                </div>
-              </div>
-
-              {/* Left Side (in RTL): Universal Live Code Editor */}
-              <div className="space-y-2">
-                <UniversalCodeEditor
-                  initialLanguage="python"
-                  lessonContext={lesson.title}
-                  height="540px"
-                  showLanguageSelector={true}
-                />
-              </div>
-            </div>
-          ) : (
-            <VideoPlayer
-              title={lesson.title}
-              duration={lesson.videoDuration}
-              videoUrl={lesson.videoUrl}
-            />
-          )}
+          <VideoPlayer
+            title={lesson.title}
+            duration={lesson.videoDuration}
+            videoUrl={lesson.videoUrl}
+          />
         </section>
 
         {/* 2. Lesson Summary PDF Section */}

@@ -37,7 +37,7 @@ export const GRADE_PRICING: Record<string, GradePricing> = {
     perUnitPrice: 65,
     fullTermPlan: {
       id: 'term-full-grade-1',
-      name: 'باقة الترم بالكامل - أولى ثانوي VIP',
+      name: 'باقة الترم بالكامل VIP',
       price: 240,
       originalPrice: 435, // 65*4 (260) + 80 + 95 = 435 EGP
       discountPercentage: '45%',
@@ -121,7 +121,7 @@ export const GRADE_PRICING: Record<string, GradePricing> = {
     perUnitPrice: 75,
     fullTermPlan: {
       id: 'term-full',
-      name: 'باقة الترم بالكامل - تانية ثانوي VIP',
+      name: 'باقة الترم بالكامل VIP',
       price: 290,
       originalPrice: 520, // 75*4 + 120 + 100 = 520 EGP
       discountPercentage: '44%',

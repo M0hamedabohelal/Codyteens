@@ -13,7 +13,9 @@ import {
   Globe,
   Trash2,
   Loader2,
-  Code2
+  Code2,
+  PanelBottom,
+  PanelRight
 } from 'lucide-react';
 
 export type SupportedLanguage = 'python' | 'javascript' | 'html' | 'cpp' | 'sql';
@@ -669,6 +671,40 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console');
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Console position (below by default, or beside on the right) and its share of the body (%)
+  const [consolePosition, setConsolePosition] = useState<'bottom' | 'right'>('bottom');
+  const [consoleSize, setConsoleSize] = useState(38);
+  const [dragging, setDragging] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => () => {
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }, []);
+
+  const startDrag = (e: React.PointerEvent) => {
+    e.preventDefault();
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* synthetic events have no valid pointerId */ }
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = consolePosition === 'bottom' ? 'row-resize' : 'col-resize';
+    setDragging(true);
+  };
+
+  const onDrag = (e: React.PointerEvent) => {
+    if (!dragging || !bodyRef.current) return;
+    const rect = bodyRef.current.getBoundingClientRect();
+    const raw = consolePosition === 'bottom'
+      ? ((rect.bottom - e.clientY) / rect.height) * 100
+      : ((rect.right - e.clientX) / rect.width) * 100;
+    setConsoleSize(Math.min(75, Math.max(15, raw)));
+  };
+
+  const endDrag = (e: React.PointerEvent) => {
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { /* noop */ }
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    setDragging(false);
+  };
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -776,7 +812,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
       {/* 1. Header Toolbar (Window style) */}
       <div className="bg-[#101625] px-4 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-3 flex-wrap select-none">
         {/* Left: Window Dots & Language Switcher */}
-        <div className="flex items-center gap-3 overflow-x-auto py-0.5">
+        <div className="flex items-center gap-3 overflow-x-auto py-0.5 ide-dark-scroll">
           {/* Traffic Light Dots */}
           <div className="hidden sm:flex items-center gap-1.5 shrink-0 pl-1">
             <div className="w-3 h-3 rounded-full bg-rose-500/80 border border-rose-600" />
@@ -817,8 +853,34 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
           )}
         </div>
 
-        {/* Right: Actions (Run, Copy, Reset, Fullscreen) */}
+        {/* Right: Actions (Console position, Run, Copy, Reset, Fullscreen) */}
         <div className="flex items-center gap-2 shrink-0">
+          {/* Console position switcher: below (default) or beside on the right */}
+          <div className="flex items-center gap-0.5 bg-slate-800/60 rounded-lg p-0.5">
+            <button
+              type="button"
+              onClick={() => setConsolePosition('bottom')}
+              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                consolePosition === 'bottom' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+              title="Console في الأسفل"
+              aria-label="Console في الأسفل"
+            >
+              <PanelBottom className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setConsolePosition('right')}
+              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                consolePosition === 'right' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+              title="Console على اليمين"
+              aria-label="Console على اليمين"
+            >
+              <PanelRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           {/* Copy Button */}
           <button
             type="button"
@@ -874,12 +936,15 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
         </div>
       </div>
 
-      {/* 2. Workspace Body (Editor & Terminal) */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-800/80 overflow-hidden">
+      {/* 2. Workspace Body (Editor & Terminal) — console below (default) or beside on the right; drag the divider to resize */}
+      <div
+        ref={bodyRef}
+        className={`flex-1 min-h-0 flex overflow-hidden ${consolePosition === 'bottom' ? 'flex-col' : 'flex-row-reverse'} ${dragging ? 'select-none' : ''}`}
+      >
         {/* ======================================================== */}
         {/* Editor Pane: STRICTLY dir="ltr" so line numbers are LEFT */}
         {/* ======================================================== */}
-        <div className="flex-1 flex flex-col bg-[#080C14] overflow-hidden md:order-2" dir="ltr">
+        <div className="min-h-0 min-w-0 flex flex-col bg-[#080C14] overflow-hidden" style={{ flex: '1 1 0%' }} dir="ltr">
           {/* File Label Tab */}
           <div className="bg-[#0B0F19] px-3 py-2 border-b border-slate-800/60 flex items-center justify-between text-xs text-slate-400 font-mono select-none">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-emerald-400 border border-slate-700 shadow-xs">
@@ -915,16 +980,36 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
               spellCheck={false}
               autoCapitalize="off"
               autoComplete="off"
-              className="flex-1 w-full bg-transparent text-emerald-200 placeholder:text-slate-600 font-mono text-xs sm:text-sm p-3 leading-6 resize-none focus:outline-none border-none selection:bg-emerald-500/30 overflow-y-auto"
+              className="flex-1 w-full bg-transparent text-emerald-200 placeholder:text-slate-600 font-mono text-xs sm:text-sm p-3 leading-6 resize-none focus:outline-none border-none selection:bg-emerald-500/30 overflow-y-auto ide-dark-scroll"
               placeholder={`Write ${currentLang.nameEn} code here...`}
             />
           </div>
         </div>
 
+        {/* Drag handle: pull to make the console bigger or smaller */}
+        <div
+          onPointerDown={startDrag}
+          onPointerMove={onDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          title="اسحب لتغيير حجم الـ Console"
+          className={`group shrink-0 touch-none select-none bg-[#0B0F19] transition-colors hover:bg-emerald-500/20 flex items-center justify-center ${
+            consolePosition === 'bottom'
+              ? 'h-1.5 cursor-row-resize border-y border-slate-800/80'
+              : 'w-1.5 cursor-col-resize border-s border-slate-800/80'
+          } ${dragging ? 'bg-emerald-500/30' : ''}`}
+        >
+          <span
+            className={`rounded-full bg-slate-700 group-hover:bg-slate-500 ${
+              consolePosition === 'bottom' ? 'w-10 h-0.5' : 'h-10 w-0.5'
+            }`}
+          />
+        </div>
+
         {/* ======================================================== */}
         {/* Terminal / Output Pane (Clean & Focused)                 */}
         {/* ======================================================== */}
-        <div className="flex-1 flex flex-col bg-[#0A0E18] overflow-hidden md:order-1">
+        <div className="min-h-0 min-w-0 flex flex-col bg-[#0A0E18] overflow-hidden" style={{ flex: `0 0 ${consoleSize}%` }}>
           {/* Output Toolbar Tabs */}
           <div className="bg-[#0D121F] px-3 py-2 border-b border-slate-800/80 flex flex-row-reverse items-center justify-between gap-2 select-none">
             <div className="flex items-center gap-1.5" dir="ltr">
@@ -995,7 +1080,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
           </div>
 
           {/* Output Content */}
-          <div className="flex-1 overflow-auto p-4 font-mono text-xs relative">
+          <div className="flex-1 overflow-auto p-4 font-mono text-xs relative ide-dark-scroll">
             {activeTab === 'preview' && selectedLang === 'html' ? (
               <div className="w-full h-full bg-white rounded-xl overflow-hidden shadow-inner">
                 <iframe

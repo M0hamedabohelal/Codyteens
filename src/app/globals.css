@@ -69,6 +69,29 @@
     background: var(--primary);
   }
 
+  /* Dark scrollbars for the code IDE panes — the light theme track glares inside the dark editor */
+  .ide-dark-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3550 transparent;
+  }
+  .ide-dark-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-thumb {
+    background: #2a3550;
+    border-radius: 9999px;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-thumb:hover {
+    background: #3b4a63;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   /* Universal pointer cursor for clickable elements */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),

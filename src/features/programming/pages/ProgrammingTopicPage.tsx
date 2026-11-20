@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
@@ -35,6 +35,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const { isAuthenticated } = useAuth();
 
   const topicData = getTopicById(topicId);
+  const [ideOpen, setIdeOpen] = useState(false);
 
   // Update last active topic for the student (T2-03 / D-09)
   useEffect(() => {
@@ -126,35 +127,43 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
       {/* Main Content Sections */}
       <div className="space-y-10">
-        {/* 1. Video Explanation */}
+        {/* 1. Video Explanation + side-by-side code editor (2:1 split; the editor lives inside
+            the player so it stays available — and keeps its code — in fullscreen) */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
               <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
               <span>فيديو الشرح</span>
             </h2>
-            <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
+              <button
+                type="button"
+                onClick={() => setIdeOpen(o => !o)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  ideOpen
+                    ? 'bg-brand-cyan text-white border-brand-cyan shadow-sm'
+                    : 'bg-transparent text-brand-cyan border-brand-cyan/30 hover:bg-brand-cyan/5'
+                }`}
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                <span>{ideOpen ? 'إغلاق المحرر' : 'فتح محرر الأكواد'}</span>
+              </button>
+            </div>
           </div>
 
           <VideoPlayer
             title={`${topic.titleAr}: تطبيق عملي`}
             duration={topic.videoDuration}
             videoUrl={topic.videoUrl}
-          />
-        </section>
-
-        {/* 2. Interactive Code Playground (blank starter — students write from scratch) */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
-              <Terminal className="w-5 h-5 text-brand-cyan" />
-              <span>محرر الأكواد</span>
-            </h2>
-          </div>
-
-          <CodePlayground
-            initialCode=""
-            language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
+            ideOpen={ideOpen}
+            onIdeOpenChange={setIdeOpen}
+            idePanel={
+              <CodePlayground
+                initialCode=""
+                language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
+              />
+            }
           />
         </section>
 

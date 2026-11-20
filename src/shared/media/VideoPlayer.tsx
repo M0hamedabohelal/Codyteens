@@ -1,15 +1,18 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Play,
   Pause,
   Volume2,
   VolumeX,
   Maximize2,
+  Minimize2,
   Settings,
   Clock,
   Video,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  Terminal,
+  X
 } from 'lucide-react';
 
 export interface VideoPlayerProps {
@@ -19,6 +22,10 @@ export interface VideoPlayerProps {
   poster?: string;
   onEnded?: () => void;
   className?: string;
+  /** Editor rendered inside the player (beside the video, incl. in fullscreen) */
+  idePanel?: React.ReactNode;
+  ideOpen?: boolean;
+  onIdeOpenChange?: (open: boolean) => void;
 }
 
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({
@@ -26,7 +33,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   duration = '25:40',
   videoUrl,
   onEnded,
-  className = ''
+  className = '',
+  idePanel,
+  ideOpen = false,
+  onIdeOpenChange
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -34,15 +44,84 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState('00:00');
   const [hasError, setHasError] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Track fullscreen state so controls can reflect it (both player variants)
+  useEffect(() => {
+    const handler = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', handler);
+    return () => document.removeEventListener('fullscreenchange', handler);
+  }, []);
+
+  // Fullscreen applies to the whole player container so the custom controls stay visible
+  const toggleFullscreen = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      el.requestFullscreen?.();
+    }
+  };
+
+  const panelActive = Boolean(idePanel) && ideOpen;
+  // Fullscreen: editor sits BESIDE the video (2:1 split) — Normal: editor is a full-width section UNDER the video
+  const sideBySide = panelActive && isFullscreen;
+  const stackedBelow = panelActive && !isFullscreen;
+
+  // IDE side panel: stays mounted (hidden when closed) so the code survives open/close and fullscreen switches
+  const ideAside = idePanel ? (
+    <aside
+      className={`flex flex-col min-h-0 overflow-y-auto bg-slate-950 ${
+        sideBySide ? 'border-s border-white/10' : 'border-t border-white/10'
+      } ${stackedBelow ? 'h-[540px] shrink-0' : ''} ${ideOpen ? '' : 'hidden'}`}
+    >
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-white/10 shrink-0">
+        <span className="text-xs font-bold text-white flex items-center gap-1.5">
+          <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+          <span>محرر الأكواد</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => onIdeOpenChange?.(false)}
+          className="p-1 rounded-md text-slate-300 hover:bg-white/10 transition-colors cursor-pointer"
+          title="إغلاق المحرر"
+          aria-label="إغلاق المحرر"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="p-3 flex-1 min-h-0 flex flex-col">{idePanel}</div>
+    </aside>
+  ) : null;
+
+  // Floating IDE toggle — only shown while fullscreen (the page header button is out of view)
+  const ideFab = isFullscreen && idePanel ? (
+    <button
+      type="button"
+      onClick={() => onIdeOpenChange?.(!ideOpen)}
+      className="absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold backdrop-blur-sm transition-colors cursor-pointer"
+      title="محرر الأكواد"
+    >
+      <Terminal className="w-4 h-4 text-emerald-400" />
+      <span>{ideOpen ? 'إخفاء المحرر' : 'محرر الأكواد'}</span>
+    </button>
+  ) : null;
 
   // Check if videoUrl is missing or errored
   const isDummyOrMissing = !videoUrl || hasError;
 
   if (isDummyOrMissing) {
     return (
-      <div className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-md ${className}`}>
-        <div className="relative aspect-video w-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+      <div
+        ref={containerRef}
+        className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-md ${className} ${isFullscreen ? 'rounded-none border-0 bg-slate-950' : ''}`}
+      >
+        <div className={`${sideBySide ? 'grid grid-cols-1 lg:grid-cols-3 items-stretch' : ''} ${isFullscreen ? 'h-full grid-rows-[minmax(0,1fr)]' : ''}`}>
+          <div className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}>
+            <div className={`relative w-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-10 flex flex-col items-center justify-center text-center ${isFullscreen ? 'h-full' : 'aspect-video'}`}>
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center mb-4 shadow-lg">
             <Video className="w-8 h-8 sm:w-10 sm:h-10" />
           </div>
@@ -68,6 +147,23 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             <span>•</span>
             <span className="text-emerald-400 font-medium">الشرح النظري والأسئلة متاحة بالكامل</span>
           </div>
+
+          {/* Fullscreen toggle */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="absolute bottom-4 left-4 z-10 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors cursor-pointer"
+            title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+            aria-label={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+
+          {ideFab}
+        </div>
+          </div>
+
+          {ideAside}
         </div>
       </div>
     );
@@ -118,19 +214,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setPlaybackSpeed(nextSpeed);
   };
 
-  const toggleFullscreen = () => {
-    if (!videoRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      videoRef.current.requestFullscreen?.();
-    }
-  };
-
   return (
-    <div className={`rounded-[24px] border border-[var(--line)] bg-slate-950 overflow-hidden shadow-xl ${className}`}>
-      {/* Video Display Container */}
-      <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center group overflow-hidden">
+    <div
+      ref={containerRef}
+      className={`rounded-[24px] border border-[var(--line)] bg-slate-950 overflow-hidden shadow-xl ${className} ${isFullscreen ? 'rounded-none border-0' : ''}`}
+    >
+      <div className={`${sideBySide ? 'grid grid-cols-1 lg:grid-cols-3 items-stretch' : ''} ${isFullscreen ? 'h-full grid-rows-[minmax(0,1fr)]' : ''}`}>
+        <div className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}>
+          {/* Video Display Container */}
+          <div className={`relative w-full bg-slate-950 flex items-center justify-center group overflow-hidden ${isFullscreen ? 'h-full' : 'aspect-video'}`}>
         <video
           ref={videoRef}
           src={videoUrl}
@@ -208,13 +300,19 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               <button
                 onClick={toggleFullscreen}
                 className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
-                title="ملء الشاشة"
+                title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
               >
-                <Maximize2 className="w-4 h-4" />
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
               </button>
             </div>
           </div>
         </div>
+
+        {ideFab}
+      </div>
+
+      {ideAside}
+      </div>
       </div>
     </div>
   );
