@@ -64,7 +64,10 @@ export default function PricingPage() {
 
   const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-2');
   const [billingCycle, setBillingCycle] = useState<'term' | 'unit'>('term');
-  const [selectedUnitId, setSelectedUnitId] = useState<string>('');
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => {
+    const first = getPricingForGrade(user?.gradeId || 'grade-2').individualItems[0];
+    return first ? [first.id] : [];
+  });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -75,12 +78,36 @@ export default function PricingPage() {
     }
   }, [user?.gradeId]);
 
+  // Reset the unit selection to the new grade's first unit when the grade changes (ids are grade-scoped)
+  useEffect(() => {
+    const first = getPricingForGrade(selectedGradeId).individualItems[0];
+    setSelectedIds(first ? [first.id] : []);
+  }, [selectedGradeId]);
+
   const gradePricing = getPricingForGrade(selectedGradeId);
   const activeGradeObj = mockGrades.find(g => g.id === selectedGradeId) || mockGrades[1];
 
+  const toggleItem = (id: string) => {
+    setSelectedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+  };
+
+  // At least one item is always picked (defaults to the first unit) so the card shows a price
+  const effectiveIds = selectedIds.length
+    ? selectedIds
+    : gradePricing.individualItems[0]
+    ? [gradePricing.individualItems[0].id]
+    : [];
+  const pickedItems = gradePricing.individualItems.filter(i => effectiveIds.includes(i.id));
+  const selectedTotal = pickedItems.reduce((sum, i) => sum + i.price, 0);
+  const countLabel =
+    pickedItems.length === 1
+      ? 'عنصر واحد'
+      : pickedItems.length === 2
+      ? 'عنصرين'
+      : `${pickedItems.length} عناصر`;
+
   const handleSubscribe = (plan: 'unit' | 'term', unitId?: string) => {
     setBillingCycle(plan);
-    if (unitId) setSelectedUnitId(unitId);
 
     if (!isAuthenticated) {
       router.push(`/signup?next=/pricing`);
@@ -122,7 +149,7 @@ export default function PricingPage() {
                       type="button"
                       onClick={() => {
                         setSelectedGradeId(grade.id);
-                        setSelectedUnitId('');
+                        setSelectedIds([]);
                       }}
                       className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                         isSelected
@@ -191,7 +218,6 @@ export default function PricingPage() {
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-alt)] text-[var(--ink-muted)]">
                     مرونة الدفع بالوحدة
                   </span>
-                  <span className="text-xs text-[var(--primary)] font-bold">{activeGradeObj.badge}</span>
                 </div>
                 <h2 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">الوحدة الدراسية المنفردة</h2>
                 <p className="text-sm text-[var(--ink-muted)] mb-6">
@@ -200,24 +226,81 @@ export default function PricingPage() {
 
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-4xl font-bold font-heading text-[var(--ink)]">
-                    {gradePricing.perUnitPrice}
+                    {selectedTotal}
                   </span>
-                  <span className="text-sm text-[var(--ink-muted)]">ج.م / للوحدة الدراسية الواحدة</span>
+                  <span className="text-sm text-[var(--ink-muted)]">
+                    ج.م /{' '}
+                    {pickedItems.length > 1
+                      ? 'إجمالي المختارات'
+                      : pickedItems[0].category === 'theoretical'
+                      ? 'للوحدة الدراسية الواحدة'
+                      : 'للمسار البرمجي'}
+                  </span>
                 </div>
 
-                {/* List of Units for this Grade */}
-                <div className="mb-6 p-3.5 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]">
-                  <span className="block text-xs font-bold text-[var(--ink)] mb-2">
-                    الوحدات المتاحة لـ {activeGradeObj.name}:
+                {/* Pick what to buy — multi-select: units (same price) + programming tracks (different prices) */}
+                <div className="mb-6 p-3.5 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] space-y-3">
+                  <span className="block text-xs font-bold text-[var(--primary)]">
+                    اختر واحداً أو أكثر — يمكنك دمج وحدات ولغات برمجة معاً:
                   </span>
-                  <ul className="space-y-1.5 text-xs text-[var(--ink-muted)] pr-2">
-                    {gradePricing.individualItems.filter(i => i.category === 'theoretical').map(u => (
-                      <li key={u.id} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                        <span className="truncate">{u.shortName}</span>
-                      </li>
-                    ))}
-                  </ul>
+
+                  <div>
+                    <span className="block text-xs font-bold text-[var(--ink)] mb-2">
+                      الوحدات الدراسية:
+                    </span>
+                    <div className="space-y-1.5">
+                      {gradePricing.individualItems.filter(i => i.category === 'theoretical').map(u => {
+                        const isSelected = effectiveIds.includes(u.id);
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => toggleItem(u.id)}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
+                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
+                            }`}
+                          >
+                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-slate-300 bg-transparent'}`}>
+                              {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                            </span>
+                            <span className="text-xs text-[var(--ink)] truncate">{u.shortName}</span>
+                            <span className="mr-auto text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-bold text-[var(--ink)] mb-2">
+                      لغات البرمجة:
+                    </span>
+                    <div className="space-y-1.5">
+                      {gradePricing.individualItems.filter(i => i.category === 'practical').map(t => {
+                        const isSelected = effectiveIds.includes(t.id);
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => toggleItem(t.id)}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
+                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
+                            }`}
+                          >
+                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-slate-300 bg-transparent'}`}>
+                              {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                            </span>
+                            <span className="text-xs text-[var(--ink)] truncate">{t.shortName}</span>
+                            <span className="mr-auto text-xs font-bold text-[var(--primary)] shrink-0">{t.price} ج.م</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 <ul className="space-y-3 mb-8 text-sm">
@@ -245,7 +328,7 @@ export default function PricingPage() {
                 onClick={() => handleSubscribe('unit')}
                 className="w-full py-3.5 px-6 rounded-[14px] font-semibold text-sm border border-[var(--line)] bg-[var(--bg-alt)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors cursor-pointer"
               >
-                اختيار وتفعيل وحدة دراسية ({gradePricing.perUnitPrice} ج.م)
+                اختيار وتفعيل {countLabel} ({selectedTotal} ج.م)
               </button>
             </div>
 
@@ -257,8 +340,8 @@ export default function PricingPage() {
                   : 'border-[var(--line)] shadow-xs'
               }`}
             >
-              <div className="absolute -top-3.5 left-8 bg-[var(--primary)] text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5">
-                <Crown className="w-3 h-3 text-[var(--gold)]" />
+              <div className="absolute -top-3.5 left-8 bg-gradient-to-l from-[var(--danger)] to-orange-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+                <Crown className="w-3.5 h-3.5 text-[var(--gold)]" />
                 <span>{gradePricing.fullTermPlan.badge}</span>
               </div>
 
@@ -266,9 +349,6 @@ export default function PricingPage() {
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)]">
                     شامل المنهج والعملي والمراجعات
-                  </span>
-                  <span className="text-xs text-[var(--gold)] font-bold">
-                    {gradePricing.fullTermPlan.discountPercentage ? `وفر ${gradePricing.fullTermPlan.discountPercentage}` : 'خصم خاص'}
                   </span>
                 </div>
 
@@ -279,14 +359,29 @@ export default function PricingPage() {
                   {gradePricing.fullTermPlan.description}
                 </p>
 
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-bold font-heading text-[var(--primary)]">
-                    {gradePricing.fullTermPlan.price}
-                  </span>
-                  <span className="text-sm text-[var(--ink-muted)]">ج.م / للفصل الدراسي كاملاً</span>
-                  <span className="text-sm text-[var(--ink-muted)] line-through mr-auto">
-                    {gradePricing.fullTermPlan.originalPrice} ج.م
-                  </span>
+                <div className="mb-6">
+                  <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
+                    <span className="text-5xl font-black font-heading text-[var(--primary)]">
+                      {gradePricing.fullTermPlan.price}
+                    </span>
+                    <span className="text-sm text-[var(--ink-muted)]">ج.م / للفصل الدراسي كاملاً</span>
+                    {gradePricing.fullTermPlan.discountPercentage && (
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--danger)] text-white text-sm font-black shadow-md">
+                        خصم {gradePricing.fullTermPlan.discountPercentage}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-sm text-[var(--ink-muted)] line-through">
+                      {gradePricing.fullTermPlan.originalPrice} ج.م
+                    </span>
+                    {gradePricing.fullTermPlan.discountPercentage && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/25">
+                        <Check className="w-3.5 h-3.5" />
+                        توفّر {gradePricing.fullTermPlan.originalPrice - gradePricing.fullTermPlan.price} ج.م
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <ul className="space-y-3 mb-8 text-sm">
@@ -428,7 +523,7 @@ export default function PricingPage() {
         isOpen={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         initialPlan={billingCycle}
-        initialUnitId={selectedUnitId || gradePricing.individualItems[0]?.id}
+        initialUnitIds={effectiveIds}
         gradeId={selectedGradeId}
         onNavigate={path => router.push(path)}
       />

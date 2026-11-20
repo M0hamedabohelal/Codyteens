@@ -36,6 +36,7 @@ export interface CheckoutModalProps {
   onClose: () => void;
   initialPlan?: 'unit' | 'term';
   initialUnitId?: string;
+  initialUnitIds?: string[];
   gradeId?: string;
   onSuccess?: (planTitle: string) => void;
   onNavigate?: (path: string) => void;
@@ -46,6 +47,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onClose,
   initialPlan = 'term',
   initialUnitId = 'unit-1',
+  initialUnitIds,
   gradeId,
   onSuccess,
   onNavigate
@@ -57,14 +59,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
   const gradePricing = getPricingForGrade(activeGradeId);
 
-  // Default unit for this grade if initialUnitId not in grade items
-  const defaultUnitForGrade = gradePricing.individualItems[0]?.id || initialUnitId;
-  const resolvedInitialUnit = gradePricing.individualItems.some(i => i.id === initialUnitId)
-    ? initialUnitId
-    : defaultUnitForGrade;
+  // Resolve the initial multi-selection: keep only ids valid for this grade, fall back to its first item
+  const resolveInitialIds = (): string[] => {
+    const wanted = initialUnitIds && initialUnitIds.length > 0 ? initialUnitIds : [initialUnitId];
+    const valid = wanted.filter((id): id is string => !!id && gradePricing.individualItems.some(i => i.id === id));
+    return valid.length > 0 ? Array.from(new Set(valid)) : [gradePricing.individualItems[0]?.id || initialUnitId];
+  };
 
   const [selectedPlan, setSelectedPlan] = useState<'unit' | 'term'>(initialPlan);
-  const [selectedUnit, setSelectedUnit] = useState<string>(resolvedInitialUnit);
+  const [selectedUnits, setSelectedUnits] = useState<string[]>(resolveInitialIds);
   const [activeTab, setActiveTab] = useState<'wallets' | 'instapay' | 'code' | 'fawry'>('wallets');
 
   const [copiedType, setCopiedType] = useState<string | null>(null);
@@ -76,29 +79,36 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Sync initialPlan & initialUnitId when modal opens
+  // Sync initialPlan & selection when modal opens
   useEffect(() => {
     if (isOpen) {
       setSelectedPlan(initialPlan);
-      const matched = gradePricing.individualItems.some(i => i.id === initialUnitId)
-        ? initialUnitId
-        : gradePricing.individualItems[0]?.id || initialUnitId;
-      setSelectedUnit(matched);
+      setSelectedUnits(resolveInitialIds());
       setIsSuccess(false);
       setVoucherError(null);
       setVoucherCode('');
       setCopiedType(null);
     }
-  }, [isOpen, initialPlan, initialUnitId, gradePricing]);
+  }, [isOpen, initialPlan, initialUnitId, initialUnitIds, activeGradeId]);
 
   if (!isOpen) return null;
 
-  const selectedItem: PricingItem = getItemById(selectedUnit, activeGradeId);
-  const currentPrice = selectedPlan === 'term' ? gradePricing.fullTermPlan.price : selectedItem.price;
+  const toggleUnit = (id: string) => {
+    setSelectedUnits(prev =>
+      prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]
+    );
+  };
+
+  const selectedItems: PricingItem[] = (() => {
+    const picks = gradePricing.individualItems.filter(i => selectedUnits.includes(i.id));
+    return picks.length > 0 ? picks : [getItemById(gradePricing.individualItems[0]?.id, activeGradeId)];
+  })();
+  const unitTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
+  const currentPrice = selectedPlan === 'term' ? gradePricing.fullTermPlan.price : unitTotal;
   const currentPlanTitle =
     selectedPlan === 'term'
       ? gradePricing.fullTermPlan.name
-      : `${selectedItem.shortName} (${selectedItem.price} ج.م)`;
+      : `${selectedItems.map(i => i.shortName).join(' + ')} (${unitTotal} ج.م)`;
 
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
@@ -132,7 +142,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           action: 'redeem',
           code: cleanCode,
           plan: selectedPlan,
-          unitId: selectedUnit,
+          unitId: selectedItems[0]?.id,
+          unitIds: selectedUnits,
         }),
       });
 
@@ -177,7 +188,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         title: 'تم تفعيل الاشتراك بنجاح!',
         message: `تم تفعيل ${currentPlanTitle} لحسابك بواسطة كود الشحن. جميع المواد والميزات متاحة الآن.`,
         type: 'achievement',
-        link: selectedItem.category === 'practical' ? '/programming' : '/curriculum'
+        link: selectedItems[0]?.category === 'practical' ? '/programming' : '/curriculum'
       });
 
       if (onSuccess) {
@@ -265,7 +276,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     onClick={() => {
                       onClose();
                       if (onNavigate) {
-                        onNavigate(selectedItem.category === 'practical' ? '/programming' : '/curriculum');
+                      onNavigate(selectedItems[0]?.category === 'practical' ? '/programming' : '/curriculum');
                       }
                     }}
                     className="px-6 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
@@ -337,51 +348,84 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                       <div className="flex items-baseline gap-1">
                         <span className="text-lg font-black text-[#1C276A] dark:text-white">
-                          {selectedItem.price}
+                          {selectedItems.length > 1 ? unitTotal : selectedItems[0]?.price}
                         </span>
                         <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">
-                          ج.م ({selectedItem.shortName.split(':')[0]})
+                          ج.م ({selectedItems.length > 1 ? `${selectedItems.length} عناصر مختارة` : selectedItems[0]?.shortName.split(':')[0]})
                         </span>
                       </div>
                     </button>
                   </div>
                 </div>
 
-                {/* If Unit Plan, show unit selector dropdown */}
+                {/* If Unit Plan, show multi-select checklist of units & programming tracks */}
                 {selectedPlan === 'unit' && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-[#DCE6FC] dark:border-slate-800 space-y-2 animate-fade-in">
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-[#DCE6FC] dark:border-slate-800 space-y-2.5 animate-fade-in">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-[#1C276A] dark:text-slate-200">
-                        اختر الوحدة أو لغة البرمجة لمعاينة السعر والتفعيل:
+                        اختر ما تريد تفعيله — يمكنك تحديد أكثر من عنصر:
                       </label>
                       <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#2563EB] text-white">
-                        {selectedItem.price} ج.م
+                        {unitTotal} ج.م
                       </span>
                     </div>
 
-                    <select
-                      value={selectedUnit}
-                      onChange={e => setSelectedUnit(e.target.value)}
-                      className="w-full text-xs font-bold bg-white dark:bg-slate-900 border border-[#DCE6FC] dark:border-slate-700 rounded-lg p-2.5 text-[#1C276A] dark:text-white focus:outline-none focus:border-[#2563EB] cursor-pointer"
-                    >
-                      <optgroup label={`الوحدات الدراسية (${gradePricing.perUnitPrice} ج.م للوحدة)`}>
-                        {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => (
-                          <option key={u.id} value={u.id}>
-                            {u.name} — {u.price} ج.م
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="مسارات البرمجة والتطبيق العملي">
-                        {gradePricing.individualItems.filter(u => u.category === 'practical').map(u => (
-                          <option key={u.id} value={u.id}>
-                            {u.name} — {u.price} ج.م
-                          </option>
-                        ))}
-                      </optgroup>
-                    </select>
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto pl-1">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 pt-1">
+                        الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
+                      </p>
+                      {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => {
+                        const checked = selectedUnits.includes(u.id);
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => toggleUnit(u.id)}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
+                              checked
+                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20'
+                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40'
+                            }`}
+                          >
+                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
+                              {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                            </span>
+                            <span className="text-xs text-[#1C276A] dark:text-slate-200 truncate flex-1">{u.shortName}</span>
+                            <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                          </button>
+                        );
+                      })}
+
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 pt-2">
+                        لغات البرمجة — سعر مختلف لكل لغة:
+                      </p>
+                      {gradePricing.individualItems.filter(u => u.category === 'practical').map(u => {
+                        const checked = selectedUnits.includes(u.id);
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => toggleUnit(u.id)}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
+                              checked
+                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20'
+                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40'
+                            }`}
+                          >
+                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
+                              {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                            </span>
+                            <span className="text-xs text-[#1C276A] dark:text-slate-200 truncate flex-1">{u.shortName}</span>
+                            <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                          </button>
+                        );
+                      })}
+                    </div>
 
                     <p className="text-[11px] text-[#64748B] dark:text-slate-400 leading-relaxed pr-1">
-                      {selectedItem.description}
+                      {selectedItems.length === 1
+                        ? selectedItems[0].description
+                        : `تم اختيار ${selectedItems.length} عناصر بإجمالي ${unitTotal} ج.م — سيتم تفعيلها جميعاً بعد تأكيد الدفع.`}
                     </p>
                   </div>
                 )}
