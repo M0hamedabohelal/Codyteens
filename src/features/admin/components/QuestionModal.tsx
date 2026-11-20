@@ -32,8 +32,8 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
     if (initialQuestion) {
       setText(initialQuestion.text);
       setOptions([...initialQuestion.options]);
-      setCorrectOptionIndex(initialQuestion.correctOptionIndex);
-      setExplanation(initialQuestion.explanation);
+      setCorrectOptionIndex(initialQuestion.correctOptionIndex ?? 0);
+      setExplanation(initialQuestion.explanation || '');
     } else {
       setText('');
       setOptions(['', '', '', '']);

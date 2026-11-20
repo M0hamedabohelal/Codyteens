@@ -157,9 +157,9 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             </div>
 
             {/* Title */}
-            <h3 className="text-sm sm:text-base lg:text-lg font-black text-brand-navy dark:text-slate-100 truncate sm:whitespace-normal">
+            <h2 className="text-sm sm:text-base lg:text-lg font-black text-brand-navy dark:text-slate-100 truncate sm:whitespace-normal">
               {unit.title}
-            </h3>
+            </h2>
 
             {/* Meta Row: X دروس • اختبار الوحدة */}
             <div className="flex items-center gap-3 pt-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -257,7 +257,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                   ) : null}
 
                   {/* Lesson Title */}
-                  <h4
+                  <h3
                     className={`text-xs sm:text-sm font-bold truncate sm:whitespace-normal ${
                       isCurrent
                         ? 'text-[#1E3A8A] dark:text-blue-300 font-extrabold'
@@ -267,7 +267,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                     }`}
                   >
                     {lesson.title}
-                  </h4>
+                  </h3>
                 </div>
 
                 {/* Left side in RTL: 3 Action Pill Buttons */}
@@ -391,9 +391,9 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                       <span className="text-xs text-textMuted">• {unit.examQuestions.length} أسئلة</span>
                     </div>
 
-                    <h4 className="text-xs sm:text-sm font-bold text-brand-navy dark:text-slate-200">
+                    <h3 className="text-xs sm:text-sm font-bold text-brand-navy dark:text-slate-200">
                       الاختبار التقييمي الشامل لجميع دروس الوحدة
-                    </h4>
+                    </h3>
                   </div>
                 </div>
 

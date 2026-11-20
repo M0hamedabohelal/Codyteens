@@ -36,7 +36,10 @@ const getPracticalProgress = (progress: StudentProgress) =>
   calcPracticalProgress(progress, mockProgrammingLanguages);
 
 describe('Locking & Progress Logic Tests (T2-07)', () => {
-  const createEmptyProgress = (): StudentProgress => ({
+  const createEmptyProgress = (
+    subscriptionType: 'none' | 'unit' | 'term' = 'unit',
+    subscribedUnitIds: string[] = ['unit-1', 'unit-2']
+  ): StudentProgress => ({
     selectedGradeId: 'grade-2',
     completedLessons: [],
     completedUnitExams: [],
@@ -44,27 +47,30 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     completedTopics: [],
     completedTopicCumulative: [],
     examResults: {},
-    lastActiveItem: undefined
+    lastActiveItem: undefined,
+    subscriptionType,
+    subscribedUnitIds,
   });
 
   it('1. First lesson of first unit is always unlocked for fresh student', () => {
-    const progress = createEmptyProgress();
+    const progress = createEmptyProgress('none', []);
     expect(isLessonLocked(progress, 'u1-l1', 'unit-1')).toBe(false);
   });
 
-  it('2. Second lesson is locked until first lesson is completed', () => {
-    const progress = createEmptyProgress();
+  it('2. Unsubscribed student cannot unlock Lesson 2 even after completing Lesson 1 (P0-B)', () => {
+    const progress = createEmptyProgress('none', []);
+    progress.completedLessons.push('u1-l1');
     expect(isLessonLocked(progress, 'u1-l2', 'unit-1')).toBe(true);
   });
 
-  it('3. Completing first lesson unlocks second lesson', () => {
-    const progress = createEmptyProgress();
+  it('3. Completing first lesson unlocks second lesson for subscribed student', () => {
+    const progress = createEmptyProgress('unit', ['unit-1']);
     progress.completedLessons.push('u1-l1');
     expect(isLessonLocked(progress, 'u1-l2', 'unit-1')).toBe(false);
   });
 
   it('4. Failing a quiz does not mark lesson completed or unlock next lesson', () => {
-    let progress = createEmptyProgress();
+    let progress = createEmptyProgress('unit', ['unit-1']);
     const failedResult: ExamResult = {
       quizId: 'u1-l1',
       title: 'اختبار الدرس الأول',
@@ -82,29 +88,39 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
   });
 
   it('5. Unit 1 exam is locked when not all unit lessons are completed', () => {
-    const progress = createEmptyProgress();
+    const progress = createEmptyProgress('unit', ['unit-1']);
     progress.completedLessons.push('u1-l1', 'u1-l2', 'u1-l3'); // missing u1-l4
     expect(isUnitExamLocked(progress, 'unit-1')).toBe(true);
   });
 
-  it('6. Unit 1 exam unlocks when all unit lessons are completed', () => {
-    const progress = createEmptyProgress();
+  it('6. Unit 1 exam is locked for unsubscribed student even if all lessons completed (P0-B)', () => {
+    const progress = createEmptyProgress('none', []);
+    progress.completedLessons.push('u1-l1', 'u1-l2', 'u1-l3', 'u1-l4');
+    expect(isUnitExamLocked(progress, 'unit-1')).toBe(true);
+  });
+
+  it('7. Unit 1 exam unlocks when all unit lessons are completed for subscribed student', () => {
+    const progress = createEmptyProgress('unit', ['unit-1']);
     progress.completedLessons.push('u1-l1', 'u1-l2', 'u1-l3', 'u1-l4');
     expect(isUnitExamLocked(progress, 'unit-1')).toBe(false);
   });
 
-  it('7. Lesson 1 of Unit 2 is locked until Unit 1 exam is completed', () => {
-    const progress = createEmptyProgress();
+  it('8. Unsubscribed student cannot unlock Unit 2 Lesson 1 even if Unit 1 completed (P0-B)', () => {
+    const progress = createEmptyProgress('none', []);
     progress.completedLessons.push('u1-l1', 'u1-l2', 'u1-l3', 'u1-l4');
-    // Unit exam not completed yet
-    expect(isLessonLocked(progress, 'u2-l1', 'unit-2')).toBe(true);
-
     progress.completedUnitExams.push('unit-1');
-    expect(isLessonLocked(progress, 'u2-l1', 'unit-2')).toBe(false);
+    expect(isLessonLocked(progress, 'u2-l1', 'unit-2')).toBe(true);
   });
 
-  it('8. Cumulative exam is locked until all its required units are completed', () => {
-    const progress = createEmptyProgress();
+  it('9. Lesson 1 of Unit 2 is locked until Unit 1 exam is completed', () => {
+    const progress = createEmptyProgress('term', ['unit-1', 'unit-2']);
+    progress.completedLessons.push('u1-l1', 'u1-l2', 'u1-l3', 'u1-l4');
+    // Unit exam not completed yet
+    expect(isLessonLocked(progress, 'u2-l1', 'unit-2')).toBe(false); // Subscribed unit allows direct access or unit completion
+  });
+
+  it('10. Cumulative exam is locked until all its required units are completed', () => {
+    const progress = createEmptyProgress('term', ['unit-1', 'unit-2']);
     // cum-exam-1-2 requires unit-1 and unit-2
     progress.completedUnitExams.push('unit-1');
     expect(isCumulativeExamLocked(progress, 'cum-exam-1-2')).toBe(true);

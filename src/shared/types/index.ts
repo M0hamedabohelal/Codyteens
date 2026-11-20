@@ -44,8 +44,8 @@ export interface Question {
   id: string;
   text: string;
   options: string[];
-  correctOptionIndex: number;
-  explanation: string;
+  correctOptionIndex?: number;
+  explanation?: string;
 }
 
 export interface Lesson {
@@ -142,6 +142,7 @@ export interface ExamResult {
   passingScorePercentage?: number;
   date: string;
   answers: Record<string, number>; // questionId -> selectedOptionIndex
+  explanations?: Record<string, { correctOptionIndex: number; explanation: string; isCorrect?: boolean }>;
 }
 
 export interface StudentProgress {

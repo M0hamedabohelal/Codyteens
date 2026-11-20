@@ -26,8 +26,28 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'منصة المتفوق | CodyTeens للثانوية العامة',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://codyteens.edu.eg'),
+  title: {
+    default: 'منصة المتفوق | CodyTeens للثانوية العامة',
+    template: '%s | CodyTeens',
+  },
   description: 'منصة تعليمية متكاملة لطلاب الصفين الأول والثاني الثانوي — شرح نواتج التعلم، محاكي كتابة الكود العملي، وبنك أسئلة مطابق لامتحانات التابلت.',
+  alternates: {
+    canonical: './',
+  },
+  openGraph: {
+    title: 'منصة المتفوق | CodyTeens للثانوية العامة',
+    description: 'شرح معتمد لنواتج التعلم، محاكي الأكواد، وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
+    url: 'https://codyteens.edu.eg',
+    siteName: 'CodyTeens',
+    locale: 'ar_EG',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'منصة المتفوق | CodyTeens للثانوية العامة',
+    description: 'شرح معتمد لنواتج التعلم وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
+  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

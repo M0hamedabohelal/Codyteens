@@ -1,12 +1,11 @@
 import { MetadataRoute } from 'next';
-import { mockUnits } from '@/features/curriculum/data/mockCurriculum';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://codyteens.edu.eg';
   const currentDate = new Date();
 
-  // Static marketing & public pages
+  // Strictly public marketing and information pages (Protected lessons/exams are excluded, resolving P1-9)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -17,14 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/pricing`,
       lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.5,
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/curriculum`,
@@ -38,35 +31,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/login`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/signup`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
   ];
 
-  // Dynamic curriculum lesson routes
-  // NOTE: there is no /curriculum/unit/[unitId] route in the app router, so
-  // advertising it here made the sitemap list URLs that returned 404.
-  const curriculumRoutes: MetadataRoute.Sitemap = mockUnits.flatMap((unit) =>
-    unit.lessons.map((lesson) => ({
-      url: `${baseUrl}/curriculum/lesson/${lesson.id}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    }))
-  );
+  // Public programming language directory overview pages
+  const programmingOverviewRoutes: MetadataRoute.Sitemap = mockProgrammingLanguages.map((lang) => ({
+    url: `${baseUrl}/programming/lang/${lang.id}`,
+    lastModified: currentDate,
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }));
 
-  // Dynamic programming languages & topics routes
-  const programmingRoutes: MetadataRoute.Sitemap = mockProgrammingLanguages.flatMap((lang) => [
-    {
-      url: `${baseUrl}/programming/lang/${lang.id}`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    ...lang.topics.map((topic) => ({
-      url: `${baseUrl}/programming/topic/${topic.id}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    })),
-  ]);
-
-  return [...staticRoutes, ...curriculumRoutes, ...programmingRoutes];
+  return [...staticRoutes, ...programmingOverviewRoutes];
 }

@@ -77,5 +77,34 @@ npm run start
 تتضمن المنصة خط عمل مستمر (GitHub Actions CI) في `.github/workflows/ci.yml` ينفذ على كل دمج:
 - `npm run typecheck`: فحص TypeScript بنسبة 0 أخطاء.
 - `npm run lint`: فحص ESLint بنسبة 0 أخطاء و 0 تحذيرات.
-- `npm run test`: تشغيل 23+ اختبار وحدة لمنطق التقدم والاشتراكات.
+- `npm run test`: تشغيل 36+ اختبار وحدة لمنطق التقدم والاشتراكات والمصادقة.
 - `npm run build`: بناء كامل للإنتاج والتحقق من سلامة كافة المسارات الثابتة والديناميكية.
+
+---
+
+## 🚀 متطلبات واستراتيجية النشر (Production Deployment & Storage Strategy)
+
+1. **متطلبات بيئة التشغيل (Node.js Runtime):**
+   - يتطلب المشروع **Node.js الإصدار 22.5.0 أو أحدث** (محدد في `engines` داخل `package.json`) لتوفير الدعم المدمج لمحرك `node:sqlite` عالي الأداء مع وضع `WAL` والمفاتيح الأجنبية.
+
+2. **التخزين الدائم (Persistent Storage & Volumes):**
+   - تحفظ قاعدة بيانات المنصة في المسار المحلي `./data/codyteens.db`.
+   - في بيئات الاستضافة السحابية عديمة الخوادم (Serverless) مثل Vercel المجردة، نظام الملفات مؤقت (ephemeral) وتفقد البيانات عند إعادة تشغيل الحاوية.
+   - **الاستضافة الموصى بها للإنتاج:**
+     - خادم افتراضي خاص (VPS) مثل Hetzner أو DigitalOcean أو AWS EC2.
+     - أو خدمة حاويات مثل Railway أو Fly.io مع **Persistent Volume** مربوط بالمجلد `/app/data`.
+     - في بيئة Docker: تشغيل الحاوية مع حجم دائم: `-v /var/codyteens/data:/app/data`.
+
+3. **خطة النسخ الاحتياطي الدوري (Database Backups):**
+   - يدعم `node:sqlite` النسخ الآمن أثناء التشغيل (Online Backup API / CLI).
+   - أمر النسخ الاحتياطي عبر Cron Job يومياً:
+     ```bash
+     sqlite3 /app/data/codyteens.db ".backup '/app/backups/codyteens-$(date +%Y%m%d_%H%M%S).db'"
+     ```
+
+4. **متغيرات البيئة الإنتاجية المطلوبة (.env.production):**
+   - `SESSION_SECRET`: مفتاح سري لتوقيع HMAC (32 حرفاً على الأقل).
+   - `ADMIN_EMAILS`: قائمة البريد الإلكتروني للمشرفين المعتمدين مفصولة بفواصل.
+   - `ADMIN_PASSWORD`: كلمة مرور المشرف السرية المعقدة (يتم تدويرها دورياً).
+   - `NEXT_PUBLIC_SITE_URL`: الرابط الرسمي للإنتاج (`https://codyteens.edu.eg`).
+

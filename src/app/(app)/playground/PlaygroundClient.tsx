@@ -18,6 +18,8 @@ export function PlaygroundClient() {
         ]}
       />
 
+      <h1 className="sr-only">محرر الأكواد أونلاين والمعمل البرمجي التفاعلي</h1>
+
       {/* 2. Main Universal Code Editor */}
       <div className="space-y-3">
         <UniversalCodeEditor

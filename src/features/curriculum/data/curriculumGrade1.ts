@@ -17,7 +17,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'مدخل إلى نظم التشغيل والبرمجيات مفتوحة المصدر',
         description: 'دور نظام التشغيل كحلقة وصل بين العتاد والمستخدم، والفرق بين البرمجيات مغلقة ومفتوحة المصدر (FOSS).',
         durationMinutes: 20,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '20:15',
         pdfUrl: '/materials/g1-u1-l1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - نظم التشغيل والبرمجيات مفتوحة المصدر.pdf',
@@ -34,8 +34,6 @@ export const mockGrade1Units: Unit[] = [
               'تصفح مواقع الإنترنت دون الحاجة لأجهزة مادية',
               'تزويد الحاسوب بالتيار الكهربائي المناسب'
             ],
-            correctOptionIndex: 0,
-            explanation: 'نظام التشغيل هو الوسيط الذي يتحكم بالعتاد ويوفر بيئة لتشغيل سائر البرامج والتطبيقات.'
           },
           {
             id: 'g1-q1-2',
@@ -46,8 +44,6 @@ export const mockGrade1Units: Unit[] = [
               'ماك أو إس (macOS)',
               'أوفيس 365 (Microsoft Office)'
             ],
-            correctOptionIndex: 0,
-            explanation: 'توزيعات لينكس توفر شفرة المصدر مجاناً للمطورين والمستخدمين للتعديل وإعادة التوزيع.'
           },
           {
             id: 'g1-q1-3',
@@ -58,8 +54,6 @@ export const mockGrade1Units: Unit[] = [
               'أنها تعمل بدون تثبيت نظام تشغيل',
               'أنها مخصصة فقط لعلماء الفضاء'
             ],
-            correctOptionIndex: 0,
-            explanation: 'البرمجيات الحرة ومفتوحة المصدر تمنح المستخدمين حرية فحص وتعديل وتطوير الكود البرمجي الأصلي.'
           }
         ]
       },
@@ -70,7 +64,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'إدارة وتأمين الملفات والمجلدات والحوسبة السحابية',
         description: 'الهيكل الشجري للملفات، الامتدادات، صلاحيات المستخدمين، والنسخ الاحتياطي عبر التخزين السحابي.',
         durationMinutes: 22,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '22:30',
         pdfUrl: '/materials/g1-u1-l2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - إدارة الملفات والحوسبة السحابية.pdf',
@@ -87,8 +81,6 @@ export const mockGrade1Units: Unit[] = [
               'سرعة الاتصال بالإنترنت',
               'عدد مستخدمي الملف في الشبكة'
             ],
-            correctOptionIndex: 0,
-            explanation: 'امتداد الملف هو ما يحدد صيغته ونوعه والبرنامج الافتراضي للتعامل معه.'
           },
           {
             id: 'g1-u1-l3',
@@ -99,8 +91,6 @@ export const mockGrade1Units: Unit[] = [
               'منع أي طالب من قراءة الملخصات',
               'إيقاف تحديثات نظام التشغيل'
             ],
-            correctOptionIndex: 0,
-            explanation: 'التخزين السحابي يوفر الأمان وإمكانية الوصول من أجهزة متعددة وتسهيل التعاون الدراسي.'
           }
         ]
       },
@@ -111,7 +101,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'أدوات معالجة الوسائط المتعددة (الصوت والصورة)',
         description: 'مبادئ الصور النقطية والمتجهة، دقة الألوان (Resolution)، وأدوات تحرير الوسائط المجانية.',
         durationMinutes: 25,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '25:00',
         pdfUrl: '/materials/g1-u1-l3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - أدوات معالجة الوسائط الرقمية.pdf',
@@ -128,8 +118,6 @@ export const mockGrade1Units: Unit[] = [
               'محرر النصوص Notepad',
               'مشغل الفيديوهات VLC'
             ],
-            correctOptionIndex: 0,
-            explanation: 'برنامج GIMP هو البديل المفتوح المصدر والمجاني الرائد لتحرير وتصميم الصور ومعالجتها.'
           }
         ]
       },
@@ -140,7 +128,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'مبادئ شبكات الكمبيوتر ومشاركة الموارد',
         description: 'مفهوم الشبكة المحلية LAN والموسعة WAN، ومشاركة الملفات والطابعات عبر بيئة العمل المدرسية.',
         durationMinutes: 21,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '21:10',
         pdfUrl: '/materials/g1-u1-l4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - شبكات الكمبيوتر ومشاركة الموارد.pdf',
@@ -157,8 +145,6 @@ export const mockGrade1Units: Unit[] = [
               'شبكة تعمل بدون أي أجهزة كمبيوتر',
               'شبكة مخصصة فقط للأقمار الصناعية'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الشبكة المحلية LAN تغطي مساحة جغرافية محدودة كغرفة أو مبنى مدرسة.'
           }
         ]
       }
@@ -168,15 +154,11 @@ export const mockGrade1Units: Unit[] = [
         id: 'g1-u1-ex-1',
         text: 'أي البرمجيات التالية تتيح للمستخدمين الاطلاع على الكود المصدري وتعديله؟',
         options: ['البرمجيات مفتوحة المصدر', 'البرمجيات مغلقة المصدر', 'البرمجيات الاحتكارية التجارية', 'نظم التشغيل المقفلة'],
-        correctOptionIndex: 0,
-        explanation: 'البرمجيات مفتوحة المصدر تنشر الكود المصدري مجاناً للجميع.'
       },
       {
         id: 'g1-u1-ex-2',
         text: 'ما الفائدة من مشاركة المجلدات عبر شبكة LAN في معمل المدرسة؟',
         options: ['تبادل الملفات التعليمية بين المعلم والطلاب دون وسائط خارجية', 'إغلاق معمل الكمبيوتر', 'حذف نظام التشغيل', 'زيادة حرارة المعالج'],
-        correctOptionIndex: 0,
-        explanation: 'المشاركة عبر الشبكة المحلية تسهل تبادل المواد التعليمية والتعاون بين الطلاب والمعلم.'
       }
     ]
   },
@@ -196,7 +178,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'مفهوم المشكلة ومراحل التفكير الخوارزمي وحل المشكلات',
         description: 'التعريف الدقيق للمشكلة (Problem)، والخطوات الخمس المنهجية لحلها برمجياً.',
         durationMinutes: 24,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '24:20',
         pdfUrl: '/materials/g1-u2-l1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - مراحل حل المشكلات والتفكير الخوارزمي.pdf',
@@ -213,8 +195,6 @@ export const mockGrade1Units: Unit[] = [
               'شراء جهاز حاسوب جديد',
               'إجراء اختبار نهائي للبرنامج'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الخطوة الأولى الحتمية هي تحديد المدخلات والمخرجات وعمليات المعالجة المطلوبة بدقة.'
           }
         ]
       },
@@ -225,7 +205,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'خرائط التدفق البسيطة والمتسلسلة (Simple Flowcharts)',
         description: 'الرموز القياسية لخرائط التدفق (البداية/النهاية، الإدخال/الإخراج، المستطيل للمعالجة).',
         durationMinutes: 26,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '26:15',
         pdfUrl: '/materials/g1-u2-l2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - خرائط التدفق البسيطة.pdf',
@@ -237,8 +217,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q2-2',
             text: 'ما هو الشكل الهندسي المستخدم لتمثيل عمليات الإدخال والإخراج في خريطة التدفق؟',
             options: ['متوازي الأضلاع (Parallelogram)', 'المستطيل', 'المعين', 'الشكل البيضاوي'],
-            correctOptionIndex: 0,
-            explanation: 'متوازي الأضلاع يُستخدم لعمليات الإدخال (Input / Read) والإخراج (Output / Print).'
           }
         ]
       },
@@ -249,7 +227,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'خرائط التدفق ذات التفرع واتخاذ القرار (Branching Flowcharts)',
         description: 'استخدام رمز المعين لاتخاذ القرارات والشروط المنطقية (If ... Then ... Else).',
         durationMinutes: 28,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '28:40',
         pdfUrl: '/materials/g1-u2-l3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - خرائط التدفق المتفرعة.pdf',
@@ -261,8 +239,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q2-3',
             text: 'ما هو الرمز الهندسي المستخدم لاتخاذ القرار أو التفرع الشرطي؟',
             options: ['المعين (Diamond)', 'المستطيل', 'الدائرة', 'متوازي الأضلاع'],
-            correctOptionIndex: 0,
-            explanation: 'شكل المعين يحتوي على سؤال شرطي يخرج منه مساران (نعم Yes / لا No).'
           }
         ]
       },
@@ -273,7 +249,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'خرائط التدفق ذات التكرار والحلقات (Looping Flowcharts)',
         description: 'بناء العدادات (Counters)، وتكرار العمليات لطباعة سلاسل الأرقام وتجميع القيم.',
         durationMinutes: 25,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '25:30',
         pdfUrl: '/materials/g1-u2-l4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - خرائط التدفق التكرارية.pdf',
@@ -290,8 +266,6 @@ export const mockGrade1Units: Unit[] = [
               'تسجيل اسم المستخدم',
               'حساب حجم الشاشة'
             ],
-            correctOptionIndex: 0,
-            explanation: 'العداد يزيد أو ينقص بقيمة محددة في كل دورة ليضمن إنهاء الحلقة عند تحقق شرط التوقف.'
           }
         ]
       }
@@ -301,8 +275,6 @@ export const mockGrade1Units: Unit[] = [
         id: 'g1-u2-ex-1',
         text: 'في خريطة تدفق لطباعة الأعداد من 1 إلى 3، كم مرة يتم فحص شرط التكرار؟',
         options: ['4 مرات (1، 2، 3 ثم القيمة 4 للخروج)', 'مرة واحدة فقط', '100 مرة', 'لا يتم فحصه مطلقاً'],
-        correctOptionIndex: 0,
-        explanation: 'يتم فحص الشرط للأعداد 1 و 2 و 3 وتنفذ الحلقة، ثم يُفحص عند القيمة 4 فيفشل ويخرج البرنامج.'
       }
     ]
   },
@@ -322,7 +294,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'المفاهيم الأساسية لشبكة الويب ومكونات صفحة الويب',
         description: 'الفرق بين صفحة الويب الساكنة والتفاعلية، دور المتصفح وخادم الويب ومفهوم الوسوم (Tags).',
         durationMinutes: 20,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '20:10',
         pdfUrl: '/materials/g1-u3-l1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - مدخل إلى تصميم مواقع الويب HTML.pdf',
@@ -334,8 +306,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q3-1',
             text: 'ما هي اللغة الأساسية المستخدمة في إنشاء وتحديد هيكل صفحات الويب؟',
             options: ['لغة HTML', 'لغة Assembly', 'لغة C++', 'نظام التشغيل BIOS'],
-            correctOptionIndex: 0,
-            explanation: 'لغة HTML (HyperText Markup Language) هي لغة التوصيف القياسية لهيكلة صفحات الويب.'
           }
         ]
       },
@@ -346,7 +316,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'الهيكل البنائي لصفحة HTML وتنسيق النصوص والقوائم',
         description: 'وسوم html و head و body، العناوين h1-h6، والفقرات والقوائم المرتبة وغير المرتبة.',
         durationMinutes: 23,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '23:45',
         pdfUrl: '/materials/g1-u3-l2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - هيكل الصفحة وتنسيق النصوص.pdf',
@@ -358,8 +328,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q3-2',
             text: 'أين يتم وضع المحتوى المرئي لصفحة الويب (مثل النصوص والصور والجداول) داخل كود HTML؟',
             options: ['داخل وسم <body> ... </body>', 'داخل وسم <head> ... </head>', 'خارج وسم <html>', 'في شريط العنوان فقط'],
-            correctOptionIndex: 0,
-            explanation: 'وسم body هو الذي يحتوي على كافة العناصر والمحتويات المرئية للمستخدم في المتصفح.'
           }
         ]
       },
@@ -370,7 +338,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'إدراج الصور والملفات الصوتية والروابط التشعبية',
         description: 'وسم <img> وسم <a> للروابط، وسم <audio> و <video> لدمج الوسائط في الموقع.',
         durationMinutes: 25,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '25:20',
         pdfUrl: '/materials/g1-u3-l3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - إدراج الوسائط والروابط التشعبية.pdf',
@@ -382,8 +350,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q3-3',
             text: 'ما هي الخاصية (Attribute) المستخدمة مع وسم <img> لتحديد مسار ملف الصورة؟',
             options: ['خاصية src', 'خاصية href', 'خاصية link', 'خاصية type'],
-            correctOptionIndex: 0,
-            explanation: 'الخاصية src (source) تحدد مسار ملف الصورة المراد عرضه.'
           }
         ]
       },
@@ -394,7 +360,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'تصميم نماذج الإدخال واستمارات تسجيل البيانات (Forms)',
         description: 'وسم <form>، عناصر <input> لنصوص وكلمات المرور وخيارات الاختيار وأزرار الإرسال.',
         durationMinutes: 27,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '27:10',
         pdfUrl: '/materials/g1-u3-l4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - تصميم النماذج Forms.pdf',
@@ -406,8 +372,6 @@ export const mockGrade1Units: Unit[] = [
             id: 'g1-q3-4',
             text: 'أي نوع من أنواع عناصر الإدخال يُستخدم لإخفاء الحروف أثناء إدخال كلمة المرور؟',
             options: ['input type="password"', 'input type="text"', 'input type="radio"', 'input type="checkbox"'],
-            correctOptionIndex: 0,
-            explanation: 'النوع password يُخفي الحروف المدخلة ويستبدلها بنقاط أو نجوم لحماية الخصوصية.'
           }
         ]
       }
@@ -417,8 +381,6 @@ export const mockGrade1Units: Unit[] = [
         id: 'g1-u3-ex-1',
         text: 'ما هو الوسم المستخدم لإنشاء ارتباط تشعبي (Hyperlink) ينقل المستخدم لصفحة أخرى؟',
         options: ['الوسم <a href="...">', 'الوسم <link src="...">', 'الوسم <p>', 'الوسم <h1>'],
-        correctOptionIndex: 0,
-        explanation: 'الوسم <a> مع الخاصية href هو الوسم القياسي للروابط التشعبية.'
       }
     ]
   },
@@ -438,7 +400,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'التهديدات الإلكترونية الشائعة وبرمجيات الحماية',
         description: 'الفيروسات، برامج التجسس، التصيد الاحتيالي (Phishing)، وطرق الحماية بواسطة الجدار الناري.',
         durationMinutes: 21,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '21:30',
         pdfUrl: '/materials/g1-u4-l1-summary.pdf',
         pdfTitle: 'ملخص الدرس الأول - التهديدات الإلكترونية والحماية.pdf',
@@ -455,8 +417,6 @@ export const mockGrade1Units: Unit[] = [
               'كابل لتوصيل الشاشة بالحاسوب',
               'تحديث رسمي لنظام التشغيل'
             ],
-            correctOptionIndex: 0,
-            explanation: 'التصيد الاحتيالي هو وسيلة خداع شائعة لمحاولة استدراج المستخدم للإفصاح عن بياناته السرية.'
           }
         ]
       },
@@ -467,7 +427,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'الاستخدام الآمن والأخلاقي لشبكة الإنترنت',
         description: 'قواعد المواطنة الرقمية، حماية الهوية الرقمية، وتجنب التنمر الإلكتروني (Cyberbullying).',
         durationMinutes: 20,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '20:45',
         pdfUrl: '/materials/g1-u4-l2-summary.pdf',
         pdfTitle: 'ملخص الدرس الثاني - المواطنة الرقمية والأمان الإلكتروني.pdf',
@@ -484,8 +444,6 @@ export const mockGrade1Units: Unit[] = [
               'الضغط على أي رابط مجهول المصدر في الرسائل',
               'إلغاء برامج مكافحة الفيروسات'
             ],
-            correctOptionIndex: 0,
-            explanation: 'استخدام كلمات مرور قوية وحماية الخصوصية من أهم ركائز الأمان الرقمي.'
           }
         ]
       },
@@ -496,7 +454,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'حقوق الملكية الفكرية وتراخيص البرمجيات الرقمية',
         description: 'قوانين حماية حقوق المبدعين، المشاع الإبداعي (Creative Commons)، والقرصنة البرمجية.',
         durationMinutes: 22,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '22:15',
         pdfUrl: '/materials/g1-u4-l3-summary.pdf',
         pdfTitle: 'ملخص الدرس الثالث - الملكية الفكرية والتراخيص.pdf',
@@ -513,8 +471,6 @@ export const mockGrade1Units: Unit[] = [
               'إلزام المستخدمين بحذف برامجهم كل أسبوع',
               'لا توجد أي حقوق في الفضاء الرقمي'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الملكية الفكرية تحمي حقوق المبرمجين والمؤلفين وتمنع التعدي أو الاستخدام غير القانوني.'
           }
         ]
       },
@@ -525,7 +481,7 @@ export const mockGrade1Units: Unit[] = [
         title: 'مقدمة في أدوات الذكاء الاصطناعي والمسؤولية الرقمية',
         description: 'مفهوم الذكاء الاصطناعي، تطبيقاته في التعليم والطب، والأخلاقيات المرتبطة به.',
         durationMinutes: 24,
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        videoUrl: '',
         videoDuration: '24:00',
         pdfUrl: '/materials/g1-u4-l4-summary.pdf',
         pdfTitle: 'ملخص الدرس الرابع - الذكاء الاصطناعي والمسؤولية الرقمية.pdf',
@@ -542,8 +498,6 @@ export const mockGrade1Units: Unit[] = [
               'لحذف الواجبات المدرسية',
               'لمهاجمة مواقع المدارس'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الذكاء الاصطناعي أداة تمكينية يجب استخدامها بمسؤولية لدعم التعلم والتفكير النقدي.'
           }
         ]
       }
@@ -558,8 +512,6 @@ export const mockGrade1Units: Unit[] = [
           'تغيير شاشة الحاسوب يومياً',
           'طباعة جميع الصور على ورق فقط'
         ],
-        correctOptionIndex: 0,
-        explanation: 'النسخ الاحتياطي المنتظم يضمن استرجاع البيانات بأمان عند حدوث أي عطل طارئ.'
       }
     ]
   }
@@ -581,22 +533,16 @@ export const mockGrade1CumulativeExams: CumulativeExam[] = [
         id: 'g1-cum1-q-1',
         text: 'في خريطة التدفق، ما هو الشكل المستخدم لعمليات الإدخال مثل قراءة قيمة المتغير X؟',
         options: ['متوازي الأضلاع', 'المستطيل', 'المعين', 'الشكل البيضاوي'],
-        correctOptionIndex: 0,
-        explanation: 'متوازي الأضلاع هو الرمز المخصص لعمليات الإدخال والإخراج.'
       },
       {
         id: 'g1-cum1-q-2',
         text: 'أي من الأنظمة التالية يُعد نظام تشغيل مجاني ومفتوح المصدر؟',
         options: ['Ubuntu Linux', 'Microsoft Windows', 'macOS', 'iOS'],
-        correctOptionIndex: 0,
-        explanation: 'توزيعة أوبونتو مبنية على نواة لينكس المفتوحة المصدر بالكامل.'
       },
       {
         id: 'g1-cum1-q-3',
         text: 'عند رسم خريطة تدفق لتحديد هل الطالب ناجح أم راسب، ما هو الرمز المستخدم للمقارنة؟',
         options: ['المعين (رمز اتخاذ القرار)', 'المستطيل (رمز المعالجة)', 'الدائرة (رمز الرابط)', 'متوازي الأضلاع'],
-        correctOptionIndex: 0,
-        explanation: 'رمز المعين يحتوي على المقارنة الشرطية (مثلاً Degree >= 50).'
       }
     ]
   },
@@ -615,8 +561,6 @@ export const mockGrade1CumulativeExams: CumulativeExam[] = [
         id: 'g1-cumf-q-1',
         text: 'ما هو الوسم الذي ينشئ فقرة نصية داخل صفحة الويب في كود HTML؟',
         options: ['الوسم <p> ... </p>', 'الوسم <h1> ... </h1>', 'الوسم <body>', 'الوسم <title>'],
-        correctOptionIndex: 0,
-        explanation: 'الوسم <p> يرمز للفقرة (Paragraph) في HTML.'
       },
       {
         id: 'g1-cumf-q-2',
@@ -627,15 +571,11 @@ export const mockGrade1CumulativeExams: CumulativeExam[] = [
           'استخدام اسم الطالب وتاريخ ميلاده ككلمة مرور بسيطة',
           'إلغاء قفل الشاشة تماماً'
         ],
-        correctOptionIndex: 0,
-        explanation: 'كلمة المرور القوية والمصادقة الثنائية هي خط الدفاع الأول ضد التهديدات الإلكترونية.'
       },
       {
         id: 'g1-cumf-q-3',
         text: 'ما هي النتيجة النهائية لخريطة تدفق تبدأ بـ X = 1 وتزيد X بمقدار 2 حتى تصبح X > 5 ثم تطبع X؟',
         options: ['7', '5', '3', '1'],
-        correctOptionIndex: 0,
-        explanation: 'القيم تتوالى: X=1 ثم 3 ثم 5 ثم 7 (عندها 7 > 5 فيتوقف التكرار ويطبع 7).'
       }
     ]
   }

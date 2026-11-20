@@ -62,7 +62,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
+    <main className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
       {/* Right Column: Login Form (5 cols on 12-col scale) */}
       <div className="w-full lg:w-5/12 flex flex-col justify-between p-6 sm:p-12 lg:p-16">
         <div>
@@ -92,11 +92,12 @@ function LoginFormContent() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                <label htmlFor="login-email" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                   البريد الإلكتروني
                 </label>
                 <div className="relative">
                   <input
+                    id="login-email"
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
@@ -110,7 +111,7 @@ function LoginFormContent() {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                  <label htmlFor="login-password" className="block text-xs font-semibold text-[var(--ink)]">
                     كلمة المرور
                   </label>
                   <button
@@ -123,6 +124,7 @@ function LoginFormContent() {
                 </div>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
@@ -132,8 +134,9 @@ function LoginFormContent() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-slate-400 hover:text-[var(--ink)] absolute left-3.5 top-4 transition-colors"
+                    className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute left-1 top-1 transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -250,7 +253,7 @@ function LoginFormContent() {
           <span>مطابق لكتيب مفاهيم وزارة التربية والتعليم 2026</span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

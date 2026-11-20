@@ -51,14 +51,39 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const answeredCount = Object.keys(answers).length;
   const progressPercent = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (submittedRef.current) return;
     submittedRef.current = true;
+
+    // Try server-side secure evaluation first (prevents client-side cheating)
+    try {
+      const res = await fetch('/api/curriculum/quiz/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          quizId,
+          quizType,
+          answers,
+        }),
+      });
+
+      if (res.ok) {
+        const data: ExamResult = await res.json();
+        onCompleteRef.current({
+          ...data,
+          title: title || data.title,
+        });
+        return;
+      }
+    } catch {
+      // Network failure / fallback
+    }
 
     let score = 0;
     if (questions) {
       questions.forEach(q => {
-        if (answers[q.id] === q.correctOptionIndex) {
+        if (q.correctOptionIndex !== undefined && answers[q.id] === q.correctOptionIndex) {
           score += 1;
         }
       });

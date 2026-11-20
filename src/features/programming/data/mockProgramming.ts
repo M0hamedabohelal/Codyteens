@@ -94,8 +94,6 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               '<class "str">',
               '<class "bool">'
             ],
-            correctOptionIndex: 1,
-            explanation: 'الأرقام ذات الفواصل العشرية تتبع الفئة float في Python.'
           },
           {
             id: 'q-py-1-2',
@@ -106,8 +104,6 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               'خطأ (TypeError)',
               '10 20'
             ],
-            correctOptionIndex: 1,
-            explanation: 'علامة الجمع بين النصوص تقوم بدمج السلسلتين (Concatenation) فيصبح الناتج "1020".'
           },
           {
             id: 'q-py-1-3',
@@ -118,8 +114,6 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               '2nd_exam',
               'maxScore'
             ],
-            correctOptionIndex: 2,
-            explanation: 'لا يجوز لاسم المتغير أن يبدأ برقم، لذلك 2nd_exam غير صالح ويسبب خطأ نحوياً.'
           }
         ],
         cumulativeQuestions: [
@@ -132,8 +126,6 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               '1',
               '14'
             ],
-            correctOptionIndex: 1,
-            explanation: 'معامل القسمة المزدوج // يقوم بالقسمة الصحيحة وحذف الكسور (Floor Division)، فالناتج هو 3.'
           },
           {
             id: 'cum-py-1-2',
@@ -144,8 +136,6 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
               'خطأ في نوع البيانات',
               '"150"'
             ],
-            correctOptionIndex: 1,
-            explanation: 'ضرب النص في رقم صحيح يؤدي إلى تكرار النص، فـ "50" مكررة 3 مرات تنتج "505050".'
           }
         ]
       },
@@ -215,8 +205,6 @@ else:
               'then',
               'switch'
             ],
-            correctOptionIndex: 1,
-            explanation: 'في Python تُستخدم كلمة elif المدمجة بديلاً عن else if.'
           },
           {
             id: 'q-py-2-2',
@@ -227,8 +215,6 @@ else:
               'None',
               'SyntaxError'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الشرط الأول 5 > 2 صحيح (True). الشرط الثاني 3 == 4 خطأ، ونفيه not ينتج True. وبما أن الطرفين True مع and، فالناتج النهائي True.'
           }
         ],
         cumulativeQuestions: [
@@ -241,8 +227,6 @@ else:
               'TypeError',
               'أصغر'
             ],
-            correctOptionIndex: 0,
-            explanation: 'تحويل النص إلى عدد عبر int("100") يعطي 100، وهو أكبر من 50، فيتحقق الشرط ويطبع "أكبر".'
           },
           {
             id: 'cum-py-2-2',
@@ -253,8 +237,6 @@ else:
               'غياب كلمة then',
               'لا يوجد خطأ'
             ],
-            correctOptionIndex: 0,
-            explanation: 'المقارنة الشرطية تتطلب معامل المساواة ==، بينما = هو معامل إسناد قيمة.'
           }
         ]
       },
@@ -316,8 +298,6 @@ while attempts > 0:
               '4 مرات',
               'مرة واحدة'
             ],
-            correctOptionIndex: 1,
-            explanation: 'دالة range(1, 6) تبدأ من 1 وتتوقف قبل 6، فتمر على (1, 2, 3, 4, 5) أي 5 دورات.'
           },
           {
             id: 'q-py-3-2',
@@ -328,8 +308,6 @@ while attempts > 0:
               'يقوم بحذف الملفات تلقائياً',
               'يتحول المتغير إلى نص'
             ],
-            correctOptionIndex: 1,
-            explanation: 'إذا ظل الشرط True دائماً، يستمر التكرار بلا نهاية ويستهلك موارد المعالج حتى يتم إيقافه يدوياً.'
           }
         ],
         cumulativeQuestions: [
@@ -342,8 +320,6 @@ while attempts > 0:
               '3',
               '0'
             ],
-            correctOptionIndex: 1,
-            explanation: 'العناصر الأكبر من 15 هي 20 و 30 (عنصران)، فيزداد العداد مرتين وتصبح قيمته 2.'
           },
           {
             id: 'cum-py-3-2',
@@ -354,8 +330,6 @@ while attempts > 0:
               'continue',
               'pass'
             ],
-            correctOptionIndex: 1,
-            explanation: 'أمر break مصمم لقطع التكرار فوراً والخروج من الحلقة.'
           }
         ]
       },
@@ -425,8 +399,6 @@ print("حالة النجاح:", result)  # يطبع True`
               'func',
               'define'
             ],
-            correctOptionIndex: 1,
-            explanation: 'تُعرَّف الدوال في Python باستخدام الكلمة المفتاحية def.'
           },
           {
             id: 'q-py-4-2',
@@ -437,8 +409,6 @@ print("حالة النجاح:", result)  # يطبع True`
               'None',
               'خطأ نحوي'
             ],
-            correctOptionIndex: 2,
-            explanation: 'إذا لم ترجع الدالة قيمة بـ return، فإنها تُرجع القيمة الخاصة None ضمنياً.'
           }
         ],
         cumulativeQuestions: [
@@ -451,8 +421,6 @@ print("حالة النجاح:", result)  # يطبع True`
               '7',
               'True'
             ],
-            correctOptionIndex: 1,
-            explanation: 'باقي قسمة 7 على 2 هو 1 (لا يساوي صفر)، فيتجاوز شرط if وينفذ return "فردي".'
           },
           {
             id: 'cum-py-4-2',
@@ -463,8 +431,6 @@ print("حالة النجاح:", result)  # يطبع True`
               'break loop',
               'return outside def'
             ],
-            correctOptionIndex: 0,
-            explanation: 'تراكم القيم يتم بجمع القيمة الحالية إلى الإجمالي باستخدام total += i.'
           }
         ]
       },
@@ -538,8 +504,6 @@ print(capitals["مصر"])  # يطبع: القاهرة`
               '30',
               '40'
             ],
-            correctOptionIndex: 1,
-            explanation: 'الفهرس 0 هو العنصر الأول (10)، بينما الفهرس 1 هو العنصر الثاني (20).'
           },
           {
             id: 'q-py-5-2',
@@ -550,8 +514,6 @@ print(capitals["مصر"])  # يطبع: القاهرة`
               'list.add("عنصر")',
               'list.insert_end("عنصر")'
             ],
-            correctOptionIndex: 1,
-            explanation: 'تُستخدم دالة append() لإلحاق العناصر بنهاية القوائم في Python.'
           }
         ],
         cumulativeQuestions: [
@@ -564,8 +526,6 @@ print(capitals["مصر"])  # يطبع: القاهرة`
               '95',
               '247'
             ],
-            correctOptionIndex: 2,
-            explanation: 'هذه خوارزمية البحث عن القيمة الكبرى (Maximum Value) وتُرجع 95.'
           },
           {
             id: 'cum-py-5-2',
@@ -576,8 +536,6 @@ print(capitals["مصر"])  # يطبع: القاهرة`
               'edit student where key="phone"',
               'student(phone) = "0111"'
             ],
-            correctOptionIndex: 0,
-            explanation: 'في القواميس، يتم الوصول والتعديل عبر الأقواس المربعة والمفتاح: student["phone"] = "0111".'
           }
         ]
       }
@@ -644,8 +602,6 @@ console.log(\`الإجمالي بالضريبة: \${price * (1 + tax)} جنيه\
               'var',
               'static'
             ],
-            correctOptionIndex: 1,
-            explanation: 'الكلمة المفتاحية const تنشئ ثابتاً غير قابل لإعادة الإسناد.'
           }
         ],
         cumulativeQuestions: [
@@ -658,8 +614,6 @@ console.log(\`الإجمالي بالضريبة: \${price * (1 + tax)} جنيه\
               '"undefined"',
               '"boolean"'
             ],
-            correctOptionIndex: 0,
-            explanation: 'أي قيمة محاطة بعلامات تنصيص تكون من نوع string.'
           }
         ]
       },
@@ -710,8 +664,6 @@ console.log(a == b);  // true بسبب التحويل التلقائي للأن�
               'undefined',
               'NaN'
             ],
-            correctOptionIndex: 1,
-            explanation: 'المعامل === يفحص القيمة والنوع معاً؛ وبما أن أحدهما رقم والآخر نص، فالناتج false.'
           }
         ],
         cumulativeQuestions: [
@@ -724,8 +676,6 @@ console.log(a == b);  // true بسبب التحويل التلقائي للأن�
               'خطأ نحوي',
               'false'
             ],
-            correctOptionIndex: 0,
-            explanation: 'كلا الشرطين صحيحان، لذا ينفذ أمر الطباعة ويظهر "نعم".'
           }
         ]
       },
@@ -777,8 +727,6 @@ console.log("السعر بعد الخصم:", calculateDiscount(200, 15));`,
               'const sq = x -> x * x;',
               'function sq(x) => x * x;'
             ],
-            correctOptionIndex: 0,
-            explanation: 'الصيغة (x) => x * x هي الصياغة الصحيحة للدالة السهمية مع الإرجاع الضمني.'
           }
         ],
         cumulativeQuestions: [
@@ -791,8 +739,6 @@ console.log("السعر بعد الخصم:", calculateDiscount(200, 15));`,
               'null',
               'undefined'
             ],
-            correctOptionIndex: 0,
-            explanation: 'بما أن 45 أصغر من 50، فالشرط ينتج false.'
           }
         ]
       }

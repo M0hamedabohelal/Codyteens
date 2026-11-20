@@ -47,10 +47,6 @@ export function isLessonLocked(
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
 
-  // PAYMENT / SUBSCRIPTION UNLOCK LOGIC:
-  // 1. If student paid for full term ('term') -> ALL units in this grade are unlocked!
-  // 2. If student paid for a specific unit ('unit') -> THAT specific unit is unlocked!
-  // 3. Otherwise -> Student follows the standard curriculum progression (prerequisite exams).
   const hasTermSubscription = progress.subscriptionType === 'term';
   const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
 
@@ -64,25 +60,18 @@ export function isLessonLocked(
     return !progress.completedLessons.includes(prevLesson.id);
   }
 
-  // Standard prerequisite check for non-subscribed units:
-  const currentUnitOrder = unit.order;
-  for (const prevUnit of units) {
-    if (prevUnit.gradeId === unit.gradeId && prevUnit.order < currentUnitOrder) {
-      if (!progress.completedUnitExams.includes(prevUnit.id)) {
-        return true;
-      }
-    }
-  }
-
+  // If student is NOT subscribed:
+  // ONLY the very first lesson of the first unit (Unit 1, Lesson 1) is unlocked as a free preview.
+  // All other lessons in Unit 1 and all subsequent units are strictly locked behind paid subscription (Resolves P0-B).
   const lesson = unit.lessons.find(l => l.id === lessonId);
   if (!lesson) return false;
 
-  if (lesson.order === 1) return false;
+  const isFreePreviewLesson = unit.order === 1 && lesson.order === 1;
+  if (isFreePreviewLesson) {
+    return false;
+  }
 
-  const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
-  if (!prevLesson) return false;
-
-  return !progress.completedLessons.includes(prevLesson.id);
+  return true;
 }
 
 export function isUnitExamCompleted(progress: StudentProgress, unitId: string): boolean {
@@ -98,6 +87,14 @@ export function isUnitExamLocked(
   if (demoUnlockAll) return false;
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
+
+  const hasTermSubscription = progress.subscriptionType === 'term';
+  const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
+
+  // Unit exams strictly require an active subscription for that unit (Resolves P0-B)
+  if (!hasTermSubscription && !hasUnitSubscription) {
+    return true;
+  }
 
   return !unit.lessons.every(l => progress.completedLessons.includes(l.id));
 }

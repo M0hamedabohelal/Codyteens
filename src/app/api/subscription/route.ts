@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import {
@@ -9,8 +11,16 @@ import {
   toPublicUser,
   type SessionPayload,
 } from '@/lib/session';
-import { getVoucherUsage, recordVoucherUse, updateUserSubscription } from '@/lib/store';
-import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
+import { updateUserSubscription } from '@/lib/store';
+import {
+  getUserById,
+  getUserByEmail,
+  redeemVoucherTransaction,
+  checkRateLimit,
+  recordFailedAttempt,
+  clearRateLimit,
+} from '@/lib/server/db';
+import { validateOrigin, getClientIp } from '@/lib/server/security';
 
 function cookieOptions() {
   return {
@@ -21,17 +31,6 @@ function cookieOptions() {
     maxAge: SESSION_MAX_AGE,
   };
 }
-
-/**
- * Server-side voucher catalog (stored securely on the server, never sent to client).
- * Usage counters live in the persistent store so they survive restarts.
- */
-const SERVER_VOUCHERS: Record<string, { plan: 'term' | 'unit'; unitIds?: string[]; maxUses: number }> = {
-  'CODY-TERM-2026': { plan: 'term', maxUses: 100 },
-  'THANWEYA-TERM-2026': { plan: 'term', maxUses: 50 },
-  'VIP-EXCELLENCE-2026': { plan: 'term', maxUses: 25 },
-  'UNIT-ACCESS-2026': { plan: 'unit', maxUses: 50 },
-};
 
 export async function GET(request: NextRequest) {
   const secret = getSessionSecret();
@@ -44,6 +43,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
   }
 
+  // If student, check persistent database
+  if (payload.role === 'student') {
+    const user = getUserById(payload.id) || getUserByEmail(payload.email);
+    if (user) {
+      let units: string[] = [];
+      try {
+        units = JSON.parse(user.subscribed_unit_ids || '[]');
+      } catch {
+        units = [];
+      }
+      return NextResponse.json({
+        authenticated: true,
+        subscriptionType: user.subscription_type,
+        subscribedUnitIds: units,
+      });
+    }
+  }
+
   return NextResponse.json({
     authenticated: true,
     subscriptionType: payload.subscriptionType || 'none',
@@ -52,6 +69,14 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // 1. Origin / CSRF Check (Resolves P1-3)
+  if (!validateOrigin(request)) {
+    return NextResponse.json(
+      { error: 'forbidden', message: 'طلب غير مصرح به (فشل التحقق من أصل الطلب).' },
+      { status: 403 }
+    );
+  }
+
   const secret = getSessionSecret();
   if (!secret) {
     return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
@@ -59,7 +84,35 @@ export async function POST(request: NextRequest) {
 
   const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
   if (!payload) {
-    return NextResponse.json({ error: 'unauthorized', message: 'يرجى تسجيل الدخول أولاً لتفعيل الاشتراك.' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'يرجى تسجيل الدخول أولاً لتفعيل الاشتراك.' },
+      { status: 401 }
+    );
+  }
+
+  // 2. Rate Limiting on voucher redemption (Resolves P0-5, P1-A)
+  // Keyed on user ID to prevent voucher guessing across rotated X-Forwarded-For headers
+  const clientIp = getClientIp(request);
+  const userRateLimitKey = `redeem:user:${payload.id}`;
+  const ipRateLimitKey = `redeem:ip:${clientIp}`;
+
+  const userRateLimit = checkRateLimit(userRateLimitKey, 5, 15 * 60);
+  const ipRateLimit = checkRateLimit(ipRateLimitKey, 15, 15 * 60);
+
+  if (!userRateLimit.allowed || !ipRateLimit.allowed) {
+    const retryAfter = Math.max(userRateLimit.retryAfter || 60, ipRateLimit.retryAfter || 60);
+    return NextResponse.json(
+      {
+        error: 'rate_limited',
+        message: `تم تجاوز الحد المسموح من محاولات إدخال الأكواد (5 محاولات). يرجى الانتظار ${Math.ceil(
+          retryAfter / 60
+        )} دقيقة قبل المحاولة مرة أخرى.`,
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(retryAfter) },
+      }
+    );
   }
 
   let body: {
@@ -76,7 +129,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
   }
 
-  const { action, code, plan, unitId } = body;
+  const { action, code, unitId } = body;
 
   if (action === 'redeem') {
     const cleanCode = (code || '').trim().toUpperCase();
@@ -87,49 +140,40 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const voucher = SERVER_VOUCHERS[cleanCode];
-    const usage = await getVoucherUsage(cleanCode);
-    const usedCount = usage?.usedCount || 0;
-    if (!voucher || usedCount >= voucher.maxUses) {
+    // Sanitize unitId input (Resolves P1-4)
+    let sanitizedUnitId: string | undefined = undefined;
+    if (unitId && typeof unitId === 'string') {
+      const trimmed = unitId.trim();
+      if (/^(unit-[1-4]|g1-unit-[1-4])$/.test(trimmed)) {
+        sanitizedUnitId = trimmed;
+      }
+    }
+
+    // Atomic DB transaction handling: voucher lookup, redemption record, user DB update (Resolves P0-3, P0-5, P1-10)
+    const result = redeemVoucherTransaction(
+      cleanCode,
+      payload.id,
+      payload.gradeId || 'grade-1',
+      sanitizedUnitId
+    );
+
+    if (!result.success) {
+      recordFailedAttempt(userRateLimitKey, 15 * 60);
+      recordFailedAttempt(ipRateLimitKey, 15 * 60);
       return NextResponse.json(
-        { error: 'invalid_code', message: 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.' },
+        { error: result.error || 'invalid_code', message: result.message },
         { status: 400 }
       );
     }
 
-    // Mark use (persisted, survives server restarts)
-    await recordVoucherUse(cleanCode, voucher.plan, voucher.maxUses);
+    clearRateLimit(userRateLimitKey);
+    clearRateLimit(ipRateLimitKey);
 
-    // Item ids are grade-scoped (g1-unit-1 vs unit-1, track-python, ...); only ids
-    // belonging to the student's own grade are accepted — everything else is junk.
-    const gradePricing = GRADE_PRICING[payload.gradeId || 'grade-2'] || GRADE_PRICING['grade-2'];
-    const gradeItemIds = new Set(gradePricing.individualItems.map(i => i.id));
-    const gradeUnitIds = gradePricing.individualItems.filter(i => i.category === 'theoretical').map(i => i.id);
-
-    // Grant entitlement server-side strictly derived from the voucher
-    // Client-supplied `plan` is ignored to prevent privilege escalation (R-04)
-    const voucherPlan: 'term' | 'unit' = voucher.plan;
-    const newSubscriptionType: 'term' | 'unit' =
-      payload.subscriptionType === 'term' || voucherPlan === 'term' ? 'term' : 'unit';
-
-    const currentUnits = payload.subscribedUnitIds || [];
-    // Unit vouchers activate every item the student selected at checkout (within their grade),
-    // falling back to the single unitId and then the first grade unit.
-    const requestedIds = [
-      ...(Array.isArray(body.unitIds) ? body.unitIds : []),
-      unitId,
-    ].filter((id): id is string => typeof id === 'string' && gradeItemIds.has(id));
-    const grantedUnits = requestedIds.length > 0
-      ? requestedIds
-      : [gradeUnitIds[0] || 'unit-1'];
-    const newUnits = newSubscriptionType === 'term'
-      ? gradeUnitIds
-      : Array.from(new Set([...currentUnits, ...grantedUnits]));
-
+    // Update HMAC session cookie with the new verified entitlements
     const updatedPayload: SessionPayload = {
       ...payload,
-      subscriptionType: newSubscriptionType,
-      subscribedUnitIds: newUnits,
+      subscriptionType: result.newSubscriptionType,
+      subscribedUnitIds: result.newUnits,
       exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
     };
 
@@ -137,14 +181,18 @@ export async function POST(request: NextRequest) {
 
     // Persist the granted entitlement so the admin dashboard reports it.
     try {
-      await updateUserSubscription(payload.email, newSubscriptionType, newUnits);
+      await updateUserSubscription(
+        payload.email,
+        result.newSubscriptionType || 'unit',
+        result.newUnits || []
+      );
     } catch (e) {
       console.error('subscription: failed to persist entitlement', e);
     }
 
     const response = NextResponse.json({
       success: true,
-      message: `تم التحقق بنجاح من الكود الأكاديمي. تم تفعيل الاشتراك لحسابك.`,
+      message: result.message,
       user: toPublicUser(updatedPayload),
     });
 

@@ -150,7 +150,7 @@ function SignUpFormContent() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
+    <main className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
       {/* Right Column: Sign Up Form */}
       <div className="w-full lg:w-6/12 xl:w-5/12 flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-y-auto">
         <div>
@@ -185,11 +185,12 @@ function SignUpFormContent() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Student Name */}
               <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                <label htmlFor="signup-name" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                   اسم الطالب بالكامل <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
+                    id="signup-name"
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
@@ -203,11 +204,12 @@ function SignUpFormContent() {
 
               {/* Email */}
               <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                <label htmlFor="signup-email" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                   البريد الإلكتروني <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
+                    id="signup-email"
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
@@ -223,11 +225,12 @@ function SignUpFormContent() {
               {/* Student Phone & Parent Phone Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label htmlFor="signup-student-phone" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                     رقم هاتف الطالب <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="signup-student-phone"
                       type="tel"
                       value={studentPhone}
                       onChange={e => setStudentPhone(e.target.value)}
@@ -243,11 +246,12 @@ function SignUpFormContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label htmlFor="signup-parent-phone" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                     رقم هاتف ولي الأمر <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="signup-parent-phone"
                       type="tel"
                       value={parentPhone}
                       onChange={e => setParentPhone(e.target.value)}
@@ -301,11 +305,12 @@ function SignUpFormContent() {
               {/* Password & Confirm Password */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label htmlFor="signup-password" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                     كلمة المرور <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="signup-password"
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={e => setPassword(e.target.value)}
@@ -316,8 +321,9 @@ function SignUpFormContent() {
                     />
                     <button
                       type="button"
+                      aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="text-slate-400 hover:text-[var(--ink)] absolute left-3.5 top-3.5 transition-colors"
+                      className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute left-1 top-1 transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -325,11 +331,12 @@ function SignUpFormContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label htmlFor="signup-confirm-password" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
                     تأكيد كلمة المرور <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="signup-confirm-password"
                       type={showPassword ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={e => setConfirmPassword(e.target.value)}
@@ -451,7 +458,7 @@ function SignUpFormContent() {
           <span>مطابق لوزارة التربية والتعليم 2026</span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -28,7 +28,7 @@ export function MarketingFooter() {
 
           {/* Links 1: Curriculum */}
           <div className="space-y-2.5">
-            <h4 className="font-bold text-ink text-sm">المنهج الدراسي</h4>
+            <h3 className="font-bold text-ink text-sm">المنهج الدراسي</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/curriculum" className="hover:text-primary transition-colors">
@@ -50,7 +50,7 @@ export function MarketingFooter() {
 
           {/* Links 2: Platform */}
           <div className="space-y-2.5">
-            <h4 className="font-bold text-ink text-sm">المنصة والاشتراك</h4>
+            <h3 className="font-bold text-ink text-sm">المنصة والاشتراك</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/pricing" className="hover:text-primary transition-colors">
@@ -72,7 +72,7 @@ export function MarketingFooter() {
 
           {/* Links 3: Contact */}
           <div className="space-y-2.5">
-            <h4 className="font-bold text-ink text-sm">الدعم الأكاديمي</h4>
+            <h3 className="font-bold text-ink text-sm">الدعم الأكاديمي</h3>
             <p className="text-xs leading-relaxed font-body">
               فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام الدراسي.
             </p>
@@ -84,7 +84,16 @@ export function MarketingFooter() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ink-muted">
           <p>© {new Date().getFullYear()} منصة CodyTeens التعليمية. جميع الحقوق محفوظة.</p>
-          <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية </p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+              سياسة الخصوصية
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+              الشروط والأحكام
+            </Link>
+          </div>
+          <p className="font-body">صُممت بعناية وفق معايير وزارة التربية والتعليم المصرية</p>
         </div>
       </div>
     </footer>

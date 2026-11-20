@@ -205,7 +205,9 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           <div className="space-y-3">
             {questions.map((q, idx) => {
               const studentAnswerIdx = result.answers[q.id];
-              const isCorrect = studentAnswerIdx === q.correctOptionIndex;
+              const correctIdx = result.explanations?.[q.id]?.correctOptionIndex ?? q.correctOptionIndex;
+              const explanationText = result.explanations?.[q.id]?.explanation || q.explanation;
+              const isCorrect = studentAnswerIdx !== undefined && studentAnswerIdx === correctIdx;
 
               return (
                 <Card
@@ -246,7 +248,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                   <div className="space-y-1.5 mb-3 text-xs">
                     {q.options.map((opt, oIdx) => {
                       const isChosen = studentAnswerIdx === oIdx;
-                      const isTheRightOne = q.correctOptionIndex === oIdx;
+                      const isTheRightOne = correctIdx === oIdx;
 
                       let optClasses = 'border-slate-200 bg-slate-50/50 text-textSecondary';
                       if (isTheRightOne) {
@@ -279,12 +281,12 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                   </div>
 
                   {/* Scientific Explanation */}
-                  {q.explanation && (
+                  {explanationText && (
                     <div className="p-3 bg-brand-secondaryBg/70 rounded-xl text-xs text-textSecondary border border-brand-border flex items-start gap-2">
                       <Sparkles className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
                       <div>
                         <strong className="text-brand-navy">التفسير والشرح: </strong>
-                        <span>{q.explanation}</span>
+                        <span>{explanationText}</span>
                       </div>
                     </div>
                   )}

@@ -38,3 +38,9 @@ pnpm-debug.log*
 .next
 out
 next-env.d.ts
+
+# Local Database
+data/
+*.db
+*.sqlite
+

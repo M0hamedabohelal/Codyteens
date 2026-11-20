@@ -223,9 +223,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                             )}
                           </div>
 
-                          <h3 className="text-base sm:text-lg font-black text-brand-navy">
+                          <h2 className="text-base sm:text-lg font-black text-brand-navy">
                             {associatedCumulativeExam.title}
-                          </h3>
+                          </h2>
 
                           {associatedCumulativeExam.description &&
                           associatedCumulativeExam.description.trim() !== '' && (
