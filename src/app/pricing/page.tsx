@@ -20,7 +20,8 @@ import {
 import { MarketingNavbar } from '@/features/marketing/components/MarketingNavbar';
 import { MarketingFooter } from '@/features/marketing/components/MarketingFooter';
 import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
-import { getPricingForGrade, GRADE_PRICING, PricingItem } from '@/features/billing/data/pricingPlans';
+import { usePricing } from '@/features/billing/model/PricingContext';
+import type { PricingItem } from '@/features/billing/data/pricingPlans';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { useAuth } from '@/features/auth';
 
@@ -61,11 +62,12 @@ const FAQS = [
 export default function PricingPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
+  const { gradePricingFor } = usePricing();
 
   const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-2');
   const [billingCycle, setBillingCycle] = useState<'term' | 'unit'>('term');
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
-    const first = getPricingForGrade(user?.gradeId || 'grade-2').individualItems[0];
+    const first = gradePricingFor(user?.gradeId || 'grade-2').individualItems[0];
     return first ? [first.id] : [];
   });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -81,12 +83,12 @@ export default function PricingPage() {
 
   // Reset the unit selection to the new grade's first unit when the grade changes (ids are grade-scoped)
   useEffect(() => {
-    const first = getPricingForGrade(selectedGradeId).individualItems[0];
+    const first = gradePricingFor(selectedGradeId).individualItems[0];
     setSelectedIds(first ? [first.id] : []);
     setItemsOpen(false);
-  }, [selectedGradeId]);
+  }, [selectedGradeId, gradePricingFor]);
 
-  const gradePricing = getPricingForGrade(selectedGradeId);
+  const gradePricing = gradePricingFor(selectedGradeId);
   const activeGradeObj = mockGrades.find(g => g.id === selectedGradeId) || mockGrades[1];
 
   const toggleItem = (id: string) => {

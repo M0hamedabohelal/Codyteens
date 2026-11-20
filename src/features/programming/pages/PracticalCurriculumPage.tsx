@@ -20,7 +20,12 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 }) => {
   const { programmingLanguages } = useCurriculum();
   const { isTopicCompleted } = useProgress();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+
+  // Practical tracks are grade-scoped — each student sees their own grade's tracks only.
+  const visibleLanguages = user?.gradeId
+    ? programmingLanguages.filter(l => l.gradeId === user.gradeId)
+    : programmingLanguages;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -67,7 +72,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {programmingLanguages.map(lang => {
+          {visibleLanguages.map(lang => {
             const isPython = lang.id === 'python';
 
             return (

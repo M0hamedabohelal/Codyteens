@@ -475,7 +475,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-3',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'sem-2',
     unitNumber: 3,
     title: 'تصميم وإدارة قواعد البيانات العلائقية (Relational Databases)',
     description: 'الجداول، المفاتيح الأساسية والخارجية، العلاقات، واستعلامات استرجاع البيانات SQL.',
@@ -664,7 +664,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-4',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'sem-2',
     unitNumber: 4,
     title: 'شبكات الحاسب وتطبيقات الإنترنت والذكاء الاصطناعي',
     description: 'بنية الشبكات، عناوين IP، بروتوكولات الويب، الحوسبة السحابية، ومفاهيم الذكاء الاصطناعي الحديثة.',

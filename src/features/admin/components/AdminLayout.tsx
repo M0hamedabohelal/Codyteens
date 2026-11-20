@@ -16,9 +16,10 @@ import {
   LogOut,
   Menu,
   X,
+  Wallet,
 } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'theoretical' | 'practical' | 'exams' | 'students';
+export type AdminTab = 'overview' | 'theoretical' | 'practical' | 'exams' | 'students' | 'pricing';
 
 export interface AdminLayoutProps {
   currentTab?: AdminTab;
@@ -50,6 +51,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     activeTab = 'exams';
   } else if (pathname?.includes('/admin/students')) {
     activeTab = 'students';
+  } else if (pathname?.includes('/admin/pricing')) {
+    activeTab = 'pricing';
   }
 
   const handleTabClick = (tab: AdminTab) => {
@@ -63,6 +66,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         practical: '/admin/practical',
         exams: '/admin/exams',
         students: '/admin/students',
+        pricing: '/admin/pricing',
       };
       router.push(routes[tab]);
     }
@@ -87,6 +91,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'practical' as AdminTab, label: 'المسار العملي (اللغات والموضوعات)', icon: <Code2 className="w-5 h-5" /> },
     { id: 'exams' as AdminTab, label: 'بنك الأسئلة والامتحانات التراكمية', icon: <FileCheck2 className="w-5 h-5" /> },
     { id: 'students' as AdminTab, label: 'شؤون الطلاب وسجلات التقدم', icon: <Users className="w-5 h-5" /> },
+    { id: 'pricing' as AdminTab, label: 'أسعار الاشتراكات', icon: <Wallet className="w-5 h-5" /> },
   ];
 
   return (

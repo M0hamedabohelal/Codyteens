@@ -4,7 +4,6 @@ export * from './components/LessonModal';
 export * from './components/QuestionModal';
 export * from './components/TopicModal';
 export * from './components/UnitModal';
-export * from '@/features/admin/data/mockStudents';
 export * from './pages/AdminOverviewPage';
 export * from './pages/AdminTheoreticalPage';
 export * from './pages/AdminPracticalPage';

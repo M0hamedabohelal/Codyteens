@@ -124,6 +124,10 @@ export interface ProgrammingLanguage {
   name: string;
   nameAr: string;
   description: string;
+  /** Grade this practical track belongs to (e.g. 'grade-1'). */
+  gradeId: string;
+  /** Term within the grade ('term-1' | 'term-2'). */
+  termId: string;
   topics: Topic[];
 }
 

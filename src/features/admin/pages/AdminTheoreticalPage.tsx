@@ -18,8 +18,14 @@ import {
   ChevronDown,
   Layers,
   Clock,
-  Sparkles
+  Sparkles,
+  CalendarRange
 } from 'lucide-react';
+
+const TERM_SECTIONS: Array<{ id: string; label: string }> = [
+  { id: 'sem-1', label: 'الترم الأول' },
+  { id: 'sem-2', label: 'الترم الثاني' }
+];
 
 export const AdminTheoreticalPage: React.FC = () => {
   const {
@@ -90,6 +96,157 @@ export const AdminTheoreticalPage: React.FC = () => {
     setDeleteConfirm(null);
   };
 
+  const renderUnitCard = (unit: Unit) => {
+    const isExpanded = expandedUnitId === unit.id;
+
+    return (
+      <div
+        key={unit.id}
+        className="bg-white rounded-2xl border border-brand-border overflow-hidden shadow-soft transition-all"
+      >
+        {/* Unit Bar */}
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-surface border-b border-brand-border/60">
+          <div
+            onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
+            className="flex items-center gap-3 cursor-pointer flex-1"
+          >
+            <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary font-black text-sm flex items-center justify-center shrink-0">
+              {unit.unitNumber}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-brand-primary">الوحدة {unit.unitNumber}</span>
+                <span className="text-xs text-textMuted">• {unit.lessons.length} دروس</span>
+              </div>
+              <h3 className="text-base font-bold text-brand-navy">{unit.title}</h3>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Plus className="w-3.5 h-3.5" />}
+              onClick={() => {
+                setTargetUnitForLesson(unit);
+                setEditingLesson(null);
+                setLessonModalOpen(true);
+              }}
+              className="text-xs py-1 px-2.5"
+            >
+              إضافة درس
+            </Button>
+
+            <button
+              onClick={() => {
+                setEditingUnit(unit);
+                setUnitModalOpen(true);
+              }}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
+              title="تعديل بيانات الوحدة"
+            >
+              <Edit2 className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() =>
+                setDeleteConfirm({
+                  type: 'unit',
+                  id: unit.id,
+                  title: unit.title
+                })
+              }
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              title="حذف الوحدة"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
+              className={`p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-transform duration-200 ${
+                isExpanded ? 'rotate-180' : ''
+              }`}
+            >
+              <ChevronDown className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Lessons Expanded Table */}
+        {isExpanded && (
+          <div className="p-4 sm:p-6 bg-slate-50/60 divide-y divide-brand-border/60">
+            {unit.lessons.length === 0 ? (
+              <p className="text-xs text-textMuted text-center py-4">
+                لا توجد دروس مضافة في هذه الوحدة بعد. انقر على "إضافة درس" لإضافة الدرس الأول.
+              </p>
+            ) : (
+              unit.lessons.map(lesson => (
+                <div
+                  key={lesson.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/80 px-3 rounded-xl transition-colors"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {lesson.lessonNumber}
+                    </span>
+                    <div>
+                      <h4 className="text-sm font-bold text-brand-navy">
+                        {lesson.title}
+                      </h4>
+                      <div className="flex items-center gap-3 text-xs text-textMuted mt-1">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-slate-400" />
+                          {lesson.durationMinutes} دقيقة
+                        </span>
+                        <span className="flex items-center gap-1 truncate max-w-xs">
+                          <FileText className="w-3 h-3 text-brand-purple" />
+                          {lesson.pdfTitle}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <HelpCircle className="w-3 h-3 text-brand-yellow" />
+                          {lesson.questions.length} أسئلة
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 self-end sm:self-center">
+                    <button
+                      onClick={() => {
+                        setEditingLesson(lesson);
+                        setTargetUnitForLesson(unit);
+                        setLessonModalOpen(true);
+                      }}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
+                      title="تعديل الدرس"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        setDeleteConfirm({
+                          type: 'lesson',
+                          id: lesson.id,
+                          title: lesson.title
+                        })
+                      }
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      title="حذف الدرس"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Header */}
@@ -152,158 +309,35 @@ export const AdminTheoreticalPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Units List */}
-      <div className="space-y-4">
+      {/* Units grouped by term: الترم الأول / الترم الثاني */}
+      <div className="space-y-6">
         {filteredUnits.length === 0 ? (
           <Card padding="lg" className="border border-brand-border text-center py-10">
             <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
           </Card>
         ) : (
-          filteredUnits.map(unit => {
-            const isExpanded = expandedUnitId === unit.id;
+          TERM_SECTIONS.map(term => {
+            const termUnits = filteredUnits.filter(u => u.semesterId === term.id);
 
             return (
-              <div
-                key={unit.id}
-                className="bg-white rounded-2xl border border-brand-border overflow-hidden shadow-soft transition-all"
-              >
-                {/* Unit Bar */}
-                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-surface border-b border-brand-border/60">
-                  <div
-                    onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
-                    className="flex items-center gap-3 cursor-pointer flex-1"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary font-black text-sm flex items-center justify-center shrink-0">
-                      {unit.unitNumber}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-brand-primary">الوحدة {unit.unitNumber}</span>
-                        <span className="text-xs text-textMuted">• {unit.lessons.length} دروس</span>
-                      </div>
-                      <h3 className="text-base font-bold text-brand-navy">{unit.title}</h3>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-center">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={<Plus className="w-3.5 h-3.5" />}
-                      onClick={() => {
-                        setTargetUnitForLesson(unit);
-                        setEditingLesson(null);
-                        setLessonModalOpen(true);
-                      }}
-                      className="text-xs py-1 px-2.5"
-                    >
-                      إضافة درس
-                    </Button>
-
-                    <button
-                      onClick={() => {
-                        setEditingUnit(unit);
-                        setUnitModalOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
-                      title="تعديل بيانات الوحدة"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        setDeleteConfirm({
-                          type: 'unit',
-                          id: unit.id,
-                          title: unit.title
-                        })
-                      }
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                      title="حذف الوحدة"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
-                      className={`p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180' : ''
-                      }`}
-                    >
-                      <ChevronDown className="w-5 h-5" />
-                    </button>
-                  </div>
+              <div key={term.id} className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <h3 className="text-base font-black text-brand-navy flex items-center gap-2">
+                    <CalendarRange className="w-4.5 h-4.5 text-brand-primary" />
+                    {term.label}
+                  </h3>
+                  <span className="text-[11px] font-bold text-textMuted">
+                    {termUnits.length > 0 ? `${termUnits.length} وحدات دراسية` : 'لا توجد وحدات'}
+                  </span>
                 </div>
 
-                {/* Lessons Expanded Table */}
-                {isExpanded && (
-                  <div className="p-4 sm:p-6 bg-slate-50/60 divide-y divide-brand-border/60">
-                    {unit.lessons.length === 0 ? (
-                      <p className="text-xs text-textMuted text-center py-4">
-                        لا توجد دروس مضافة في هذه الوحدة بعد. انقر على "إضافة درس" لإضافة الدرس الأول.
-                      </p>
-                    ) : (
-                      unit.lessons.map(lesson => (
-                        <div
-                          key={lesson.id}
-                          className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/80 px-3 rounded-xl transition-colors"
-                        >
-                          <div className="flex items-start gap-3">
-                            <span className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                              {lesson.lessonNumber}
-                            </span>
-                            <div>
-                              <h4 className="text-sm font-bold text-brand-navy">
-                                {lesson.title}
-                              </h4>
-                              <div className="flex items-center gap-3 text-xs text-textMuted mt-1">
-                                <span className="flex items-center gap-1">
-                                  <Clock className="w-3 h-3 text-slate-400" />
-                                  {lesson.durationMinutes} دقيقة
-                                </span>
-                                <span className="flex items-center gap-1 truncate max-w-xs">
-                                  <FileText className="w-3 h-3 text-brand-purple" />
-                                  {lesson.pdfTitle}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <HelpCircle className="w-3 h-3 text-brand-yellow" />
-                                  {lesson.questions.length} أسئلة
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 self-end sm:self-center">
-                            <button
-                              onClick={() => {
-                                setEditingLesson(lesson);
-                                setTargetUnitForLesson(unit);
-                                setLessonModalOpen(true);
-                              }}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
-                              title="تعديل الدرس"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-
-                            <button
-                              onClick={() =>
-                                setDeleteConfirm({
-                                  type: 'lesson',
-                                  id: lesson.id,
-                                  title: lesson.title
-                                })
-                              }
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                              title="حذف الدرس"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
+                {termUnits.length > 0 ? (
+                  termUnits.map(renderUnitCard)
+                ) : (
+                  <div className="p-6 rounded-xl border border-dashed border-brand-border text-center">
+                    <p className="text-xs text-textMuted">
+                      لا توجد وحدات في هذا الترم — أضف وحدة جديدة واختر الفصل الدراسي المناسب.
+                    </p>
                   </div>
                 )}
               </div>

@@ -2,10 +2,30 @@ import { ProgrammingLanguage } from '@/shared/types';
 
 export const mockProgrammingLanguages: ProgrammingLanguage[] = [
   {
+    id: 'scratch',
+    name: 'Scratch',
+    nameAr: 'Scratch',
+    description: 'مسار البرمجة التفاعلية للمبتدئين بالصف الأول الثانوي — building blocks، الخوارزميات بصرياً، وأساسيات منطق البرمجة.',
+    gradeId: 'grade-1',
+    termId: 'term-1',
+    topics: []
+  },
+  {
+    id: 'html',
+    name: 'HTML',
+    nameAr: 'HTML',
+    description: 'مسار تطوير الويب وتصميم المواقع للصف الأول الثانوي — وسوم HTML، تنسيق الصفحات، والاستمارات.',
+    gradeId: 'grade-1',
+    termId: 'term-2',
+    topics: []
+  },
+  {
     id: 'python',
     name: 'Python',
     nameAr: 'Python',
     description: 'لغة برمجة عصرية، سهلة التعلم وواسعة الانتشار في علوم البيانات، الذكاء الاصطناعي، وبناء التطبيقات المتقدمة.',
+    gradeId: 'grade-2',
+    termId: 'term-1',
     topics: [
       {
         id: 'py-top-1',
@@ -568,6 +588,8 @@ print(capitals["مصر"])  # يطبع: القاهرة`
     name: 'JavaScript',
     nameAr: 'JavaScript',
     description: 'لغة تفاعلية حديثة، تدير سلوك صفحات الويب، تبني واجهات المستخدم المعاصرة، وتعمل على جميع المتصفحات والأجهزة.',
+    gradeId: 'grade-2',
+    termId: 'term-2',
     topics: [
       {
         id: 'js-top-1',

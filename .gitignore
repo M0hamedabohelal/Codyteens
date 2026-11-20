@@ -31,6 +31,9 @@ pnpm-debug.log*
 .env*.local
 !.env.example
 
+# Local server-side data store (users, subscriptions, pricing overrides)
+.data
+
 # Next.js
 .next
 out

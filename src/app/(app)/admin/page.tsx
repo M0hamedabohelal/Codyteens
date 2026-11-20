@@ -15,6 +15,7 @@ export default function OverviewPage() {
       practical: '/admin/practical',
       exams: '/admin/exams',
       students: '/admin/students',
+      pricing: '/admin/pricing',
     };
     router.push(routes[tab]);
   };

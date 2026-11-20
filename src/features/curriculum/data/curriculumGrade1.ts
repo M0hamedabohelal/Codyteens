@@ -309,7 +309,7 @@ export const mockGrade1Units: Unit[] = [
   {
     id: 'g1-unit-3',
     gradeId: 'grade-1',
-    semesterId: 'sem-1',
+    semesterId: 'sem-2',
     unitNumber: 3,
     title: 'الوحدة الثالثة: تصميم وتطوير صفحات الويب التفاعلية بلغة HTML',
     description: 'إنشاء صفحات الويب، البنية الهيكلية لكود HTML، تنسيق النصوص، إدراج الصور والوسائط، ونماذج البيانات.',
@@ -425,7 +425,7 @@ export const mockGrade1Units: Unit[] = [
   {
     id: 'g1-unit-4',
     gradeId: 'grade-1',
-    semesterId: 'sem-1',
+    semesterId: 'sem-2',
     unitNumber: 4,
     title: 'الوحدة الرابعة: الأمن الرقمي، الأخلاقيات السيبرانية، ومستقبل التكنولوجيا',
     description: 'حماية البيانات الشخصية، تجنب التهديدات الإلكترونية، حقوق الملكية الفكرية، والاستخدام الآمن للإنترنت.',

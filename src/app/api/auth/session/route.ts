@@ -10,6 +10,7 @@ import {
   verifySession,
   type SessionPayload,
 } from '@/lib/session';
+import { upsertUser } from '@/lib/store';
 
 /**
  * Session endpoints.
@@ -96,6 +97,21 @@ export async function POST(request: NextRequest) {
   }
 
   const role: SessionPayload['role'] = isAdmin ? 'admin' : 'student';
+
+  // Register/refresh the account in the server-side store — this is the data the
+  // admin dashboard reports (signups, grades, phones, last login).
+  try {
+    await upsertUser({
+      email,
+      name: (body.name || '').trim() || undefined,
+      role,
+      gradeId: body.gradeId,
+      studentPhone: body.studentPhone,
+      parentPhone: body.parentPhone,
+    });
+  } catch (e) {
+    console.error('session: failed to register user', e);
+  }
 
   const payload: SessionPayload = {
     id: `${role}-${email}`,

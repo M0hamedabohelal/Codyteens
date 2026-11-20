@@ -24,13 +24,16 @@ export const AppShell: React.FC<AppShellProps> = ({
   const currentPath = propCurrentPath ?? pathname ?? '/';
   const handleNavigate = propOnNavigate ?? ((path: string) => router.push(path));
 
+  // The admin dashboard has its own full-height layout — the marketing footer stays out.
+  const isAdminArea = pathname?.startsWith('/admin') ?? false;
+
   return (
     <div className="min-h-screen flex flex-col justify-between bg-transparent text-[var(--ink)] font-body transition-colors duration-200">
       <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
       <main className="flex-1">
         {children}
       </main>
-      {showFooter && <Footer onNavigate={handleNavigate} />}
+      {showFooter && !isAdminArea && <Footer onNavigate={handleNavigate} />}
     </div>
   );
 };

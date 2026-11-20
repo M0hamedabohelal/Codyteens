@@ -1,9 +1,12 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Sparkles } from 'lucide-react';
-import { FULL_TERM_PLAN } from '@/features/billing/data/pricingPlans';
+import { useTermPlan } from '@/features/billing/model/PricingContext';
 
 export function PricingSection() {
+  const termPlan = useTermPlan('grade-2');
   return (
     <section id="pricing" className="py-16 sm:py-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -90,10 +93,10 @@ export function PricingSection() {
               <div className="pt-2 pb-1 border-y border-line">
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-title font-bold text-primary">
-                    {FULL_TERM_PLAN.price}
+                    {termPlan.price}
                   </span>
                   <span className="text-xs text-ink-muted font-title">جنيه مصري / للترم كاملاً</span>
-                  <span className="text-xs text-ink-muted line-through mr-auto">{FULL_TERM_PLAN.originalPrice} ج.م</span>
+                  <span className="text-xs text-ink-muted line-through mr-auto">{termPlan.originalPrice} ج.م</span>
                 </div>
               </div>
 

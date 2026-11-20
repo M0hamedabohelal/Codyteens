@@ -9,6 +9,8 @@ import {
   toPublicUser,
   type SessionPayload,
 } from '@/lib/session';
+import { getVoucherUsage, recordVoucherUse, updateUserSubscription } from '@/lib/store';
+import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 
 function cookieOptions() {
   return {
@@ -22,12 +24,13 @@ function cookieOptions() {
 
 /**
  * Server-side voucher catalog (stored securely on the server, never sent to client).
+ * Usage counters live in the persistent store so they survive restarts.
  */
-const SERVER_VOUCHERS: Record<string, { plan: 'term' | 'unit'; unitIds?: string[]; maxUses: number; usedCount: number }> = {
-  'CODY-TERM-2026': { plan: 'term', maxUses: 100, usedCount: 0 },
-  'THANWEYA-TERM-2026': { plan: 'term', maxUses: 50, usedCount: 0 },
-  'VIP-EXCELLENCE-2026': { plan: 'term', maxUses: 25, usedCount: 0 },
-  'UNIT-ACCESS-2026': { plan: 'unit', maxUses: 50, usedCount: 0 },
+const SERVER_VOUCHERS: Record<string, { plan: 'term' | 'unit'; unitIds?: string[]; maxUses: number }> = {
+  'CODY-TERM-2026': { plan: 'term', maxUses: 100 },
+  'THANWEYA-TERM-2026': { plan: 'term', maxUses: 50 },
+  'VIP-EXCELLENCE-2026': { plan: 'term', maxUses: 25 },
+  'UNIT-ACCESS-2026': { plan: 'unit', maxUses: 50 },
 };
 
 export async function GET(request: NextRequest) {
@@ -64,6 +67,7 @@ export async function POST(request: NextRequest) {
     code?: string;
     plan?: 'unit' | 'term';
     unitId?: string;
+    unitIds?: string[];
   } = {};
 
   try {
@@ -84,15 +88,23 @@ export async function POST(request: NextRequest) {
     }
 
     const voucher = SERVER_VOUCHERS[cleanCode];
-    if (!voucher || voucher.usedCount >= voucher.maxUses) {
+    const usage = await getVoucherUsage(cleanCode);
+    const usedCount = usage?.usedCount || 0;
+    if (!voucher || usedCount >= voucher.maxUses) {
       return NextResponse.json(
         { error: 'invalid_code', message: 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.' },
         { status: 400 }
       );
     }
 
-    // Mark use
-    voucher.usedCount += 1;
+    // Mark use (persisted, survives server restarts)
+    await recordVoucherUse(cleanCode, voucher.plan, voucher.maxUses);
+
+    // Item ids are grade-scoped (g1-unit-1 vs unit-1, track-python, ...); only ids
+    // belonging to the student's own grade are accepted — everything else is junk.
+    const gradePricing = GRADE_PRICING[payload.gradeId || 'grade-2'] || GRADE_PRICING['grade-2'];
+    const gradeItemIds = new Set(gradePricing.individualItems.map(i => i.id));
+    const gradeUnitIds = gradePricing.individualItems.filter(i => i.category === 'theoretical').map(i => i.id);
 
     // Grant entitlement server-side strictly derived from the voucher
     // Client-supplied `plan` is ignored to prevent privilege escalation (R-04)
@@ -101,10 +113,18 @@ export async function POST(request: NextRequest) {
       payload.subscriptionType === 'term' || voucherPlan === 'term' ? 'term' : 'unit';
 
     const currentUnits = payload.subscribedUnitIds || [];
-    const targetUnit = voucher.unitIds?.[0] || unitId || 'unit-1';
+    // Unit vouchers activate every item the student selected at checkout (within their grade),
+    // falling back to the single unitId and then the first grade unit.
+    const requestedIds = [
+      ...(Array.isArray(body.unitIds) ? body.unitIds : []),
+      unitId,
+    ].filter((id): id is string => typeof id === 'string' && gradeItemIds.has(id));
+    const grantedUnits = requestedIds.length > 0
+      ? requestedIds
+      : [gradeUnitIds[0] || 'unit-1'];
     const newUnits = newSubscriptionType === 'term'
-      ? ['unit-1', 'unit-2', 'unit-3', 'unit-4']
-      : Array.from(new Set([...currentUnits, targetUnit]));
+      ? gradeUnitIds
+      : Array.from(new Set([...currentUnits, ...grantedUnits]));
 
     const updatedPayload: SessionPayload = {
       ...payload,
@@ -114,6 +134,14 @@ export async function POST(request: NextRequest) {
     };
 
     const token = await signSession(updatedPayload, secret);
+
+    // Persist the granted entitlement so the admin dashboard reports it.
+    try {
+      await updateUserSubscription(payload.email, newSubscriptionType, newUnits);
+    } catch (e) {
+      console.error('subscription: failed to persist entitlement', e);
+    }
+
     const response = NextResponse.json({
       success: true,
       message: `تم التحقق بنجاح من الكود الأكاديمي. تم تفعيل الاشتراك لحسابك.`,

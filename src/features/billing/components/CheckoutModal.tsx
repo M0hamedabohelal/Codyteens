@@ -6,12 +6,9 @@ import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
 import {
-  INDIVIDUAL_ITEMS,
-  FULL_TERM_PLAN,
-  getItemById,
-  getPricingForGrade,
   PricingItem
 } from '@/features/billing/data/pricingPlans';
+import { usePricing } from '@/features/billing/model/PricingContext';
 import {
   X,
   Smartphone,
@@ -55,9 +52,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { user, updateUser, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
   const { setSubscription } = useProgress();
+  const { gradePricingFor, itemById } = usePricing();
 
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
-  const gradePricing = getPricingForGrade(activeGradeId);
+  const gradePricing = gradePricingFor(activeGradeId);
 
   // Resolve the initial multi-selection: keep only ids valid for this grade, fall back to its first item
   const resolveInitialIds = (): string[] => {
@@ -101,7 +99,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const selectedItems: PricingItem[] = (() => {
     const picks = gradePricing.individualItems.filter(i => selectedUnits.includes(i.id));
-    return picks.length > 0 ? picks : [getItemById(gradePricing.individualItems[0]?.id, activeGradeId)];
+    return picks.length > 0 ? picks : [itemById(gradePricing.individualItems[0]?.id, activeGradeId) || gradePricing.individualItems[0]].filter(Boolean) as PricingItem[];
   })();
   const unitTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
   const currentPrice = selectedPlan === 'term' ? gradePricing.fullTermPlan.price : unitTotal;
