@@ -67,7 +67,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           credentials: 'same-origin',
           cache: 'no-store',
         });
-        if (!res.ok) throw new Error(`session GET failed: ${res.status}`);
+        if (!res.ok) {
+          // A transient server failure (DB busy during a rebuild, cold start, 5xx) must not
+          // surface as a dev-overlay error: fall back to "no session" and let route guards
+          // decide where the visitor goes.
+          logger.warn(`session GET failed: ${res.status}`);
+          if (!cancelled) setUser(null);
+          return;
+        }
         const data = (await res.json()) as { user: User | null };
         if (cancelled) return;
         if (data.user) {

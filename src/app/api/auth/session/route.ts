@@ -60,7 +60,15 @@ export async function GET(request: NextRequest) {
 
   // If student session, load source of truth from database (subscription, units, profile)
   if (payload.role === 'student') {
-    const user = getUserById(payload.id) || getUserByEmail(payload.email);
+    let user: ReturnType<typeof getUserById> = null;
+    try {
+      user = getUserById(payload.id) || getUserByEmail(payload.email);
+    } catch (e) {
+      // A locked/unavailable DB must not become a 500 that blanks the whole shell.
+      // Serve "no session" and keep the real cause in the server log.
+      console.error('[session] failed to read user from database', e);
+      return NextResponse.json({ user: null, configured: true, degraded: true });
+    }
     if (!user) {
       // User was deleted or token forged
       const response = NextResponse.json({ user: null, configured: true });
