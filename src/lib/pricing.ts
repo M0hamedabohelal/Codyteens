@@ -2,12 +2,63 @@
  * Pricing composition: bundled defaults + admin overrides → the exact shape
  * the storefront renders (per-unit price, term plan with computed original
  * price / discount, and individual items).
- *
- * The original price of a term is the sum of its items — the same rule the
- * hardcoded plans followed (e.g. 75×4 + 120 + 100 = 520 for grade 2).
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { GRADE_PRICING, type GradePricing, type PricingItem } from '@/features/billing/data/pricingPlans';
-import { getPricingOverrides, type GradePricingOverride } from '@/lib/store';
+import { getSetting, setSetting } from '@/lib/server/db';
+
+/**
+ * Admin price overrides live in SQLite (`settings.pricing_overrides`).
+ * They used to live in `.data/store.json`, which is lost on any host without a
+ * persistent disk (Vercel/serverless containers) — pricing must survive redeploys.
+ */
+export interface GradePricingOverride {
+  perUnitPrice?: number;
+  termPrice?: number;
+  /** Practical-track item prices keyed by item id (e.g. python, javascript). */
+  itemPrices?: Record<string, number>;
+}
+
+const PRICING_SETTING_KEY = 'pricing_overrides';
+
+/** One-time import of overrides written by the legacy `.data/store.json`. */
+function readLegacyOverrides(): Record<string, GradePricingOverride> {
+  if (process.env.VITEST) return {};
+  try {
+    const file = path.join(process.cwd(), '.data', 'store.json');
+    if (!fs.existsSync(file)) return {};
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+      pricing?: Record<string, GradePricingOverride>;
+    };
+    return parsed.pricing && typeof parsed.pricing === 'object' ? parsed.pricing : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function getPricingOverrides(): Promise<Record<string, GradePricingOverride>> {
+  const raw = getSetting(PRICING_SETTING_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Record<string, GradePricingOverride>;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  // First read after the migration: carry old JSON overrides into SQLite once.
+  const legacy = readLegacyOverrides();
+  if (Object.keys(legacy).length > 0) {
+    setPricingOverrides(legacy);
+    return legacy;
+  }
+  return {};
+}
+
+export function setPricingOverrides(overrides: Record<string, GradePricingOverride>): void {
+  setSetting(PRICING_SETTING_KEY, JSON.stringify(overrides));
+}
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -37,9 +88,24 @@ export function mergeGradePricing(
       price: termPrice,
       originalPrice,
       discountPercentage: `${discount}%`,
-      // Keep the marketing badge consistent with the computed discount.
       badge: discount > 0 ? `الأكثر توفيراً • وفر ${discount}%` : 'الأكثر توفيراً',
     },
+    term1Plan: base.term1Plan
+      ? {
+          ...base.term1Plan,
+          originalPrice: round(
+            individualItems.filter(i => i.semesterId === 'sem-1').reduce((s, i) => s + i.price, 0)
+          ),
+        }
+      : undefined,
+    term2Plan: base.term2Plan
+      ? {
+          ...base.term2Plan,
+          originalPrice: round(
+            individualItems.filter(i => i.semesterId === 'sem-2').reduce((s, i) => s + i.price, 0)
+          ),
+        }
+      : undefined,
     individualItems,
   };
 }

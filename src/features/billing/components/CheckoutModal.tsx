@@ -6,7 +6,10 @@ import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
 import {
-  PricingItem
+  PricingItem,
+  PROGRAMMING_PRICING_ITEMS,
+  PROGRAMMING_PRICING,
+  ALL_PRICING_ITEMS,
 } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import {
@@ -31,10 +34,12 @@ import {
 export interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialPlan?: 'unit' | 'term';
+  initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
   initialUnitId?: string;
   initialUnitIds?: string[];
   gradeId?: string;
+  customTitle?: string;
+  customPrice?: number;
   onSuccess?: (planTitle: string) => void;
   onNavigate?: (path: string) => void;
 }
@@ -46,6 +51,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   initialUnitId = 'unit-1',
   initialUnitIds,
   gradeId,
+  customTitle,
+  customPrice,
   onSuccess,
   onNavigate
 }) => {
@@ -57,14 +64,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
   const gradePricing = gradePricingFor(activeGradeId);
 
-  // Resolve the initial multi-selection: keep only ids valid for this grade, fall back to its first item
+  // Resolve the initial multi-selection: check grade items and global programming items
   const resolveInitialIds = (): string[] => {
     const wanted = initialUnitIds && initialUnitIds.length > 0 ? initialUnitIds : [initialUnitId];
-    const valid = wanted.filter((id): id is string => !!id && gradePricing.individualItems.some(i => i.id === id));
-    return valid.length > 0 ? Array.from(new Set(valid)) : [gradePricing.individualItems[0]?.id || initialUnitId];
+    const valid = wanted.filter((id): id is string => !!id && (
+      gradePricing.individualItems.some(i => i.id === id) ||
+      ALL_PRICING_ITEMS.some(i => i.id === id)
+    ));
+    return valid.length > 0 ? Array.from(new Set(valid)) : [gradePricing.individualItems[0]?.id || initialUnitId || 'unit-1'];
   };
 
-  const [selectedPlan, setSelectedPlan] = useState<'unit' | 'term'>(initialPlan);
+  const isTermLike = initialPlan === 'term' || initialPlan === 'bundle' || initialPlan === 'term-1' || initialPlan === 'term-2';
+  const [selectedPlan, setSelectedPlan] = useState<'unit' | 'term'>(isTermLike ? 'term' : 'unit');
   const [selectedUnits, setSelectedUnits] = useState<string[]>(resolveInitialIds);
   const [activeTab, setActiveTab] = useState<'wallets' | 'instapay' | 'code' | 'fawry'>('wallets');
 
@@ -80,7 +91,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // Sync initialPlan & selection when modal opens
   useEffect(() => {
     if (isOpen) {
-      setSelectedPlan(initialPlan);
+      setSelectedPlan(isTermLike ? 'term' : 'unit');
       setSelectedUnits(resolveInitialIds());
       setIsSuccess(false);
       setVoucherError(null);
@@ -98,14 +109,34 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const selectedItems: PricingItem[] = (() => {
-    const picks = gradePricing.individualItems.filter(i => selectedUnits.includes(i.id));
+    const picks = selectedUnits
+      .map(id => itemById(id, activeGradeId) || ALL_PRICING_ITEMS.find(i => i.id === id))
+      .filter((i): i is PricingItem => !!i);
     return picks.length > 0 ? picks : [itemById(gradePricing.individualItems[0]?.id, activeGradeId) || gradePricing.individualItems[0]].filter(Boolean) as PricingItem[];
   })();
   const unitTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
-  const currentPrice = selectedPlan === 'term' ? gradePricing.fullTermPlan.price : unitTotal;
+
+  const getPlanInfo = () => {
+    if (customPrice !== undefined && customTitle) {
+      return { price: customPrice, title: customTitle };
+    }
+    if (initialPlan === 'term-1' && gradePricing.term1Plan) {
+      return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
+    }
+    if (initialPlan === 'term-2' && gradePricing.term2Plan) {
+      return { price: gradePricing.term2Plan.price, title: gradePricing.term2Plan.name };
+    }
+    if (initialPlan === 'bundle') {
+      return { price: PROGRAMMING_PRICING.bundlePlan.price, title: PROGRAMMING_PRICING.bundlePlan.name };
+    }
+    return { price: gradePricing.fullTermPlan.price, title: gradePricing.fullTermPlan.name };
+  };
+
+  const planInfo = getPlanInfo();
+  const currentPrice = selectedPlan === 'term' ? planInfo.price : unitTotal;
   const currentPlanTitle =
     selectedPlan === 'term'
-      ? gradePricing.fullTermPlan.name
+      ? planInfo.title
       : `${selectedItems.map(i => i.shortName).join(' + ')} (${unitTotal} ج.م)`;
 
   const copyToClipboard = (text: string, type: string) => {
@@ -395,9 +426,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       })}
 
                       <p className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 pt-2">
-                        لغات البرمجة — سعر مختلف لكل لغة:
+                        مسارات لغات البرمجة (مستقلة):
                       </p>
-                      {gradePricing.individualItems.filter(u => u.category === 'practical').map(u => {
+                      {PROGRAMMING_PRICING_ITEMS.map(u => {
                         const checked = selectedUnits.includes(u.id);
                         return (
                           <button

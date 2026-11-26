@@ -3,7 +3,7 @@ import { Lesson } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { Video, FileText, Lock, ArrowLeft, Clock } from 'lucide-react';
+import { FileText, Lock, ArrowLeft, Clock } from 'lucide-react';
 import { LessonIcon } from '@/shared/icons/LessonIcon';
 
 export interface LessonCardProps {
@@ -74,12 +74,8 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                 {lesson.durationMinutes} دقيقة
               </span>
               <span className="flex items-center gap-1">
-                <Video className="w-3.5 h-3.5 text-brand-primary" />
-                شرح بالفيديو
-              </span>
-              <span className="flex items-center gap-1">
-                <FileText className="w-3.5 h-3.5 text-brand-purple" />
-                ملخص PDF
+                <FileText className="w-3.5 h-3.5 text-brand-primary" />
+                شرح تفصيلي واختبار
               </span>
             </div>
           </div>

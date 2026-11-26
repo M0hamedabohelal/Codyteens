@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   Sparkles,
   ArrowLeft,
-  FileCheck2,
+  Calendar,
+  Layers,
   GraduationCap
 } from 'lucide-react';
 
@@ -49,12 +50,13 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
     getTheoreticalProgress,
     progress,
     setSelectedGradeId,
-    demoUnlockAll,
-    toggleDemoUnlockAll
   } = useProgress();
   const { isAuthenticated, user, setGrade } = useAuth();
 
   const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+  const isGrade1 = activeGradeId === 'grade-1';
+  const [selectedSemester, setSelectedSemester] = useState<'sem-1' | 'sem-2' | 'all'>('sem-1');
+
   const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
   const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
   const currentGrade = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
@@ -62,9 +64,19 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const handleGradeChange = (newGradeId: string) => {
     setSelectedGradeId(newGradeId);
     setGrade(newGradeId);
+    setSelectedSemester('sem-1');
   };
 
   const theoProgress = getTheoreticalProgress();
+
+  // Filter units and exams by semester for Grade 1, or show all continuously for Grade 2
+  const displayedUnits = isGrade1 && selectedSemester !== 'all'
+    ? gradeUnits.filter(u => u.semesterId === selectedSemester)
+    : gradeUnits;
+
+  const displayedExams = isGrade1 && selectedSemester !== 'all'
+    ? gradeExams.filter(e => e.semesterId === selectedSemester)
+    : gradeExams;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -75,7 +87,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
           onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
 
-        {/* Grade Switcher Tabs */}
+        {/* Grade Switcher Tabs (Grade 1 vs Grade 2) */}
         <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit overflow-x-auto border border-brand-border/60">
           {mockGrades.map((g) => {
             const isSelected = g.id === activeGradeId;
@@ -91,6 +103,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                     : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy'
                 }`}
               >
+                <GraduationCap className="w-3.5 h-3.5" />
                 <span>{g.name}</span>
                 {isEnrolled && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
@@ -102,11 +115,14 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
           })}
         </div>
 
+        {/* Stage Overview Banner */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="primary" size="sm">{currentGrade.name}</Badge>
-              <span className="text-xs text-textMuted font-bold">{gradeUnits.length} وحدات دراسية</span>
+              <span className="text-xs text-textMuted font-bold">
+                {isGrade1 ? 'مقرر مقسم إلى ترمين (4 وحدات)' : 'مقرر العام كاملاً (4 وحدات متصلة)'}
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
               منهج تكنولوجيا المعلومات والاتصالات — {currentGrade.badge}
@@ -123,164 +139,218 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
             />
           </div>
         </div>
+
+        {/* Grade 1 Term Selector OR Grade 2 Continuous Curriculum Notice */}
+        {isGrade1 ? (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-brand-secondaryBg/70 dark:bg-slate-800/70 border border-brand-border dark:border-slate-700">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-brand-primary" />
+              <span className="text-xs font-bold text-brand-navy">اختر الفصل الدراسي (الترم):</span>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setSelectedSemester('sem-1')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  selectedSemester === 'sem-1'
+                    ? 'bg-brand-primary text-white shadow-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                }`}
+              >
+                الترم الأول (الوحدتان 1 و 2)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedSemester('sem-2')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  selectedSemester === 'sem-2'
+                    ? 'bg-brand-primary text-white shadow-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                }`}
+              >
+                الترم الثاني (الوحدتان 3 و 4)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedSemester('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  selectedSemester === 'all'
+                    ? 'bg-brand-navy text-white shadow-xs dark:bg-slate-700'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                }`}
+              >
+                الترمين معاً
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
+            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <span>مقرر الصف الثاني الثانوي متكامل على بعضه بالوحدات فقط (4 وحدات دراسية متصلة على مدار العام مع امتحاناتها التراكمية).</span>
+          </div>
+        )}
       </div>
 
       {/* Accordion Units List with Interleaved Cumulative Exams */}
       <div className="space-y-6">
-        {gradeUnits.length === 0 ? (
+        {displayedUnits.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-brand-border text-sm text-textMuted">
-            لا توجد وحدات مسجلة لهذه المرحلة حالياً.
+            لا توجد وحدات مسجلة لهذا الفصل الدراسي حالياً.
           </div>
         ) : (
-          gradeUnits.map((unit, index) => {
-            const associatedCumulativeExam = gradeExams.find(e =>
+          displayedUnits.map((unit, index) => {
+            const associatedCumulativeExam = displayedExams.find(e =>
               e.afterUnitId
                 ? e.afterUnitId === unit.id
                 : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
             );
 
-          return (
-            <React.Fragment key={unit.id}>
-              {/* Unit Accordion */}
-              <AccordionUnit
-                unit={unit}
-                defaultExpanded={index <= 1} // expand first two by default
-                isLessonLocked={isLessonLocked}
-                isLessonCompleted={isLessonCompleted}
-                isUnitExamLocked={isUnitExamLocked}
-                isUnitExamCompleted={isUnitExamCompleted}
-                examResults={progress.examResults}
-                onSelectLesson={lesson => onSelectLesson(lesson.id)}
-                onSelectLessonQuiz={lesson => {
-                  if (onSelectLessonQuiz) {
-                    onSelectLessonQuiz(lesson.id);
-                  } else {
-                    onNavigate(`/curriculum/quiz/${lesson.id}`);
-                  }
-                }}
-                onSelectLessonPdf={lesson => {
-                  if (onSelectLessonPdf) {
-                    onSelectLessonPdf(lesson.id);
-                  } else {
-                    onNavigate(`/curriculum/lesson/${lesson.id}?section=pdf`);
-                  }
-                }}
-                onStartUnitExam={u => onSelectUnitExam(u.id)}
-              />
+            return (
+              <React.Fragment key={unit.id}>
+                {/* Unit Accordion */}
+                <AccordionUnit
+                  unit={unit}
+                  defaultExpanded={index === 0}
+                  isLessonLocked={isLessonLocked}
+                  isLessonCompleted={isLessonCompleted}
+                  isUnitExamLocked={isUnitExamLocked}
+                  isUnitExamCompleted={isUnitExamCompleted}
+                  examResults={progress.examResults}
+                  onSelectLesson={lesson => onSelectLesson(lesson.id)}
+                  onSelectLessonQuiz={lesson => {
+                    if (onSelectLessonQuiz) {
+                      onSelectLessonQuiz(lesson.id);
+                    } else {
+                      onNavigate(`/curriculum/quiz/${lesson.id}`);
+                    }
+                  }}
+                  onSelectLessonPdf={lesson => {
+                    if (onSelectLessonPdf) {
+                      onSelectLessonPdf(lesson.id);
+                    } else {
+                      onNavigate(`/curriculum/lesson/${lesson.id}?section=pdf`);
+                    }
+                  }}
+                  onStartUnitExam={u => onSelectUnitExam(u.id)}
+                />
 
-              {/* Cumulative Exam Banner after Units 2, 3, and 4 */}
-              {associatedCumulativeExam && (
-                <div className="py-2">
-                  <Card
-                    padding="lg"
-                    className={`border-2 transition-all duration-300 ${
-                      isCumulativeExamCompleted(associatedCumulativeExam.id)
-                        ? 'border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/20'
-                        : !isCumulativeExamLocked(associatedCumulativeExam.id)
-                        ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
-                        : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
-                    }`}
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                      <div className="flex items-start gap-4">
-                        <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                            isCumulativeExamCompleted(associatedCumulativeExam.id)
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                              : !isCumulativeExamLocked(associatedCumulativeExam.id)
-                              ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
-                              : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
-                          }`}
-                        >
-                          {isCumulativeExamCompleted(associatedCumulativeExam.id) ? (
-                            <CheckCircle2 className="w-6 h-6" />
-                          ) : !isCumulativeExamLocked(associatedCumulativeExam.id) ? (
-                            <Award className="w-6 h-6" />
-                          ) : (
-                            <Lock className="w-6 h-6" />
-                          )}
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge
-                              variant={
-                                isCumulativeExamCompleted(associatedCumulativeExam.id)
-                                  ? 'success'
-                                  : !isCumulativeExamLocked(associatedCumulativeExam.id)
-                                  ? 'purple'
-                                  : 'muted'
-                              }
-                              size="sm"
-                              icon={<Sparkles className="w-3 h-3" />}
-                            >
-                              اختبار تراكمي متعدد الوحدات
-                            </Badge>
-                            {isCumulativeExamCompleted(associatedCumulativeExam.id) && (
-                              <span className="text-xs text-brand-green font-bold">
-                                تم الاجتياز بنجاح ✓
-                              </span>
+                {/* Cumulative Exam Banner */}
+                {associatedCumulativeExam && (
+                  <div className="py-2">
+                    <Card
+                      padding="lg"
+                      className={`border-2 transition-all duration-300 ${
+                        isCumulativeExamCompleted(associatedCumulativeExam.id)
+                          ? 'border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/20'
+                          : !isCumulativeExamLocked(associatedCumulativeExam.id)
+                          ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
+                          : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                        <div className="flex items-start gap-4">
+                          <div
+                            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                              isCumulativeExamCompleted(associatedCumulativeExam.id)
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : !isCumulativeExamLocked(associatedCumulativeExam.id)
+                                ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
+                                : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                            }`}
+                          >
+                            {isCumulativeExamCompleted(associatedCumulativeExam.id) ? (
+                              <CheckCircle2 className="w-6 h-6" />
+                            ) : !isCumulativeExamLocked(associatedCumulativeExam.id) ? (
+                              <Award className="w-6 h-6" />
+                            ) : (
+                              <Lock className="w-6 h-6" />
                             )}
                           </div>
 
-                          <h2 className="text-base sm:text-lg font-black text-brand-navy">
-                            {associatedCumulativeExam.title}
-                          </h2>
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Badge
+                                variant={
+                                  isCumulativeExamCompleted(associatedCumulativeExam.id)
+                                    ? 'success'
+                                    : !isCumulativeExamLocked(associatedCumulativeExam.id)
+                                    ? 'purple'
+                                    : 'muted'
+                                }
+                                size="sm"
+                                icon={<Sparkles className="w-3 h-3" />}
+                              >
+                                {isGrade1
+                                  ? (associatedCumulativeExam.semesterId === 'sem-1'
+                                      ? 'اختبار تراكمي • الترم الأول'
+                                      : 'اختبار تراكمي • نهاية العام')
+                                  : 'اختبار تراكمي متعدد الوحدات'}
+                              </Badge>
+                              {isCumulativeExamCompleted(associatedCumulativeExam.id) && (
+                                <span className="text-xs text-brand-green font-bold">
+                                  تم الاجتياز بنجاح ✓
+                                </span>
+                              )}
+                            </div>
 
-                          {associatedCumulativeExam.description &&
-                          associatedCumulativeExam.description.trim() !== '' && (
-                            <p className="text-xs text-textSecondary max-w-xl leading-relaxed">
-                              {associatedCumulativeExam.description}
-                            </p>
+                            <h2 className="text-base sm:text-lg font-black text-brand-navy">
+                              {associatedCumulativeExam.title}
+                            </h2>
+
+                            {associatedCumulativeExam.description &&
+                            associatedCumulativeExam.description.trim() !== '' && (
+                              <p className="text-xs text-textSecondary max-w-xl leading-relaxed">
+                                {associatedCumulativeExam.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="shrink-0 self-end sm:self-center w-full sm:w-auto">
+                          {isCumulativeExamCompleted(associatedCumulativeExam.id) ? (
+                            <Button
+                              variant="secondary"
+                              size="md"
+                              fullWidth
+                              onClick={() => onSelectCumulativeExam(associatedCumulativeExam.id)}
+                              className="sm:w-auto"
+                            >
+                              مراجعة الاختبار
+                            </Button>
+                          ) : isCumulativeExamLocked(associatedCumulativeExam.id) ? (
+                            <Button
+                              variant="ghost"
+                              size="md"
+                              disabled
+                              fullWidth
+                              icon={<Lock className="w-4 h-4" />}
+                              className="sm:w-auto text-slate-400"
+                            >
+                              أكمل الوحدات السابقة أولاً
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="primary"
+                              size="md"
+                              fullWidth
+                              className="bg-brand-purple hover:bg-brand-purple/90 sm:w-auto shadow-md"
+                              icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
+                              iconPosition="end"
+                              onClick={() => onSelectCumulativeExam(associatedCumulativeExam.id)}
+                            >
+                              بدء الاختبار التراكمي
+                            </Button>
                           )}
                         </div>
                       </div>
-
-                      <div className="shrink-0 self-end sm:self-center w-full sm:w-auto">
-                        {isCumulativeExamCompleted(associatedCumulativeExam.id) ? (
-                          <Button
-                            variant="secondary"
-                            size="md"
-                            fullWidth
-                            onClick={() => onSelectCumulativeExam(associatedCumulativeExam!.id)}
-                            className="sm:w-auto"
-                          >
-                            مراجعة الاختبار
-                          </Button>
-                        ) : isCumulativeExamLocked(associatedCumulativeExam.id) ? (
-                          <Button
-                            variant="ghost"
-                            size="md"
-                            disabled
-                            fullWidth
-                            icon={<Lock className="w-4 h-4" />}
-                            className="sm:w-auto text-slate-400"
-                          >
-                            أكمل الوحدات السابقة أولاً
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="primary"
-                            size="md"
-                            fullWidth
-                            className="bg-brand-purple hover:bg-brand-purple/90 sm:w-auto shadow-md"
-                            icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
-                            iconPosition="end"
-                            onClick={() => onSelectCumulativeExam(associatedCumulativeExam!.id)}
-                          >
-                            بدء الاختبار التراكمي
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </Card>
-                </div>
-              )}
-            </React.Fragment>
-          );
-        }))}
+                    </Card>
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })
+        )}
       </div>
     </div>
   );
 };
-

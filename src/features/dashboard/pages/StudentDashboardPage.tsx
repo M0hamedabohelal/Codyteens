@@ -148,7 +148,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--primary)] transition-colors">
                       المنهج النظري
                     </h3>
-                    <p className="text-xs text-[var(--ink-muted)]">4 وحدات • شرح وفيديوهات وملخصات</p>
+                    <p className="text-xs text-[var(--ink-muted)]">4 وحدات • شرح تفصيلي واختبارات تفاعلية</p>
                   </div>
                 </div>
                 <Badge variant="primary" size="sm">المنهج الوزاري</Badge>

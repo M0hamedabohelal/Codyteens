@@ -11,7 +11,7 @@ import {
   toPublicUser,
   type SessionPayload,
 } from '@/lib/session';
-import { updateUserSubscription } from '@/lib/store';
+import { updateUserSubscription } from '@/lib/server/db';
 import {
   getUserById,
   getUserByEmail,
@@ -179,16 +179,12 @@ export async function POST(request: NextRequest) {
 
     const token = await signSession(updatedPayload, secret);
 
-    // Persist the granted entitlement so the admin dashboard reports it.
-    try {
-      await updateUserSubscription(
-        payload.email,
-        result.newSubscriptionType || 'unit',
-        result.newUnits || []
-      );
-    } catch (e) {
-      console.error('subscription: failed to persist entitlement', e);
-    }
+    // Persist the granted entitlement in SQLite (the only user source of truth).
+    updateUserSubscription(
+      payload.id,
+      result.newSubscriptionType || 'unit',
+      result.newUnits || []
+    );
 
     const response = NextResponse.json({
       success: true,

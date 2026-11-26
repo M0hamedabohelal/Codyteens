@@ -141,7 +141,8 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
       {/* Main Content Areas */}
       <div className="space-y-10">
-        {/* 1. Video Section (with Split-Screen Live Coding Option) */}
+        {/* 1. Video Section — only shown when real videoUrl exists (P0-D Honest Content) */}
+        {lesson.videoUrl ? (
         <section id="video-section" className="space-y-4 scroll-mt-24">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
@@ -162,8 +163,10 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
             videoUrl={lesson.videoUrl}
           />
         </section>
+        ) : null}
 
-        {/* 2. Lesson Summary PDF Section */}
+        {/* 2. Lesson Summary PDF Section — only shown when pdfUrl points to a real external URL (P0-D) */}
+        {lesson.pdfUrl && (lesson.pdfUrl.startsWith('http://') || lesson.pdfUrl.startsWith('https://')) ? (
         <section id="summary-section" className="space-y-4 scroll-mt-24">
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
@@ -179,6 +182,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
             fileSize={lesson.pdfSize}
           />
         </section>
+        ) : null}
 
         {/* 3. Next Step CTA: Go to Lesson Quiz Card / Page */}
         <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">

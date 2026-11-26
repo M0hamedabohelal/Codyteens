@@ -46,9 +46,9 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
               المعمل البرمجي التفاعلي 2.0
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)] leading-snug">
+          <h1 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)] leading-snug">
             تريد تجربة وكتابة كود حر دون التقيد بدرس معين؟
-          </h3>
+          </h1>
           <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-2xl leading-relaxed">
             افتح محرر الأكواد الشامل واكتب وشغّل أشهر لغات البرمجة مباشرة داخل المتصفح مع كونسول ومخرجات فورية.
           </p>

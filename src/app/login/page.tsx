@@ -32,6 +32,7 @@ function LoginFormContent() {
       : null
   );
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,6 +91,16 @@ function LoginFormContent() {
               </div>
             )}
 
+            {notice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3.5 rounded-xl bg-[var(--primary-soft)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-medium mb-6"
+              >
+                {notice}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="login-email" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
@@ -116,7 +127,11 @@ function LoginFormContent() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => alert('لاستعادة كلمة المرور، يرجى التواصل مع الدعم الفني عبر واتساب المنصة.')}
+                    onClick={() =>
+                      setNotice(
+                        'لاستعادة كلمة المرور، تواصل مع الدعم الفني عبر واتساب المنصة وسنرسل لك رابط إعادة التعيين.'
+                      )
+                    }
                     className="text-xs text-[var(--primary)] hover:underline"
                   >
                     نسيت كلمة المرور؟

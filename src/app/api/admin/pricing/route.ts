@@ -1,14 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, adminDenied } from '@/lib/adminGuard';
-import { setPricingOverrides, getPricingOverrides, type GradePricingOverride } from '@/lib/store';
+import { setPricingOverrides, getPricingOverrides, getMergedPricing, type GradePricingOverride } from '@/lib/pricing';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
-import { getMergedPricing } from '@/lib/pricing';
 
 const VALID_GRADES = Object.keys(GRADE_PRICING);
-const clampPrice = (n: unknown): number | undefined => {
+
+/**
+ * Prices must be whole EGP amounts >= 1. A negative/non-finite value used to be
+ * silently clamped to 0, which turned a typo into a free plan; now it is a 400.
+ */
+const parsePrice = (n: unknown): number | null => {
   const num = typeof n === 'number' ? n : Number(n);
-  if (!Number.isFinite(num)) return undefined;
-  return Math.min(1000000, Math.max(0, Math.round(num)));
+  if (!Number.isFinite(num) || num < 1 || num > 1000000) return null;
+  return Math.round(num);
 };
 
 /**
@@ -34,11 +38,27 @@ export async function POST(request: NextRequest) {
     if (!VALID_GRADES.includes(gradeId) || !update || typeof update !== 'object') continue;
     const merged: GradePricingOverride = { ...next[gradeId] };
 
-    const perUnitPrice = clampPrice(update.perUnitPrice);
-    if (perUnitPrice !== undefined) merged.perUnitPrice = perUnitPrice;
+    if (update.perUnitPrice !== undefined) {
+      const perUnitPrice = parsePrice(update.perUnitPrice);
+      if (perUnitPrice === null) {
+        return NextResponse.json(
+          { error: 'invalid_price', message: `سعر الوحدة لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
+          { status: 400 }
+        );
+      }
+      merged.perUnitPrice = perUnitPrice;
+    }
 
-    const termPrice = clampPrice(update.termPrice);
-    if (termPrice !== undefined) merged.termPrice = termPrice;
+    if (update.termPrice !== undefined) {
+      const termPrice = parsePrice(update.termPrice);
+      if (termPrice === null) {
+        return NextResponse.json(
+          { error: 'invalid_price', message: `سعر الترم لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
+          { status: 400 }
+        );
+      }
+      merged.termPrice = termPrice;
+    }
 
     if (update.itemPrices && typeof update.itemPrices === 'object') {
       const itemPrices: Record<string, number> = { ...merged.itemPrices };
@@ -47,8 +67,14 @@ export async function POST(request: NextRequest) {
         .map(i => i.id);
       for (const [itemId, price] of Object.entries(update.itemPrices)) {
         if (!validIds.includes(itemId)) continue;
-        const clean = clampPrice(price);
-        if (clean !== undefined) itemPrices[itemId] = clean;
+        const clean = parsePrice(price);
+        if (clean === null) {
+          return NextResponse.json(
+            { error: 'invalid_price', message: `سعر البند ${itemId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
+            { status: 400 }
+          );
+        }
+        itemPrices[itemId] = clean;
       }
       merged.itemPrices = itemPrices;
     }
@@ -56,7 +82,7 @@ export async function POST(request: NextRequest) {
     next[gradeId] = merged;
   }
 
-  await setPricingOverrides(next);
+  setPricingOverrides(next);
   const pricing = await getMergedPricing();
   return NextResponse.json({ success: true, pricing });
 }

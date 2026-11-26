@@ -83,7 +83,7 @@ export const mockGrade1Units: Unit[] = [
             ],
           },
           {
-            id: 'g1-u1-l3',
+            id: 'g1-q1-4b',
             text: 'ما الهدف من استخدام خدمات التخزين السحابي (Cloud Storage) في التعليم؟',
             options: [
               'الوصول للملفات من أي جهاز ومشاركتها والاحتفاظ بنسخة احتياطية آمنة',
@@ -549,7 +549,7 @@ export const mockGrade1CumulativeExams: CumulativeExam[] = [
   {
     id: 'cum-exam-g1-final',
     gradeId: 'grade-1',
-    semesterId: 'sem-1',
+    semesterId: 'sem-2',
     title: 'الامتحان الشامل والنهائي لنواتج التعلم (الصف الأول الثانوي)',
     description: 'امتحان إلكتروني شامل ومحاكي لأسئلة التابلت الوزارية يغطي كافة الوحدات الأربع للفصل الدراسي الأول.',
     requiredUnitIds: ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4'],

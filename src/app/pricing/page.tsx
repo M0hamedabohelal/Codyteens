@@ -6,40 +6,47 @@ import { useRouter } from 'next/navigation';
 import {
   Check,
   X,
-  HelpCircle,
   ChevronDown,
   Layers,
   Sparkles,
-  ShieldCheck,
   CreditCard,
-  MessageCircle,
   ArrowLeft,
   GraduationCap,
   Crown,
+  Calendar,
+  Code2,
+  Terminal,
+  BookOpen,
 } from 'lucide-react';
 import { MarketingNavbar } from '@/features/marketing/components/MarketingNavbar';
 import { MarketingFooter } from '@/features/marketing/components/MarketingFooter';
 import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
 import { usePricing } from '@/features/billing/model/PricingContext';
-import type { PricingItem } from '@/features/billing/data/pricingPlans';
+import {
+  PROGRAMMING_PRICING,
+  PROGRAMMING_PRICING_ITEMS,
+  type PricingItem,
+} from '@/features/billing/data/pricingPlans';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { useAuth } from '@/features/auth';
 
 const COMPARISON_ROWS = [
-  { feature: 'شروحات الفيديو لجميع نواتج التعلم بدقة عالية', unit: true, term: true },
+  { feature: 'شروحات الفيديو لجميع نواتج التعلم الوزارية', unit: true, term: true },
   { feature: 'ملخصات وكتيب المفاهيم الرسمية (PDF جاهزة للطباعة)', unit: true, term: true },
   { feature: 'كويز فوري بعد كل درس للتقييم والتصحيح التلقائي', unit: true, term: true },
   { feature: 'امتحانات إلكترونية محاكية لشاشة التابلت المدرسي', unit: true, term: true },
-  { feature: 'محرر ومترجم لغة البرمجة الحي داخل المتصفح', unit: 'المسار العملي فقط', term: 'وصول شامل وغير محدود' },
-  { feature: 'مراجعات ليلة الامتحان والامتحانات التراكمية', unit: false, term: true },
-  { feature: 'نماذج امتحانات نصف ونهاية العام الاسترشادية', unit: false, term: true },
+  { feature: 'نماذج امتحانات الشهر ونصف ونهاية العام التراكمية', unit: false, term: true },
   { feature: 'دعم أكاديمي مباشر ومتابعة تقارير ولي الأمر', unit: false, term: true },
 ];
 
 const FAQS = [
   {
-    q: 'هل يختلف سعر الاشتراك باختلاف الصف الدراسي (أولى، تانية ثانوي)؟',
-    a: 'نعم، تم تخصيص المحتوى والأسعار ونماذج الاختبارات لكل مرحلة دراسية بحسب عدد الوحدات ونواتج التعلم الوزارية والمسارات التطبيقية المقررة عليها.',
+    q: 'هل اشتراك المنهج الثانوي منفصل عن اشتراك تعليم لغات البرمجة؟',
+    a: 'نعم، تم فصل اشتراكات منهج الثانوي (تكنولوجيا المعلومات والاتصالات الوزارية) تماماً عن مسارات تعليم لغات البرمجة (Python, JavaScript, HTML, Scratch). يمكن للطالب الاشتراك في المنهج الدراسي فقط، أو في لغات البرمجة فقط، أو الجمع بينهما بحرية تامة.',
+  },
+  {
+    q: 'ما الفرق بين نظام الصف الأول والصف الثاني الثانوي؟',
+    a: 'الصف الأول الثانوي مقسم إلى فصلين دراسيين (الترم الأول والترم الثاني) ولكل ترم وحداته وامتحاناته المستقلة، بينما الصف الثاني الثانوي يدرس مقرراً متكاملاً على مدار العام (على بعضه بالوحدات المباشرة فقط).',
   },
   {
     q: 'كيف يتم تفعيل حسابي بعد الدفع عبر فودافون كاش أو إنستاباي؟',
@@ -47,11 +54,7 @@ const FAQS = [
   },
   {
     q: 'ما هو نظام الدفع بالوحدة؟ وهل تظل الوحدة مفتوحة معي؟',
-    a: 'نظام الدفع بالوحدة يتيح لك فتح وحدة دراسية واحدة أو مسار برمجي محدد، وتظل مفتوحة بحسابك طوال الفصل الدراسي مع كامل ملخصاتها واختباراتها ومحرر الكود الخاص بها.',
-  },
-  {
-    q: 'هل يمكنني الترقية من باقة الوحدة إلى باقة الترم لاحقاً؟',
-    a: 'نعم، يمكنك في أي وقت دفع فارق الاشتراك والترقية لباقة الترم بالكامل والاستفادة من المراجعات ونماذج الامتحانات النهائية التراكمية.',
+    a: 'نظام الدفع بالوحدة يتيح لك فتح وحدة دراسية واحدة أو مسار برمجي محدد، وتظل مفتوحة بحسابك طوال العام مع كامل ملخصاتها واختباراتها وموادها.',
   },
   {
     q: 'هل المحاضرة التجريبية الأولى مجانية حقاً؟',
@@ -64,15 +67,29 @@ export default function PricingPage() {
   const { user, isAuthenticated } = useAuth();
   const { gradePricingFor } = usePricing();
 
-  const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-2');
+  // Top Category Tab: Secondary Curriculum vs Programming Languages
+  const [activeCategory, setActiveCategory] = useState<'secondary' | 'programming'>('secondary');
+
+  // Secondary Curriculum Settings
+  const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-1');
   const [billingCycle, setBillingCycle] = useState<'term' | 'unit'>('term');
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
-    const first = gradePricingFor(user?.gradeId || 'grade-2').individualItems[0];
+    const first = gradePricingFor(user?.gradeId || 'grade-1').individualItems[0];
     return first ? [first.id] : [];
   });
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [itemsOpen, setItemsOpen] = useState(false);
+
+  // Modal checkout state
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [modalConfig, setModalConfig] = useState<{
+    initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
+    initialUnitIds?: string[];
+    gradeId?: string;
+    customTitle?: string;
+    customPrice?: number;
+  }>({});
+
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Sync with user's registered grade if logged in
   useEffect(() => {
@@ -81,7 +98,7 @@ export default function PricingPage() {
     }
   }, [user?.gradeId]);
 
-  // Reset the unit selection to the new grade's first unit when the grade changes (ids are grade-scoped)
+  // Reset unit selection when secondary grade changes
   useEffect(() => {
     const first = gradePricingFor(selectedGradeId).individualItems[0];
     setSelectedIds(first ? [first.id] : []);
@@ -89,13 +106,13 @@ export default function PricingPage() {
   }, [selectedGradeId, gradePricingFor]);
 
   const gradePricing = gradePricingFor(selectedGradeId);
-  const activeGradeObj = mockGrades.find(g => g.id === selectedGradeId) || mockGrades[1];
+  const activeGradeObj = mockGrades.find(g => g.id === selectedGradeId) || mockGrades[0];
+  const isGrade1 = selectedGradeId === 'grade-1';
 
   const toggleItem = (id: string) => {
-    setSelectedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    setSelectedIds(prev => (prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]));
   };
 
-  // At least one item is always picked (defaults to the first unit) so the card shows a price
   const effectiveIds = selectedIds.length
     ? selectedIds
     : gradePricing.individualItems[0]
@@ -105,18 +122,23 @@ export default function PricingPage() {
   const selectedTotal = pickedItems.reduce((sum, i) => sum + i.price, 0);
   const countLabel =
     pickedItems.length === 1
-      ? 'عنصر واحد'
+      ? 'وحدة واحدة'
       : pickedItems.length === 2
-      ? 'عنصرين'
-      : `${pickedItems.length} عناصر`;
+      ? 'وحدتين'
+      : `${pickedItems.length} وحدات`;
 
-  const handleSubscribe = (plan: 'unit' | 'term', unitId?: string) => {
-    setBillingCycle(plan);
-
+  const handleOpenCheckout = (config: {
+    initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
+    initialUnitIds?: string[];
+    gradeId?: string;
+    customTitle?: string;
+    customPrice?: number;
+  }) => {
     if (!isAuthenticated) {
       router.push(`/signup?next=/pricing`);
       return;
     }
+    setModalConfig(config);
     setCheckoutOpen(true);
   };
 
@@ -126,321 +148,568 @@ export default function PricingPage() {
 
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
+          
+          {/* Page Header */}
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>خطط دراسية مخصصة حسب المرحلة</span>
+              <span>خطط دراسية وبرمجية مفصولة ومرنة</span>
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold font-heading text-[var(--ink)] leading-[1.3] mb-4">
-              <span className="block">استثمر في تفوقك الدراسي</span>
-              <span className="block mt-1.5 text-[var(--primary)]">بأفضل قيمة</span>
+              <span className="block">باقات واشتراكات منصة CodyTeens</span>
+              <span className="block mt-1.5 text-[var(--primary)]">اختر ما يناسب مسارك وتطلعاتك</span>
             </h1>
             <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-              اختر صفك الدراسي لمعاينة الباقات والوحدات المقررة عليك — اشترك في الترم كاملاً بأعلى توفير أو ادفع بالوحدة المنفردة.
+              فصل كامل بين مقررات المناهج الثانوية (أولى وتانية ثانوي) وبين مسارات تعليم لغات البرمجة العملية — اشترك في المنهج الدراسي فقط، أو في لغات البرمجة فقط، أو كلاهما!
             </p>
 
-            {/* 1. Grade Stage Selector Tabs */}
+            {/* 1. Main Category Tabs: Secondary Curriculum vs Programming Languages */}
             <div className="mt-8 flex items-center justify-center">
-              <div className="p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-wrap gap-2 justify-center max-w-full">
-                {mockGrades.map(grade => {
-                  const isSelected = selectedGradeId === grade.id;
+              <div className="p-1.5 rounded-2xl bg-[var(--surface)] border-2 border-[var(--primary)]/30 shadow-md flex gap-2 max-w-full">
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('secondary')}
+                  className={`px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer ${
+                    activeCategory === 'secondary'
+                      ? 'bg-[var(--primary)] text-white shadow-xs'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>اشتراكات المنهج الثانوي (أولى وتانية ثانوي)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('programming')}
+                  className={`px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer ${
+                    activeCategory === 'programming'
+                      ? 'bg-brand-purple text-white shadow-xs'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
+                  }`}
+                >
+                  <Code2 className="w-4 h-4" />
+                  <span>اشتراكات تعليم لغات البرمجة (مستقلة)</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
-                  return (
+          {/* ========================================================= */}
+          {/* CATEGORY 1: SECONDARY CURRICULUM SUBSCRIPTIONS            */}
+          {/* ========================================================= */}
+          {activeCategory === 'secondary' && (
+            <div className="space-y-12 animate-fade-in">
+              {/* Secondary Grade Switcher */}
+              <div className="text-center space-y-4">
+                <span className="text-xs font-bold text-[var(--ink-muted)] block">اختر المرحلة الثانوية:</span>
+                <div className="inline-flex p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs gap-2">
+                  {mockGrades.map(grade => {
+                    const isSelected = selectedGradeId === grade.id;
+                    const isG1 = grade.id === 'grade-1';
+
+                    return (
+                      <button
+                        key={grade.id}
+                        type="button"
+                        onClick={() => setSelectedGradeId(grade.id)}
+                        className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                          isSelected
+                            ? 'bg-[var(--primary)] text-white shadow-xs'
+                            : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
+                        }`}
+                      >
+                        <GraduationCap className="w-4 h-4" />
+                        <span>{grade.name}</span>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                          {isG1 ? 'ترمين' : 'بالوحدات'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Structure Explanation Banner */}
+                <div className="max-w-2xl mx-auto">
+                  {isGrade1 ? (
+                    <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-blue-900 dark:text-blue-200 text-xs font-bold flex items-center justify-center gap-2">
+                      <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                      <span>الصف الأول الثانوي مقسم إلى فصلين دراسيين (الترم الأول 2 وحدة، والترم الثاني 2 وحدة) مع امتحانات تراكمية لكل ترم.</span>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-2">
+                      <Layers className="w-4 h-4 text-purple-600 shrink-0" />
+                      <span>الصف الثاني الثانوي مقرر العام الدراسي كاملاً على بعضه (مقسم بالوحدات المباشرة فقط من الوحدة 1 إلى 4).</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Plans Grid for Grade 1 (Term 1 / Term 2 / Full Year / Per Unit) */}
+              {isGrade1 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+                  {/* Term 1 Plan */}
+                  <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-[var(--primary)]/40 shadow-soft flex flex-col justify-between relative hover:border-[var(--primary)] transition-all">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 mb-3">
+                        <Calendar className="w-3.5 h-3.5" />
+                        الترم الأول
+                      </div>
+                      <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+                        باقة الترم الأول (الوحدتان 1 و 2)
+                      </h3>
+                      <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
+                        شروحات وملخصات نظم التشغيل والخوارزميات، كويزات الدروس، وامتحان نصف العام التراكمي.
+                      </p>
+
+                      <div className="mb-6">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-4xl font-black text-[var(--primary)]">110</span>
+                          <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الأول</span>
+                        </div>
+                        <span className="text-xs text-[var(--ink-muted)] line-through">130 ج.م</span>
+                      </div>
+
+                      <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                          <span>الوحدة 1: نظم التشغيل والبرمجيات الحرة</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                          <span>الوحدة 2: التفكير الخوارزمي وخرائط التدفق</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                          <span>ملخصات المفاهيم PDF + امتحان نصف العام</span>
+                        </li>
+                      </ul>
+                    </div>
+
                     <button
-                      key={grade.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedGradeId(grade.id);
-                        setSelectedIds([]);
-                      }}
-                      className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                        isSelected
-                          ? 'bg-[var(--primary)] text-white shadow-xs'
-                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                      }`}
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'term-1',
+                        gradeId: 'grade-1',
+                        customTitle: 'باقة الترم الأول — الصف الأول الثانوي',
+                        customPrice: 110,
+                      })}
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <GraduationCap className="w-4 h-4" />
-                      <span>{grade.name}</span>
+                      <span>الاشتراك في الترم الأول (110 ج.م)</span>
+                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
                     </button>
+                  </div>
+
+                  {/* Term 2 Plan */}
+                  <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-emerald-500/40 shadow-soft flex flex-col justify-between relative hover:border-emerald-500 transition-all">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 mb-3">
+                        <Calendar className="w-3.5 h-3.5" />
+                        الترم الثاني
+                      </div>
+                      <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+                        باقة الترم الثاني (الوحدتان 3 و 4)
+                      </h3>
+                      <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
+                        شروحات تصميم صفحات الويب HTML والأمن الرقمي، كويزات الدروس، وامتحان نهاية العام.
+                      </p>
+
+                      <div className="mb-6">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-4xl font-black text-emerald-600">110</span>
+                          <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الثاني</span>
+                        </div>
+                        <span className="text-xs text-[var(--ink-muted)] line-through">130 ج.م</span>
+                      </div>
+
+                      <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>الوحدة 3: تصميم صفحات الويب بلغة HTML</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>الوحدة 4: الأمن الرقمي والأخلاقيات والـ AI</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>ملخصات المفاهيم PDF + امتحان نهاية العام</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'term-2',
+                        gradeId: 'grade-1',
+                        customTitle: 'باقة الترم الثاني — الصف الأول الثانوي',
+                        customPrice: 110,
+                      })}
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <span>الاشتراك في الترم الثاني (110 ج.م)</span>
+                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
+                    </button>
+                  </div>
+
+                  {/* Full Year (Both Terms) Featured Plan */}
+                  <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
+                    <div className="absolute -top-3 left-6 bg-brand-purple text-white text-[10px] font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+                      <Crown className="w-3 h-3 text-amber-300" />
+                      <span>الأكثر توفيراً للعام كاملاً</span>
+                    </div>
+
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 mb-3">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        الترمين معاً
+                      </div>
+                      <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+                        باقة العام كاملاً (أولى ثانوي)
+                      </h3>
+                      <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
+                        وصول كامل للترمين معاً (الوحدات 1، 2، 3، 4) وكافة الملخصات وبنك الأسئلة والامتحانات التراكمية.
+                      </p>
+
+                      <div className="mb-6">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-4xl font-black text-brand-purple">200</span>
+                          <span className="text-xs text-[var(--ink-muted)]">ج.م / للعام الدراسي كاملاً</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-[var(--ink-muted)] line-through">260 ج.م</span>
+                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">وفر 23%</span>
+                        </div>
+                      </div>
+
+                      <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                          <span>كافة وحدات الصف الأول الأربع (ترم أول + ترم ثانٍ)</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                          <span>جميع الامتحانات التراكمية وامتحانات المحاكاة</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                          <span>أعلى توفير دون الحاجة للدفع في كل ترم</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'term',
+                        gradeId: 'grade-1',
+                        customTitle: 'باقة العام كاملاً (الترمين) — الصف الأول الثانوي',
+                        customPrice: 200,
+                      })}
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-brand-purple hover:bg-brand-purple/90 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <span>الاشتراك في العام كاملاً (200 ج.م)</span>
+                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Plans Grid for Grade 2 (Full Course on its own / Per Unit) */}
+              {!isGrade1 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
+                  {/* Full Continuous Course Plan */}
+                  <div className="p-8 rounded-[24px] bg-[var(--surface)] border-2 border-[var(--primary)] ring-2 ring-[var(--primary)]/20 shadow-lg flex flex-col justify-between relative">
+                    <div className="absolute -top-3.5 left-8 bg-gradient-to-l from-[var(--danger)] to-orange-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+                      <Crown className="w-3.5 h-3.5 text-[var(--gold)]" />
+                      <span>{gradePricing.fullTermPlan.badge}</span>
+                    </div>
+
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)] mb-3">
+                        مقرر العام كاملاً بالوحدات
+                      </div>
+                      <h3 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">
+                        باقة منهج الصف الثاني كاملاً
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[var(--ink-muted)] mb-6 leading-relaxed">
+                        وصول شامل وغير محدود لكافة وحدات الصف الثاني الثانوي الأربع (نظم المعلومات، الخوارزميات، قواعد البيانات، والشبكات والـ AI) وبنك الأسئلة والامتحانات التراكمية.
+                      </p>
+
+                      <div className="mb-6">
+                        <div className="flex items-baseline gap-2.5 flex-wrap mb-1">
+                          <span className="text-5xl font-black font-heading text-[var(--primary)]">
+                            {gradePricing.fullTermPlan.price}
+                          </span>
+                          <span className="text-sm text-[var(--ink-muted)]">ج.م / للمقرر كاملاً</span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--danger)] text-white text-xs font-black shadow-xs">
+                            وفر 20%
+                          </span>
+                        </div>
+                        <span className="text-sm text-[var(--ink-muted)] line-through">
+                          {gradePricing.fullTermPlan.originalPrice} ج.م
+                        </span>
+                      </div>
+
+                      <ul className="space-y-3 mb-8 text-xs sm:text-sm">
+                        <li className="flex items-center gap-2.5 text-[var(--ink)] font-semibold">
+                          <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
+                          <span>فتح كافة وحدات ودروس الصف الثاني الثانوي الأربع</span>
+                        </li>
+                        <li className="flex items-center gap-2.5 text-[var(--ink)]">
+                          <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
+                          <span>ملخصات كتيب المفاهيم الرسمية بصيغة PDF جاهزة للطباعة</span>
+                        </li>
+                        <li className="flex items-center gap-2.5 text-[var(--ink)]">
+                          <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
+                          <span>كافة الامتحانات التراكمية ونماذج التابلت الوزارية</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'term',
+                        gradeId: 'grade-2',
+                        customTitle: 'باقة منهج الصف الثاني الثانوي كاملاً',
+                        customPrice: gradePricing.fullTermPlan.price,
+                      })}
+                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>الاشتراك في منهج الصف الثاني كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
+                    </button>
+                  </div>
+
+                  {/* Single Unit Selector for Grade 2 */}
+                  <div className="p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-alt)] text-[var(--ink-muted)] mb-3">
+                        مرونة الدفع بالوحدة
+                      </div>
+                      <h3 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">
+                        الاشتراك بالوحدة المنفردة
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[var(--ink-muted)] mb-6 leading-relaxed">
+                        اختر أي وحدة دراسية محددة ترغب في دراستها ومراجعتها بـ {gradePricing.perUnitPrice} ج.م فقط للوحدة.
+                      </p>
+
+                      <div className="space-y-2 mb-6">
+                        <span className="text-xs font-bold text-[var(--ink-muted)] block">اختر وحدة أو أكثر:</span>
+                        {gradePricing.individualItems.map(item => {
+                          const isSelected = effectiveIds.includes(item.id);
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => toggleItem(item.id)}
+                              className={`w-full flex items-center justify-between p-3 rounded-xl border text-right transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
+                                  : 'border-[var(--line)] bg-[var(--bg-alt)] hover:border-[var(--primary)]/40'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 truncate">
+                                <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-slate-300'}`}>
+                                  {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                                </span>
+                                <span className="text-xs font-bold text-[var(--ink)] truncate">{item.shortName}</span>
+                              </div>
+                              <span className="text-xs font-bold text-[var(--primary)] shrink-0">{item.price} ج.م</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'unit',
+                        gradeId: 'grade-2',
+                        initialUnitIds: effectiveIds,
+                        customPrice: selectedTotal,
+                        customTitle: `${countLabel} — الصف الثاني الثانوي`,
+                      })}
+                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--bg-alt)] hover:bg-[var(--line)] border border-[var(--line)] text-[var(--ink)] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>تفعيل {countLabel} ({selectedTotal} ج.م)</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Per-Unit Card for Grade 1 */}
+              {isGrade1 && (
+                <div className="max-w-3xl mx-auto p-6 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-bold text-brand-primary">مرونة اختيار الوحدات المنفردة</span>
+                    <h4 className="text-base font-bold text-[var(--ink)]">
+                      تريد شراء وحدة معينة فقط من الصف الأول؟ ({gradePricing.perUnitPrice} ج.م للوحدة)
+                    </h4>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      يمكنك تحديد أي وحدة من وحدات الترم الأول أو الثاني وتفعيلها بمفردها على حسابك.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCheckout({
+                      initialPlan: 'unit',
+                      gradeId: 'grade-1',
+                      initialUnitIds: ['g1-unit-1'],
+                    })}
+                    className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--surface)] hover:bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink)] transition-all cursor-pointer"
+                  >
+                    اختيار الوحدات المنفردة
+                  </button>
+                </div>
+              )}
+
+              {/* Secondary Curriculum Independent Notice */}
+              <div className="max-w-3xl mx-auto p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs leading-relaxed text-center font-semibold">
+                🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لشروحات المناهج الدراسية الوزارية وملخصات المفاهيم وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* CATEGORY 2: INDEPENDENT PROGRAMMING LANGUAGES TRACKS       */}
+          {/* ========================================================= */}
+          {activeCategory === 'programming' && (
+            <div className="space-y-12 animate-fade-in">
+              <div className="text-center max-w-2xl mx-auto space-y-2">
+                <span className="text-xs font-bold text-brand-purple px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800">
+                  تعليم لغات البرمجة والتطبيق العملي
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-brand-navy">
+                  مسارات لغات البرمجة العملية (مستقلة تماماً)
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+                  تعلم البرمجة الحقيقية بكتابة الكود وتشغيله فورياً داخل المتصفح مع تصحيح ذكي ومشاريع تطبيقية — غير مرتبطة باشتراك المنهج الثانوي.
+                </p>
+              </div>
+
+              {/* Featured: All-in-One Programming Pass */}
+              <div className="max-w-4xl mx-auto p-8 rounded-[28px] bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden border-2 border-purple-400/40">
+                <div className="absolute top-4 left-6 bg-amber-400 text-slate-950 text-xs font-black px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>{PROGRAMMING_PRICING.bundlePlan.badge}</span>
+                </div>
+
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
+                  <div className="space-y-3 max-w-xl">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-purple-200 backdrop-blur-xs">
+                      <Terminal className="w-3.5 h-3.5" />
+                      وصول شامل لكافة لغات ومسارات البرمجة
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-black font-heading leading-tight">
+                      {PROGRAMMING_PRICING.bundlePlan.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
+                      {PROGRAMMING_PRICING.bundlePlan.description}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Python تفاعلي</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">JavaScript ويب</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">HTML5 وتطوير المواقع</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Scratch خوارزميات</span>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 flex flex-col items-center sm:items-end space-y-4">
+                    <div className="text-center sm:text-left">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-5xl font-black text-amber-300">
+                          {PROGRAMMING_PRICING.bundlePlan.price}
+                        </span>
+                        <span className="text-xs text-purple-200">ج.م / اشتراك شامل</span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-sm text-purple-300 line-through">
+                          {PROGRAMMING_PRICING.bundlePlan.originalPrice} ج.م
+                        </span>
+                        <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                          وفر {PROGRAMMING_PRICING.bundlePlan.discountPercentage}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCheckout({
+                        initialPlan: 'bundle',
+                        customTitle: PROGRAMMING_PRICING.bundlePlan.name,
+                        customPrice: PROGRAMMING_PRICING.bundlePlan.price,
+                      })}
+                      className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>الاشتراك في الباقة الشاملة (220 ج.م)</span>
+                      <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Individual Programming Tracks Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto items-stretch">
+                {PROGRAMMING_PRICING.tracks.map(track => {
+                  return (
+                    <div
+                      key={track.id}
+                      className="p-6 rounded-[22px] bg-[var(--surface)] border border-[var(--line)] shadow-xs hover:border-brand-purple hover:shadow-soft transition-all flex flex-col justify-between"
+                    >
+                      <div className="space-y-3">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                          {track.badge}
+                        </span>
+                        <h4 className="text-base font-black text-brand-navy">
+                          {track.shortName}
+                        </h4>
+                        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                          {track.description}
+                        </p>
+                        <div className="pt-2">
+                          <span className="text-2xl font-black text-brand-purple">{track.price}</span>
+                          <span className="text-xs text-[var(--ink-muted)] mr-1">ج.م / للمسار كاملاً</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-5 mt-4 border-t border-[var(--line)]">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCheckout({
+                            initialPlan: 'unit',
+                            initialUnitIds: [track.id],
+                            customTitle: track.name,
+                            customPrice: track.price,
+                          })}
+                          className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-brand-purple hover:text-white text-brand-navy dark:text-slate-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        >
+                          <span>الاشتراك بالمسار ({track.price} ج.م)</span>
+                          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
             </div>
+          )}
 
-            {/* 2. Billing Cycle Toggle */}
-            <div className="mt-5 inline-flex p-1 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]">
-              <button
-                type="button"
-                onClick={() => setBillingCycle('term')}
-                className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                  billingCycle === 'term'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                الترم الكامل (الأكثر توفيراً)
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('unit')}
-                className={`px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                  billingCycle === 'unit'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                بالوحدة الواحدة
-              </button>
-            </div>
-          </div>
-
-          {/* Pricing Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-4xl mx-auto mb-20 items-stretch">
-            {/* Full Term Plan */}
-            <div
-              className={`p-8 rounded-[24px] bg-[var(--surface)] border transition-all relative flex flex-col justify-between ${
-                billingCycle === 'term'
-                  ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/20 shadow-lg'
-                  : 'border-[var(--line)] shadow-xs'
-              }`}
-            >
-              <div className="absolute -top-3.5 left-8 bg-gradient-to-l from-[var(--danger)] to-orange-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-                <Crown className="w-3.5 h-3.5 text-[var(--gold)]" />
-                <span>{gradePricing.fullTermPlan.badge}</span>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)]">
-                    شامل المنهج والعملي والمراجعات
-                  </span>
-                </div>
-
-                <h2 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">
-                  {gradePricing.fullTermPlan.name}
-                </h2>
-                <p className="text-sm text-[var(--ink-muted)] mb-6">
-                  {gradePricing.fullTermPlan.description}
-                </p>
-
-                <div className="mb-6">
-                  <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-                    <span className="text-5xl font-black font-heading text-[var(--primary)]">
-                      {gradePricing.fullTermPlan.price}
-                    </span>
-                    <span className="text-sm text-[var(--ink-muted)]">ج.م / للفصل الدراسي كاملاً</span>
-                    {gradePricing.fullTermPlan.discountPercentage && (
-                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--danger)] text-white text-sm font-black shadow-md">
-                        خصم {gradePricing.fullTermPlan.discountPercentage}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-sm text-[var(--ink-muted)] line-through">
-                      {gradePricing.fullTermPlan.originalPrice} ج.م
-                    </span>
-                    {gradePricing.fullTermPlan.discountPercentage && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/25">
-                        <Check className="w-3.5 h-3.5" />
-                        توفّر {gradePricing.fullTermPlan.originalPrice - gradePricing.fullTermPlan.price} ج.م
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <ul className="space-y-3 mb-8 text-sm">
-                  <li className="flex items-center gap-2.5 text-[var(--ink)] font-semibold">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>فتح كافة وحدات ودروس {activeGradeObj.name} بدون قيود</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>المسار العملي البرمجي الكامل ومحرر الأكواد التفاعلي المدمج</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>مراجعات ليلة الامتحان التراكمية ونماذج التابلت الوزارية</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>ملخصات كتيب المفاهيم الشاملة لجميع الدروس بصيغة PDF</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>تقارير تقدم دورية ودعم مباشر للتساؤلات والمشكلات البرمجية</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSubscribe('term')}
-                className="w-full py-3.5 px-6 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>الاشتراك في باقة {activeGradeObj.name} كاملاً</span>
-                <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
-              </button>
-            </div>
-            {/* Unit Plan */}
-            <div
-              className={`p-8 rounded-[24px] bg-[var(--surface)] border transition-all flex flex-col justify-between ${
-                billingCycle === 'unit'
-                  ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/10 shadow-md'
-                  : 'border-[var(--line)] shadow-xs'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-alt)] text-[var(--ink-muted)]">
-                    مرونة الدفع بالوحدة
-                  </span>
-                </div>
-                <h2 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">الوحدة الدراسية المنفردة</h2>
-                <p className="text-sm text-[var(--ink-muted)] mb-6">
-                  مناسبة لمراجعة وحدة محددة قبل امتحان الشهر أو دراسة موضوع بعينه وفق جدولك الخاص.
-                </p>
-
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-bold font-heading text-[var(--ink)]">
-                    {selectedTotal}
-                  </span>
-                  <span className="text-sm text-[var(--ink-muted)]">
-                    ج.م /{' '}
-                    {pickedItems.length > 1
-                      ? 'إجمالي المختارات'
-                      : pickedItems[0].category === 'theoretical'
-                      ? 'للوحدة الدراسية الواحدة'
-                      : 'للمسار البرمجي'}
-                  </span>
-                </div>
-
-                {/* Pick what to buy — collapsible drop-down with grouped multi-select */}
-                <div className="relative mb-6">
-                  <span className="block text-xs font-bold text-[var(--primary)] mb-2">
-                    اختر واحداً أو أكثر:
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => setItemsOpen(o => !o)}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--primary)]/50 transition-all cursor-pointer text-right"
-                  >
-                    <span className="text-xs font-bold text-[var(--ink)] flex-1 truncate">
-                      {pickedItems.length > 1
-                        ? `${countLabel} — ${selectedTotal} ج.م`
-                        : pickedItems[0]?.shortName}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ${itemsOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-
-                  {itemsOpen && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setItemsOpen(false)} />
-                      <div className="absolute z-20 top-full mt-2 inset-x-0 p-3.5 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-lg space-y-3 max-h-72 overflow-y-auto">
-                        <div>
-                          <span className="block text-xs font-bold text-[var(--ink)] mb-2">
-                            الوحدات الدراسية:
-                          </span>
-                          <div className="space-y-1.5">
-                            {gradePricing.individualItems.filter(i => i.category === 'theoretical').map(u => {
-                              const isSelected = effectiveIds.includes(u.id);
-                              return (
-                                <button
-                                  key={u.id}
-                                  type="button"
-                                  onClick={() => toggleItem(u.id)}
-                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
-                                    isSelected
-                                      ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
-                                      : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
-                                  }`}
-                                >
-                                  <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-slate-300 bg-transparent'}`}>
-                                    {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
-                                  </span>
-                                  <span className="text-xs text-[var(--ink)] truncate">{u.shortName}</span>
-                                  <span className="mr-auto text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className="block text-xs font-bold text-[var(--ink)] mb-2">
-                            لغات البرمجة:
-                          </span>
-                          <div className="space-y-1.5">
-                            {gradePricing.individualItems.filter(i => i.category === 'practical').map(t => {
-                              const isSelected = effectiveIds.includes(t.id);
-                              return (
-                                <button
-                                  key={t.id}
-                                  type="button"
-                                  onClick={() => toggleItem(t.id)}
-                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
-                                    isSelected
-                                      ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
-                                      : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
-                                  }`}
-                                >
-                                  <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-slate-300 bg-transparent'}`}>
-                                    {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
-                                  </span>
-                                  <span className="text-xs text-[var(--ink)] truncate">{t.shortName}</span>
-                                  <span className="mr-auto text-xs font-bold text-[var(--primary)] shrink-0">{t.price} ج.م</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                <ul className="space-y-3 mb-8 text-sm">
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>جميع دروس وشروحات الوحدة بالفيديو عالي الدقة</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>ملخص PDF شامل نواتج التعلم جاهز للطباعة</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink)]">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>كويز بعد كل درس + امتحان إلكتروني شامل للوحدة</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 text-[var(--ink-muted)]">
-                    <X className="w-4 h-4 text-slate-300 shrink-0" />
-                    <span className="line-through">مراجعات ليلة الامتحان ونماذج الامتحانات التراكمية</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSubscribe('unit')}
-                className="w-full py-3.5 px-6 rounded-[14px] font-semibold text-sm border border-[var(--line)] bg-[var(--bg-alt)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors cursor-pointer"
-              >
-                اختيار وتفعيل {countLabel} ({selectedTotal} ج.م)
-              </button>
-            </div>
-
-          </div>
-
-          {/* Comparison Table */}
-          <div className="max-w-4xl mx-auto mb-20">
+          {/* ========================================================= */}
+          {/* COMPARISON TABLE & FAQ                                    */}
+          {/* ========================================================= */}
+          <div className="mt-20 max-w-4xl mx-auto mb-20">
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold font-heading text-[var(--ink)] mb-2">
-                مقارنة مزايا الباقات لـ {activeGradeObj.name}
+                مقارنة مزايا الاشتراكات
               </h3>
               <p className="text-sm text-[var(--ink-muted)]">
-                جدول يوضح الفروق بين اشتراك الوحدة المنفردة واشتراك الفصل الدراسي كاملاً
+                جدول يوضح الفروق بين اشتراك الوحدة المنفردة واشتراك الباقات الكاملة
               </p>
             </div>
 
@@ -453,7 +722,7 @@ export default function PricingPage() {
                       الوحدة
                     </th>
                     <th className="py-4 px-6 font-semibold text-[var(--primary)] text-center w-40 sm:w-52">
-                      الترم الكامل
+                      الباقة الكاملة
                     </th>
                   </tr>
                 </thead>
@@ -462,25 +731,17 @@ export default function PricingPage() {
                     <tr key={idx} className="hover:bg-[var(--bg-alt)]/50 transition-colors">
                       <td className="py-4 px-6 text-[var(--ink)] font-medium">{row.feature}</td>
                       <td className="py-4 px-6 text-center text-xs">
-                        {typeof row.unit === 'boolean' ? (
-                          row.unit ? (
-                            <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
-                          ) : (
-                            <X className="w-5 h-5 text-slate-300 mx-auto" />
-                          )
+                        {row.unit ? (
+                          <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                         ) : (
-                          <span className="text-[var(--ink-muted)]">{row.unit}</span>
+                          <X className="w-5 h-5 text-slate-300 mx-auto" />
                         )}
                       </td>
                       <td className="py-4 px-6 text-center text-xs">
-                        {typeof row.term === 'boolean' ? (
-                          row.term ? (
-                            <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
-                          ) : (
-                            <X className="w-5 h-5 text-slate-300 mx-auto" />
-                          )
+                        {row.term ? (
+                          <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                         ) : (
-                          <span className="text-[var(--primary)] font-medium">{row.term}</span>
+                          <X className="w-5 h-5 text-slate-300 mx-auto" />
                         )}
                       </td>
                     </tr>
@@ -536,9 +797,11 @@ export default function PricingPage() {
       <CheckoutModal
         isOpen={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
-        initialPlan={billingCycle}
-        initialUnitIds={effectiveIds}
-        gradeId={selectedGradeId}
+        initialPlan={modalConfig.initialPlan || 'term'}
+        initialUnitIds={modalConfig.initialUnitIds || effectiveIds}
+        gradeId={modalConfig.gradeId || selectedGradeId}
+        customTitle={modalConfig.customTitle}
+        customPrice={modalConfig.customPrice}
         onNavigate={path => router.push(path)}
       />
     </div>

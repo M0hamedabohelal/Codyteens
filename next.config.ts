@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
+              // 'unsafe-eval' is required by the code playground: the runner executes
+              // student code through `new Function(...)` (UniversalCodeEditor.tsx:327,372,452,
+              // CodePlayground.tsx:106). Removing it breaks the practical track.
               "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
               "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline'",
@@ -35,6 +38,9 @@ const nextConfig: NextConfig = {
               "font-src 'self' data: https:",
               "connect-src 'self' https: blob: data:",
               "media-src 'self' blob: https:",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
               "frame-ancestors 'none'",
             ].join('; '),
           },

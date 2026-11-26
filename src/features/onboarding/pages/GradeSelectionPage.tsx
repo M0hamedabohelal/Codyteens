@@ -9,10 +9,10 @@ import {
   GraduationCap,
   ArrowLeft,
   BookOpen,
-  Code2,
+  Calendar,
+  Layers,
   CheckCircle2,
   Sparkles,
-  School
 } from 'lucide-react';
 
 export interface GradeSelectionPageProps {
@@ -38,25 +38,25 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 animate-fade-in text-center space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 animate-fade-in text-center space-y-8">
       {/* Header */}
       <div className="space-y-3">
         <Badge variant="primary" size="md">
-          تخصيص المنهج
+          تخصيص المنهج الدراسي
         </Badge>
         <h1 className="text-3xl sm:text-4xl font-black text-brand-navy">
           اختار صفك الدراسي
         </h1>
-        <p className="text-sm sm:text-base text-textSecondary max-w-lg mx-auto">
-          اختر المرحلة الدراسية لتخصيص محتوى المنهج النظري والمسارات التطبيقية ونماذج الامتحانات المناسبة لصفك.
+        <p className="text-sm sm:text-base text-textSecondary max-w-xl mx-auto">
+          اختر مرحلتك الدراسية للوصول الفوري إلى المنهج المخصص لك — الصف الأول بنظام الفصلين الدراسيين، أو الصف الثاني بمقرر العام الشامل بالوحدات.
         </p>
       </div>
 
-      {/* Grade Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-right">
+      {/* Grade Cards Grid (2 Columns) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-right max-w-4xl mx-auto">
         {mockGrades.map((grade, index) => {
           const isCurrentSelected = (user?.gradeId || progress.selectedGradeId) === grade.id;
-          const isFirst = index === 0;
+          const isGrade1 = grade.id === 'grade-1';
 
           return (
             <Card
@@ -64,7 +64,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
               padding="lg"
               hoverable
               onClick={() => handleSelectGrade(grade.id)}
-              className={`cursor-pointer transition-all duration-300 relative border-2 ${
+              className={`cursor-pointer transition-all duration-300 relative border-2 flex flex-col justify-between ${
                 isCurrentSelected
                   ? 'border-brand-primary ring-4 ring-brand-primary/10 shadow-soft-lg bg-white dark:bg-slate-900'
                   : 'border-brand-border dark:border-slate-800 hover:border-brand-primary/50 bg-white dark:bg-slate-900'
@@ -82,14 +82,12 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                 <div className="flex items-center gap-3.5">
                   <div
                     className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shrink-0 shadow-sm ${
-                      index === 0
+                      isGrade1
                         ? 'bg-brand-primary text-white shadow-brand-primary/20'
-                        : index === 1
-                        ? 'bg-brand-purple text-white shadow-brand-purple/20'
-                        : 'bg-emerald-600 text-white shadow-emerald-600/20'
+                        : 'bg-brand-purple text-white shadow-brand-purple/20'
                     }`}
                   >
-                    {index + 1}
+                    {isGrade1 ? '1' : '2'}
                   </div>
 
                   <div>
@@ -102,22 +100,64 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                   </div>
                 </div>
 
+                {/* Structure badge */}
+                <div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                      isGrade1
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                        : 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                    }`}
+                  >
+                    {isGrade1 ? (
+                      <>
+                        <Calendar className="w-3.5 h-3.5" />
+                        نظام الفصلين الدراسيين (ترمين: ترم أول + ترم ثانٍ)
+                      </>
+                    ) : (
+                      <>
+                        <Layers className="w-3.5 h-3.5" />
+                        مقرر العام كاملاً (على بعضه بالوحدات فقط)
+                      </>
+                    )}
+                  </span>
+                </div>
+
                 <p className="text-xs sm:text-sm text-textSecondary leading-relaxed">
-                  {grade.description}
+                  {isGrade1
+                    ? 'منهج مخصص وموزع بالتساوي على فصلين دراسيين: الترم الأول يغطي الوحدتين 1 و 2، والترم الثاني يغطي الوحدتين 3 و 4 مع اختبارات كل ترم.'
+                    : 'منهج متكامل على بعضه بالوحدات المباشرة: 4 وحدات متسلسلة لقواعد البيانات والشبكات والذكاء الاصطناعي مع امتحانات تراكمية.'}
                 </p>
 
                 {/* Topics preview */}
                 <div className="p-3.5 rounded-xl bg-brand-secondaryBg/60 border border-brand-border space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-brand-navy">
-                    <BookOpen className="w-3.5 h-3.5 text-brand-primary" />
-                    <span>المنهج النظري: 4 وحدات (16 درساً واختبارات معتمدة)</span>
-                  </div>
-                  <div className="flex items-center gap-2 font-semibold text-brand-navy">
-                    <Code2 className="w-3.5 h-3.5 text-brand-purple" />
-                    <span>المسار البرمجي: Python وتطبيقات عملية مع بيئة تشغيل فورية</span>
-                  </div>
+                  {isGrade1 ? (
+                    <>
+                      <div className="flex items-center gap-2 font-semibold text-brand-navy">
+                        <BookOpen className="w-3.5 h-3.5 text-brand-primary" />
+                        <span>الترم الأول: الوحدة 1 (نظم التشغيل) + الوحدة 2 (الخوارزميات)</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-semibold text-brand-navy">
+                        <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>الترم الثاني: الوحدة 3 (تصميم HTML) + الوحدة 4 (الأمن الرقمي)</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 font-semibold text-brand-navy">
+                        <Layers className="w-3.5 h-3.5 text-brand-purple" />
+                        <span>مقسم بالوحدات فقط: 4 وحدات دراسية متصلة على مدار العام</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-semibold text-brand-navy">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                        <span>الامتحانات التراكمية: تقييم شامل بعد الوحدات واختبارات نهائية</span>
+                      </div>
+                    </>
+                  )}
                 </div>
+              </div>
 
+              <div className="pt-4">
                 <Button
                   variant={isCurrentSelected ? 'primary' : 'secondary'}
                   size="md"
@@ -138,9 +178,8 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
       </div>
 
       <div className="text-xs text-textMuted pt-4">
-        <span>يمكنك التبديل بين الصفوف الدراسية في أي وقت من القائمة العلوية للحساب.</span>
+        <span>يمكنك التبديل بين الصفين الدراسيين في أي وقت من القائمة العلوية أو من داخل صفحة المنهج.</span>
       </div>
     </div>
   );
 };
-

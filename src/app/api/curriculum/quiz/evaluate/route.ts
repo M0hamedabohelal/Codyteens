@@ -6,18 +6,17 @@ import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
 import { getUserById, getUserByEmail } from '@/lib/server/db';
 import { validateOrigin } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
+import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
 
 export async function POST(request: NextRequest) {
   // 1. CSRF Protection
   if (!validateOrigin(request)) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
   // 2. Parse request
   let body: {
     quizId?: string;
-    quizType?: string;
-    unitId?: string;
     answers?: Record<string, number>;
   } = {};
 
@@ -27,60 +26,80 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
   }
 
-  const { quizId, quizType, unitId, answers } = body;
-  if (!quizId || !answers || typeof answers !== 'object') {
-    return NextResponse.json({ error: 'invalid_payload', message: 'معرف الاختبار أو الإجابات مفقودة.' }, { status: 400 });
+  const { quizId, answers } = body;
+  if (!quizId || typeof quizId !== 'string' || !answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    return NextResponse.json({ error: 'invalid_payload', message: 'معرف الاختبار أو الإجابات مفقودة أو غير صالحة.' }, { status: 400 });
   }
 
-  // 3. Entitlement / Access Check (Resolves P0-B)
-  // Unit 1 Lesson 1 (g1-u1-l1, u1-l1) is the free demo preview
-  const isFreePreview = quizId === 'u1-l1' || quizId === 'g1-u1-l1';
+  const cleanQuizId = quizId.trim();
 
-  if (!isFreePreview) {
-    const secret = getSessionSecret();
-    const token = request.cookies.get(SESSION_COOKIE)?.value;
-    const session = secret && token ? await verifySession(token, secret) : null;
+  // 3. Resolve Quiz Definition from server-side catalog
+  const quiz = getQuizDefinition(cleanQuizId);
+  if (!quiz) {
+    return NextResponse.json({ error: 'not_found', message: 'الاختبار غير موجود.' }, { status: 404 });
+  }
 
-    if (!session) {
+  // 4. Validate answer keys against quiz.questionIds strictly (Prevents P0-1 leakage)
+  const answerKeys = Object.keys(answers);
+  if (answerKeys.length > quiz.questionIds.length) {
+    return NextResponse.json(
+      { error: 'invalid_payload', message: 'عدد الإجابات أكبر من عدد أسئلة هذا الاختبار.' },
+      { status: 400 }
+    );
+  }
+
+  for (const qId of answerKeys) {
+    if (!quiz.questionIds.includes(qId)) {
       return NextResponse.json(
-        { error: 'unauthorized', message: 'يرجى تسجيل الدخول للوصول إلى هذا الاختبار.' },
-        { status: 401 }
+        { error: 'invalid_answer_key', message: `مفتاح الإجابة (${qId}) غير صالح لهذا الاختبار.` },
+        { status: 400 }
       );
     }
-
-    if (session.role !== 'admin') {
-      const user = getUserById(session.id) || getUserByEmail(session.email);
-      const subType = user?.subscription_type || session.subscriptionType || 'none';
-      let userUnits: string[] = [];
-      try {
-        userUnits = JSON.parse(user?.subscribed_unit_ids || '[]');
-      } catch {
-        userUnits = session.subscribedUnitIds || [];
-      }
-
-      const hasTerm = subType === 'term';
-      const hasUnit = unitId ? userUnits.includes(unitId) : false;
-
-      // Cumulative exams require term subscription
-      if (quizType === 'cumulative' && !hasTerm) {
-        return NextResponse.json(
-          { error: 'subscription_required', message: 'الامتحانات التراكمية تتطلب اشتراك الترم الكامل.' },
-          { status: 403 }
-        );
-      }
-
-      // Unit exams and paid lessons require either term or unit subscription
-      if (unitId && !hasTerm && !hasUnit) {
-        return NextResponse.json(
-          { error: 'subscription_required', message: 'هذا المحتوى يتطلب اشتراكاً سارياً بالوحدة أو الترم.' },
-          { status: 403 }
-        );
-      }
+    const val = answers[qId];
+    if (typeof val !== 'number' || !Number.isInteger(val) || val < 0 || val > 10) {
+      return NextResponse.json(
+        { error: 'invalid_payload', message: `قيمة الإجابة للسؤال (${qId}) غير صالحة.` },
+        { status: 400 }
+      );
     }
   }
 
-  // 4. Server-Side Grading (Answers evaluated securely on server)
-  const evaluation = evaluateQuizSubmission(answers);
+  // 5. Entitlement & Authorization Check (Resolves P0-1, P1-2)
+  const secret = getSessionSecret();
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const session = secret && token ? await verifySession(token, secret) : null;
+
+  let userContext: UserAuthContext | null = null;
+  if (session) {
+    const dbUser = getUserById(session.id) || getUserByEmail(session.email);
+    if (dbUser) {
+      userContext = {
+        id: dbUser.id,
+        email: dbUser.email,
+        role: dbUser.role,
+        subscription_type: dbUser.subscription_type,
+        subscribed_unit_ids: dbUser.subscribed_unit_ids,
+      };
+    } else if (session.role === 'admin') {
+      userContext = {
+        id: session.id,
+        email: session.email,
+        role: 'admin',
+      };
+    }
+  }
+
+  const authResult = authorizeQuiz(userContext, quiz);
+  if (!authResult.allowed) {
+    return NextResponse.json(
+      { error: authResult.error || 'forbidden', message: authResult.message },
+      { status: authResult.status }
+    );
+  }
+
+  // 6. Secure Server-Side Grading
+  const passingScorePercentage = quiz.kind === 'cumulative_exam' ? 70 : 60;
+  const evaluation = evaluateQuizSubmission(answers, quiz.questionIds, passingScorePercentage);
 
   const now = new Date();
   const formattedDate = `${now.getFullYear()}-${(now.getMonth() + 1)
@@ -91,8 +110,8 @@ export async function POST(request: NextRequest) {
     .padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 
   return NextResponse.json({
-    quizId,
-    type: quizType || 'lesson',
+    quizId: quiz.id,
+    type: quiz.kind,
     score: evaluation.score,
     totalQuestions: evaluation.totalQuestions,
     percentage: evaluation.percentage,

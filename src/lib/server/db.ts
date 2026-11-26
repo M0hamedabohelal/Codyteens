@@ -107,13 +107,19 @@ export function getDb(): DatabaseSync {
       attempts INTEGER NOT NULL DEFAULT 1,
       reset_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
   `);
 
-  // Seed default official vouchers if not present
-  // In production, vouchers should NEVER be guessable hardcoded defaults.
-  // Only seed demo vouchers if in test, dev mode, or explicitly enabled via SEED_DEMO_VOUCHERS=true.
+  // Seed default vouchers strictly for testing suites.
+  // In production, vouchers must NEVER be seeded with hardcoded defaults,
+  // even if SEED_DEMO_VOUCHERS is present in the environment.
   const isProd = process.env.NODE_ENV === 'production';
-  const shouldSeedVouchers = Boolean(process.env.VITEST) || !isProd || process.env.SEED_DEMO_VOUCHERS === 'true';
+  const shouldSeedVouchers = Boolean(process.env.VITEST) && !isProd;
 
   if (shouldSeedVouchers) {
     const seedVouchers: Array<{ code: string; plan: 'term' | 'unit'; maxUses: number; unitIds: string[] }> = [
@@ -231,6 +237,24 @@ export function updateUserSubscription(
     WHERE id = ?
   `);
   stmt.run(subscriptionType, JSON.stringify(subscribedUnitIds), Date.now(), userId);
+}
+
+/** Read a JSON-ish setting value. Returns null when the key is absent. */
+export function getSetting(key: string): string | null {
+  const db = getDb();
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined;
+  return row ? row.value : null;
+}
+
+/** Upsert a setting value. */
+export function setSetting(key: string, value: string): void {
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).run(key, value, Date.now());
 }
 
 export function getVoucher(code: string): VoucherRecord | null {

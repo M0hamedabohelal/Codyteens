@@ -127,8 +127,8 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
       {/* Main Content Sections */}
       <div className="space-y-10">
-        {/* 1. Video Explanation + side-by-side code editor (2:1 split; the editor lives inside
-            the player so it stays available — and keeps its code — in fullscreen) */}
+        {/* 1. Video Explanation — only shown when real videoUrl exists (P0-D Honest Content) */}
+        {topic.videoUrl ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
@@ -166,8 +166,10 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             }
           />
         </section>
+        ) : null}
 
-        {/* 4. Learning Material PDF */}
+        {/* 4. Learning Material PDF — only shown when pdfUrl points to a real external URL (P0-D) */}
+        {topic.pdfUrl && (topic.pdfUrl.startsWith('http://') || topic.pdfUrl.startsWith('https://')) ? (
         <section id="pdf-section" className="space-y-3 scroll-mt-24">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
@@ -184,6 +186,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             fileSize="2.8 MB"
           />
         </section>
+        ) : null}
 
         {/* 5. Next Step CTA: Topic Quiz — same pattern as the theoretical curriculum lesson page */}
         <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">

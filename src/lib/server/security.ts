@@ -1,5 +1,7 @@
 import type { NextRequest } from 'next/server';
 
+const IPV4_OR_IPV6_RE = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]+)$/;
+
 /**
  * Validates request Origin, Referer, and Sec-Fetch-Site against the current request Host (CSRF mitigation).
  * Rejects cross-origin POST/PUT/DELETE requests.
@@ -43,38 +45,80 @@ export function validateOrigin(request: NextRequest): boolean {
   return true;
 }
 
-const IPV4_OR_IPV6_RE = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]+)$/;
+/**
+ * Trust proxy mode — controls how XFF and similar headers are interpreted.
+ *
+ * Values:
+ *   false (default) — Ignore all forwarding headers; use socket/fallback IP.
+ *   cloudflare      — Trust cf-connecting-ip only when CF-Ray is present.
+ *   nginx           — Trust x-real-ip from reverse proxy.
+ *   vercel          — Trust x-forwarded-for rightmost entry with 1 hop.
+ */
+type TrustProxy = 'false' | 'cloudflare' | 'nginx' | 'vercel';
+
+function getTrustProxy(): TrustProxy {
+  const val = (process.env.TRUST_PROXY || 'false').toLowerCase().trim();
+  if (val === 'cloudflare' || val === 'nginx' || val === 'vercel') return val;
+  return 'false';
+}
+
+function getTrustedHops(): number {
+  const val = parseInt(process.env.TRUSTED_PROXY_HOPS || '1', 10);
+  return Number.isFinite(val) && val > 0 ? val : 1;
+}
 
 /**
- * Extracts client IP safely for rate limiting.
- * Prioritizes platform-authenticated `request.ip` or Cloudflare `cf-connecting-ip`.
- * For `x-forwarded-for`, uses the rightmost (immediate proxy) entry rather than
- * client-spoofed leftmost entries.
+ * Extracts client IP safely for rate limiting (P1-A hardened).
+ *
+ * When TRUST_PROXY=false (default), ignores all forwarding headers and
+ * returns request.ip or a constant fallback — preventing XFF rotation attacks.
  */
 export function getClientIp(request: NextRequest): string {
+  const trustProxy = getTrustProxy();
+
+  // If trust is disabled, only use runtime-provided IP (not from headers)
+  if (trustProxy === 'false') {
+    const reqWithIp = request as unknown as { ip?: string };
+    if (reqWithIp.ip && IPV4_OR_IPV6_RE.test(reqWithIp.ip)) {
+      return reqWithIp.ip;
+    }
+    return '127.0.0.1';
+  }
+
   // 1. Next.js edge/runtime provided IP (if available on the request object)
   const reqWithIp = request as unknown as { ip?: string };
   if (reqWithIp.ip && IPV4_OR_IPV6_RE.test(reqWithIp.ip)) {
     return reqWithIp.ip;
   }
 
-  // 2. Cloudflare authenticated connecting IP
-  const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp && IPV4_OR_IPV6_RE.test(cfIp.trim())) {
-    return cfIp.trim();
+  // 2. Cloudflare: only trust cf-connecting-ip when CF-Ray header is present
+  if (trustProxy === 'cloudflare') {
+    const cfRay = request.headers.get('cf-ray');
+    const cfIp = request.headers.get('cf-connecting-ip');
+    if (cfRay && cfIp && IPV4_OR_IPV6_RE.test(cfIp.trim())) {
+      return cfIp.trim();
+    }
+    // No CF-Ray means not behind Cloudflare — fall through to XFF
   }
 
-  // 3. Direct upstream proxy real IP
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp && IPV4_OR_IPV6_RE.test(realIp.trim())) {
-    return realIp.trim();
+  // 3. Nginx: trust x-real-ip
+  if (trustProxy === 'nginx') {
+    const realIp = request.headers.get('x-real-ip');
+    if (realIp && IPV4_OR_IPV6_RE.test(realIp.trim())) {
+      return realIp.trim();
+    }
   }
 
-  // 4. X-Forwarded-For: Take the LAST entry (appended by the closest trusted proxy)
-  // Leftmost entries can be forged by the client sending custom headers.
+  // 4. X-Forwarded-For: Take the entry at position (length - hops) from the right
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean);
+    const hops = getTrustedHops();
+    const idx = parts.length - hops;
+    if (idx >= 0 && IPV4_OR_IPV6_RE.test(parts[idx])) {
+      return parts[idx];
+    }
+    // Fallback: rightmost entry
     if (parts.length > 0) {
       const closestIp = parts[parts.length - 1];
       if (IPV4_OR_IPV6_RE.test(closestIp)) {

@@ -38,6 +38,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Timer state
   const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
@@ -54,8 +56,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const handleSubmit = useCallback(async () => {
     if (submittedRef.current) return;
     submittedRef.current = true;
+    setIsSubmitting(true);
+    setSubmitError(null);
 
-    // Try server-side secure evaluation first (prevents client-side cheating)
     try {
       const res = await fetch('/api/curriculum/quiz/evaluate', {
         method: 'POST',
@@ -63,7 +66,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         credentials: 'same-origin',
         body: JSON.stringify({
           quizId,
-          quizType,
           answers,
         }),
       });
@@ -76,45 +78,19 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         });
         return;
       }
+
+      const err = await res.json().catch(() => ({}));
+      submittedRef.current = false;
+      setIsSubmitting(false);
+      setShowConfirmSubmit(false);
+      setSubmitError(err.message || 'تعذر تقييم الاختبار عبر الخادم. يرجى إعادة المحاولة.');
     } catch {
-      // Network failure / fallback
+      submittedRef.current = false;
+      setIsSubmitting(false);
+      setShowConfirmSubmit(false);
+      setSubmitError('تعذر الاتصال بالخادم لتقييم الاختبار. يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة.');
     }
-
-    let score = 0;
-    if (questions) {
-      questions.forEach(q => {
-        if (q.correctOptionIndex !== undefined && answers[q.id] === q.correctOptionIndex) {
-          score += 1;
-        }
-      });
-    }
-
-    const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
-    const passed = percentage >= passingScorePercentage;
-
-    const now = new Date();
-    const formattedDate = `${now.getFullYear()}-${(now.getMonth() + 1)
-      .toString()
-      .padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now
-      .getHours()
-      .toString()
-      .padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-
-    const result: ExamResult = {
-      quizId,
-      title,
-      type: quizType,
-      score,
-      totalQuestions,
-      percentage,
-      passed,
-      passingScorePercentage,
-      date: formattedDate,
-      answers
-    };
-
-    onCompleteRef.current(result);
-  }, [answers, passingScorePercentage, questions, quizId, quizType, title, totalQuestions]);
+  }, [answers, quizId, title]);
 
   // Timer countdown hook (Rules of Hooks: runs consistently regardless of questions length)
   useEffect(() => {

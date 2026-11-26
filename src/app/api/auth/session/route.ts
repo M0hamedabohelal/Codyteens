@@ -12,7 +12,6 @@ import {
   verifySession,
   type SessionPayload,
 } from '@/lib/session';
-import { upsertUser } from '@/lib/store';
 import {
   getUserByEmail,
   getUserById,
@@ -23,6 +22,7 @@ import {
   clearRateLimit,
 } from '@/lib/server/db';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
+import { verifyAdminPassword } from '@/lib/server/adminAuth';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const EGYPT_PHONE_RE = /^01[0125][0-9]{8}$/;
@@ -180,8 +180,16 @@ export async function POST(request: NextRequest) {
 
   // 5. Flow A: Admin Login
   if (isAdmin) {
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminPassword || password !== adminPassword) {
+    const hasAdminSecret = Boolean(process.env.ADMIN_PASSWORD_HASH || process.env.ADMIN_PASSWORD);
+    if (!hasAdminSecret) {
+      console.error('[AdminAuth] Neither ADMIN_PASSWORD_HASH nor ADMIN_PASSWORD is set.');
+      return NextResponse.json(
+        { error: 'configuration_error', message: 'خطأ في إعدادات النظام الإداري.' },
+        { status: 500 }
+      );
+    }
+
+    if (!verifyAdminPassword(password)) {
       recordFailedAttempt(emailRateLimitKey, 15 * 60);
       recordFailedAttempt(ipRateLimitKey, 15 * 60);
       return NextResponse.json(
@@ -203,16 +211,6 @@ export async function POST(request: NextRequest) {
     };
 
     const token = await signSession(payload, secret);
-    try {
-      await upsertUser({
-        email,
-        name: (body.name || '').trim() || 'مشرف المنصة',
-        role: 'admin',
-        gradeId: body.gradeId || 'grade-2',
-      });
-    } catch (e) {
-      console.error('session: failed to register admin in store', e);
-    }
     const response = NextResponse.json({ user: toPublicUser(payload) });
     response.cookies.set(SESSION_COOKIE, token, cookieOptions());
     return response;
@@ -291,19 +289,6 @@ export async function POST(request: NextRequest) {
       role: 'student',
     });
 
-    try {
-      await upsertUser({
-        email,
-        name: studentName,
-        role: 'student',
-        gradeId: body.gradeId === 'grade-2' ? 'grade-2' : 'grade-1',
-        studentPhone,
-        parentPhone,
-      });
-    } catch (e) {
-      console.error('session: failed to register user in store', e);
-    }
-
     clearRateLimit(emailRateLimitKey);
     clearRateLimit(ipRateLimitKey);
 
@@ -348,19 +333,6 @@ export async function POST(request: NextRequest) {
       { error: 'invalid_credentials', message: 'بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.' },
       { status: 401 }
     );
-  }
-
-  try {
-    await upsertUser({
-      email: existingUser.email,
-      name: existingUser.name,
-      role: 'student',
-      gradeId: existingUser.grade_id,
-      studentPhone: existingUser.student_phone || undefined,
-      parentPhone: existingUser.parent_phone || undefined,
-    });
-  } catch (e) {
-    console.error('session: failed to refresh user in store', e);
   }
 
   clearRateLimit(emailRateLimitKey);

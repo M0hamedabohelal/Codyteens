@@ -8,6 +8,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   GRADE_PRICING,
+  ALL_PRICING_ITEMS,
   type FullTermPlan,
   type GradePricing,
   type PricingItem,
@@ -63,7 +64,7 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const match = grade.individualItems.find(i => i.id === id);
         if (match) return match;
       }
-      return undefined;
+      return ALL_PRICING_ITEMS.find(i => i.id === id);
     },
     [pricing]
   );

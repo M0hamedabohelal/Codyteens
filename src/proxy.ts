@@ -21,6 +21,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // 1b. Internal design-system page — development only.
+  if (pathname === '/design' && process.env.NODE_ENV === 'production') {
+    return new NextResponse('Not Found', { status: 404 });
+  }
+
   // 2. Private student & paid learning content routes
   const isProtectedLearningRoute =
     pathname.startsWith('/dashboard') ||
@@ -45,6 +50,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/design',
     '/admin/:path*',
     '/admin',
     '/dashboard/:path*',

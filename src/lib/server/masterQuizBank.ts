@@ -25,7 +25,7 @@ export const MASTER_QUIZ_BANK: Record<string, QuestionAnswerRecord> = {
     "correctOptionIndex": 0,
     "explanation": "امتداد الملف هو ما يحدد صيغته ونوعه والبرنامج الافتراضي للتعامل معه."
   },
-  "g1-u1-l3": {
+  "g1-q1-4b": {
     "correctOptionIndex": 0,
     "explanation": "التخزين السحابي يوفر الأمان وإمكانية الوصول من أجهزة متعددة وتسهيل التعاون الدراسي."
   },
@@ -464,7 +464,9 @@ export const MASTER_QUIZ_BANK: Record<string, QuestionAnswerRecord> = {
 };
 
 export function evaluateQuizSubmission(
-  answers: Record<string, number>
+  answers: Record<string, number>,
+  allowedQuestionIds?: string[],
+  passingScorePercentage: number = 60
 ): {
   score: number;
   totalQuestions: number;
@@ -473,16 +475,19 @@ export function evaluateQuizSubmission(
   passingScorePercentage: number;
   explanations: Record<string, { correctOptionIndex: number; explanation: string; isCorrect: boolean }>;
 } {
-  const questionIds = Object.keys(answers);
-  const totalQuestions = questionIds.length;
+  const targetQuestionIds =
+    allowedQuestionIds && allowedQuestionIds.length > 0
+      ? allowedQuestionIds
+      : Object.keys(answers);
+  const totalQuestions = targetQuestionIds.length;
   let score = 0;
   const explanations: Record<string, { correctOptionIndex: number; explanation: string; isCorrect: boolean }> = {};
 
-  for (const qId of questionIds) {
+  for (const qId of targetQuestionIds) {
     const master = MASTER_QUIZ_BANK[qId];
     const studentChoice = answers[qId];
     if (master) {
-      const isCorrect = studentChoice === master.correctOptionIndex;
+      const isCorrect = studentChoice !== undefined && studentChoice === master.correctOptionIndex;
       if (isCorrect) score += 1;
       explanations[qId] = {
         correctOptionIndex: master.correctOptionIndex,
@@ -499,14 +504,14 @@ export function evaluateQuizSubmission(
   }
 
   const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
-  const passed = percentage >= 60;
+  const passed = percentage >= passingScorePercentage;
 
   return {
     score,
     totalQuestions,
     percentage,
     passed,
-    passingScorePercentage: 60,
+    passingScorePercentage,
     explanations,
   };
 }

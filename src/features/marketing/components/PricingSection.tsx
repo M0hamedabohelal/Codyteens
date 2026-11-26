@@ -80,13 +80,13 @@ export function PricingSection() {
             <div className="space-y-5 pt-1">
               <div>
                 <span className="text-xs font-title font-semibold text-primary px-2.5 py-1 rounded-field bg-primary-soft">
-                  شامل المنهج والعملي
+                  شامل المنهج النظري والامتحانات
                 </span>
                 <h3 className="text-xl font-title font-bold text-ink mt-2">
-                  باقة الترم الدراسي كاملاً
+                  باقة المنهج الدراسي كاملاً
                 </h3>
                 <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-                  وصول كامل وغير محدود لكافة الوحدات ومسار البرمجة ونماذج الامتحانات.
+                  وصول كامل لكافة وحدات المنهج وبنك الأسئلة التراكمي ونماذج امتحانات التابلت.
                 </p>
               </div>
 
@@ -95,7 +95,7 @@ export function PricingSection() {
                   <span className="text-3xl font-title font-bold text-primary">
                     {termPlan.price}
                   </span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للترم كاملاً</span>
+                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للباقة كاملة</span>
                   <span className="text-xs text-ink-muted line-through mr-auto">{termPlan.originalPrice} ج.م</span>
                 </div>
               </div>
@@ -103,11 +103,11 @@ export function PricingSection() {
               <ul className="space-y-3 text-xs text-ink font-title">
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>جميع وحدات المنهج النظري (4 وحدات كاملة)</span>
+                  <span>جميع وحدات المنهج النظري المعتمدة</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>الوصول الكامل لمسار البرمجة (Python & JS)</span>
+                  <span>ملخصات كتيب المفاهيم الرسمية بصيغة PDF</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />
@@ -115,7 +115,7 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>مراجعات ليلة الامتحان التراكمية وملخصات المفاهيم</span>
+                  <span>مراجعات ليلة الامتحان التراكمية وكويزات الدروس</span>
                 </li>
               </ul>
             </div>
@@ -124,7 +124,7 @@ export function PricingSection() {
               href="/pricing"
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-btn bg-primary hover:bg-primary-hover text-surface font-title font-semibold text-sm transition-colors shadow-nile-1"
             >
-              <span>اشترك في الترم بالكامل</span>
+              <span>اشترك في باقة المنهج كاملاً</span>
               <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
             </Link>
           </div>
