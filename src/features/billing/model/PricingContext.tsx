@@ -13,11 +13,18 @@ import {
   type GradePricing,
   type PricingItem,
 } from '@/features/billing/data/pricingPlans';
+import {
+  type AcademicSemesterId,
+  DEFAULT_ACTIVE_SEMESTER,
+  normalizeSemester,
+} from '@/lib/academicTerm';
 
 type PricingMap = Record<string, GradePricing>;
 
 interface PricingApi {
   pricing: PricingMap;
+  activeSemester: AcademicSemesterId;
+  isTerm2Locked: boolean;
   ready: boolean;
   gradePricingFor: (gradeId?: string) => GradePricing;
   itemById: (id?: string, gradeId?: string) => PricingItem | undefined;
@@ -28,15 +35,22 @@ const PricingContext = createContext<PricingApi | null>(null);
 
 export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pricing, setPricing] = useState<PricingMap>(GRADE_PRICING);
+  const [activeSemester, setActiveSemester] = useState<AcademicSemesterId>(DEFAULT_ACTIVE_SEMESTER);
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/pricing', { cache: 'no-store' });
       if (!res.ok) return;
-      const data = (await res.json()) as { pricing?: PricingMap };
+      const data = (await res.json()) as {
+        pricing?: PricingMap;
+        activeSemester?: AcademicSemesterId;
+      };
       if (data.pricing && Object.keys(data.pricing).length > 0) {
         setPricing(data.pricing);
+      }
+      if (data.activeSemester) {
+        setActiveSemester(normalizeSemester(data.activeSemester));
       }
     } catch {
       // Keep bundled defaults offline.
@@ -70,7 +84,17 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   return (
-    <PricingContext.Provider value={{ pricing, ready, gradePricingFor, itemById, refresh }}>
+    <PricingContext.Provider
+      value={{
+        pricing,
+        activeSemester,
+        isTerm2Locked: activeSemester === 'sem-1',
+        ready,
+        gradePricingFor,
+        itemById,
+        refresh,
+      }}
+    >
       {children}
     </PricingContext.Provider>
   );

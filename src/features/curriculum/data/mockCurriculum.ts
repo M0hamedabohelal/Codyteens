@@ -37,7 +37,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-1',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'all',
     unitNumber: 1,
     title: 'أساسيات نظم المعلومات وتكنولوجيا الاتصالات',
     description: 'استكشاف المفاهيم الأساسية لتكنولوجيا المعلومات، البنية التحتية، وأمن البيانات الرقمية في البيئات المدرسية والعملية.',
@@ -248,7 +248,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-2',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'all',
     unitNumber: 2,
     title: 'التفكير الحاسوبي والخوارزميات (Computational Thinking)',
     description: 'تحليل المشكلات المعقدة، التجريد، رسم خرائط التدفق القياسية، وبناء خوارزميات برمجية دقيقة وفعالة.',
@@ -429,7 +429,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-3',
     gradeId: 'grade-2',
-    semesterId: 'sem-2',
+    semesterId: 'all',
     unitNumber: 3,
     title: 'تصميم وإدارة قواعد البيانات العلائقية (Relational Databases)',
     description: 'الجداول، المفاتيح الأساسية والخارجية، العلاقات، واستعلامات استرجاع البيانات SQL.',
@@ -600,7 +600,7 @@ const mockGrade2Units: Unit[] = [
   {
     id: 'unit-4',
     gradeId: 'grade-2',
-    semesterId: 'sem-2',
+    semesterId: 'all',
     unitNumber: 4,
     title: 'شبكات الحاسب وتطبيقات الإنترنت والذكاء الاصطناعي',
     description: 'بنية الشبكات، عناوين IP، بروتوكولات الويب، الحوسبة السحابية، ومفاهيم الذكاء الاصطناعي الحديثة.',
@@ -779,10 +779,11 @@ const mockGrade2CumulativeExams: CumulativeExam[] = [
   {
     id: 'cum-exam-1-2',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'all',
     title: 'اختبار تراكمي: الوحدات 1 و 2',
     description: '',
     requiredUnitIds: ['unit-1', 'unit-2'],
+    afterUnitId: 'unit-2',
     passingScorePercentage: 70,
     timeLimitMinutes: 20,
     questions: [
@@ -841,10 +842,11 @@ const mockGrade2CumulativeExams: CumulativeExam[] = [
   {
     id: 'cum-exam-1-3',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'all',
     title: 'اختبار تراكمي: الوحدات 1 و 2 و 3',
     description: 'تقييم تراكمي يدمج المفاهيم التكنولوجية، التحليل الخوارزمي، وتصميم وإدارة قواعد البيانات العلائقية والاستعلامات.',
     requiredUnitIds: ['unit-1', 'unit-2', 'unit-3'],
+    afterUnitId: 'unit-3',
     passingScorePercentage: 70,
     timeLimitMinutes: 25,
     questions: [
@@ -903,10 +905,11 @@ const mockGrade2CumulativeExams: CumulativeExam[] = [
   {
     id: 'cum-exam-1-4',
     gradeId: 'grade-2',
-    semesterId: 'sem-1',
+    semesterId: 'all',
     title: 'اختبار شامل: كامل المنهج (الوحدات 1 إلى 4)',
-    description: 'الاختبار النهائي الجامع لكافة وحدات الفصل الدراسي الأول: بنية الحواسب، الخوارزميات، قواعد البيانات، والشبكات والذكاء الاصطناعي.',
+    description: 'الاختبار النهائي الجامع لكافة وحدات منهج الصف الثاني الثانوي: بنية الحواسب، الخوارزميات، قواعد البيانات، والشبكات والذكاء الاصطناعي.',
     requiredUnitIds: ['unit-1', 'unit-2', 'unit-3', 'unit-4'],
+    afterUnitId: 'unit-4',
     passingScorePercentage: 75,
     timeLimitMinutes: 30,
     questions: [

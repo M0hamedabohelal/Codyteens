@@ -18,7 +18,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
   onNavigate
 }) => {
   const { getTopicById } = useCurriculum();
-  const { isTopicLocked, markTopicCompleted, recordExamResult } = useProgress();
+  const { isTrackTermLocked, isTopicLocked, markTopicCompleted, recordExamResult } = useProgress();
   const { isAuthenticated } = useAuth();
 
   const [quizSubmittedResult, setQuizSubmittedResult] = useState<ExamResult | null>(null);
@@ -40,6 +40,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
   }
 
   const { topic, language } = topicData;
+  const termLocked = isTrackTermLocked(language.id);
   const locked = isTopicLocked(topic.id, language.id);
 
   // Next topic in the same language (for the continue action after passing)
@@ -72,9 +73,13 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           title={`اختبار الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
-          reason="يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار."
+          reason={
+            termLocked
+              ? 'هذا الاختبار ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : 'يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار.'
+          }
           recommendedAction="العودة إلى قائمة الموضوعات"
-          onAction={() => onNavigate(`/programming/lang/${language.id}`)}
+          onAction={() => onNavigate(termLocked ? '/programming' : `/programming/lang/${language.id}`)}
         />
       </div>
     );

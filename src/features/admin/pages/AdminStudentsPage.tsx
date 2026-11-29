@@ -64,8 +64,14 @@ const formatDateTime = (iso?: string) => {
   }
 };
 
-const subscriptionBadge = (type?: StudentUser['subscriptionType']) => {
-  if (type === 'term') return <Badge variant="success" size="sm">ترم كامل</Badge>;
+const subscriptionBadge = (type?: StudentUser['subscriptionType'], gradeId?: string) => {
+  if (type === 'term') {
+    return (
+      <Badge variant="success" size="sm">
+        {gradeId === 'grade-2' ? 'المنهج كاملاً' : 'اشتراك كامل'}
+      </Badge>
+    );
+  }
   if (type === 'unit') return <Badge variant="purple" size="sm">وحدات مختارة</Badge>;
   return <Badge variant="warning" size="sm">بدون اشتراك</Badge>;
 };
@@ -136,7 +142,7 @@ export const AdminStudentsPage: React.FC = () => {
     },
     {
       header: 'حالة الاشتراك',
-      render: s => subscriptionBadge(s.subscriptionType)
+      render: s => subscriptionBadge(s.subscriptionType, s.gradeId)
     },
     {
       header: 'تاريخ التسجيل',
@@ -230,7 +236,7 @@ export const AdminStudentsPage: React.FC = () => {
               <div>
                 <span className="text-textMuted block text-xs">حالة الاشتراك</span>
                 <span className="font-bold text-brand-navy dark:text-white block mt-1">
-                  {subscriptionBadge(selectedStudent.subscriptionType)}
+                  {subscriptionBadge(selectedStudent.subscriptionType, selectedStudent.gradeId)}
                 </span>
               </div>
               <div>

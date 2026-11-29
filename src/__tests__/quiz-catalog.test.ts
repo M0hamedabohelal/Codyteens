@@ -5,15 +5,15 @@ import { mockUnits, mockCumulativeExams } from '@/features/curriculum/data/mockC
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 
 describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
-  it('contains exactly 61 quizzes in the catalog', () => {
+  it('contains exactly 63 quizzes in the catalog', () => {
     const quizzes = getAllQuizzes();
-    expect(quizzes.length).toBe(61);
+    expect(quizzes.length).toBe(63);
   });
 
   it('has no duplicate quiz IDs', () => {
     const quizzes = getAllQuizzes();
     const ids = new Set(quizzes.map((q) => q.id));
-    expect(ids.size).toBe(61);
+    expect(ids.size).toBe(63);
   });
 
   it('every quiz has at least one question assigned', () => {
@@ -23,7 +23,7 @@ describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
     }
   });
 
-  it('contains exactly 113 unique questions across the catalog and master bank', () => {
+  it('contains exactly 119 unique questions across the catalog and master bank', () => {
     const quizzes = getAllQuizzes();
     const allCatalogQuestions = new Set<string>();
     for (const q of quizzes) {
@@ -32,8 +32,8 @@ describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
       }
     }
 
-    expect(allCatalogQuestions.size).toBe(113);
-    expect(Object.keys(MASTER_QUIZ_BANK).length).toBe(113);
+    expect(allCatalogQuestions.size).toBe(119);
+    expect(Object.keys(MASTER_QUIZ_BANK).length).toBe(119);
 
     // Every catalog question must be in master quiz bank
     for (const qId of allCatalogQuestions) {
@@ -48,7 +48,7 @@ describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
     }
   });
 
-  it('curriculum data matches master bank exactly (113/113)', () => {
+  it('curriculum data matches master bank exactly (119/119)', () => {
     const curriculumQIds = new Set<string>();
 
     for (const u of mockUnits) {
@@ -69,7 +69,7 @@ describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
       }
     }
 
-    expect(curriculumQIds.size).toBe(113);
+    expect(curriculumQIds.size).toBe(119);
     for (const qId of curriculumQIds) {
       expect(MASTER_QUIZ_BANK[qId]).toBeDefined();
     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCurriculum } from '@/features/curriculum';
+import { useCurriculum, mockGrades } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
 import { Card } from '@/shared/ui/Card';
@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
-import { Code2, Sparkles, Terminal, ArrowLeft, Layers, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Terminal, GraduationCap, Lock, Layers, Calendar } from 'lucide-react';
 
 export interface PracticalCurriculumPageProps {
   onNavigate: (path: string, param?: string) => void;
@@ -19,22 +19,59 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
   onSelectLanguage
 }) => {
   const { programmingLanguages } = useCurriculum();
-  const { isTopicCompleted } = useProgress();
-  const { isAuthenticated, user } = useAuth();
+  const {
+    isTopicCompleted,
+    isTrackTermLocked,
+    isTerm2Locked,
+    progress,
+    setSelectedGradeId,
+  } = useProgress();
+  const { isAuthenticated, user, setGrade } = useAuth();
 
-  // Practical tracks are grade-scoped — each student sees their own grade's tracks only.
-  const visibleLanguages = user?.gradeId
-    ? programmingLanguages.filter(l => l.gradeId === user.gradeId)
-    : programmingLanguages;
+  const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+  const isGrade1 = activeGradeId === 'grade-1';
+  const visibleLanguages = programmingLanguages.filter(l => l.gradeId === activeGradeId);
+
+  const handleGradeChange = (newGradeId: string) => {
+    setSelectedGradeId(newGradeId);
+    setGrade(newGradeId);
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
-      {/* Breadcrumb */}
+      {/* Breadcrumb & Grade Switcher */}
       <div className="space-y-4">
         <Breadcrumb
           items={[{ label: 'المسار العملي البرمجي', active: true }]}
           onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
+
+        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit overflow-x-auto border border-brand-border/60">
+          {mockGrades.map((g) => {
+            const isSelected = g.id === activeGradeId;
+            const isEnrolled = user?.gradeId === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => handleGradeChange(g.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer select-none ${
+                  isSelected
+                    ? 'bg-white dark:bg-slate-900 text-brand-primary shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>{g.name}</span>
+                {isEnrolled && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+                    صفك المسجل
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Playground Quick Launch Hero Card */}
@@ -65,7 +102,24 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
         </Button>
       </div>
 
-      {/* Language Selection: 2 Major Programming Cards */}
+      {/* Structure Banner */}
+      {isGrade1 ? (
+        isTerm2Locked && (
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 font-bold">
+            <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>
+              الصف الأول الثانوي مقسم لترمين: مسار الترم الأول متاح الآن، بينما مسار الترم الثاني مغلق بالكامل حتى بداية الترم الثاني.
+            </span>
+          </div>
+        )
+      ) : (
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
+          <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+          <span>المسار العملي للصف الثاني الثانوي متصل على بعضه طوال العام (Python و JavaScript).</span>
+        </div>
+      )}
+
+      {/* Language Selection Cards */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-[var(--ink)]">لغات البرمجة المتاحة</h2>
@@ -73,49 +127,92 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {visibleLanguages.map(lang => {
+            const termLocked = isTrackTermLocked(lang.id);
             const isPython = lang.id === 'python';
+            const isScratch = lang.id === 'scratch';
+            const isHtml = lang.id === 'html';
+            const badgeCode = isPython ? 'Py' : isScratch ? 'Sc' : isHtml ? 'HTML' : 'JS';
+            const totalTopics = lang.topics.length;
+            const completedTopics = lang.topics.filter(t => isTopicCompleted(t.id)).length;
+            const progressPercent = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
 
             return (
               <Card
                 key={lang.id}
                 padding="md"
-                hoverable
-                onClick={() => onSelectLanguage(lang.id)}
-                className="cursor-pointer transition-all duration-300 border border-[var(--line)] hover:border-[var(--primary)]/60 bg-[var(--surface)] group"
+                hoverable={!termLocked}
+                onClick={termLocked ? undefined : () => onSelectLanguage(lang.id)}
+                className={`transition-all duration-300 border bg-[var(--surface)] group ${
+                  termLocked
+                    ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75 cursor-not-allowed'
+                    : 'cursor-pointer border-[var(--line)] hover:border-[var(--primary)]/60'
+                }`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-black text-lg shrink-0 transition-transform group-hover:scale-105 shadow-xs ${
-                        isPython
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-black ${
+                        isHtml ? 'text-xs' : 'text-lg'
+                      } shrink-0 transition-transform ${termLocked ? '' : 'group-hover:scale-105'} shadow-xs ${
+                        termLocked
+                          ? 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-700'
+                          : isPython
                           ? 'bg-[#3776AB]/15 text-[#3776AB] border border-[#3776AB]/30 dark:bg-[#3776AB]/25 dark:text-[#64B5F6] dark:border-[#3776AB]/50'
+                          : isScratch
+                          ? 'bg-orange-100 text-orange-600 border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/60'
+                          : isHtml
+                          ? 'bg-rose-100 text-rose-600 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60'
                           : 'bg-[#F7DF1E]/20 text-[#856404] border border-[#F7DF1E]/40 dark:bg-[#F7DF1E]/20 dark:text-[#FFD54F] dark:border-[#F7DF1E]/30'
                       }`}
                     >
-                      {isPython ? 'Py' : 'JS'}
+                      {termLocked ? <Lock className="w-5 h-5" /> : badgeCode}
                     </div>
 
                     <div>
-                      <h3 className="text-base sm:text-lg font-bold text-[var(--ink)] group-hover:text-[var(--primary)] transition-colors">
-                        <span dir="ltr" className="inline-block">{lang.name}</span>
-                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className={`text-base sm:text-lg font-bold text-[var(--ink)] ${termLocked ? '' : 'group-hover:text-[var(--primary)]'} transition-colors`}>
+                          <span dir="ltr" className="inline-block">{lang.name}</span>
+                        </h3>
+                        {isGrade1 && (
+                          <Badge variant={lang.termId === 'term-1' ? 'primary' : 'muted'} size="sm">
+                            {lang.termId === 'term-1' ? 'الترم الأول' : 'الترم الثاني'}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--bg-alt)] text-[var(--ink)] border border-[var(--line)] shrink-0">
-                    {lang.topics.length} موضوعات
-                  </span>
+                  {termLocked ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 shrink-0">
+                      <Lock className="w-3 h-3" />
+                      مغلق حالياً
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--bg-alt)] text-[var(--ink)] border border-[var(--line)] shrink-0">
+                      {totalTopics} موضوعات
+                    </span>
+                  )}
                 </div>
 
-                {/* Per-language progress bar with dedicated comfortable footer spacing */}
+                {/* Per-language progress bar or locked notice */}
                 <div className="mt-5 pt-3.5 border-t border-[var(--line)]/60">
-                  <ProgressBar
-                    value={(lang.topics.filter(t => isTopicCompleted(t.id)).length / lang.topics.length) * 100}
-                    size="md"
-                    showLabel
-                    label={`${lang.topics.filter(t => isTopicCompleted(t.id)).length}/${lang.topics.length} موضوع مكتمل`}
-                    color={isPython ? 'primary' : 'yellow'}
-                  />
+                  {termLocked ? (
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      مسار الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول — يفتح مع بداية الترم الثاني.
+                    </p>
+                  ) : (
+                    <ProgressBar
+                      value={progressPercent}
+                      size="md"
+                      showLabel
+                      label={
+                        totalTopics > 0
+                          ? `${completedTopics}/${totalTopics} موضوع مكتمل`
+                          : 'قريباً — جاري تجهيز الدروس التطبيقية'
+                      }
+                      color={isPython ? 'primary' : 'yellow'}
+                    />
+                  )}
                 </div>
               </Card>
             );

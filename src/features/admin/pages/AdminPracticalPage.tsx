@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
+import { usePricing } from '@/features/billing/model/PricingContext';
 import { Topic, ProgrammingLanguage } from '@/shared/types';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 import { Card } from '@/shared/ui/Card';
@@ -16,7 +17,8 @@ import {
   Sparkles,
   Layers,
   GraduationCap,
-  CalendarRange
+  CalendarRange,
+  Lock
 } from 'lucide-react';
 
 const GRADE_LABELS: Record<string, string> = {
@@ -41,6 +43,7 @@ export const AdminPracticalPage: React.FC = () => {
   } = useCurriculum();
 
   const [selectedGrade, setSelectedGrade] = useState<string>('grade-1');
+  const { isTerm2Locked } = usePricing();
   const [modalLangId, setModalLangId] = useState<string | null>(null);
   const [topicModalOpen, setTopicModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
@@ -227,35 +230,58 @@ export const AdminPracticalPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Term Sections */}
-      {TERM_ORDER.map(termId => {
-        const termLanguages = gradeLanguages.filter(l => l.termId === termId);
-        const termTopics = termLanguages.reduce((acc, l) => acc + l.topics.length, 0);
+      {/* Grade 1: Term Sections; Grade 2: Unified tracks ("كله على بعضه") */}
+      {selectedGrade === 'grade-1' ? (
+        TERM_ORDER.map(termId => {
+          const termLanguages = gradeLanguages.filter(l => l.termId === termId);
+          const termTopics = termLanguages.reduce((acc, l) => acc + l.topics.length, 0);
+          const termClosed = termId === 'term-2' && isTerm2Locked;
 
-        return (
-          <div key={termId} className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <h3 className="text-base font-black text-brand-navy dark:text-white flex items-center gap-2">
-                <CalendarRange className="w-4.5 h-4.5 text-brand-purple" />
-                {TERM_LABELS[termId]}
-              </h3>
-              <span className="text-[11px] font-bold text-textMuted">
-                {termLanguages.length > 0
-                  ? `${termLanguages.map(l => l.name).join(' + ')} — ${termTopics} موضوعات`
-                  : 'لا توجد مسارات في هذا الترم'}
-              </span>
-            </div>
-
-            {termLanguages.length > 0 ? (
-              termLanguages.map(renderLanguageCard)
-            ) : (
-              <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
-                <p className="text-xs text-textMuted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
+          return (
+            <div key={termId} className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-base font-black text-brand-navy dark:text-white flex items-center gap-2">
+                  <CalendarRange className="w-4.5 h-4.5 text-brand-purple" />
+                  <span>{TERM_LABELS[termId]}</span>
+                  {termClosed && (
+                    <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>
+                      مقفول عن الطلاب حالياً
+                    </Badge>
+                  )}
+                </h3>
+                <span className="text-[11px] font-bold text-textMuted">
+                  {termLanguages.length > 0
+                    ? `${termLanguages.map(l => l.name).join(' + ')} — ${termTopics} موضوعات`
+                    : 'لا توجد مسارات في هذا الترم'}
+                </span>
               </div>
-            )}
+
+              {termLanguages.length > 0 ? (
+                termLanguages.map(renderLanguageCard)
+              ) : (
+                <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
+                  <p className="text-xs text-textMuted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
+                </div>
+              )}
+            </div>
+          );
+        })
+      ) : (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
+            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <span>مسارات الصف الثاني الثانوي متصلة على بعضها طوال العام (بدون تقسيم ترمين).</span>
           </div>
-        );
-      })}
+
+          {gradeLanguages.length > 0 ? (
+            gradeLanguages.map(renderLanguageCard)
+          ) : (
+            <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
+              <p className="text-xs text-textMuted">لا توجد مسارات برمجية مسجلة لهذا الصف</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Modals */}
       <TopicModal

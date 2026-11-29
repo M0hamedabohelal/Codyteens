@@ -4,10 +4,14 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { StudentProgress, ExamResult } from '@/shared/types';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
+import { usePricing } from '@/features/billing/model/PricingContext';
 import { logger } from '@/shared/lib/logger';
+import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTerm';
 import {
   emptyProgress,
   migrateProgress,
+  isUnitTermLocked as checkUnitTermLocked,
+  isPracticalTrackTermLocked as checkTrackTermLocked,
   isLessonLocked as checkLessonLocked,
   isLessonCompleted as checkLessonCompleted,
   isUnitExamLocked as checkUnitExamLocked,
@@ -21,12 +25,16 @@ import {
   recordExamResult as applyExamResult,
   getTheoreticalProgress as calcTheoreticalProgress,
   getPracticalProgress as calcPracticalProgress,
-  getOverallProgress as calcOverallProgress,
 } from '../lib/progressRules';
 
 interface ProgressContextType {
   progress: StudentProgress;
+  activeSemester: AcademicSemesterId;
+  isTerm2Locked: boolean;
   setSelectedGradeId: (gradeId: string) => void;
+  isUnitTermLocked: (unitId: string) => boolean;
+  isExamTermLocked: (examId: string) => boolean;
+  isTrackTermLocked: (languageId: string) => boolean;
   isLessonLocked: (lessonId: string, unitId: string) => boolean;
   isLessonCompleted: (lessonId: string) => boolean;
   isUnitExamLocked: (unitId: string) => boolean;
@@ -62,6 +70,7 @@ const ProgressContext = createContext<ProgressContextType | undefined>(undefined
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { units, cumulativeExams, programmingLanguages } = useCurriculum();
   const { user } = useAuth();
+  const { activeSemester, isTerm2Locked } = usePricing();
 
   const userEmail = user?.email?.toLowerCase().trim();
   const storageKey = userEmail
@@ -141,8 +150,23 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
   };
 
+  const isUnitTermLocked = (unitId: string): boolean => {
+    const unit = units.find(u => u.id === unitId);
+    return checkUnitTermLocked(unit, activeSemester);
+  };
+
+  const isExamTermLocked = (examId: string): boolean => {
+    const exam = cumulativeExams.find(e => e.id === examId);
+    return exam ? isTermLockedForGrade(exam.gradeId, exam.semesterId, activeSemester) : false;
+  };
+
+  const isTrackTermLocked = (languageId: string): boolean => {
+    const lang = programmingLanguages.find(l => l.id === languageId);
+    return checkTrackTermLocked(lang, activeSemester);
+  };
+
   const isLessonLocked = (lessonId: string, unitId: string): boolean => {
-    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll);
+    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll, activeSemester);
   };
 
   const isLessonCompleted = (lessonId: string): boolean => {
@@ -150,7 +174,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isUnitExamLocked = (unitId: string): boolean => {
-    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll);
+    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll, activeSemester);
   };
 
   const isUnitExamCompleted = (unitId: string): boolean => {
@@ -158,7 +182,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isCumulativeExamLocked = (examId: string): boolean => {
-    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll);
+    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll, activeSemester);
   };
 
   const isCumulativeExamCompleted = (examId: string): boolean => {
@@ -166,7 +190,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll);
+    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester);
   };
 
   const isTopicCompleted = (topicId: string): boolean => {
@@ -174,7 +198,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicCumulativeLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll);
+    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester);
   };
 
   const isTopicCumulativeCompleted = (topicId: string): boolean => {
@@ -263,19 +287,27 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const getTheoreticalProgress = (): number => {
     const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
-    const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
-    const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
+    const gradeUnits = units.filter(
+      u => u.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, u.semesterId, activeSemester)
+    );
+    const gradeExams = cumulativeExams.filter(
+      e => e.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, e.semesterId, activeSemester)
+    );
     return calcTheoreticalProgress(progress, gradeUnits.length > 0 ? gradeUnits : units, gradeExams);
   };
 
   const getPracticalProgress = (): number => {
-    return calcPracticalProgress(progress, programmingLanguages);
+    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+    const gradeLanguages = programmingLanguages.filter(
+      l => l.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, l.termId, activeSemester)
+    );
+    return calcPracticalProgress(progress, gradeLanguages.length > 0 ? gradeLanguages : programmingLanguages);
   };
 
   const getOverallProgress = (): number => {
-    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
-    const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
-    return calcOverallProgress(progress, gradeUnits.length > 0 ? gradeUnits : units, programmingLanguages);
+    const theo = getTheoreticalProgress();
+    const prac = getPracticalProgress();
+    return Math.round((theo + prac) / 2);
   };
 
   const recentResults = Object.values(progress.examResults || {}).sort(
@@ -323,7 +355,12 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <ProgressContext.Provider
       value={{
         progress,
+        activeSemester,
+        isTerm2Locked,
         setSelectedGradeId,
+        isUnitTermLocked,
+        isExamTermLocked,
+        isTrackTermLocked,
         isLessonLocked,
         isLessonCompleted,
         isUnitExamLocked,

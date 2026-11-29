@@ -41,6 +41,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
 }) => {
   const { units, cumulativeExams } = useCurriculum();
   const {
+    isUnitTermLocked,
+    isExamTermLocked,
+    isTerm2Locked,
     isLessonLocked,
     isLessonCompleted,
     isUnitExamLocked,
@@ -70,12 +73,16 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const theoProgress = getTheoreticalProgress();
 
   // Filter units and exams by semester for Grade 1, or show all continuously for Grade 2
-  const displayedUnits = isGrade1 && selectedSemester !== 'all'
-    ? gradeUnits.filter(u => u.semesterId === selectedSemester)
+  const effectiveSemester = isGrade1 && isTerm2Locked && selectedSemester === 'all'
+    ? 'sem-1'
+    : selectedSemester;
+
+  const displayedUnits = isGrade1 && effectiveSemester !== 'all'
+    ? gradeUnits.filter(u => u.semesterId === effectiveSemester)
     : gradeUnits;
 
-  const displayedExams = isGrade1 && selectedSemester !== 'all'
-    ? gradeExams.filter(e => e.semesterId === selectedSemester)
+  const displayedExams = isGrade1 && effectiveSemester !== 'all'
+    ? gradeExams.filter(e => e.semesterId === effectiveSemester)
     : gradeExams;
 
   return (
@@ -121,7 +128,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="primary" size="sm">{currentGrade.name}</Badge>
               <span className="text-xs text-textMuted font-bold">
-                {isGrade1 ? 'مقرر مقسم إلى ترمين (4 وحدات)' : 'مقرر العام كاملاً (4 وحدات متصلة)'}
+                {isGrade1
+                  ? 'مقرر مقسم إلى ترمين (اختبار تراكمي بعد كل وحدة)'
+                  : 'مقرر العام كاملاً على بعضه (4 وحدات متصلة)'}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
@@ -142,46 +151,67 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
 
         {/* Grade 1 Term Selector OR Grade 2 Continuous Curriculum Notice */}
         {isGrade1 ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-brand-secondaryBg/70 dark:bg-slate-800/70 border border-brand-border dark:border-slate-700">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-brand-primary" />
-              <span className="text-xs font-bold text-brand-navy">اختر الفصل الدراسي (الترم):</span>
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-brand-secondaryBg/70 dark:bg-slate-800/70 border border-brand-border dark:border-slate-700">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-brand-primary" />
+                <span className="text-xs font-bold text-brand-navy">اختر الفصل الدراسي (الترم):</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSemester('sem-1')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    effectiveSemester === 'sem-1'
+                      ? 'bg-brand-primary text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                  }`}
+                >
+                  الترم الأول (الوحدتان 1 و 2)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSemester('sem-2')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    effectiveSemester === 'sem-2'
+                      ? isTerm2Locked
+                        ? 'bg-slate-700 text-white shadow-xs'
+                        : 'bg-brand-primary text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                  }`}
+                >
+                  {isTerm2Locked && <Lock className="w-3.5 h-3.5" />}
+                  <span>الترم الثاني (الوحدتان 3 و 4)</span>
+                  {isTerm2Locked && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 dark:text-amber-300 font-bold">
+                      مغلق
+                    </span>
+                  )}
+                </button>
+                {!isTerm2Locked && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSemester('all')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      effectiveSemester === 'all'
+                        ? 'bg-brand-navy text-white shadow-xs dark:bg-slate-700'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                    }`}
+                  >
+                    الترمين معاً
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setSelectedSemester('sem-1')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  selectedSemester === 'sem-1'
-                    ? 'bg-brand-primary text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
-                }`}
-              >
-                الترم الأول (الوحدتان 1 و 2)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedSemester('sem-2')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  selectedSemester === 'sem-2'
-                    ? 'bg-brand-primary text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
-                }`}
-              >
-                الترم الثاني (الوحدتان 3 و 4)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedSemester('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  selectedSemester === 'all'
-                    ? 'bg-brand-navy text-white shadow-xs dark:bg-slate-700'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
-                }`}
-              >
-                الترمين معاً
-              </button>
-            </div>
+
+            {isTerm2Locked && (
+              <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 font-bold">
+                <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>
+                  نحن الآن في الفصل الدراسي الأول — محتوى واختبارات الترم الثاني مقفولة بالكامل حتى بداية الترم الثاني.
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
@@ -205,12 +235,16 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                 : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
             );
 
+            const unitTermLocked = isUnitTermLocked(unit.id);
+            const examTermLocked = associatedCumulativeExam ? isExamTermLocked(associatedCumulativeExam.id) : false;
+
             return (
               <React.Fragment key={unit.id}>
                 {/* Unit Accordion */}
                 <AccordionUnit
                   unit={unit}
-                  defaultExpanded={index === 0}
+                  termLocked={unitTermLocked}
+                  defaultExpanded={index === 0 && !unitTermLocked}
                   isLessonLocked={isLessonLocked}
                   isLessonCompleted={isLessonCompleted}
                   isUnitExamLocked={isUnitExamLocked}
@@ -283,7 +317,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                                 {isGrade1
                                   ? (associatedCumulativeExam.semesterId === 'sem-1'
                                       ? 'اختبار تراكمي • الترم الأول'
-                                      : 'اختبار تراكمي • نهاية العام')
+                                      : 'اختبار تراكمي • الترم الثاني')
                                   : 'اختبار تراكمي متعدد الوحدات'}
                               </Badge>
                               {isCumulativeExamCompleted(associatedCumulativeExam.id) && (
@@ -326,7 +360,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                               icon={<Lock className="w-4 h-4" />}
                               className="sm:w-auto text-slate-400"
                             >
-                              أكمل الوحدات السابقة أولاً
+                              {examTermLocked ? 'الترم الثاني مغلق حالياً' : 'أكمل الوحدات السابقة أولاً'}
                             </Button>
                           ) : (
                             <Button

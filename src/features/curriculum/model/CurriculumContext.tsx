@@ -47,12 +47,19 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const existingIds = new Set(parsed.map(u => u.id));
         const missing = mockUnits.filter(u => !existingIds.has(u.id));
         const mergedUnits = missing.length > 0 ? [...parsed, ...missing] : parsed;
-        // Legacy saves had every unit in 'sem-1' before the term split existed —
-        // re-apply the default term for those so الترم الأول/الثاني grouping is correct.
+        // Legacy saves had every unit in 'sem-1' (or Grade 2 split into 'sem-1'/'sem-2') —
+        // re-apply the default semesterId so Grade 1 Term 1/2 and Grade 2 unified ('all') are accurate.
         setUnits(
           mergedUnits.map(u => {
             const def = mockUnits.find(d => d.id === u.id);
-            return def && u.semesterId === 'sem-1' ? { ...u, semesterId: def.semesterId } : u;
+            if (!def) return u;
+            if (def.gradeId === 'grade-2' && u.semesterId !== 'all') {
+              return { ...u, semesterId: 'all' };
+            }
+            if (u.semesterId === 'sem-1' && def.semesterId !== 'sem-1') {
+              return { ...u, semesterId: def.semesterId };
+            }
+            return u;
           })
         );
       }
@@ -62,21 +69,37 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const existingIds = new Set(parsed.map(e => e.id));
         const missing = mockCumulativeExams.filter(e => !existingIds.has(e.id));
         const merged = missing.length > 0 ? [...parsed, ...missing] : parsed;
-        setCumulativeExams(merged.map(e => (e.id === 'cum-exam-1-2' ? { ...e, description: '' } : e)));
+        setCumulativeExams(
+          merged.map(e => {
+            const def = mockCumulativeExams.find(d => d.id === e.id);
+            if (def) {
+              return {
+                ...e,
+                semesterId: def.semesterId,
+                afterUnitId: e.afterUnitId || def.afterUnitId,
+                requiredUnitIds: def.requiredUnitIds,
+                description: e.id === 'cum-exam-1-2' ? '' : def.description,
+              };
+            }
+            return e;
+          })
+        );
       }
       const savedLanguages = localStorage.getItem('egypt_edu_programming_languages');
       if (savedLanguages) {
         const parsed = JSON.parse(savedLanguages) as ProgrammingLanguage[];
         const existingIds = new Set(parsed.map(l => l.id));
         const missing = mockProgrammingLanguages.filter(l => !existingIds.has(l.id));
-        // Backfill grade/term fields added after these saves, and append newly
-        // introduced default tracks (e.g. grade-1 Scratch/HTML).
+        // Backfill grade/term fields added after these saves, and keep Grade 2 tracks unified ('all').
         const merged = [
           ...parsed.map(l => {
             const def = mockProgrammingLanguages.find(d => d.id === l.id);
-            return def
-              ? { ...l, gradeId: l.gradeId || def.gradeId, termId: l.termId || def.termId }
-              : l;
+            if (!def) return l;
+            return {
+              ...l,
+              gradeId: l.gradeId || def.gradeId,
+              termId: def.gradeId === 'grade-2' ? 'all' : (l.termId || def.termId),
+            };
           }),
           ...missing,
         ];

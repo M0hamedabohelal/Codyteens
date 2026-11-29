@@ -1,4 +1,25 @@
 import { StudentProgress, ExamResult, Unit, CumulativeExam, ProgrammingLanguage } from '@/shared/types';
+import {
+  AcademicSemesterId,
+  DEFAULT_ACTIVE_SEMESTER,
+  isTermLockedForGrade,
+} from '@/lib/academicTerm';
+
+export function isUnitTermLocked(
+  unit: Pick<Unit, 'gradeId' | 'semesterId'> | undefined,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+): boolean {
+  if (!unit) return false;
+  return isTermLockedForGrade(unit.gradeId, unit.semesterId, activeSemester);
+}
+
+export function isPracticalTrackTermLocked(
+  language: Pick<ProgrammingLanguage, 'gradeId' | 'termId'> | undefined,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+): boolean {
+  if (!language) return false;
+  return isTermLockedForGrade(language.gradeId, language.termId, activeSemester);
+}
 
 export const emptyProgress: StudentProgress = {
   selectedGradeId: 'grade-2',
@@ -41,11 +62,17 @@ export function isLessonLocked(
   lessonId: string,
   unitId: string,
   units: Unit[],
-  demoUnlockAll = false
+  demoUnlockAll = false,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): boolean {
-  if (demoUnlockAll) return false;
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
+
+  if (isUnitTermLocked(unit, activeSemester)) {
+    return true;
+  }
+
+  if (demoUnlockAll) return false;
 
   const hasTermSubscription = progress.subscriptionType === 'term';
   const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
@@ -82,11 +109,17 @@ export function isUnitExamLocked(
   progress: StudentProgress,
   unitId: string,
   units: Unit[],
-  demoUnlockAll = false
+  demoUnlockAll = false,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): boolean {
-  if (demoUnlockAll) return false;
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
+
+  if (isUnitTermLocked(unit, activeSemester)) {
+    return true;
+  }
+
+  if (demoUnlockAll) return false;
 
   const hasTermSubscription = progress.subscriptionType === 'term';
   const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
@@ -107,11 +140,17 @@ export function isCumulativeExamLocked(
   progress: StudentProgress,
   examId: string,
   cumulativeExams: CumulativeExam[],
-  demoUnlockAll = false
+  demoUnlockAll = false,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): boolean {
-  if (demoUnlockAll) return false;
   const exam = cumulativeExams.find(e => e.id === examId);
   if (!exam) return false;
+
+  if (isTermLockedForGrade(exam.gradeId, exam.semesterId, activeSemester)) {
+    return true;
+  }
+
+  if (demoUnlockAll) return false;
 
   return !exam.requiredUnitIds.every(uId => progress.completedUnitExams.includes(uId));
 }
@@ -125,11 +164,17 @@ export function isTopicLocked(
   topicId: string,
   languageId: string,
   programmingLanguages: ProgrammingLanguage[],
-  demoUnlockAll = false
+  demoUnlockAll = false,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): boolean {
-  if (demoUnlockAll) return false;
   const language = programmingLanguages.find(l => l.id === languageId);
   if (!language) return false;
+
+  if (isPracticalTrackTermLocked(language, activeSemester)) {
+    return true;
+  }
+
+  if (demoUnlockAll) return false;
 
   const topic = language.topics.find(t => t.id === topicId);
   if (!topic) return false;
@@ -152,14 +197,20 @@ export function isTopicCumulativeLocked(
   topicId: string,
   languageId?: string,
   programmingLanguages?: ProgrammingLanguage[],
-  demoUnlockAll = false
+  demoUnlockAll = false,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): boolean {
-  if (demoUnlockAll) return false;
   if (!languageId || !programmingLanguages) {
-    return !progress.completedTopics.includes(topicId);
+    return demoUnlockAll ? false : !progress.completedTopics.includes(topicId);
   }
   const language = programmingLanguages.find(l => l.id === languageId);
   if (!language) return false;
+
+  if (isPracticalTrackTermLocked(language, activeSemester)) {
+    return true;
+  }
+
+  if (demoUnlockAll) return false;
 
   const topic = language.topics.find(t => t.id === topicId);
   if (!topic) return false;

@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
+import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Terminal, Lock, Sparkles } from 'lucide-react';
 
 export interface ProgrammingLanguagePageProps {
@@ -29,6 +30,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
 }) => {
   const { programmingLanguages } = useCurriculum();
   const {
+    isTrackTermLocked,
     isTopicLocked,
     isTopicCompleted,
     isTopicCumulativeLocked,
@@ -49,7 +51,21 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
     );
   }
 
+  if (isTrackTermLocked(language.id)) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16">
+        <LockedNotice
+          title={`مسار ${language.nameAr} مغلق حالياً`}
+          reason="هذا المسار ضمن محتوى الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول."
+          recommendedAction="العودة للمسار العملي"
+          onAction={() => onNavigate('/programming')}
+        />
+      </div>
+    );
+  }
+
   const completedCount = language.topics.filter(t => isTopicCompleted(t.id)).length;
+  const progressPercent = language.topics.length > 0 ? (completedCount / language.topics.length) * 100 : 0;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -78,7 +94,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
 
           <div className="w-full md:w-96 shrink-0">
             <ProgressBar
-              value={(completedCount / language.topics.length) * 100}
+              value={progressPercent}
               size="md"
               showLabel
               label={`${completedCount}/${language.topics.length} موضوع مكتمل`}

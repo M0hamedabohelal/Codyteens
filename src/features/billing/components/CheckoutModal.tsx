@@ -12,6 +12,7 @@ import {
   ALL_PRICING_ITEMS,
 } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
+import { isTermLockedForGrade } from '@/lib/academicTerm';
 import {
   X,
   Smartphone,
@@ -22,11 +23,10 @@ import {
   Check,
   CheckCircle2,
   AlertCircle,
-  ExternalLink,
+  Lock,
   ShieldCheck,
   Sparkles,
   ArrowLeft,
-  ChevronDown,
   Layers,
   Crown
 } from 'lucide-react';
@@ -59,19 +59,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { user, updateUser, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
   const { setSubscription } = useProgress();
-  const { gradePricingFor, itemById } = usePricing();
+  const { gradePricingFor, itemById, activeSemester, isTerm2Locked } = usePricing();
 
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
   const gradePricing = gradePricingFor(activeGradeId);
 
-  // Resolve the initial multi-selection: check grade items and global programming items
+  // Resolve the initial multi-selection: filter out locked Grade 1 Term 2 items when in Term 1
   const resolveInitialIds = (): string[] => {
     const wanted = initialUnitIds && initialUnitIds.length > 0 ? initialUnitIds : [initialUnitId];
-    const valid = wanted.filter((id): id is string => !!id && (
-      gradePricing.individualItems.some(i => i.id === id) ||
-      ALL_PRICING_ITEMS.some(i => i.id === id)
-    ));
-    return valid.length > 0 ? Array.from(new Set(valid)) : [gradePricing.individualItems[0]?.id || initialUnitId || 'unit-1'];
+    const valid = wanted.filter((id): id is string => {
+      if (!id) return false;
+      const gradeItem = gradePricing.individualItems.find(i => i.id === id);
+      if (gradeItem) {
+        return !isTermLockedForGrade(activeGradeId, gradeItem.semesterId, activeSemester);
+      }
+      return ALL_PRICING_ITEMS.some(i => i.id === id);
+    });
+    const fallbackItem = gradePricing.individualItems.find(
+      i => !isTermLockedForGrade(activeGradeId, i.semesterId, activeSemester)
+    );
+    return valid.length > 0
+      ? Array.from(new Set(valid))
+      : [fallbackItem?.id || initialUnitId || 'unit-1'];
   };
 
   const isTermLike = initialPlan === 'term' || initialPlan === 'bundle' || initialPlan === 'term-1' || initialPlan === 'term-2';
@@ -123,8 +132,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (initialPlan === 'term-1' && gradePricing.term1Plan) {
       return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
     }
-    if (initialPlan === 'term-2' && gradePricing.term2Plan) {
+    if (initialPlan === 'term-2' && gradePricing.term2Plan && !isTerm2Locked) {
       return { price: gradePricing.term2Plan.price, title: gradePricing.term2Plan.name };
+    }
+    if (initialPlan === 'term-2' && isTerm2Locked && gradePricing.term1Plan) {
+      return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
     }
     if (initialPlan === 'bundle') {
       return { price: PROGRAMMING_PRICING.bundlePlan.price, title: PROGRAMMING_PRICING.bundlePlan.name };
@@ -345,7 +357,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <div className="flex items-center justify-between gap-1 mb-1">
                         <span className="text-xs font-bold flex items-center gap-1">
                           <Crown className="w-3.5 h-3.5 text-[#2563EB] dark:text-sky-400" />
-                          باقة الترم بالكامل
+                          {!gradePricing.hasTerms
+                            ? 'باقة المنهج كاملاً'
+                            : initialPlan === 'term-1'
+                            ? 'باقة الترم الأول'
+                            : initialPlan === 'bundle'
+                            ? 'الباقة البرمجية الشاملة'
+                            : 'باقة العام كاملاً'}
                         </span>
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#2563EB] text-white">
                           {gradePricing.fullTermPlan.discountPercentage ? `وفر ${gradePricing.fullTermPlan.discountPercentage}` : 'الأوفر'}
@@ -353,9 +371,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                       <div className="flex items-baseline gap-1">
                         <span className="text-lg font-black text-[#2563EB] dark:text-sky-400">
-                          {gradePricing.fullTermPlan.price}
+                          {planInfo.price}
                         </span>
-                        <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">ج.م / ترم كامل</span>
+                        <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">
+                          {!gradePricing.hasTerms
+                            ? 'ج.م / المنهج كاملاً'
+                            : initialPlan === 'term-1'
+                            ? 'ج.م / الترم الأول'
+                            : initialPlan === 'bundle'
+                            ? 'ج.م / اشتراك شامل'
+                            : 'ج.م / العام كاملاً'}
+                        </span>
                       </div>
                     </button>
 
@@ -404,23 +430,35 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
                       </p>
                       {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => {
-                        const checked = selectedUnits.includes(u.id);
+                        const termLocked = isTermLockedForGrade(activeGradeId, u.semesterId, activeSemester);
+                        const checked = !termLocked && selectedUnits.includes(u.id);
                         return (
                           <button
                             key={u.id}
                             type="button"
-                            onClick={() => toggleUnit(u.id)}
-                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
-                              checked
-                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20'
-                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40'
+                            disabled={termLocked}
+                            onClick={() => { if (!termLocked) toggleUnit(u.id); }}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
+                              termLocked
+                                ? 'border-dashed border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/40 opacity-65 cursor-not-allowed'
+                                : checked
+                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20 cursor-pointer'
+                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40 cursor-pointer'
                             }`}
                           >
-                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
-                              {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
-                            </span>
+                            {termLocked ? (
+                              <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            ) : (
+                              <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
+                                {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                              </span>
+                            )}
                             <span className="text-xs text-[#1C276A] dark:text-slate-200 truncate flex-1">{u.shortName}</span>
-                            <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                            {termLocked ? (
+                              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
+                            ) : (
+                              <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                            )}
                           </button>
                         );
                       })}

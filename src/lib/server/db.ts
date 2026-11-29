@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { DEFAULT_ACTIVE_SEMESTER, isTermLockedForGrade, normalizeSemester } from '@/lib/academicTerm';
 
 export interface UserRecord {
   id: string;
@@ -341,12 +342,18 @@ export function redeemVoucherTransaction(
     currentUnits = [];
   }
 
+  const rawSemester = getSetting('active_semester');
+  const activeSemester = rawSemester ? normalizeSemester(rawSemester) : DEFAULT_ACTIVE_SEMESTER;
+
   let finalUnits: string[] = [];
   if (newSubscriptionType === 'term') {
-    // Grade 1 gets g1-unit-1..4, Grade 2 gets unit-1..4 (Resolves P1-10)
+    // Grade 1 in Term 1 grants Term 1 units only (g1-unit-1..2) while Term 2 is locked;
+    // when Term 2 opens, grants g1-unit-1..4. Grade 2 gets unit-1..4 ("كله على بعضه").
     finalUnits =
       effectiveGradeId === 'grade-1'
-        ? ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
+        ? (activeSemester === 'sem-1'
+            ? ['g1-unit-1', 'g1-unit-2']
+            : ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4'])
         : ['unit-1', 'unit-2', 'unit-3', 'unit-4'];
   } else {
     // Unit plan: Validate sanitized target unit
@@ -364,6 +371,16 @@ export function redeemVoucherTransaction(
       targetUnit = requestedUnitId;
     } else {
       targetUnit = effectiveGradeId === 'grade-1' ? 'g1-unit-1' : 'unit-1';
+    }
+
+    const targetSemester =
+      targetUnit === 'g1-unit-3' || targetUnit === 'g1-unit-4' ? 'sem-2' : 'sem-1';
+    if (isTermLockedForGrade(effectiveGradeId, targetSemester, activeSemester)) {
+      return {
+        success: false,
+        error: 'term_locked',
+        message: 'الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول ولا يمكن تفعيل وحداته.',
+      };
     }
 
     finalUnits = Array.from(new Set([...currentUnits, targetUnit]));

@@ -149,6 +149,7 @@ export const AdminPricingPage: React.FC = () => {
           const preview = previewTerm(gradeId);
           if (!draft || !gradePricing) return null;
           const practicalItems = gradePricing.individualItems.filter(i => i.category !== 'theoretical');
+          const hasTerms = gradePricing.hasTerms;
 
           return (
             <Card key={gradeId} padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5">
@@ -156,7 +157,7 @@ export const AdminPricingPage: React.FC = () => {
                 <h3 className="text-base font-bold text-brand-navy dark:text-white">{gradeLabel(gradeId)}</h3>
                 {preview && (
                   <Badge variant="success" size="sm">
-                    الترم = {Number.isFinite(preview.term) ? preview.term : '—'} ج.م (وفر {preview.discount}%)
+                    {hasTerms ? 'العام كاملاً' : 'المنهج كاملاً'} = {Number.isFinite(preview.term) ? preview.term : '—'} ج.م (وفر {preview.discount}%)
                   </Badge>
                 )}
               </div>
@@ -178,7 +179,7 @@ export const AdminPricingPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
-                    سعر باقة الترم الكامل (ج.م)
+                    {hasTerms ? 'سعر باقة العام كاملاً — الترمين (ج.م)' : 'سعر باقة المنهج كاملاً (ج.م)'}
                   </label>
                   <input
                     type="number"
@@ -189,32 +190,34 @@ export const AdminPricingPage: React.FC = () => {
                     dir="ltr"
                   />
                   <p className="text-[11px] text-textMuted mt-1">
-                    القيمة قبل الخصم ({preview?.itemsSum ?? 0} ج.م) = مجموع الوحدات والمسارات
+                    القيمة قبل الخصم ({preview?.itemsSum ?? 0} ج.م) = مجموع الوحدات
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-brand-purple" />
-                  المسارات العملية (لكل مسار سعر مستقل)
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {practicalItems.map(item => (
-                    <div key={item.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-brand-border dark:border-slate-700">
-                      <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">{item.name}</span>
-                      <input
-                        type="number"
-                        min={0}
-                        value={draft.itemPrices[item.id] ?? ''}
-                        onChange={e => updateItem(gradeId, item.id, e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-slate-600 text-xs text-brand-navy dark:text-white bg-white dark:bg-slate-800 font-mono"
-                        dir="ltr"
-                      />
-                    </div>
-                  ))}
+              {practicalItems.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-brand-purple" />
+                    المسارات العملية (لكل مسار سعر مستقل)
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {practicalItems.map(item => (
+                      <div key={item.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-brand-border dark:border-slate-700">
+                        <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">{item.name}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={draft.itemPrices[item.id] ?? ''}
+                          onChange={e => updateItem(gradeId, item.id, e.target.value)}
+                          className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-slate-600 text-xs text-brand-navy dark:text-white bg-white dark:bg-slate-800 font-mono"
+                          dir="ltr"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </Card>
           );
         })}

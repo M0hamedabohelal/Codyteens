@@ -8,19 +8,21 @@ export interface UnitModalProps {
   onClose: () => void;
   onSave: (unitData: { title: string; description: string; gradeId: string; semesterId: string; unitNumber: number }) => void;
   initialUnit?: Unit | null;
+  defaultGradeId?: string;
 }
 
 export const UnitModal: React.FC<UnitModalProps> = ({
   isOpen,
   onClose,
   onSave,
-  initialUnit
+  initialUnit,
+  defaultGradeId = 'grade-2',
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [unitNumber, setUnitNumber] = useState(1);
-  const [gradeId, setGradeId] = useState('grade-2');
-  const [semesterId, setSemesterId] = useState('sem-1');
+  const [gradeId, setGradeId] = useState(defaultGradeId);
+  const [semesterId, setSemesterId] = useState(defaultGradeId === 'grade-1' ? 'sem-1' : 'all');
 
   useEffect(() => {
     if (initialUnit) {
@@ -28,15 +30,24 @@ export const UnitModal: React.FC<UnitModalProps> = ({
       setDescription(initialUnit.description);
       setUnitNumber(initialUnit.unitNumber);
       setGradeId(initialUnit.gradeId);
-      setSemesterId(initialUnit.semesterId);
+      setSemesterId(initialUnit.gradeId === 'grade-2' ? 'all' : (initialUnit.semesterId || 'sem-1'));
     } else {
       setTitle('');
       setDescription('');
       setUnitNumber(5);
-      setGradeId('grade-2');
+      setGradeId(defaultGradeId);
+      setSemesterId(defaultGradeId === 'grade-1' ? 'sem-1' : 'all');
+    }
+  }, [initialUnit, isOpen, defaultGradeId]);
+
+  const handleGradeSelect = (nextGradeId: string) => {
+    setGradeId(nextGradeId);
+    if (nextGradeId === 'grade-2') {
+      setSemesterId('all');
+    } else if (semesterId !== 'sem-1' && semesterId !== 'sem-2') {
       setSemesterId('sem-1');
     }
-  }, [initialUnit, isOpen]);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +56,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
       title: title.trim(),
       description: description.trim(),
       gradeId,
-      semesterId,
+      semesterId: gradeId === 'grade-2' ? 'all' : (semesterId === 'sem-2' ? 'sem-2' : 'sem-1'),
       unitNumber
     });
     onClose();
@@ -90,7 +101,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
             <label className="block text-xs font-bold text-brand-navy mb-1.5">الصف الدراسي</label>
             <select
               value={gradeId}
-              onChange={e => setGradeId(e.target.value)}
+              onChange={e => handleGradeSelect(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy bg-white"
             >
               <option value="grade-1">الصف الأول الثانوي</option>
@@ -99,15 +110,21 @@ export const UnitModal: React.FC<UnitModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">الفصل الدراسي</label>
-            <select
-              value={semesterId}
-              onChange={e => setSemesterId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy bg-white"
-            >
-              <option value="sem-1">الفصل الأول</option>
-              <option value="sem-2">الفصل الثاني</option>
-            </select>
+            <label className="block text-xs font-bold text-brand-navy mb-1.5">نظام التقسيم</label>
+            {gradeId === 'grade-1' ? (
+              <select
+                value={semesterId}
+                onChange={e => setSemesterId(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy bg-white"
+              >
+                <option value="sem-1">الترم الأول</option>
+                <option value="sem-2">الترم الثاني</option>
+              </select>
+            ) : (
+              <div className="w-full px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50 text-xs font-bold text-purple-800">
+                منهج متصل (كله على بعضه)
+              </div>
+            )}
           </div>
         </div>
 

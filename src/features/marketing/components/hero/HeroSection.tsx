@@ -97,9 +97,9 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Left Column: Visual Scene & Animated Badges (6 columns) */}
+          {/* Left Column: Visual Scene (6 columns) */}
           <div className="lg:col-span-6 relative flex items-center justify-center order-1 lg:order-2">
-            
+
             {/* Soft Ambient Radial Behind the Card */}
             <div className="absolute -inset-4 bg-gradient-to-tr from-[var(--primary)]/15 via-transparent to-[var(--gold)]/10 rounded-[36px] blur-2xl pointer-events-none -z-10" />
 
@@ -107,8 +107,8 @@ export function HeroSection() {
             <div className="relative w-full max-w-xl rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-2 sm:p-2.5 shadow-2xl shadow-emerald-950/10 transition-all duration-300 hover:shadow-3xl group">
               <div className="relative w-full aspect-[16/10.5] sm:aspect-[16/10] rounded-[22px] overflow-hidden bg-[var(--bg-alt)]">
                 <Image
-                  src="/hero-cartoon.jpg"
-                  alt="طلاب الثانوية العامة يتعلمون البرمجة والمنهج الدراسي مع كودي على منصة CodyTeens"
+                  src="/hero-cartoon-characters.jpg"
+                  alt="شخصيات منصة CodyTeens الكرتونية يتعلمون البرمجة — باجز باني ودافي داك وتويتي وسلفستر وبيب بيب"
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"

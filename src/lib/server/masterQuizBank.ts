@@ -105,6 +105,18 @@ export const MASTER_QUIZ_BANK: Record<string, QuestionAnswerRecord> = {
     "correctOptionIndex": 0,
     "explanation": "النسخ الاحتياطي المنتظم يضمن استرجاع البيانات بأمان عند حدوث أي عطل طارئ."
   },
+  "g1-cum-u1-q-1": {
+    "correctOptionIndex": 0,
+    "explanation": "توزيعة Ubuntu Linux نظام تشغيل مفتوح المصدر، وبرنامج GIMP محرر صور مجاني ومفتوح المصدر."
+  },
+  "g1-cum-u1-q-2": {
+    "correctOptionIndex": 0,
+    "explanation": "الشبكة المحلية LAN تسهل مشاركة الملفات داخل المعمل، والتخزين السحابي يضمن وجود نسخة احتياطية يمكن الوصول إليها عن بعد."
+  },
+  "g1-cum-u1-q-3": {
+    "correctOptionIndex": 0,
+    "explanation": "البرمجيات حرة ومفتوحة المصدر تتيح للمستخدمين فحص الكود المصدري وتعديله ومشاركته بحرية."
+  },
   "g1-cum1-q-1": {
     "correctOptionIndex": 0,
     "explanation": "متوازي الأضلاع هو الرمز المخصص لعمليات الإدخال والإخراج."
@@ -117,6 +129,18 @@ export const MASTER_QUIZ_BANK: Record<string, QuestionAnswerRecord> = {
     "correctOptionIndex": 0,
     "explanation": "رمز المعين يحتوي على المقارنة الشرطية (مثلاً Degree >= 50)."
   },
+  "g1-cum-u3-q-1": {
+    "correctOptionIndex": 0,
+    "explanation": "وسم <h1> للعناوين الرئيسية، و <img src> للصور، و <a href> للروابط التشعبية داخل <body>."
+  },
+  "g1-cum-u3-q-2": {
+    "correctOptionIndex": 0,
+    "explanation": "وسم <form> يجمع بيانات الإدخال، والنوع password يحمي كلمة المرور بإخفاء أحرفها أثناء الكتابة."
+  },
+  "g1-cum-u3-q-3": {
+    "correctOptionIndex": 0,
+    "explanation": "صفحة الويب التفاعلية تستقبل مدخلات المستخدم وتتفاعل معها، بخلاف الصفحة الساكنة ذات المحتوى الثابت."
+  },
   "g1-cumf-q-1": {
     "correctOptionIndex": 0,
     "explanation": "الوسم <p> يرمز للفقرة (Paragraph) في HTML."
@@ -127,7 +151,7 @@ export const MASTER_QUIZ_BANK: Record<string, QuestionAnswerRecord> = {
   },
   "g1-cumf-q-3": {
     "correctOptionIndex": 0,
-    "explanation": "القيم تتوالى: X=1 ثم 3 ثم 5 ثم 7 (عندها 7 > 5 فيتوقف التكرار ويطبع 7)."
+    "explanation": "التحقق من اسم النطاق الرسمي وبروتوكول HTTPS المشفر يحمي المستخدم من روابط التصيد الاحتيالي المزيفة."
   },
   "q-u1-l1-1": {
     "correctOptionIndex": 1,

@@ -5,6 +5,7 @@ import { signSession, SESSION_COOKIE } from '@/lib/session';
 import { createUser, updateUserSubscription, getUserById } from '@/lib/server/db';
 import { getQuizDefinition } from '@/lib/server/quizCatalog';
 import { MASTER_QUIZ_BANK } from '@/lib/server/masterQuizBank';
+import { setActiveSemester } from '@/lib/server/academicTerm';
 
 describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
   const secret = 'test-secret-key-at-least-32-characters-long!';
@@ -301,5 +302,57 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
       makeRequest({ quizId: 'cum-py-top-1', answers: { [topCum.questionIds[0]]: 0 } }, adminToken)
     );
     expect(res3.status).toBe(200);
+  });
+
+  it('Case 15: Grade 1 Term 2 quizzes are locked (403 term_locked) during Term 1 even for term subscribers, and unlock in Term 2', async () => {
+    const g1TermUser = createUser({
+      name: 'طالب أولى ثانوي ترم',
+      email: `g1_term_${Date.now()}@example.com`,
+      password: 'ValidPassword123!',
+      role: 'student',
+      gradeId: 'grade-1',
+    });
+    updateUserSubscription(g1TermUser.id, 'term', ['g1-unit-1', 'g1-unit-2']);
+    const g1Token = await signSession(
+      {
+        id: g1TermUser.id,
+        email: g1TermUser.email,
+        role: 'student',
+        name: g1TermUser.name,
+        gradeId: 'grade-1',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret
+    );
+
+    setActiveSemester('sem-1');
+
+    // Term 1 cumulative after Unit 1 is allowed
+    const cumU1 = getQuizDefinition('cum-exam-g1-u1')!;
+    const resU1 = await POST(
+      makeRequest({ quizId: 'cum-exam-g1-u1', answers: { [cumU1.questionIds[0]]: 0 } }, g1Token)
+    );
+    expect(resU1.status).toBe(200);
+
+    // Term 2 lesson, unit exam, and cumulative exams are blocked with 403 term_locked
+    for (const term2Id of ['g1-u3-l1', 'g1-unit-3', 'cum-exam-g1-u3', 'cum-exam-g1-final']) {
+      const qDef = getQuizDefinition(term2Id)!;
+      const res = await POST(
+        makeRequest({ quizId: term2Id, answers: { [qDef.questionIds[0]]: 0 } }, g1Token)
+      );
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.error).toBe('term_locked');
+    }
+
+    // Switching to Term 2 unlocks them for term subscribers
+    setActiveSemester('sem-2');
+    const resU3Unlocked = await POST(
+      makeRequest({ quizId: 'cum-exam-g1-u3', answers: { [getQuizDefinition('cum-exam-g1-u3')!.questionIds[0]]: 0 } }, g1Token)
+    );
+    expect(resU3Unlocked.status).toBe(200);
+
+    // Reset back to sem-1
+    setActiveSemester('sem-1');
   });
 });

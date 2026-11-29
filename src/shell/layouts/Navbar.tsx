@@ -16,14 +16,47 @@ import {
   ArrowLeft,
   Settings,
   CreditCard,
-  BookOpen,
   LayoutDashboard,
-  CheckCircle2,
 } from 'lucide-react';
 
 export interface NavbarProps {
   currentPath?: string;
   onNavigate?: (path: string) => void;
+}
+
+interface NavItemConfig {
+  href: string;
+  label: string;
+  mobileLabel?: string;
+  exact?: boolean;
+  isPlayground?: boolean;
+}
+
+const PUBLIC_NAV_ITEMS: readonly NavItemConfig[] = [
+  { href: '/', label: 'الرئيسية', exact: true },
+  { href: '/curriculum', label: 'المنهج', mobileLabel: 'المنهج النظري' },
+  { href: '/programming', label: 'المسار العملي' },
+  { href: '/playground', label: 'محرر الأكواد', mobileLabel: 'محرر الأكواد أونلاين', isPlayground: true },
+  { href: '/pricing', label: 'الأسعار' },
+];
+
+const AUTH_NAV_ITEMS: readonly NavItemConfig[] = [
+  { href: '/dashboard', label: 'نظرة عامة', mobileLabel: 'لوحة الطالب', exact: true },
+  { href: '/curriculum', label: 'المنهج', mobileLabel: 'المنهج النظري' },
+  { href: '/programming', label: 'المسار العملي' },
+  { href: '/playground', label: 'محرر الأكواد', mobileLabel: 'محرر الأكواد أونلاين', isPlayground: true },
+  { href: '/progress', label: 'الاختبارات', mobileLabel: 'التقدم والاختبارات' },
+  { href: '/pricing', label: 'الاشتراك' },
+];
+
+function isNavbarItemActive(currentPath: string, item: NavItemConfig): boolean {
+  if (item.exact) {
+    if (item.href === '/') {
+      return currentPath === '/' || currentPath === '' || currentPath === '/landing';
+    }
+    return currentPath === item.href;
+  }
+  return currentPath === item.href || currentPath.startsWith(`${item.href}/`);
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -63,12 +96,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const isDashboardActive = currentPath === '/dashboard';
-  const isCurriculumActive = currentPath.startsWith('/curriculum');
-  const isProgrammingActive = currentPath.startsWith('/programming');
-  const isPlaygroundActive = currentPath === '/playground';
-  const isProgressActive = currentPath === '/progress';
-  const isPricingActive = currentPath === '/pricing';
+  const desktopNavItems = showPublicNav ? PUBLIC_NAV_ITEMS : AUTH_NAV_ITEMS;
+  const isAdminActive = currentPath === '/admin' || currentPath.startsWith('/admin/');
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--line)] shadow-xs transition-colors duration-200">
@@ -99,141 +128,43 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center Links */}
-          {showPublicNav ? (
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
-              <button
-                type="button"
-                onClick={() => handleLinkClick('/')}
-                className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isLandingPage
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>الرئيسية</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLinkClick('/curriculum')}
-                className="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] whitespace-nowrap shrink-0"
-              >
-                <span>المنهج</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLinkClick('/programming')}
-                className="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] whitespace-nowrap shrink-0"
-              >
-                <span>المسار العملي</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLinkClick('/playground')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                  isPlaygroundActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>محرر الأكواد</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLinkClick('/pricing')}
-                className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isPricingActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>الأسعار</span>
-              </button>
-            </nav>
-          ) : (
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
-              <button
-                onClick={() => handleLinkClick('/dashboard')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isDashboardActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>نظرة عامة</span>
-              </button>
-
-              <button
-                onClick={() => handleLinkClick('/curriculum')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isCurriculumActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>المنهج</span>
-              </button>
-
-              <button
-                onClick={() => handleLinkClick('/programming')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isProgrammingActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>المسار العملي</span>
-              </button>
-
-              <button
-                onClick={() => handleLinkClick('/playground')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                  isPlaygroundActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>محرر الأكواد</span>
-              </button>
-
-              <button
-                onClick={() => handleLinkClick('/progress')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isProgressActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>الاختبارات</span>
-              </button>
-
-              <button
-                onClick={() => handleLinkClick('/pricing')}
-                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isPricingActive
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
-                }`}
-              >
-                <span>الاشتراك</span>
-              </button>
-
-              {isAdmin && (
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
+            {desktopNavItems.map((item) => {
+              const active = isNavbarItemActive(currentPath, item);
+              return (
                 <button
-                  onClick={() => handleLinkClick('/admin')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border ${
-                    currentPath.startsWith('/admin')
-                      ? 'bg-[var(--primary)] text-white dark:text-slate-950 border-[var(--primary)]'
-                      : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-slate-950 border-[var(--primary)]/30'
+                  key={item.href}
+                  type="button"
+                  onClick={() => handleLinkClick(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                      : 'hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                   }`}
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>لوحة الإدارة</span>
+                  {item.isPlayground && <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />}
+                  <span>{item.label}</span>
                 </button>
-              )}
-            </nav>
-          )}
+              );
+            })}
+
+            {!showPublicNav && isAdmin && (
+              <button
+                type="button"
+                onClick={() => handleLinkClick('/admin')}
+                aria-current={isAdminActive ? 'page' : undefined}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border cursor-pointer whitespace-nowrap shrink-0 ${
+                  isAdminActive
+                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 border-[var(--primary)]'
+                    : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-slate-950 border-[var(--primary)]/30'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>لوحة الإدارة</span>
+              </button>
+            )}
+          </nav>
 
           {/* Left Action Items */}
           <div className="flex items-center gap-2 sm:gap-3">
@@ -330,101 +261,76 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 pt-3 pb-6 space-y-2 shadow-lg">
-          {showPublicNav ? (
-            <div className="space-y-1">
+          <div className="space-y-1">
+            {desktopNavItems.map((item) => {
+              const active = isNavbarItemActive(currentPath, item);
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => handleLinkClick(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-between transition-colors border ${
+                    active
+                      ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold border-[var(--primary)]/25'
+                      : 'border-transparent hover:bg-[var(--bg-alt)] text-[var(--ink)]'
+                  }`}
+                >
+                  <span>{item.mobileLabel ?? item.label}</span>
+                  {item.isPlayground && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                        active
+                          ? 'bg-[var(--surface)] text-[var(--primary)] border border-[var(--primary)]/20'
+                          : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                      }`}
+                    >
+                      IDE
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {showPublicNav ? (
               <button
-                onClick={() => handleLinkClick('/')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                الرئيسية
-              </button>
-              <button
-                onClick={() => handleLinkClick('/curriculum')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                المنهج النظري
-              </button>
-              <button
-                onClick={() => handleLinkClick('/programming')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                المسار العملي
-              </button>
-              <button
-                onClick={() => handleLinkClick('/playground')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)] flex items-center justify-between"
-              >
-                <span>محرر الأكواد أونلاين</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] font-mono">IDE</span>
-              </button>
-              <button
-                onClick={() => handleLinkClick('/pricing')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                الأسعار
-              </button>
-              <button
+                type="button"
                 onClick={() => handleLinkClick('/login')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm text-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                aria-current={currentPath === '/login' ? 'page' : undefined}
+                className={`w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                  currentPath === '/login'
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)] font-bold'
+                    : 'text-[var(--primary)] hover:bg-[var(--primary-soft)]'
+                }`}
               >
                 تسجيل الدخول
               </button>
-            </div>
-          ) : (
-            <div className="space-y-1">
-              <button
-                onClick={() => handleLinkClick('/dashboard')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                لوحة الطالب
-              </button>
-              <button
-                onClick={() => handleLinkClick('/curriculum')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                المنهج النظري
-              </button>
-              <button
-                onClick={() => handleLinkClick('/programming')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                المسار العملي
-              </button>
-              <button
-                onClick={() => handleLinkClick('/playground')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)] flex items-center justify-between"
-              >
-                <span>محرر الأكواد أونلاين</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] font-mono">IDE</span>
-              </button>
-              <button
-                onClick={() => handleLinkClick('/progress')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                التقدم والاختبارات
-              </button>
-              <button
-                onClick={() => handleLinkClick('/pricing')}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--bg-alt)] text-[var(--ink)]"
-              >
-                الاشتراك
-              </button>
-              {isAdmin && (
+            ) : (
+              <>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleLinkClick('/admin')}
+                    aria-current={isAdminActive ? 'page' : undefined}
+                    className={`w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
+                      isAdminActive
+                        ? 'bg-[var(--primary)] text-white dark:text-slate-950 font-bold'
+                        : 'text-[var(--primary)] hover:bg-[var(--primary-soft)]'
+                    }`}
+                  >
+                    لوحة الإدارة
+                  </button>
+                )}
                 <button
-                  onClick={() => handleLinkClick('/admin')}
-                  className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm text-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm text-[var(--danger)] hover:bg-[var(--danger)]/10"
                 >
-                  لوحة الإدارة
+                  تسجيل الخروج
                 </button>
-              )}
-              <button
-                onClick={handleLogout}
-                className="w-full text-right px-4 py-2.5 rounded-xl font-semibold text-sm text-[var(--danger)] hover:bg-[var(--danger)]/10"
-              >
-                تسجيل الخروج
-              </button>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>

@@ -1,6 +1,11 @@
 import { mockUnits, mockCumulativeExams } from '@/features/curriculum/data/mockCurriculum';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { MASTER_QUIZ_BANK } from './masterQuizBank';
+import {
+  AcademicSemesterId,
+  DEFAULT_ACTIVE_SEMESTER,
+  isTermLockedForGrade,
+} from '@/lib/academicTerm';
 
 export type QuizKind =
   | 'lesson'
@@ -13,6 +18,7 @@ export interface QuizDefinition {
   id: string;
   kind: QuizKind;
   gradeId: string;
+  semesterId?: string;          // لتحديد الترم (أولى ثانوي: sem-1 / sem-2)
   unitId?: string;              // للدروس وامتحانات الوحدات
   languageId?: string;          // للمسارات البرمجية
   questionIds: string[];        // الأسئلة المسموح تقييمها فقط
@@ -35,6 +41,7 @@ function buildCatalog() {
         id: lesson.id,
         kind: 'lesson',
         gradeId: unit.gradeId,
+        semesterId: unit.semesterId,
         unitId: unit.id,
         questionIds: qIds,
         requiresTerm: false,
@@ -48,6 +55,7 @@ function buildCatalog() {
       id: unit.id,
       kind: 'unit_exam',
       gradeId: unit.gradeId,
+      semesterId: unit.semesterId,
       unitId: unit.id,
       questionIds: examQIds,
       requiresTerm: false,
@@ -62,6 +70,7 @@ function buildCatalog() {
       id: exam.id,
       kind: 'cumulative_exam',
       gradeId: exam.gradeId,
+      semesterId: exam.semesterId,
       questionIds: qIds,
       requiresTerm: true,
       isFreePreview: false,
@@ -70,6 +79,10 @@ function buildCatalog() {
 
   // 3. Programming Topics & Topic Cumulative
   for (const lang of mockProgrammingLanguages) {
+    const semId =
+      lang.gradeId === 'grade-1'
+        ? (lang.termId === 'term-2' ? 'sem-2' : 'sem-1')
+        : 'all';
     for (const topic of lang.topics) {
       // Topic comprehension quiz
       const qIds = (topic.questions || []).map(q => q.id);
@@ -77,6 +90,7 @@ function buildCatalog() {
         id: topic.id,
         kind: 'topic',
         gradeId: lang.gradeId,
+        semesterId: semId,
         languageId: lang.id,
         questionIds: qIds,
         requiresTerm: true,
@@ -90,6 +104,7 @@ function buildCatalog() {
         id: cumId,
         kind: 'topic_cumulative',
         gradeId: lang.gradeId,
+        semesterId: semId,
         languageId: lang.id,
         questionIds: cumQIds,
         requiresTerm: true,
@@ -121,7 +136,8 @@ export interface UserAuthContext {
 
 export function authorizeQuiz(
   user: UserAuthContext | null | undefined,
-  quiz: QuizDefinition
+  quiz: QuizDefinition,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
 ): { allowed: boolean; status: number; error?: string; message?: string } {
   // Free preview (g1-u1-l1 and u1-l1) is accessible to everyone including unauthenticated users
   if (quiz.isFreePreview) {
@@ -139,6 +155,16 @@ export function authorizeQuiz(
 
   if (user.role === 'admin') {
     return { allowed: true, status: 200 };
+  }
+
+  // Grade 1 Term 2 is strictly locked while the platform is in Term 1
+  if (isTermLockedForGrade(quiz.gradeId, quiz.semesterId, activeSemester)) {
+    return {
+      allowed: false,
+      status: 403,
+      error: 'term_locked',
+      message: 'محتوى واختبارات الترم الثاني مقفولة حالياً أثناء الفصل الدراسي الأول.',
+    };
   }
 
   const subType = user.subscription_type || 'none';

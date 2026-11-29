@@ -25,7 +25,7 @@ export const mockProgrammingLanguages: ProgrammingLanguage[] = [
     nameAr: 'Python',
     description: 'لغة برمجة عصرية، سهلة التعلم وواسعة الانتشار في علوم البيانات، الذكاء الاصطناعي، وبناء التطبيقات المتقدمة.',
     gradeId: 'grade-2',
-    termId: 'term-1',
+    termId: 'all',
     topics: [
       {
         id: 'py-top-1',
@@ -547,7 +547,7 @@ print(capitals["مصر"])  # يطبع: القاهرة`
     nameAr: 'JavaScript',
     description: 'لغة تفاعلية حديثة، تدير سلوك صفحات الويب، تبني واجهات المستخدم المعاصرة، وتعمل على جميع المتصفحات والأجهزة.',
     gradeId: 'grade-2',
-    termId: 'term-2',
+    termId: 'all',
     topics: [
       {
         id: 'js-top-1',

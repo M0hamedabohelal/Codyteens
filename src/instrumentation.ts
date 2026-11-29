@@ -1,6 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
-
 export interface EnvValidationResult {
   valid: boolean;
   errors: string[];
@@ -42,14 +39,6 @@ export function validateEnvironment(): EnvValidationResult {
     }
   } else if (adminPassword && adminPassword.length < 12) {
     errors.push(`ADMIN_PASSWORD is too short (${adminPassword.length} chars). Minimum is 12 characters.`);
-  }
-
-  // 4. Production warnings
-  if (process.env.NODE_ENV === 'production') {
-    const localEnvPath = path.resolve(process.cwd(), '.env.local');
-    if (fs.existsSync(localEnvPath)) {
-      warnings.push('.env.local file detected in production environment. Secrets should be provided via environment variables.');
-    }
   }
 
   return {

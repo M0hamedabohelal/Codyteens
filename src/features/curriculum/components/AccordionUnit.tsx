@@ -18,6 +18,7 @@ import {
 export interface AccordionUnitProps {
   unit: Unit;
   defaultExpanded?: boolean;
+  termLocked?: boolean;
   isLessonLocked: (lessonId: string, unitId: string) => boolean;
   isLessonCompleted: (lessonId: string) => boolean;
   isUnitExamLocked: (unitId: string) => boolean;
@@ -112,6 +113,7 @@ const renderUnitIcon = (unitNumber: number) => {
 export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   unit,
   defaultExpanded = true,
+  termLocked = false,
   isLessonLocked,
   isLessonCompleted,
   isUnitExamLocked,
@@ -178,8 +180,13 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
         {/* Left Section in RTL: Status Badge or Progress Bar + Expand Button */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-          {/* Status Badge (Completed) or Progress Bar (In-progress) */}
-          {examDone ? (
+          {/* Status Badge (Term Locked / Completed) or Progress Bar (In-progress) */}
+          {termLocked ? (
+            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold text-xs">
+              <Lock className="w-3.5 h-3.5" />
+              <span>مغلق — الترم الثاني</span>
+            </div>
+          ) : examDone ? (
             <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#EBF9F1] dark:bg-emerald-950/50 text-[#12B76A] dark:text-emerald-400 border border-[#D1FADF] dark:border-emerald-800/60 font-bold text-xs shadow-soft-sm">
               <span>مكتملة</span>
               <CheckCircle2 className="w-4 h-4 fill-[#12B76A] text-white" />
@@ -417,7 +424,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                       icon={<Lock className="w-3 h-3" />}
                       className="sm:w-auto text-slate-400 text-xs"
                     >
-                      أكمل جميع دروس الوحدة لفتح الاختبار
+                      {termLocked ? 'الترم الثاني مغلق حالياً' : 'أكمل جميع دروس الوحدة لفتح الاختبار'}
                     </Button>
                   ) : (
                     <Button

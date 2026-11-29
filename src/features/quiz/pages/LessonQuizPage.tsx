@@ -22,6 +22,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
 }) => {
   const { getLessonById } = useCurriculum();
   const {
+    isUnitTermLocked,
     isLessonLocked,
     isLessonCompleted,
     markLessonCompleted,
@@ -45,6 +46,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
   }
 
   const { lesson, unit } = lessonData;
+  const termLocked = isUnitTermLocked(unit.id);
   const locked = isLessonLocked(lesson.id, unit.id);
 
   // Find next lesson if available
@@ -77,7 +79,11 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           title={`اختبار درس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`}
-          reason="طبقاً لمنظومة التعلم المتسلسل، يجب إكمال ومذاكرة الدرس السابق واجتياز اختباره أولاً لفتح هذا الاختبار."
+          reason={
+            termLocked
+              ? 'هذا الاختبار ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال ومذاكرة الدرس السابق واجتياز اختباره أولاً لفتح هذا الاختبار.'
+          }
           recommendedAction="العودة للمنهج ومتابعة الدرس المتاح"
           onAction={() => onNavigate('/curriculum')}
         />

@@ -29,18 +29,20 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   const { user } = useAuth();
   const {
     progress,
+    activeSemester,
     getTheoreticalProgress,
     getPracticalProgress,
     getOverallProgress,
     recentResults
   } = useProgress();
-  const { units, programmingLanguages } = useCurriculum();
+  const { units } = useCurriculum();
 
   const theoPercent = getTheoreticalProgress();
   const pracPercent = getPracticalProgress();
   const overallPercent = getOverallProgress();
 
   const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
+  const isGrade1 = activeGradeId === 'grade-1';
   const gradeObj = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
   const gradeName = gradeObj.name;
 
@@ -61,7 +63,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-brand-primary">
-              الفصل الدراسي الأول • العام الحالي
+              {isGrade1
+                ? `${activeSemester === 'sem-1' ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} • العام الحالي`
+                : 'منهج العام كاملاً • العام الحالي'}
             </span>
             <Badge variant="purple" size="sm">{gradeName}</Badge>
           </div>
@@ -189,7 +193,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
                       المسار العملي البرمجي
                     </h3>
-                    <p className="text-xs text-[var(--ink-muted)]">Python وJavaScript • تشغيل كود فوري</p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      {isGrade1 ? 'Scratch و HTML • تطبيق عملي متدرج' : 'Python و JavaScript • تشغيل كود فوري'}
+                    </p>
                   </div>
                 </div>
                 <Badge variant="purple" size="sm">تطبيق عملي</Badge>

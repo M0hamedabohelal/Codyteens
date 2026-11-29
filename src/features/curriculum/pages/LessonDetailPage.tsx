@@ -33,7 +33,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   onNavigate
 }) => {
   const { getLessonById } = useCurriculum();
-  const { isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
+  const { isUnitTermLocked, isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -81,6 +81,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   }
 
   const { lesson, unit } = lessonData;
+  const termLocked = isUnitTermLocked(unit.id);
   const locked = isLessonLocked(lesson.id, unit.id);
   const completed = isLessonCompleted(lesson.id);
   const quizResult = progress.examResults[lesson.id];
@@ -90,7 +91,11 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           title={`الدرس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`}
-          reason="طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس."
+          reason={
+            termLocked
+              ? 'هذا الدرس ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس.'
+          }
           recommendedAction="العودة للمنهج ومتابعة الدرس المتاح"
           onAction={() => onNavigate('/curriculum')}
         />

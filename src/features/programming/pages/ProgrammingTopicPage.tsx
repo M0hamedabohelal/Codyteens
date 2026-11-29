@@ -31,7 +31,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   onStartCumulative
 }) => {
   const { getTopicById } = useCurriculum();
-  const { isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
+  const { isTrackTermLocked, isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
   const { isAuthenticated } = useAuth();
 
   const topicData = getTopicById(topicId);
@@ -62,6 +62,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   }
 
   const { topic, language } = topicData;
+  const termLocked = isTrackTermLocked(language.id);
   const locked = isTopicLocked(topic.id, language.id);
   const completed = isTopicCompleted(topic.id);
   const quizResult = progress.examResults[topic.id];
@@ -71,7 +72,11 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           title={`الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
-          reason="يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع."
+          reason={
+            termLocked
+              ? 'هذا الموضوع ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : 'يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع.'
+          }
           recommendedAction="العودة لمسار البرمجة"
           onAction={() => onNavigate('/programming')}
         />

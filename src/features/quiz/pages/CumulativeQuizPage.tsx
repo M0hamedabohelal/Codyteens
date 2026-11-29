@@ -22,6 +22,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
 }) => {
   const { getTopicById } = useCurriculum();
   const {
+    isTrackTermLocked,
     isTopicCumulativeLocked,
     isTopicCumulativeCompleted,
     recordExamResult
@@ -44,6 +45,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
   }
 
   const { topic, language } = topicData;
+  const termLocked = isTrackTermLocked(language.id);
   const locked = isTopicCumulativeLocked(topic.id, language.id);
   const questions = topic.cumulativeQuestions || [];
 
@@ -59,9 +61,13 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           title={`${title} مغلقة حالياً`}
-          reason={`يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`}
-          recommendedAction={`الانتقال لموضوع ${topic.titleAr}`}
-          onAction={() => onNavigate(`/programming/topic/${topic.id}`)}
+          reason={
+            termLocked
+              ? 'هذه الأسئلة التراكمية ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهي مقفولة بالكامل حالياً أثناء الترم الأول.'
+              : `يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`
+          }
+          recommendedAction={termLocked ? 'العودة للمسار العملي' : `الانتقال لموضوع ${topic.titleAr}`}
+          onAction={() => onNavigate(termLocked ? '/programming' : `/programming/topic/${topic.id}`)}
         />
       </div>
     );

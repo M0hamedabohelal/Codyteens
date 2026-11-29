@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
+import { usePricing } from '@/features/billing/model/PricingContext';
 import { Unit, Lesson } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
@@ -8,17 +9,16 @@ import { UnitModal } from '@/features/admin/components/UnitModal';
 import { LessonModal } from '@/features/admin/components/LessonModal';
 import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
 import {
-  BookOpen,
   Plus,
   Edit2,
   Trash2,
-  Video,
   FileText,
   HelpCircle,
   ChevronDown,
   Layers,
   Clock,
-  Sparkles,
+  Lock,
+  Unlock,
   CalendarRange
 } from 'lucide-react';
 
@@ -41,6 +41,26 @@ export const AdminTheoreticalPage: React.FC = () => {
 
   // Selected Grade filter
   const [selectedGradeId, setSelectedGradeId] = useState<string>('grade-2');
+  const { activeSemester, isTerm2Locked, refresh: refreshPricing } = usePricing();
+  const [termSaving, setTermSaving] = useState(false);
+
+  const handleSwitchActiveSemester = async (nextSemester: 'sem-1' | 'sem-2') => {
+    if (termSaving || nextSemester === activeSemester) return;
+    setTermSaving(true);
+    try {
+      const res = await fetch('/api/admin/term', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ activeSemester: nextSemester }),
+      });
+      if (res.ok) {
+        await refreshPricing();
+      }
+    } finally {
+      setTermSaving(false);
+    }
+  };
 
   // Modals state
   const [unitModalOpen, setUnitModalOpen] = useState(false);
@@ -309,42 +329,103 @@ export const AdminTheoreticalPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Units grouped by term: الترم الأول / الترم الثاني */}
-      <div className="space-y-6">
-        {filteredUnits.length === 0 ? (
-          <Card padding="lg" className="border border-brand-border text-center py-10">
-            <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
-          </Card>
-        ) : (
-          TERM_SECTIONS.map(term => {
-            const termUnits = filteredUnits.filter(u => u.semesterId === term.id);
-
-            return (
-              <div key={term.id} className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <h3 className="text-base font-black text-brand-navy flex items-center gap-2">
-                    <CalendarRange className="w-4.5 h-4.5 text-brand-primary" />
-                    {term.label}
-                  </h3>
-                  <span className="text-[11px] font-bold text-textMuted">
-                    {termUnits.length > 0 ? `${termUnits.length} وحدات دراسية` : 'لا توجد وحدات'}
-                  </span>
+      {/* Units list: Grade 1 grouped by Term 1/Term 2 (with Term lock toggle), Grade 2 unified */}
+      {selectedGradeId === 'grade-1' ? (
+        <div className="space-y-6">
+          {/* Active Semester Toggle for Grade 1 */}
+          <Card padding="md" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Badge variant={isTerm2Locked ? 'warning' : 'success'} size="sm">
+                    {isTerm2Locked ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)' : 'الوضع الحالي: الترم الثاني مفتوح'}
+                  </Badge>
                 </div>
-
-                {termUnits.length > 0 ? (
-                  termUnits.map(renderUnitCard)
-                ) : (
-                  <div className="p-6 rounded-xl border border-dashed border-brand-border text-center">
-                    <p className="text-xs text-textMuted">
-                      لا توجد وحدات في هذا الترم — أضف وحدة جديدة واختر الفصل الدراسي المناسب.
-                    </p>
-                  </div>
-                )}
+                <p className="text-xs text-textSecondary">
+                  {isTerm2Locked
+                    ? 'جميع وحدات ودروس وامتحانات الترم الثاني والمسار العملي للترم الثاني مقفولة تلقائياً عن طلاب الصف الأول.'
+                    : 'جميع وحدات وامتحانات الترم الثاني متاحة حالياً للطلاب المشتركين.'}
+                </p>
               </div>
-            );
-          })
-        )}
-      </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant={activeSemester === 'sem-1' ? 'primary' : 'outline'}
+                  size="sm"
+                  disabled={termSaving}
+                  icon={<Lock className="w-3.5 h-3.5" />}
+                  onClick={() => handleSwitchActiveSemester('sem-1')}
+                >
+                  الترم الأول (قفل التاني)
+                </Button>
+                <Button
+                  variant={activeSemester === 'sem-2' ? 'primary' : 'outline'}
+                  size="sm"
+                  disabled={termSaving}
+                  icon={<Unlock className="w-3.5 h-3.5" />}
+                  onClick={() => handleSwitchActiveSemester('sem-2')}
+                >
+                  الترم الثاني (فتح التاني)
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          {filteredUnits.length === 0 ? (
+            <Card padding="lg" className="border border-brand-border text-center py-10">
+              <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
+            </Card>
+          ) : (
+            TERM_SECTIONS.map(term => {
+              const termUnits = filteredUnits.filter(u => u.semesterId === term.id);
+              const termClosed = term.id === 'sem-2' && isTerm2Locked;
+
+              return (
+                <div key={term.id} className="space-y-3">
+                  <div className="flex items-center justify-between px-1">
+                    <h3 className="text-base font-black text-brand-navy flex items-center gap-2">
+                      <CalendarRange className="w-4.5 h-4.5 text-brand-primary" />
+                      <span>{term.label}</span>
+                      {termClosed && (
+                        <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>
+                          مقفول عن الطلاب حالياً
+                        </Badge>
+                      )}
+                    </h3>
+                    <span className="text-[11px] font-bold text-textMuted">
+                      {termUnits.length > 0 ? `${termUnits.length} وحدات دراسية` : 'لا توجد وحدات'}
+                    </span>
+                  </div>
+
+                  {termUnits.length > 0 ? (
+                    termUnits.map(renderUnitCard)
+                  ) : (
+                    <div className="p-6 rounded-xl border border-dashed border-brand-border text-center">
+                      <p className="text-xs text-textMuted">
+                        لا توجد وحدات في هذا الترم — أضف وحدة جديدة واختر الفصل الدراسي المناسب.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
+            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <span>منهج الصف الثاني الثانوي كاملاً (على بعضه بالوحدات المتصلة — بدون تقسيم فصول دراسية).</span>
+          </div>
+
+          {filteredUnits.length === 0 ? (
+            <Card padding="lg" className="border border-brand-border text-center py-10">
+              <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
+            </Card>
+          ) : (
+            <div className="space-y-3">{filteredUnits.map(renderUnitCard)}</div>
+          )}
+        </div>
+      )}
 
       {/* Modals */}
       <UnitModal
@@ -355,6 +436,7 @@ export const AdminTheoreticalPage: React.FC = () => {
         }}
         onSave={handleSaveUnit}
         initialUnit={editingUnit}
+        defaultGradeId={selectedGradeId}
       />
 
       <LessonModal

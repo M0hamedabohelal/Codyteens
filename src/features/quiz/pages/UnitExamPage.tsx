@@ -24,6 +24,8 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
 }) => {
   const { getUnitById, getCumulativeExamById } = useCurriculum();
   const {
+    isUnitTermLocked,
+    isExamTermLocked,
     isUnitExamLocked,
     isUnitExamCompleted,
     isCumulativeExamLocked,
@@ -38,6 +40,9 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
   const cumExam = cumulativeExamId ? getCumulativeExamById(cumulativeExamId) : undefined;
 
   const isCumulative = !!cumulativeExamId;
+  const termLocked = isCumulative
+    ? (cumulativeExamId ? isExamTermLocked(cumulativeExamId) : false)
+    : (unitId ? isUnitTermLocked(unitId) : false);
   const isLocked = isCumulative
     ? isCumulativeExamLocked(cumulativeExamId!)
     : unitId
@@ -70,7 +75,9 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
         <LockedNotice
           title={`${title} مغلق حالياً`}
           reason={
-            isCumulative
+            termLocked
+              ? 'هذا الامتحان ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : isCumulative
               ? 'يجب إكمال واجتياز اختبارات الوحدات السابقة المحددة لفتح هذا الاختبار التراكمي.'
               : 'يجب إكمال جميع الدروس الأربعة في هذه الوحدة أولاً لفتح اختبار الوحدة الشامل.'
           }

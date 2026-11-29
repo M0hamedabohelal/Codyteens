@@ -14,13 +14,13 @@ export function RootProviders({ children }: { children: ReactNode }) {
       <ThemeProvider>
         <AuthProvider>
           <NotificationProvider>
-            <CurriculumProvider>
-              <ProgressProvider>
-                <PricingProvider>
+            <PricingProvider>
+              <CurriculumProvider>
+                <ProgressProvider>
                   {children}
-                </PricingProvider>
-              </ProgressProvider>
-            </CurriculumProvider>
+                </ProgressProvider>
+              </CurriculumProvider>
+            </PricingProvider>
           </NotificationProvider>
         </AuthProvider>
       </ThemeProvider>

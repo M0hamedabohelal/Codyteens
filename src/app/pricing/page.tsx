@@ -17,6 +17,7 @@ import {
   Code2,
   Terminal,
   BookOpen,
+  Lock,
 } from 'lucide-react';
 import { MarketingNavbar } from '@/features/marketing/components/MarketingNavbar';
 import { MarketingFooter } from '@/features/marketing/components/MarketingFooter';
@@ -65,7 +66,7 @@ const FAQS = [
 export default function PricingPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
-  const { gradePricingFor } = usePricing();
+  const { gradePricingFor, isTerm2Locked } = usePricing();
 
   // Top Category Tab: Secondary Curriculum vs Programming Languages
   const [activeCategory, setActiveCategory] = useState<'secondary' | 'programming'>('secondary');
@@ -233,7 +234,10 @@ export default function PricingPage() {
                   {isGrade1 ? (
                     <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-blue-900 dark:text-blue-200 text-xs font-bold flex items-center justify-center gap-2">
                       <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>الصف الأول الثانوي مقسم إلى فصلين دراسيين (الترم الأول 2 وحدة، والترم الثاني 2 وحدة) مع امتحانات تراكمية لكل ترم.</span>
+                      <span>
+                        الصف الأول الثانوي مقسم إلى فصلين دراسيين مع اختبار تراكمي بعد كل وحدة
+                        {isTerm2Locked ? ' — الترم الثاني مقفول بالكامل حالياً أثناء الترم الأول.' : '.'}
+                      </span>
                     </div>
                   ) : (
                     <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-2">
@@ -263,10 +267,14 @@ export default function PricingPage() {
 
                       <div className="mb-6">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-4xl font-black text-[var(--primary)]">110</span>
+                          <span className="text-4xl font-black text-[var(--primary)]">
+                            {gradePricing.term1Plan?.price ?? 110}
+                          </span>
                           <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الأول</span>
                         </div>
-                        <span className="text-xs text-[var(--ink-muted)] line-through">130 ج.م</span>
+                        <span className="text-xs text-[var(--ink-muted)] line-through">
+                          {gradePricing.term1Plan?.originalPrice ?? 130} ج.م
+                        </span>
                       </div>
 
                       <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
@@ -280,7 +288,7 @@ export default function PricingPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                          <span>ملخصات المفاهيم PDF + امتحان نصف العام</span>
+                          <span>ملخصات المفاهيم PDF + اختبار تراكمي بعد كل وحدة</span>
                         </li>
                       </ul>
                     </div>
@@ -291,66 +299,103 @@ export default function PricingPage() {
                         initialPlan: 'term-1',
                         gradeId: 'grade-1',
                         customTitle: 'باقة الترم الأول — الصف الأول الثانوي',
-                        customPrice: 110,
+                        customPrice: gradePricing.term1Plan?.price ?? 110,
                       })}
                       className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <span>الاشتراك في الترم الأول (110 ج.م)</span>
+                      <span>الاشتراك في الترم الأول ({gradePricing.term1Plan?.price ?? 110} ج.م)</span>
                       <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
                     </button>
                   </div>
 
                   {/* Term 2 Plan */}
-                  <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-emerald-500/40 shadow-soft flex flex-col justify-between relative hover:border-emerald-500 transition-all">
+                  <div
+                    className={`p-7 rounded-[24px] bg-[var(--surface)] border-2 flex flex-col justify-between relative transition-all ${
+                      isTerm2Locked
+                        ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75'
+                        : 'border-emerald-500/40 shadow-soft hover:border-emerald-500'
+                    }`}
+                  >
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 mb-3">
-                        <Calendar className="w-3.5 h-3.5" />
-                        الترم الثاني
+                      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                        <div
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                            isTerm2Locked
+                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                          }`}
+                        >
+                          {isTerm2Locked ? <Lock className="w-3.5 h-3.5" /> : <Calendar className="w-3.5 h-3.5" />}
+                          الترم الثاني
+                        </div>
+                        {isTerm2Locked && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                            <Lock className="w-3 h-3" />
+                            مغلق حالياً
+                          </span>
+                        )}
                       </div>
                       <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
                         باقة الترم الثاني (الوحدتان 3 و 4)
                       </h3>
                       <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
-                        شروحات تصميم صفحات الويب HTML والأمن الرقمي، كويزات الدروس، وامتحان نهاية العام.
+                        {isTerm2Locked
+                          ? 'محتوى واشتراك الترم الثاني مقفول بالكامل أثناء الفصل الدراسي الأول، وسيُفتح تلقائياً مع بداية الترم الثاني.'
+                          : 'شروحات تصميم صفحات الويب HTML والأمن الرقمي، كويزات الدروس، واختبار تراكمي بعد كل وحدة.'}
                       </p>
 
                       <div className="mb-6">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-4xl font-black text-emerald-600">110</span>
+                          <span className={`text-4xl font-black ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}>
+                            {gradePricing.term2Plan?.price ?? 110}
+                          </span>
                           <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الثاني</span>
                         </div>
-                        <span className="text-xs text-[var(--ink-muted)] line-through">130 ج.م</span>
+                        <span className="text-xs text-[var(--ink-muted)] line-through">
+                          {gradePricing.term2Plan?.originalPrice ?? 130} ج.م
+                        </span>
                       </div>
 
                       <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
                         <li className="flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
                           <span>الوحدة 3: تصميم صفحات الويب بلغة HTML</span>
                         </li>
                         <li className="flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
                           <span>الوحدة 4: الأمن الرقمي والأخلاقيات والـ AI</span>
                         </li>
                         <li className="flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>ملخصات المفاهيم PDF + امتحان نهاية العام</span>
+                          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
+                          <span>ملخصات المفاهيم PDF + اختبار تراكمي بعد كل وحدة</span>
                         </li>
                       </ul>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenCheckout({
-                        initialPlan: 'term-2',
-                        gradeId: 'grade-1',
-                        customTitle: 'باقة الترم الثاني — الصف الأول الثانوي',
-                        customPrice: 110,
-                      })}
-                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <span>الاشتراك في الترم الثاني (110 ج.م)</span>
-                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
-                    </button>
+                    {isTerm2Locked ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed flex items-center justify-center gap-1.5"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>مغلق حالياً (يفتح في الترم الثاني)</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCheckout({
+                          initialPlan: 'term-2',
+                          gradeId: 'grade-1',
+                          customTitle: 'باقة الترم الثاني — الصف الأول الثانوي',
+                          customPrice: gradePricing.term2Plan?.price ?? 110,
+                        })}
+                        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <span>الاشتراك في الترم الثاني ({gradePricing.term2Plan?.price ?? 110} ج.م)</span>
+                        <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Full Year (Both Terms) Featured Plan */}
@@ -369,17 +414,25 @@ export default function PricingPage() {
                         باقة العام كاملاً (أولى ثانوي)
                       </h3>
                       <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
-                        وصول كامل للترمين معاً (الوحدات 1، 2، 3، 4) وكافة الملخصات وبنك الأسئلة والامتحانات التراكمية.
+                        {isTerm2Locked
+                          ? 'تُفتح وحدات الترم الأول فوراً، وتُفتح وحدات واختبارات الترم الثاني تلقائياً عند بداية الفصل الدراسي الثاني.'
+                          : 'وصول كامل للترمين معاً (الوحدات 1، 2، 3، 4) وكافة الملخصات وبنك الأسئلة والامتحانات التراكمية.'}
                       </p>
 
                       <div className="mb-6">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-4xl font-black text-brand-purple">200</span>
+                          <span className="text-4xl font-black text-brand-purple">
+                            {gradePricing.fullTermPlan.price}
+                          </span>
                           <span className="text-xs text-[var(--ink-muted)]">ج.م / للعام الدراسي كاملاً</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-[var(--ink-muted)] line-through">260 ج.م</span>
-                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">وفر 23%</span>
+                          <span className="text-xs text-[var(--ink-muted)] line-through">
+                            {gradePricing.fullTermPlan.originalPrice} ج.م
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            وفر {gradePricing.fullTermPlan.discountPercentage}
+                          </span>
                         </div>
                       </div>
 
@@ -390,7 +443,7 @@ export default function PricingPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
-                          <span>جميع الامتحانات التراكمية وامتحانات المحاكاة</span>
+                          <span>اختبار تراكمي بعد كل وحدة + محاكاة التابلت</span>
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
@@ -405,11 +458,11 @@ export default function PricingPage() {
                         initialPlan: 'term',
                         gradeId: 'grade-1',
                         customTitle: 'باقة العام كاملاً (الترمين) — الصف الأول الثانوي',
-                        customPrice: 200,
+                        customPrice: gradePricing.fullTermPlan.price,
                       })}
                       className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-brand-purple hover:bg-brand-purple/90 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <span>الاشتراك في العام كاملاً (200 ج.م)</span>
+                      <span>الاشتراك في العام كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
                       <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
                     </button>
                   </div>
@@ -551,7 +604,9 @@ export default function PricingPage() {
                       تريد شراء وحدة معينة فقط من الصف الأول؟ ({gradePricing.perUnitPrice} ج.م للوحدة)
                     </h4>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      يمكنك تحديد أي وحدة من وحدات الترم الأول أو الثاني وتفعيلها بمفردها على حسابك.
+                      {isTerm2Locked
+                        ? 'يمكنك تحديد أي وحدة من وحدات الترم الأول وتفعيلها بمفردها (وحدات الترم الثاني مغلقة حالياً).'
+                        : 'يمكنك تحديد أي وحدة من وحدات الترم الأول أو الثاني وتفعيلها بمفردها على حسابك.'}
                     </p>
                   </div>
                   <button

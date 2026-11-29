@@ -117,4 +117,36 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
   });
+
+  it('rejects activating Grade 1 Term 2 unit (g1-unit-3) while Term 1 is active', async () => {
+    const g1Payload: SessionPayload = {
+      id: 'student-g1@example.com',
+      email: 'g1@example.com',
+      role: 'student',
+      name: 'Grade 1 Student',
+      gradeId: 'grade-1',
+      subscriptionType: 'none',
+      subscribedUnitIds: [],
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    };
+    const token = await signSession(g1Payload, secret);
+
+    const req = new NextRequest('http://localhost:3000/api/subscription', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'redeem',
+        code: 'UNIT-ACCESS-2026',
+        unitId: 'g1-unit-3',
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `${SESSION_COOKIE}=${token}`,
+      },
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBe('term_locked');
+  });
 });
