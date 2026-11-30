@@ -9,6 +9,14 @@ const authState = {
   logout: vi.fn(),
 };
 
+const notificationsState = {
+  notifications: [],
+  unreadCount: 0,
+  markAsRead: vi.fn(),
+  markAllAsRead: vi.fn(),
+  deleteNotification: vi.fn(),
+};
+
 vi.mock('next/navigation', () => ({
   usePathname: () => '/curriculum',
   useRouter: () => ({ push: vi.fn() }),
@@ -25,22 +33,18 @@ vi.mock('@/features/auth', () => ({
 
 vi.mock('@/shared/context', () => ({
   useTheme: () => ({ theme: 'light', toggleTheme: vi.fn(), isDark: false }),
-  useNotifications: () => ({
-    notifications: [],
-    unreadCount: 0,
-    markAsRead: vi.fn(),
-    markAllAsRead: vi.fn(),
-    deleteNotification: vi.fn(),
-  }),
+  useNotifications: () => notificationsState,
 }));
 
 import { Navbar } from '@/shell/layouts/Navbar';
+import { NotificationPopover } from '@/shell/layouts/NotificationPopover';
 
 describe('Navbar desktop and role navigation rendering', () => {
   beforeEach(() => {
     authState.isAuthenticated = false;
     authState.isAdmin = false;
     authState.user = null;
+    notificationsState.unreadCount = 0;
   });
 
   it('renders public desktop links including الأسعار for guest users', () => {
@@ -81,5 +85,17 @@ describe('Navbar desktop and role navigation rendering', () => {
     expect(html).toContain('لوحة الإدارة');
     expect(html).toContain('الاشتراك');
     expect(html).toContain('الاختبارات');
+  });
+
+  it('keeps NotificationPopover accessible name consistent with visible unread count', () => {
+    notificationsState.unreadCount = 3;
+    const htmlWithUnread = renderToStaticMarkup(<NotificationPopover onNavigate={vi.fn()} />);
+
+    expect(htmlWithUnread).toContain('aria-label="الإشعارات والتنبيهات، 3 غير مقروءة"');
+    expect(htmlWithUnread).toContain('aria-hidden="true"');
+
+    notificationsState.unreadCount = 0;
+    const htmlEmpty = renderToStaticMarkup(<NotificationPopover onNavigate={vi.fn()} />);
+    expect(htmlEmpty).toContain('aria-label="الإشعارات والتنبيهات"');
   });
 });

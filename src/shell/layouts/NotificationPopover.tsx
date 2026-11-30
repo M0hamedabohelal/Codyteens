@@ -89,6 +89,10 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
     }
   };
 
+  const bellLabel = unreadCount > 0
+    ? `الإشعارات والتنبيهات، ${unreadCount} غير مقروءة`
+    : 'الإشعارات والتنبيهات';
+
   return (
     <div className="relative" ref={dropdownRef}>
       {/* Bell Trigger Button */}
@@ -96,12 +100,15 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none"
-        title="الإشعارات والتنبيهات"
-        aria-label="الإشعارات والتنبيهات"
+        title={bellLabel}
+        aria-label={bellLabel}
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="w-4 h-4" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse">
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
+          >
             {unreadCount > 9 ? '+9' : unreadCount}
           </span>
         )}
