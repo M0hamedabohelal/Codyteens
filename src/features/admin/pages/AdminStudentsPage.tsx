@@ -19,9 +19,16 @@ import {
   Calendar,
   GraduationCap,
   BadgeCheck,
-  Loader2
+  Loader2,
+  Copy,
+  Check,
+  MessageCircle,
 } from 'lucide-react';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
+import {
+  buildParentFollowUpMessage,
+  buildWhatsAppParentUrl,
+} from '@/features/admin/lib/parentReport';
 
 interface StudentUser {
   email: string;
@@ -32,8 +39,8 @@ interface StudentUser {
   parentPhone?: string;
   subscriptionType?: 'none' | 'unit' | 'term';
   subscribedUnitIds?: string[];
-  createdAt: string;
-  lastLoginAt: string;
+  createdAt: string | number;
+  lastLoginAt?: string | number;
 }
 
 const GRADE_NAMES: Record<string, string> = {
@@ -50,7 +57,7 @@ const itemLabel = (id: string) => ITEM_NAMES[id] || id;
 
 const gradeName = (gradeId?: string) => GRADE_NAMES[gradeId || ''] || 'غير محدد';
 
-const formatDateTime = (iso?: string) => {
+const formatDateTime = (iso?: string | number) => {
   if (!iso) return '—';
   try {
     return new Date(iso).toLocaleString('ar-EG', {
@@ -60,7 +67,7 @@ const formatDateTime = (iso?: string) => {
       minute: '2-digit'
     });
   } catch {
-    return iso;
+    return String(iso);
   }
 };
 
@@ -82,6 +89,14 @@ export const AdminStudentsPage: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [gradeFilter, setGradeFilter] = useState<string>('all');
   const [selectedStudent, setSelectedStudent] = useState<StudentUser | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+
+  const handleCopyParentReport = async (s: StudentUser) => {
+    const msg = buildParentFollowUpMessage(s, ITEM_NAMES);
+    await navigator.clipboard.writeText(msg);
+    setCopiedEmail(s.email);
+    setTimeout(() => setCopiedEmail(null), 2000);
+  };
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
@@ -187,15 +202,42 @@ export const AdminStudentsPage: React.FC = () => {
         ]}
         activeFilter={gradeFilter}
         onFilterChange={setGradeFilter}
-        actionsRender={s => (
-          <button
-            onClick={() => setSelectedStudent(s)}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title="عرض الملف الكامل"
-          >
-            <Eye className="w-4 h-4" />
-          </button>
-        )}
+        actionsRender={s => {
+          const waUrl = buildWhatsAppParentUrl(s, ITEM_NAMES);
+          return (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => handleCopyParentReport(s)}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                title="نسخ رسالة متابعة ولي الأمر"
+              >
+                {copiedEmail === s.email ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+              {waUrl && (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                  title="إرسال متابعة لولي الأمر عبر واتساب"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                </a>
+              )}
+              <button
+                onClick={() => setSelectedStudent(s)}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                title="عرض الملف الكامل"
+              >
+                <Eye className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        }}
       />
 
       {/* Toolbar: count + manual refresh (data changes as students sign up / log in) */}
@@ -286,6 +328,53 @@ export const AdminStudentsPage: React.FC = () => {
                 <span className="text-textMuted block text-xs">آخر دخول</span>
                 <span className="font-bold text-brand-navy dark:text-white">{formatDateTime(selectedStudent.lastLoginAt)}</span>
               </div>
+            </div>
+
+            {/* Parent Follow-up Summary Card */}
+            <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
+                  <MessageCircle className="w-4 h-4" />
+                  تقرير متابعة ولي الأمر
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyParentReport(selectedStudent)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-50 cursor-pointer"
+                  >
+                    {copiedEmail === selectedStudent.email ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> تم النسخ
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> نسخ الرسالة
+                      </>
+                    )}
+                  </button>
+                  {(() => {
+                    const waUrl = buildWhatsAppParentUrl(selectedStudent, ITEM_NAMES);
+                    return waUrl ? (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" /> إرسال عبر واتساب
+                      </a>
+                    ) : (
+                      <span className="text-[11px] text-textMuted font-semibold">
+                        رقم ولي الأمر غير مسجل بعد
+                      </span>
+                    );
+                  })()}
+                </div>
+              </div>
+              <pre className="whitespace-pre-wrap font-body text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-slate-900/60 p-2.5 rounded-lg border border-emerald-200/70 dark:border-emerald-800/60">
+                {buildParentFollowUpMessage(selectedStudent, ITEM_NAMES)}
+              </pre>
             </div>
 
             <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 text-[11px] font-semibold flex items-start gap-2">

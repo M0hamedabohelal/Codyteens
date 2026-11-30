@@ -110,6 +110,8 @@ export async function getAdminStats() {
       email: s.email,
       role: 'student' as const,
       gradeId: s.gradeId,
+      studentPhone: s.studentPhone || undefined,
+      parentPhone: s.parentPhone || undefined,
       subscriptionType: s.subscriptionType,
       subscribedUnitIds: s.subscribedUnitIds,
       createdAt: s.createdAt,
