@@ -33,6 +33,7 @@ const RUNNER_CSP = buildCsp({ allowRunner: true });
 const SANDBOX_IFRAME_CSP = buildCsp({ allowRunner: true, allowSameOriginFrame: true });
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,

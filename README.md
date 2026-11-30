@@ -118,6 +118,9 @@ npm run start
 5. **متغيرات البيئة الإنتاجية المطلوبة (.env.production):**
    - `SESSION_SECRET`: مفتاح سري لتوقيع HMAC (32 حرفاً على الأقل).
    - `ADMIN_EMAILS`: قائمة البريد الإلكتروني للمشرفين المعتمدين مفصولة بفواصل.
-   - `ADMIN_PASSWORD`: كلمة مرور المشرف السرية المعقدة (يتم تدويرها دورياً).
+   - `ADMIN_PASSWORD` أو `ADMIN_PASSWORD_HASH`: كلمة مرور المشرف السرية أو تجزئتها بصيغة `salt:hash`.
    - `NEXT_PUBLIC_SITE_URL`: الرابط الرسمي للإنتاج (`https://codyteens.edu.eg`).
+   - `CODYTEENS_DATA_DIR` *(اختياري)*: مسار بديل لمجلد قاعدة البيانات SQLite (الافتراضي `./data`).
+   - `PAYMOB_API_KEY` و`PAYMOB_HMAC_SECRET` / `FAWRY_MERCHANT_CODE` و`FAWRY_SECURITY_KEY` *(اختياري)*: لتفعيل بوابات الدفع الإلكتروني وWebhooks الموقّعة.
+   - فحص الجاهزية والصحة: `GET /api/health` يتحقق من اتصال قاعدة البيانات (`HEALTHCHECK` مدمج في `Dockerfile` مع `output: 'standalone'`).
 
