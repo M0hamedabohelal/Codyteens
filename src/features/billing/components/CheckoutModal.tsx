@@ -12,6 +12,7 @@ import {
   ALL_PRICING_ITEMS,
 } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
+import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { isTermLockedForGrade } from '@/lib/academicTerm';
 import {
   X,
@@ -468,23 +469,39 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         مسارات لغات البرمجة (مستقلة):
                       </p>
                       {PROGRAMMING_PRICING_ITEMS.map(u => {
-                        const checked = selectedUnits.includes(u.id);
+                        const trackMeta = PROGRAMMING_PRICING.tracks.find(t => t.id === u.id);
+                        const langData = trackMeta
+                          ? mockProgrammingLanguages.find(l => l.id === trackMeta.languageId)
+                          : undefined;
+                        const trackReady = (langData?.topics.length ?? 0) > 0;
+                        const checked = trackReady && selectedUnits.includes(u.id);
                         return (
                           <button
                             key={u.id}
                             type="button"
-                            onClick={() => toggleUnit(u.id)}
-                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
-                              checked
-                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
-                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
+                            disabled={!trackReady}
+                            onClick={() => { if (trackReady) toggleUnit(u.id); }}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
+                              !trackReady
+                                ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
+                                : checked
+                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
+                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                             }`}
                           >
-                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
-                              {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
-                            </span>
+                            {!trackReady ? (
+                              <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+                            ) : (
+                              <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
+                                {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                              </span>
+                            )}
                             <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
-                            <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
+                            {!trackReady ? (
+                              <span className="text-[10px] font-bold text-[var(--gold)] shrink-0">قريباً</span>
+                            ) : (
+                              <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
+                            )}
                           </button>
                         );
                       })}

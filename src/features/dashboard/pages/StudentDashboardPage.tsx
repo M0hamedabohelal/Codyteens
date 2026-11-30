@@ -10,15 +10,9 @@ import {
   Play,
   BookOpen,
   Code2,
-  Award,
-  Calendar,
   ArrowLeft,
-  Sparkles,
-  TrendingUp,
-  FileCheck2,
-  Clock,
-  Layers,
-  ChevronLeft
+  ChevronLeft,
+  Crown
 } from 'lucide-react';
 
 export interface StudentDashboardPageProps {
@@ -35,7 +29,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
     getOverallProgress,
     recentResults
   } = useProgress();
-  const { units } = useCurriculum();
+  const { units, programmingLanguages } = useCurriculum();
 
   const theoPercent = getTheoreticalProgress();
   const pracPercent = getPracticalProgress();
@@ -46,11 +40,17 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   const gradeObj = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
   const gradeName = gradeObj.name;
 
+  const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+  const gradeLessonsCount = gradeUnits.reduce((acc, u) => acc + u.lessons.length, 0);
+  const gradeLanguages = programmingLanguages.filter(l => l.gradeId === activeGradeId);
+  const readyTrackNames = gradeLanguages.filter(l => l.topics.length > 0).map(l => l.nameAr);
+  const subType = user?.subscriptionType || progress.subscriptionType || 'none';
+  const subCount = (user?.subscribedUnitIds || progress.subscribedUnitIds || []).length;
+
   const handleContinueLearning = () => {
     if (progress.lastActiveItem?.link) {
       onNavigate(progress.lastActiveItem.link);
     } else {
-      const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
       const firstLessonId = gradeUnits[0]?.lessons[0]?.id || 'u1-l1';
       onNavigate(`/curriculum/lesson/${firstLessonId}`);
     }
@@ -60,17 +60,35 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 animate-fade-in">
       {/* 1. Welcome & Greeting Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-brand-primary">
+            <span className="text-xs font-bold text-[var(--primary)]">
               {isGrade1
                 ? `${activeSemester === 'sem-1' ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} • العام الحالي`
                 : 'منهج العام كاملاً • العام الحالي'}
             </span>
             <Badge variant="purple" size="sm">{gradeName}</Badge>
+            {subType === 'term' ? (
+              <Badge variant="success" size="sm" icon={<Crown className="w-3 h-3" />}>
+                اشتراك شامل مُفعّل
+              </Badge>
+            ) : subType === 'unit' && subCount > 0 ? (
+              <Badge variant="primary" size="sm">
+                {subCount} وحدات مفعّلة
+              </Badge>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate('/pricing')}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/12 text-[var(--gold)] border border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
+              >
+                <Crown className="w-3 h-3" />
+                <span>حساب مجاني • ترقية الباقة</span>
+              </button>
+            )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
-            أهلاً، {user?.name || 'أحمد'}
+          <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
+            أهلاً، {user?.name || 'بك'}
           </h1>
         </div>
 
@@ -106,11 +124,11 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                   {progress.lastActiveItem ? 'جاهز للمتابعة' : 'ابدأ الآن'}
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-brand-navy">
+              <h2 className="text-lg sm:text-xl font-black text-[var(--ink)]">
                 {progress.lastActiveItem?.title || 'ابدأ مسارك التعليمي'}
-              </h3>
-              <p className="text-xs text-textSecondary">
-                {progress.lastActiveItem?.subtitle || 'الوحدة الأولى • الدرس الأول: مدخل إلى تكنولوجيا المعلومات'}
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)]">
+                {progress.lastActiveItem?.subtitle || `${gradeUnits[0]?.title || 'الوحدة الأولى'} • الدرس الأول`}
               </p>
             </div>
           </div>
@@ -131,7 +149,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
       {/* 3. Main Learning Paths (Dual Paths) */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-navy">المسارات التعليمية الرئيسية</h2>
+          <h2 className="text-xl font-bold text-[var(--ink)]">المسارات التعليمية الرئيسية</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -152,7 +170,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     <h3 className="text-lg font-bold text-[var(--ink)] group-hover:text-[var(--primary)] transition-colors">
                       المنهج النظري
                     </h3>
-                    <p className="text-xs text-[var(--ink-muted)]">4 وحدات • شرح تفصيلي واختبارات تفاعلية</p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      {gradeUnits.length} وحدات • {gradeLessonsCount} درساً واختباراً
+                    </p>
                   </div>
                 </div>
                 <Badge variant="primary" size="sm">المنهج الوزاري</Badge>
@@ -194,7 +214,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                       المسار العملي البرمجي
                     </h3>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      {isGrade1 ? 'Scratch و HTML • تطبيق عملي متدرج' : 'Python و JavaScript • تشغيل كود فوري'}
+                      {readyTrackNames.length > 0
+                        ? `${readyTrackNames.join(' و ')} • تشغيل كود فوري`
+                        : 'Scratch و HTML • قريباً مع تطبيق عملي متدرج'}
                     </p>
                   </div>
                 </div>
@@ -224,10 +246,10 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
       {/* 4. Recent Exam Results & Achievements */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-navy">آخر نتائج الاختبارات والتقييمات</h2>
+          <h2 className="text-xl font-bold text-[var(--ink)]">آخر نتائج الاختبارات والتقييمات</h2>
           <button
             onClick={() => onNavigate('/progress')}
-            className="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
           >
             <span>عرض التقرير الشامل</span>
             <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-0" />

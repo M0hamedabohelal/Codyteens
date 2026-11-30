@@ -62,16 +62,16 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         padding="lg"
         className={`border-2 text-center relative overflow-hidden ${
           isPassed
-            ? 'border-emerald-200 dark:border-emerald-800 bg-gradient-to-b from-emerald-50/50 dark:from-emerald-950/40 to-white dark:to-slate-900'
-            : 'border-rose-200 dark:border-rose-800 bg-gradient-to-b from-rose-50/40 dark:from-rose-950/40 to-white dark:to-slate-900'
+            ? 'border-[var(--success)]/35 bg-[var(--surface)]'
+            : 'border-[var(--danger)]/35 bg-[var(--surface)]'
         }`}
       >
         {/* Badge Icon */}
         <div
-          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl mx-auto flex items-center justify-center mb-4 shadow-lg ${
+          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-md ${
             isPassed
-              ? 'bg-brand-green text-white shadow-emerald-500/20'
-              : 'bg-rose-500 text-white shadow-rose-500/20'
+              ? 'bg-[var(--success)] text-white'
+              : 'bg-[var(--danger)] text-white'
           }`}
         >
           {isPassed ? <Award className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
@@ -89,9 +89,9 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-black text-brand-navy mb-1">{result.title}</h2>
+        <h2 className="text-xl sm:text-2xl font-black text-[var(--ink)] mb-1">{result.title}</h2>
 
-        <p className="text-xs sm:text-sm text-textSecondary max-w-md mx-auto mb-6">
+        <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto mb-6">
           {isPassed
             ? 'مبروك! لقد اجتزت التقييم بنجاح، وتم فتح المحتوى التالي تلقائياً في مسارك الدراسي.'
             : `لم تحقق النسبة المطلوبة للاجتياز (${passingScorePercentage}%). ننصحك بمراجعة شرح وملخص الدرس والمحاولة مرة أخرى.`}
@@ -99,37 +99,37 @@ export const ResultCard: React.FC<ResultCardProps> = ({
 
         {/* Score Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto mb-6">
-          <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-brand-border dark:border-slate-700 shadow-soft-sm">
-            <span className="text-[11px] font-semibold text-textMuted dark:text-slate-400 block">النسبة المئوية</span>
+          <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">النسبة المئوية</span>
             <span
               className={`text-2xl font-black ${
-                isPassed ? 'text-brand-green' : 'text-rose-600'
+                isPassed ? 'text-[var(--success)]' : 'text-[var(--danger)]'
               }`}
             >
               {result.percentage}%
             </span>
           </div>
 
-          <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-brand-border dark:border-slate-700 shadow-soft-sm">
-            <span className="text-[11px] font-semibold text-textMuted dark:text-slate-400 block">الدرجة المحققة</span>
-            <span className="text-2xl font-black text-brand-navy dark:text-white">
-              {correctCount} <span className="text-xs text-textMuted dark:text-slate-400 font-normal">/ {result.totalQuestions}</span>
+          <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">الدرجة المحققة</span>
+            <span className="text-2xl font-black text-[var(--ink)]">
+              {correctCount} <span className="text-xs text-[var(--ink-muted)] font-normal">/ {result.totalQuestions}</span>
             </span>
           </div>
 
-          <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-brand-border dark:border-slate-700 shadow-soft-sm">
-            <span className="text-[11px] font-semibold text-textMuted dark:text-slate-400 block">إجابات صحيحة</span>
-            <span className="text-2xl font-black text-brand-green">{correctCount}</span>
+          <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات صحيحة</span>
+            <span className="text-2xl font-black text-[var(--success)]">{correctCount}</span>
           </div>
 
-          <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-brand-border dark:border-slate-700 shadow-soft-sm">
-            <span className="text-[11px] font-semibold text-textMuted dark:text-slate-400 block">إجابات خاطئة</span>
-            <span className="text-2xl font-black text-rose-500">{wrongCount}</span>
+          <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات خاطئة</span>
+            <span className="text-2xl font-black text-[var(--danger)]">{wrongCount}</span>
           </div>
         </div>
 
         {/* Date and actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 border-t border-brand-border">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 border-t border-[var(--line)]">
           {isPassed ? (
             <>
               {onRetry && (
@@ -183,7 +183,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-textMuted mt-4">
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-4">
           <Calendar className="w-3.5 h-3.5" />
           <span>تاريخ التقييم: {result.date}</span>
         </div>
@@ -193,11 +193,11 @@ export const ResultCard: React.FC<ResultCardProps> = ({
       {questions.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-brand-navy flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-brand-primary" />
+            <h3 className="text-base font-bold text-[var(--ink)] flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-[var(--primary)]" />
               مراجعة الأسئلة والإجابات النموذجية
             </h3>
-            <span className="text-xs text-textMuted">
+            <span className="text-xs text-[var(--ink-muted)]">
               {questions.length} أسئلة مع التفسير العلمي
             </span>
           </div>
@@ -215,8 +215,8 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                   padding="md"
                   className={`border transition-all ${
                     isCorrect
-                      ? 'border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900'
-                      : 'border-rose-200 dark:border-rose-800 bg-rose-50/20 dark:bg-rose-950/20'
+                      ? 'border-[var(--success)]/35 bg-[var(--surface)]'
+                      : 'border-[var(--danger)]/35 bg-[var(--danger)]/[0.03]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -224,13 +224,13 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                       <span
                         className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
                           isCorrect
-                            ? 'bg-emerald-100 text-brand-green'
-                            : 'bg-rose-100 text-rose-600'
+                            ? 'bg-[var(--success)]/15 text-[var(--success)]'
+                            : 'bg-[var(--danger)]/15 text-[var(--danger)]'
                         }`}
                       >
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-bold text-textMuted">
+                      <span className="text-xs font-bold text-[var(--ink-muted)]">
                         السؤال {idx + 1}
                       </span>
                     </div>
@@ -240,7 +240,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                     </Badge>
                   </div>
 
-                  <h4 className="text-sm font-bold text-brand-navy mb-3 leading-relaxed">
+                  <h4 className="text-sm font-bold text-[var(--ink)] mb-3 leading-relaxed">
                     {q.text}
                   </h4>
 
@@ -250,27 +250,27 @@ export const ResultCard: React.FC<ResultCardProps> = ({
                       const isChosen = studentAnswerIdx === oIdx;
                       const isTheRightOne = correctIdx === oIdx;
 
-                      let optClasses = 'border-slate-200 bg-slate-50/50 text-textSecondary';
+                      let optClasses = 'border-[var(--line)] bg-[var(--bg-alt)]/50 text-[var(--ink-muted)]';
                       if (isTheRightOne) {
-                        optClasses = 'border-emerald-300 bg-emerald-50 text-emerald-900 font-bold';
+                        optClasses = 'border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--ink)] font-bold';
                       } else if (isChosen && !isTheRightOne) {
-                        optClasses = 'border-rose-300 bg-rose-50 text-rose-800 line-through';
+                        optClasses = 'border-[var(--danger)]/50 bg-[var(--danger)]/10 text-[var(--danger)] line-through';
                       }
 
                       return (
                         <div
                           key={oIdx}
-                          className={`p-2.5 rounded-lg border flex items-center justify-between ${optClasses}`}
+                          className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${optClasses}`}
                         >
                           <span>{opt}</span>
                           <span className="shrink-0 flex items-center gap-1 font-semibold text-[11px]">
                             {isTheRightOne && (
-                              <span className="text-emerald-700 flex items-center gap-0.5">
+                              <span className="text-[var(--success)] flex items-center gap-0.5">
                                 <Check className="w-3.5 h-3.5" /> الإجابة النموذجية
                               </span>
                             )}
                             {isChosen && !isTheRightOne && (
-                              <span className="text-rose-600 flex items-center gap-0.5">
+                              <span className="text-[var(--danger)] flex items-center gap-0.5">
                                 <X className="w-3.5 h-3.5" /> إجابتك
                               </span>
                             )}
@@ -282,10 +282,10 @@ export const ResultCard: React.FC<ResultCardProps> = ({
 
                   {/* Scientific Explanation */}
                   {explanationText && (
-                    <div className="p-3 bg-brand-secondaryBg/70 rounded-xl text-xs text-textSecondary border border-brand-border flex items-start gap-2">
-                      <Sparkles className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
+                    <div className="p-3 bg-[var(--bg-alt)]/80 rounded-xl text-xs text-[var(--ink-muted)] border border-[var(--line)] flex items-start gap-2">
+                      <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-brand-navy">التفسير والشرح: </strong>
+                        <strong className="text-[var(--ink)]">التفسير والشرح: </strong>
                         <span>{explanationText}</span>
                       </div>
                     </div>

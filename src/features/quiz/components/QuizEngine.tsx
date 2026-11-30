@@ -30,18 +30,57 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   subtitle,
   questions = [],
   quizId,
-  quizType,
+  quizType: _quizType,
   passingScorePercentage = 60,
   timeLimitMinutes,
   onComplete,
   onCancel
 }) => {
+  const draftKey = `codyteens_quiz_draft_${quizId}`;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const draftHydratedRef = useRef(false);
+
+  // Restore in-progress answers on accidental page reload (sessionStorage)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          answers?: Record<string, number>;
+          flaggedIds?: Record<string, boolean>;
+          currentIndex?: number;
+        };
+        if (parsed.answers && typeof parsed.answers === 'object') {
+          setAnswers(parsed.answers);
+        }
+        if (parsed.flaggedIds && typeof parsed.flaggedIds === 'object') {
+          setFlaggedIds(parsed.flaggedIds);
+        }
+        if (typeof parsed.currentIndex === 'number' && parsed.currentIndex >= 0 && parsed.currentIndex < questions.length) {
+          setCurrentIndex(parsed.currentIndex);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      draftHydratedRef.current = true;
+    }
+  }, [draftKey, questions.length]);
+
+  useEffect(() => {
+    if (!draftHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ answers, flaggedIds, currentIndex }));
+    } catch {
+      // ignore quota errors
+    }
+  }, [draftKey, answers, flaggedIds, currentIndex]);
 
   // Timer state
   const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
@@ -75,6 +114,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
       if (res.ok) {
         const data: ExamResult = await res.json();
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch {
+          // ignore
+        }
         onCompleteRef.current({
           ...data,
           title: title || data.title,
@@ -146,11 +190,39 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     }
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = useCallback(() => {
     if (currentIndex > 0) {
       setCurrentIndex(c => c - 1);
     }
-  };
+  }, [currentIndex]);
+
+  // Keyboard shortcuts: 1-4 to pick option, arrows to navigate questions
+  useEffect(() => {
+    if (showConfirmSubmit || !currentQuestion) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key >= '1' && e.key <= '9') {
+        const optIndex = Number(e.key) - 1;
+        if (optIndex < currentQuestion.options.length) {
+          e.preventDefault();
+          setAnswers(prev => ({ ...prev, [currentQuestion.id]: optIndex }));
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (currentIndex < totalQuestions - 1) {
+          e.preventDefault();
+          setCurrentIndex(c => c + 1);
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (currentIndex > 0) {
+          e.preventDefault();
+          setCurrentIndex(c => c - 1);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showConfirmSubmit, currentQuestion, currentIndex, totalQuestions]);
 
   // Safe empty state render (AFTER all hooks have been called!)
   if (!questions || questions.length === 0 || !currentQuestion) {
@@ -344,11 +416,14 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   </div>
 
                   <span
-                    className={`text-sm sm:text-base leading-relaxed ${
+                    className={`text-sm sm:text-base leading-relaxed flex-1 ${
                       isSelected ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     {optionText}
+                  </span>
+                  <span className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-mono text-[var(--ink-muted)] bg-[var(--bg-alt)] border border-[var(--line)] shrink-0">
+                    {optIdx + 1}
                   </span>
                 </label>
               );

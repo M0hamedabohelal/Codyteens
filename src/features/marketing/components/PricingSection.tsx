@@ -3,10 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Sparkles } from 'lucide-react';
-import { useTermPlan } from '@/features/billing/model/PricingContext';
+import { usePricing } from '@/features/billing/model/PricingContext';
 
 export function PricingSection() {
-  const termPlan = useTermPlan('grade-2');
+  const { gradePricingFor } = usePricing();
+  const grade1Pricing = gradePricingFor('grade-1');
+  const grade2Pricing = gradePricingFor('grade-2');
+  const termPlan = grade2Pricing.fullTermPlan;
   return (
     <section id="pricing" className="py-16 sm:py-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -39,10 +42,13 @@ export function PricingSection() {
               </div>
 
               <div className="pt-2 pb-1 border-y border-line">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-title font-bold text-ink">75</span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للوحدة الدراسية</span>
+                <div className="flex items-baseline gap-1.5 flex-wrap">
+                  <span className="text-3xl font-title font-bold text-ink">{grade2Pricing.perUnitPrice}</span>
+                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للوحدة (تانية ثانوي)</span>
                 </div>
+                <p className="text-[11px] text-ink-muted mt-1">
+                  وللصف الأول الثانوي: {grade1Pricing.perUnitPrice} ج.م للوحدة
+                </p>
               </div>
 
               <ul className="space-y-3 text-xs text-ink-muted font-title">

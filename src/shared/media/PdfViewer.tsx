@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, Button } from '@/shared/ui';
+import { isValidPdfUrl } from '@/shared/lib';
 import {
   FileText,
   Download,
@@ -57,7 +58,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   };
 
   const handleDownload = () => {
-    if (pdfUrl && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://'))) {
+    if (isValidPdfUrl(pdfUrl)) {
       window.open(pdfUrl, '_blank');
     } else {
       setDownloadNotice('ملف PDF الأصلي المطبوع قيد الاعتماد من التوجيه — تصفح المفاهيم الأساسية عبر المعاينة التفاعلية أدناه.');
@@ -101,7 +102,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             {showViewer ? 'إخفاء المعاينة' : 'عرض الملخص'}
           </Button>
 
-          {pdfUrl && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://')) ? (
+          {isValidPdfUrl(pdfUrl) ? (
             <Button
               variant="primary"
               size="sm"
