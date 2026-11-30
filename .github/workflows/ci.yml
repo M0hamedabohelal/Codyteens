@@ -33,6 +33,13 @@ jobs:
       - name: Run unit tests (vitest)
         run: npm run test
 
+      - name: Check environment validator
+        run: npm run check:env
+        env:
+          SESSION_SECRET: 'ci_dummy_session_secret_at_least_32_characters_long_for_test'
+          ADMIN_EMAILS: 'admin@codyteens.com'
+          ADMIN_PASSWORD: 'CiStrongPassword#2026!'
+
       - name: Build Next.js application
         run: npm run build
         env:

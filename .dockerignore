@@ -1,0 +1,14 @@
+node_modules
+.next
+.data
+.git
+.env
+.env*.local
+data/
+data/backups/
+*.db
+*.sqlite
+*.log
+coverage
+council-report-*.html
+council-transcript-*.md

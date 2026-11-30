@@ -93,16 +93,29 @@ npm run start
    - **الاستضافة الموصى بها للإنتاج:**
      - خادم افتراضي خاص (VPS) مثل Hetzner أو DigitalOcean أو AWS EC2.
      - أو خدمة حاويات مثل Railway أو Fly.io مع **Persistent Volume** مربوط بالمجلد `/app/data`.
-     - في بيئة Docker: تشغيل الحاوية مع حجم دائم: `-v /var/codyteens/data:/app/data`.
+     - في بيئة Docker (باستخدام `Dockerfile` المرفق):
+       ```bash
+       docker build -t codyteens:latest .
+       docker run -d --name codyteens -p 3000:3000 \
+         --env-file .env.production \
+         -v /var/codyteens/data:/app/data \
+         codyteens:latest
+       ```
 
-3. **خطة النسخ الاحتياطي الدوري (Database Backups):**
+3. **توليد أيقونات PWA من المصدر (`assets-src/logo-mascot-badge.png`):**
+   ```bash
+   node scripts/make-icons.mjs
+   ```
+   يُعيد توليد `public/icon-192.png` و `public/icon-512.png` بشكل حتمي دون تضمين ملف المصدر داخل `public/`.
+
+4. **خطة النسخ الاحتياطي الدوري (Database Backups):**
    - يدعم `node:sqlite` النسخ الآمن أثناء التشغيل (Online Backup API / CLI).
    - أمر النسخ الاحتياطي عبر Cron Job يومياً:
      ```bash
      sqlite3 /app/data/codyteens.db ".backup '/app/backups/codyteens-$(date +%Y%m%d_%H%M%S).db'"
      ```
 
-4. **متغيرات البيئة الإنتاجية المطلوبة (.env.production):**
+5. **متغيرات البيئة الإنتاجية المطلوبة (.env.production):**
    - `SESSION_SECRET`: مفتاح سري لتوقيع HMAC (32 حرفاً على الأقل).
    - `ADMIN_EMAILS`: قائمة البريد الإلكتروني للمشرفين المعتمدين مفصولة بفواصل.
    - `ADMIN_PASSWORD`: كلمة مرور المشرف السرية المعقدة (يتم تدويرها دورياً).
