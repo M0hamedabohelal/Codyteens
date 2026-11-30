@@ -19,7 +19,9 @@ import {
   ArrowLeft,
   Calendar,
   Layers,
-  GraduationCap
+  GraduationCap,
+  Search,
+  X
 } from 'lucide-react';
 
 export interface TheoreticalCurriculumPageProps {
@@ -59,6 +61,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
   const isGrade1 = activeGradeId === 'grade-1';
   const [selectedSemester, setSelectedSemester] = useState<'sem-1' | 'sem-2' | 'all'>('sem-1');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
   const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
   const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
@@ -77,9 +81,32 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
     ? 'sem-1'
     : selectedSemester;
 
-  const displayedUnits = isGrade1 && effectiveSemester !== 'all'
+  const semesterUnits = isGrade1 && effectiveSemester !== 'all'
     ? gradeUnits.filter(u => u.semesterId === effectiveSemester)
     : gradeUnits;
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const hasActiveFilter = normalizedQuery.length > 0 || statusFilter !== 'all';
+
+  const displayedUnits = hasActiveFilter
+    ? semesterUnits
+        .map(unit => {
+          const unitMatches = unit.title.toLowerCase().includes(normalizedQuery);
+          const filteredLessons = unit.lessons.filter(lesson => {
+            const done = isLessonCompleted(lesson.id);
+            if (statusFilter === 'completed' && !done) return false;
+            if (statusFilter === 'pending' && done) return false;
+            if (!normalizedQuery) return true;
+            return (
+              unitMatches ||
+              lesson.title.toLowerCase().includes(normalizedQuery) ||
+              (lesson.description || '').toLowerCase().includes(normalizedQuery)
+            );
+          });
+          return { ...unit, lessons: filteredLessons };
+        })
+        .filter(unit => unit.lessons.length > 0)
+    : semesterUnits;
 
   const displayedExams = isGrade1 && effectiveSemester !== 'all'
     ? gradeExams.filter(e => e.semesterId === effectiveSemester)
@@ -95,7 +122,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
         />
 
         {/* Grade Switcher Tabs (Grade 1 vs Grade 2) */}
-        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit overflow-x-auto border border-brand-border/60">
+        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-alt)] rounded-2xl w-fit overflow-x-auto border border-[var(--line)]">
           {mockGrades.map((g) => {
             const isSelected = g.id === activeGradeId;
             const isEnrolled = user?.gradeId === g.id;
@@ -106,8 +133,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                 onClick={() => handleGradeChange(g.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer select-none ${
                   isSelected
-                    ? 'bg-white dark:bg-slate-900 text-brand-primary shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-brand-navy'
+                    ? 'bg-[var(--surface)] text-[var(--primary)] shadow-xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -123,22 +150,22 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
         </div>
 
         {/* Stage Overview Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="primary" size="sm">{currentGrade.name}</Badge>
-              <span className="text-xs text-textMuted font-bold">
+              <span className="text-xs text-[var(--ink-muted)] font-bold">
                 {isGrade1
                   ? 'مقرر مقسم إلى ترمين (اختبار تراكمي بعد كل وحدة)'
                   : 'مقرر العام كاملاً على بعضه (4 وحدات متصلة)'}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
+            <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
               منهج تكنولوجيا المعلومات والاتصالات — {currentGrade.badge}
             </h1>
           </div>
 
-          <div className="w-full md:w-56 shrink-0 bg-brand-secondaryBg/70 dark:bg-slate-800/80 p-4 rounded-2xl border border-brand-border dark:border-slate-700">
+          <div className="w-full md:w-56 shrink-0 bg-[var(--bg-alt)]/70 p-4 rounded-2xl border border-[var(--line)]">
             <ProgressBar
               value={theoProgress}
               size="md"
@@ -219,21 +246,84 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
             <span>مقرر الصف الثاني الثانوي متكامل على بعضه بالوحدات فقط (4 وحدات دراسية متصلة على مدار العام مع امتحاناتها التراكمية).</span>
           </div>
         )}
+        {/* Quick Search & Status Filter Bar */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="ابحث عن درس، مفهوم، أو وحدة..."
+              aria-label="البحث في المنهج النظري"
+              className="w-full h-10 pr-10 pl-9 rounded-xl bg-[var(--bg-alt)]/70 border border-[var(--line)] text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="مسح البحث"
+                className="p-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] absolute left-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] shrink-0">
+            {[
+              { id: 'all' as const, label: 'الكل' },
+              { id: 'pending' as const, label: 'غير مكتمل' },
+              { id: 'completed' as const, label: 'مكتمل' },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-[var(--surface)] text-[var(--primary)] shadow-2xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Accordion Units List with Interleaved Cumulative Exams */}
       <div className="space-y-6">
         {displayedUnits.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-brand-border text-sm text-textMuted">
-            لا توجد وحدات مسجلة لهذا الفصل الدراسي حالياً.
+          <div className="p-8 text-center bg-[var(--surface)] rounded-[20px] border border-[var(--line)] text-sm text-[var(--ink-muted)] space-y-3">
+            <p>
+              {hasActiveFilter
+                ? 'لا توجد دروس مطابقة لبحثك أو الفلتر المحدد.'
+                : 'لا توجد وحدات مسجلة لهذا الفصل الدراسي حالياً.'}
+            </p>
+            {hasActiveFilter && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setStatusFilter('all');
+                }}
+              >
+                عرض جميع الدروس
+              </Button>
+            )}
           </div>
         ) : (
           displayedUnits.map((unit, index) => {
-            const associatedCumulativeExam = displayedExams.find(e =>
-              e.afterUnitId
-                ? e.afterUnitId === unit.id
-                : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
-            );
+            const associatedCumulativeExam = !hasActiveFilter
+              ? displayedExams.find(e =>
+                  e.afterUnitId
+                    ? e.afterUnitId === unit.id
+                    : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
+                )
+              : undefined;
 
             const unitTermLocked = isUnitTermLocked(unit.id);
             const examTermLocked = associatedCumulativeExam ? isExamTermLocked(associatedCumulativeExam.id) : false;
@@ -245,6 +335,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   unit={unit}
                   termLocked={unitTermLocked}
                   defaultExpanded={index === 0 && !unitTermLocked}
+                  forceExpanded={hasActiveFilter}
                   isLessonLocked={isLessonLocked}
                   isLessonCompleted={isLessonCompleted}
                   isUnitExamLocked={isUnitExamLocked}

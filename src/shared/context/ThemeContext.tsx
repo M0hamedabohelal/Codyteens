@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -15,24 +15,28 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>('light');
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('egypt_edu_theme') as Theme | null;
-      if (saved === 'dark' || saved === 'light') {
-        setThemeState(saved);
-        return;
-      }
-      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        setThemeState('dark');
-      }
+      const prefersDark =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+      const initialTheme: Theme =
+        saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+
+      hydratedRef.current = true;
+      setThemeState(initialTheme);
+      document.documentElement.classList.toggle('dark', initialTheme === 'dark');
+      document.documentElement.style.colorScheme = initialTheme;
     } catch {
-      // ignore
+      hydratedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (!hydratedRef.current || typeof document === 'undefined') return;
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.style.colorScheme = theme;
@@ -44,10 +48,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [theme]);
 
   const toggleTheme = () => {
+    hydratedRef.current = true;
     setThemeState(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const setTheme = (newTheme: Theme) => {
+    hydratedRef.current = true;
     setThemeState(newTheme);
   };
 

@@ -389,7 +389,7 @@ function SignUpFormContent() {
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11 rounded-full border-2 border-amber-400/80 shadow-md shadow-amber-500/20 overflow-hidden shrink-0 bg-white/10 flex items-center justify-center">
               <Image
-                src="/logo-mascot-characters-v2.png"
+                src="/logo-mascot-characters-v2.webp"
                 alt="CodyTeens Mascot"
                 width={44}
                 height={44}
@@ -413,7 +413,7 @@ function SignUpFormContent() {
             {/* Circular Showcase Container */}
             <div className="relative w-full h-full rounded-full border-4 border-amber-400/90 shadow-2xl shadow-black/60 overflow-hidden bg-gradient-to-b from-[#0F382C] to-[#07241B] flex items-center justify-center">
               <Image
-                src="/logo-mascot-characters-v2.png"
+                src="/logo-mascot-characters-v2.webp"
                 alt="شخصيات منصة المتفوق CodyTeens"
                 fill
                 priority

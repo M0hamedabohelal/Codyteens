@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Card, Button } from '@/shared/ui';
 import {
   FileText,
@@ -9,9 +9,12 @@ import {
   ChevronRight,
   ChevronLeft,
   Printer,
-  CheckCircle,
   Sparkles,
-  BookMarked
+  BookMarked,
+  Moon,
+  Sun,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 
 export interface PdfViewerProps {
@@ -32,7 +35,26 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [zoomLevel, setZoomLevel] = useState(100);
   const [showViewer, setShowViewer] = useState(true);
+  const [nightReading, setNightReading] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const viewerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    const el = viewerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      el.requestFullscreen?.();
+    }
+  };
 
   const handleDownload = () => {
     if (pdfUrl && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://'))) {
@@ -48,6 +70,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   };
 
   return (
+    <div ref={viewerRef} className={isFullscreen ? 'bg-[var(--bg)] p-4 overflow-y-auto h-screen' : ''}>
     <Card padding="none" className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-xs ${className}`}>
       {/* Top Action Bar */}
       <div className="p-4 sm:p-5 bg-[var(--surface)] border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -150,20 +173,51 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
               </button>
             </div>
 
-            {/* Print */}
-            <button
-              onClick={handlePrint}
-              className="p-1 rounded-md hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors hidden sm:block cursor-pointer"
-              title="طباعة الملخص"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
+            {/* Night Reading & Fullscreen & Print */}
+            <div className="flex items-center gap-1.5 border-r border-[var(--line)] pr-3">
+              <button
+                type="button"
+                onClick={() => setNightReading(v => !v)}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  nightReading
+                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
+                    : 'hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+                title={nightReading ? 'الوضع العادي للقراءة' : 'وضع القراءة الليلي المريح للعين'}
+                aria-label="تبديل وضع القراءة الليلي"
+              >
+                {nightReading ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="p-1.5 rounded-md hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                title={isFullscreen ? 'الخروج من وضع التركيز' : 'وضع التركيز (ملء الشاشة)'}
+                aria-label={isFullscreen ? 'الخروج من وضع التركيز' : 'وضع التركيز'}
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="p-1.5 rounded-md hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors hidden sm:block cursor-pointer"
+                title="طباعة الملخص"
+              >
+                <Printer className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Academic Document Sheet Simulation */}
           <div
             style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-            className="w-full max-w-2xl bg-[var(--surface)] shadow-lg rounded-[20px] border border-[var(--line)] p-8 sm:p-12 min-h-[550px] transition-transform duration-200 select-none text-right font-body"
+            className={`w-full max-w-2xl shadow-lg rounded-[20px] border p-8 sm:p-12 min-h-[550px] transition-all duration-200 select-none text-right font-body ${
+              nightReading
+                ? 'bg-[#0E1713] text-[#EAE4D7] border-[#24352D]'
+                : 'bg-[var(--surface)] border-[var(--line)]'
+            }`}
           >
             {/* Sheet Header */}
             <div className="border-b-2 border-[var(--primary)]/20 pb-4 mb-6 flex items-center justify-between">
@@ -223,6 +277,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         </div>
       )}
     </Card>
+    </div>
   );
 };
 

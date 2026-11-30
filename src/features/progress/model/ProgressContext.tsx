@@ -392,6 +392,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 };
 
+export const useOptionalProgress = () => {
+  return useContext(ProgressContext);
+};
+
 export const useProgress = () => {
   const context = useContext(ProgressContext);
   if (!context) {

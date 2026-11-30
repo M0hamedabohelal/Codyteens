@@ -23,9 +23,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="flex items-center gap-2.5 cursor-pointer group w-fit select-none"
               onClick={() => handleNav('/')}
             >
-              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-slate-900">
+              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-[var(--bg-alt)]">
                 <Image
-                  src="/logo-mascot-characters-v2.png"
+                  src="/logo-mascot-characters-v2.webp"
                   alt="CodyTeens Logo"
                   width={36}
                   height={36}

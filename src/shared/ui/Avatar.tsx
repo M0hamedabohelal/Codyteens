@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 export interface AvatarProps {
   src?: string;
@@ -21,6 +22,12 @@ export const Avatar: React.FC<AvatarProps> = ({
     lg: 'w-14 h-14 text-base font-bold',
   };
 
+  const sizePx = {
+    sm: 32,
+    md: 40,
+    lg: 56,
+  };
+
   const getInitials = (n: string) => {
     const parts = n.trim().split(/\s+/);
     if (parts.length >= 2) {
@@ -30,10 +37,14 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   if (src && !imageFailed) {
+    const isDataOrBlob = src.startsWith('data:') || src.startsWith('blob:');
     return (
-      <img
+      <Image
         src={src}
         alt={name}
+        width={sizePx[size]}
+        height={sizePx[size]}
+        unoptimized={isDataOrBlob}
         onError={() => setImageFailed(true)}
         className={`rounded-full object-cover border border-[var(--line)] ${sizeClasses[size]} ${className}`}
       />

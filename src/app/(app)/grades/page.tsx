@@ -1,10 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { GradesClient } from './GradesClient';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { GradeSelectionPage } from '@/features/onboarding/pages/GradeSelectionPage';
+export const metadata: Metadata = {
+  title: 'اختيار الصف الدراسي | منصة CodyTeens',
+  description: 'اختر الصف الأول أو الثاني الثانوي لتخصيص المنهج الدراسي والاختبارات.',
+};
 
 export default function GradesPage() {
-  const router = useRouter();
-  return <GradeSelectionPage onNavigate={path => router.push(path)} />;
+  return <GradesClient />;
 }

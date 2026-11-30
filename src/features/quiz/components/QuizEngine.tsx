@@ -9,7 +9,8 @@ import {
   ChevronRight,
   CheckCircle2,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Flag
 } from 'lucide-react';
 
 export interface QuizEngineProps {
@@ -37,6 +38,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,6 +53,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const totalQuestions = questions ? questions.length : 0;
   const currentQuestion = questions && questions.length > 0 ? questions[currentIndex] || questions[0] : null;
   const answeredCount = Object.keys(answers).length;
+  const flaggedCount = Object.values(flaggedIds).filter(Boolean).length;
   const progressPercent = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
   const handleSubmit = useCallback(async () => {
@@ -127,6 +130,14 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     }));
   };
 
+  const handleToggleFlag = () => {
+    if (!currentQuestion) return;
+    setFlaggedIds(prev => ({
+      ...prev,
+      [currentQuestion.id]: !prev[currentQuestion.id],
+    }));
+  };
+
   const handleNext = () => {
     if (currentIndex < totalQuestions - 1) {
       setCurrentIndex(c => c + 1);
@@ -144,12 +155,12 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   // Safe empty state render (AFTER all hooks have been called!)
   if (!questions || questions.length === 0 || !currentQuestion) {
     return (
-      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-white dark:bg-slate-900 rounded-xl border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-[var(--surface)] rounded-[24px] border border-[var(--line)] shadow-nile-1">
         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-brand-navy dark:text-white">لا توجد أسئلة متوفرة حالياً</h3>
-        <p className="text-xs text-textSecondary dark:text-slate-400 max-w-md mx-auto">
+        <h3 className="text-lg font-bold text-[var(--ink)]">لا توجد أسئلة متوفرة حالياً</h3>
+        <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
           لم يتم رصد أي أسئلة لهذا الاختبار في قاعدة المنهج حتى الآن، أو أن بنك الأسئلة قيد التحديث الأكاديمي.
         </p>
         {onCancel && (
@@ -162,21 +173,41 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   }
 
   const isLowTime = secondsRemaining !== null && secondsRemaining <= 60;
+  const isCurrentFlagged = Boolean(flaggedIds[currentQuestion.id]);
 
   return (
     <div className="w-full max-w-3xl mx-auto space-y-5 animate-fade-in">
+      {submitError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSubmitError(null)}
+            className="underline text-[11px] shrink-0 cursor-pointer"
+          >
+            إخفاء
+          </button>
+        </div>
+      )}
+
       {/* Quiz Top Header */}
-      <Card padding="md" className="border border-brand-border dark:border-slate-800">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border/60 dark:border-slate-800 pb-4 mb-4">
+      <Card padding="md" className="border border-[var(--line)] bg-[var(--surface)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)]/60 pb-4 mb-4">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <Badge variant="purple" size="sm">اختبار تفاعلي</Badge>
-              {subtitle && <span className="text-xs text-textMuted">• {subtitle}</span>}
-              <span className="text-[11px] text-textMuted bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+              {subtitle && <span className="text-xs text-[var(--ink-muted)]">• {subtitle}</span>}
+              <span className="text-[11px] text-[var(--ink-muted)] bg-[var(--bg-alt)] px-2 py-0.5 rounded-md">
                 نسبة النجاح: {passingScorePercentage}%
               </span>
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-brand-navy">{title}</h2>
+            <h2 className="text-base sm:text-lg font-bold text-[var(--ink)]">{title}</h2>
           </div>
 
           <div className="flex items-center gap-3 self-end sm:self-center">
@@ -186,7 +217,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-xs font-bold transition-colors ${
                   isLowTime
                     ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 text-rose-600 animate-pulse'
-                    : 'bg-brand-secondaryBg dark:bg-slate-800 border-brand-border text-brand-navy dark:text-slate-200'
+                    : 'bg-[var(--bg-alt)] border-[var(--line)] text-[var(--ink)]'
                 }`}
                 title="الوقت المتبقي لانتهاء الاختبار"
               >
@@ -195,8 +226,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-textSecondary">
-              <span className="p-2 rounded-xl bg-brand-secondaryBg dark:bg-slate-800 text-brand-primary dark:text-sky-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-muted)]">
+              <span className="p-2 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                 السؤال {currentIndex + 1} من {totalQuestions}
               </span>
             </div>
@@ -212,42 +243,72 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         />
 
         {/* Quick Question Jump Dots */}
-        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-brand-border/50 dark:border-slate-800 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-[var(--line)]/50 overflow-x-auto pb-1">
           {questions.map((q, idx) => {
             const isAnswered = answers[q.id] !== undefined;
             const isCurrent = idx === currentIndex;
+            const isFlagged = Boolean(flaggedIds[q.id]);
 
             return (
               <button
                 key={q.id}
+                type="button"
                 onClick={() => setCurrentIndex(idx)}
-                aria-label={`الانتقال للسؤال ${idx + 1}`}
-                className={`w-7 h-7 rounded-lg text-xs font-bold transition-all shrink-0 ${
+                aria-label={`الانتقال للسؤال ${idx + 1}${isFlagged ? ' (مُعلّم للمراجعة)' : ''}`}
+                className={`relative w-7 h-7 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   isCurrent
-                    ? 'bg-brand-primary text-white shadow-sm ring-2 ring-brand-primary/30'
+                    ? 'bg-[var(--primary)] text-white shadow-sm ring-2 ring-[var(--primary)]/30'
+                    : isFlagged
+                    ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-400'
                     : isAnswered
-                    ? 'bg-emerald-100 dark:bg-emerald-950/40 text-brand-green border border-emerald-300 dark:border-emerald-800'
-                    : 'bg-slate-100 dark:bg-slate-800 text-textMuted dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                    : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:bg-[var(--line)]'
                 }`}
               >
                 {idx + 1}
+                {isFlagged && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500" />
+                )}
               </button>
             );
           })}
+          {flaggedCount > 0 && (
+            <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mr-auto shrink-0 flex items-center gap-1">
+              <Flag className="w-3 h-3 fill-current" />
+              <span>{flaggedCount} للمراجعة</span>
+            </span>
+          )}
         </div>
       </Card>
 
       {/* Current Question Body Card */}
-      <Card padding="lg" className="border border-brand-border dark:border-slate-800 relative">
+      <Card padding="lg" className="border border-[var(--line)] bg-[var(--surface)] relative">
         <div className="space-y-6">
-          {/* Question Text */}
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-sm shrink-0">
-              {currentIndex + 1}
+          {/* Question Text & Flag Toggle */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center font-bold text-sm shrink-0">
+                {currentIndex + 1}
+              </div>
+              <h3 className="text-base sm:text-lg font-bold text-[var(--ink)] leading-relaxed pt-0.5">
+                {currentQuestion.text}
+              </h3>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-brand-navy leading-relaxed pt-0.5">
-              {currentQuestion.text}
-            </h3>
+
+            <button
+              type="button"
+              onClick={handleToggleFlag}
+              aria-pressed={isCurrentFlagged}
+              title={isCurrentFlagged ? 'إزالة علامة المراجعة' : 'تمييز السؤال للمراجعة لاحقاً'}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                isCurrentFlagged
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/60'
+                  : 'bg-[var(--bg-alt)]/70 text-[var(--ink-muted)] border-[var(--line)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <Flag className={`w-3.5 h-3.5 ${isCurrentFlagged ? 'fill-current' : ''}`} />
+              <span className="hidden sm:inline">{isCurrentFlagged ? 'مُعلّم للمراجعة' : 'مراجعة لاحقاً'}</span>
+            </button>
           </div>
 
           {/* MCQ Options with Radio Accessibility */}
@@ -270,13 +331,13 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   }}
                   className={`flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none ${
                     isSelected
-                      ? 'border-brand-primary bg-brand-primary/5 dark:bg-brand-primary/10 shadow-sm'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-brand-primary/40 hover:bg-brand-secondaryBg/30 dark:hover:bg-slate-800/60 bg-white dark:bg-slate-900'
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]/40 shadow-sm'
+                      : 'border-[var(--line)] hover:border-[var(--primary)]/40 hover:bg-[var(--bg-alt)]/50 bg-[var(--surface)]'
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                      isSelected ? 'border-brand-primary bg-brand-primary' : 'border-slate-300 dark:border-slate-700'
+                      isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--line)]'
                     }`}
                   >
                     {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
@@ -284,7 +345,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
                   <span
                     className={`text-sm sm:text-base leading-relaxed ${
-                      isSelected ? 'font-bold text-brand-navy dark:text-white' : 'text-textSecondary dark:text-slate-300'
+                      isSelected ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     {optionText}
@@ -295,7 +356,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           </div>
 
           {/* Navigation CTAs */}
-          <div className="flex items-center justify-between pt-6 border-t border-brand-border dark:border-slate-800">
+          <div className="flex items-center justify-between pt-6 border-t border-[var(--line)]">
             <Button
               variant="outline"
               size="sm"
@@ -333,29 +394,34 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
       {/* Confirmation Modal */}
       {showConfirmSubmit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-navy/40 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
-          <Card padding="lg" className="w-full max-w-md shadow-2xl border border-brand-border text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
+          <Card padding="lg" className="w-full max-w-md shadow-2xl border border-[var(--line)] bg-[var(--surface)] text-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-4">
               <AlertCircle className="w-6 h-6" />
             </div>
 
-            <h3 className="text-lg font-bold text-brand-navy mb-2">تأكيد تسليم الاختبار</h3>
+            <h3 className="text-lg font-bold text-[var(--ink)] mb-2">تأكيد تسليم الاختبار</h3>
 
-            <p className="text-sm text-textSecondary mb-6 leading-relaxed">
+            <div className="text-sm text-[var(--ink-muted)] mb-6 leading-relaxed space-y-1.5">
               {answeredCount < totalQuestions ? (
-                <span className="text-rose-600 font-semibold block">
+                <span className="text-rose-600 dark:text-rose-400 font-semibold block">
                   تنبيه: أجبت على {answeredCount} فقط من أصل {totalQuestions} أسئلة!
                 </span>
               ) : (
-                'لقد أجبت على جميع الأسئلة. هل أنت متأكد من تسليم الإجابات وعرض النتيجة النهائية؟'
+                <p>لقد أجبت على جميع الأسئلة. هل أنت متأكد من تسليم الإجابات وعرض النتيجة النهائية؟</p>
               )}
-            </p>
+              {flaggedCount > 0 && (
+                <span className="text-amber-600 dark:text-amber-400 font-semibold text-xs block">
+                  ملاحظة: لديك {flaggedCount} أسئلة مُعلّمة للمراجعة.
+                </span>
+              )}
+            </div>
 
             <div className="flex items-center gap-3">
-              <Button variant="primary" fullWidth onClick={handleSubmit}>
-                نعم، تسليم الاختبار
+              <Button variant="primary" fullWidth onClick={handleSubmit} disabled={isSubmitting}>
+                {isSubmitting ? 'جارٍ التقييم...' : 'نعم، تسليم الاختبار'}
               </Button>
-              <Button variant="outline" fullWidth onClick={() => setShowConfirmSubmit(false)}>
+              <Button variant="outline" fullWidth onClick={() => setShowConfirmSubmit(false)} disabled={isSubmitting}>
                 مراجعة الأسئلة
               </Button>
             </div>

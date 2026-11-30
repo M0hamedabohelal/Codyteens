@@ -1,15 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { DashboardClient } from './DashboardClient';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { RequireAuth } from '@/shell/guards';
-import { StudentDashboardPage } from '@/features/dashboard/pages/StudentDashboardPage';
+export const metadata: Metadata = {
+  title: 'لوحة الطالب | منصة CodyTeens',
+  description: 'متابعة التقدم الدراسي، آخر الدروس المفتوحة، والنتائج في المنهج النظري والمسار العملي.',
+};
 
 export default function DashboardPage() {
-  const router = useRouter();
-  return (
-    <RequireAuth>
-      <StudentDashboardPage onNavigate={(path, param) => router.push(param ? `${path}/${param}` : path)} />
-    </RequireAuth>
-  );
+  return <DashboardClient />;
 }

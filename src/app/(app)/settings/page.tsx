@@ -1,15 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { SettingsClient } from './SettingsClient';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { RequireAuth } from '@/shell/guards';
-import { SettingsPage } from '@/features/settings/pages/SettingsPage';
+export const metadata: Metadata = {
+  title: 'إعدادات الحساب | منصة CodyTeens',
+  description: 'إدارة بيانات الطالب، الصورة الشخصية، وتفضيلات الحساب.',
+};
 
 export default function AppSettingsPage() {
-  const router = useRouter();
-  return (
-    <RequireAuth>
-      <SettingsPage onNavigate={(path, param) => router.push(param ? `${path}/${param}` : path)} />
-    </RequireAuth>
-  );
+  return <SettingsClient />;
 }

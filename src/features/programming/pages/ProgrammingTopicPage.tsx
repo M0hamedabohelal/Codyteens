@@ -1,11 +1,24 @@
 import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
 import { VideoPlayer } from '@/shared/media/VideoPlayer';
 import { PdfViewer } from '@/shared/media/PdfViewer';
-import { CodePlayground } from '@/features/programming/components/CodePlayground';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
+
+const CodePlayground = dynamic(
+  () => import('@/features/programming/components/CodePlayground').then(m => m.CodePlayground),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[340px] rounded-2xl bg-slate-900 border border-white/10 flex flex-col items-center justify-center gap-2 text-slate-300">
+        <div className="w-6 h-6 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
+        <span className="text-xs">جاري تحميل محرر الأكواد...</span>
+      </div>
+    ),
+  }
+);
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
@@ -36,6 +49,12 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
   const topicData = getTopicById(topicId);
   const [ideOpen, setIdeOpen] = useState(false);
+  const [hasOpenedIde, setHasOpenedIde] = useState(false);
+
+  const handleIdeOpenChange = (open: boolean) => {
+    if (open) setHasOpenedIde(true);
+    setIdeOpen(open);
+  };
 
   // Update last active topic for the student (T2-03 / D-09)
   useEffect(() => {
@@ -97,11 +116,11 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
       />
 
       {/* Topic Header Banner */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="purple" size="sm">{language.nameAr}</Badge>
-            <span className="text-xs text-textMuted">• الموضوع {topic.topicNumber}</span>
+            <span className="text-xs text-[var(--ink-muted)]">• الموضوع {topic.topicNumber}</span>
             {completed && (
               <Badge variant="success" size="sm" icon={<CheckCircle2 className="w-3 h-3" />}>
                 تم اجتياز الموضوع {quizResult ? `(${quizResult.percentage}%)` : '✓'}
@@ -109,7 +128,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-brand-navy dark:text-white">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">
             {topic.titleAr}
           </h1>
         </div>
@@ -144,11 +163,11 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
               <button
                 type="button"
-                onClick={() => setIdeOpen(o => !o)}
+                onClick={() => handleIdeOpenChange(!ideOpen)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                   ideOpen
-                    ? 'bg-brand-cyan text-white border-brand-cyan shadow-sm'
-                    : 'bg-transparent text-brand-cyan border-brand-cyan/30 hover:bg-brand-cyan/5'
+                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
+                    : 'bg-transparent text-[var(--primary)] border-[var(--primary)]/30 hover:bg-[var(--primary-soft)]/50'
                 }`}
               >
                 <Terminal className="w-3.5 h-3.5" />
@@ -162,12 +181,15 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             duration={topic.videoDuration}
             videoUrl={topic.videoUrl}
             ideOpen={ideOpen}
-            onIdeOpenChange={setIdeOpen}
+            onIdeOpenChange={handleIdeOpenChange}
             idePanel={
-              <CodePlayground
-                initialCode=""
-                language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
-              />
+              hasOpenedIde ? (
+                <CodePlayground
+                  initialCode=""
+                  language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
+                  storageKey={`topic_${topic.id}`}
+                />
+              ) : undefined
             }
           />
         </section>

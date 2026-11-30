@@ -110,9 +110,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-3 text-right focus:outline-none group cursor-pointer select-none"
               title="CodyTeens - منصة المتفوق"
             >
-              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400/80 shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-slate-900">
+              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400/80 shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
                 <Image
-                  src="/logo-mascot-characters-v2.png"
+                  src="/logo-mascot-characters-v2.webp"
                   alt="CodyTeens Logo"
                   width={48}
                   height={48}

@@ -18,6 +18,7 @@ import {
 export interface AccordionUnitProps {
   unit: Unit;
   defaultExpanded?: boolean;
+  forceExpanded?: boolean;
   termLocked?: boolean;
   isLessonLocked: (lessonId: string, unitId: string) => boolean;
   isLessonCompleted: (lessonId: string) => boolean;
@@ -113,6 +114,7 @@ const renderUnitIcon = (unitNumber: number) => {
 export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   unit,
   defaultExpanded = true,
+  forceExpanded = false,
   termLocked = false,
   isLessonLocked,
   isLessonCompleted,
@@ -124,6 +126,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   onStartUnitExam
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const isExpanded = forceExpanded || expanded;
 
   const completedLessonsCount = unit.lessons.filter(l => isLessonCompleted(l.id)).length;
   const totalLessons = unit.lessons.length;
@@ -133,18 +136,18 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
   return (
     <div
-      className={`rounded-xl border border-brand-border/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-soft overflow-hidden transition-all duration-300 border-r-4 ${
+      className={`rounded-[20px] border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-r-4 ${
         examDone
           ? 'border-r-[#12B76A]'
           : !examLocked
           ? 'border-r-[var(--primary)]'
-          : 'border-r-slate-300 dark:border-r-slate-700'
+          : 'border-r-[var(--line)]'
       }`}
     >
       {/* Accordion Header */}
       <div
         onClick={() => setExpanded(!expanded)}
-        className="p-4 sm:p-5 cursor-pointer hover:bg-brand-secondaryBg/30 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between gap-4"
+        className="p-4 sm:p-5 cursor-pointer hover:bg-[var(--bg-alt)]/50 transition-colors flex items-center justify-between gap-4"
       >
         {/* Right Section in RTL: Icon + Unit Info */}
         <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
@@ -153,13 +156,13 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
           <div className="space-y-1 min-w-0">
             {/* Pill Badge: الوحدة X */}
             <div>
-              <span className="inline-block px-3 py-0.5 rounded-full bg-[#EEF4FF] dark:bg-blue-950/60 text-[#315BEF] dark:text-blue-400 text-xs font-bold">
+              <span className="inline-block px-3 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold">
                 الوحدة {unit.unitNumber}
               </span>
             </div>
 
             {/* Title */}
-            <h2 className="text-sm sm:text-base lg:text-lg font-black text-brand-navy dark:text-slate-100 truncate sm:whitespace-normal">
+            <h2 className="text-sm sm:text-base lg:text-lg font-black text-[var(--ink)] truncate sm:whitespace-normal">
               {unit.title}
             </h2>
 
@@ -210,11 +213,11 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
           {/* Expand / Collapse Chevron Button */}
           <div
-            className="w-9 h-9 rounded-full bg-[#F0F5FF] dark:bg-slate-800 text-[#315BEF] dark:text-blue-400 flex items-center justify-center transition-all hover:bg-blue-100 dark:hover:bg-slate-700 shadow-soft-sm shrink-0"
+            className="w-9 h-9 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center transition-all hover:opacity-90 shrink-0"
           >
             <ChevronDown
               className={`w-4 h-4 transition-transform duration-300 ${
-                expanded ? 'rotate-180' : ''
+                isExpanded ? 'rotate-180' : ''
               }`}
             />
           </div>
@@ -222,8 +225,8 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
       </div>
 
       {/* Accordion Body */}
-      {expanded && (
-        <div className="p-3.5 sm:p-5 bg-white dark:bg-slate-900 space-y-2.5 sm:space-y-3 border-t border-brand-border/60 dark:border-slate-800 animate-fade-in">
+      {isExpanded && (
+        <div className="p-3.5 sm:p-5 bg-[var(--surface)] space-y-2.5 sm:space-y-3 border-t border-[var(--line)]/60 animate-fade-in">
           {/* Lessons Horizontal Rows */}
           {unit.lessons.map(lesson => {
             const completed = isLessonCompleted(lesson.id);

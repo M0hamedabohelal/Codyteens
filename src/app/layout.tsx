@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Alexandria, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { RootProviders } from '@/shell/RootProviders';
-import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
 
 const fontTitle = Alexandria({
   subsets: ['arabic'],
@@ -70,13 +69,12 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `if (typeof window !== 'undefined' && location.hash.startsWith('#/')) { history.replaceState(null, '', location.hash.slice(1)); }`,
+            __html: `try{if(location.hash.startsWith('#/')){history.replaceState(null,'',location.hash.slice(1));}var t=localStorage.getItem('egypt_edu_theme');var d=t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}`,
           }}
         />
       </head>
       <body className="bg-bg text-ink min-h-screen antialiased selection:bg-primary-soft selection:text-primary relative overflow-x-hidden">
         <RootProviders>
-          <AnimatedBackground />
           <div className="relative z-10 flex flex-col min-h-screen">
             {children}
           </div>

@@ -1,16 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { ProgrammingClient } from './ProgrammingClient';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { PracticalCurriculumPage } from '@/features/programming/pages/PracticalCurriculumPage';
+export const metadata: Metadata = {
+  title: 'المسار العملي والبرمجة | منصة CodyTeens',
+  description: 'تعلّم Python وJavaScript وHTML وتطبيقات البرمجة العملية خطوة بخطوة مع محرر أكواد تفاعلي.',
+};
 
 export default function ProgrammingPage() {
-  const router = useRouter();
-
-  return (
-    <PracticalCurriculumPage
-      onNavigate={(path, param) => router.push(param ? `${path}/${param}` : path)}
-      onSelectLanguage={languageId => router.push(`/programming/lang/${languageId}`)}
-    />
-  );
+  return <ProgrammingClient />;
 }

@@ -1,150 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Copy, Check, Terminal, PanelBottom, PanelRight } from 'lucide-react';
+import { Play, Copy, Check, Terminal, PanelBottom, PanelRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
+import {
+  type RunResult,
+  runPythonInWorker,
+  runJavaScriptInWorker,
+} from '@/features/programming/lib/codeRunner';
 
 export interface CodePlaygroundProps {
   initialCode?: string;
   language?: string;
   title?: string;
   className?: string;
+  storageKey?: string;
 }
 
-/* ---------------- Python: sandboxed Web Worker with infinite-loop guard (T4-05 / D-14) ---------------- */
-
-const PYTHON_TIMEOUT_MS = 6000;
-
-interface RunResult {
-  lines: string[];
-  ok: boolean;
-  ms: number;
-}
-
-const runPython = (code: string): Promise<RunResult> => {
-  return new Promise(resolve => {
-    const workerSource = `
-      let pyodide = null;
-      self.onmessage = async (e) => {
-        const logs = [];
-        try {
-          if (!pyodide) {
-            importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
-            pyodide = await self.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
-          }
-          pyodide.setStdout({ batched: (s) => logs.push(s) });
-          pyodide.setStderr({ batched: (s) => logs.push(s) });
-          await pyodide.runPythonAsync(e.data);
-          self.postMessage({ logs, done: true, ok: true });
-        } catch (err) {
-          const raw = String(err?.message || err).trim();
-          const tail = raw.split('\\n').filter(Boolean).slice(-3).join('\\n');
-          logs.push(tail);
-          self.postMessage({ logs, done: true, ok: false });
-        }
-      };
-    `;
-    const blob = new Blob([workerSource], { type: 'application/javascript' });
-    const worker = new Worker(URL.createObjectURL(blob));
-    const logs: string[] = [];
-    const start = performance.now();
-
-    const timeout = setTimeout(() => {
-      worker.terminate();
-      resolve({
-        lines: [
-          ...logs,
-          'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود Python.'
-        ],
-        ok: false,
-        ms: PYTHON_TIMEOUT_MS
-      });
-    }, PYTHON_TIMEOUT_MS);
-
-    worker.onmessage = e => {
-      if (Array.isArray(e.data.logs)) logs.push(...e.data.logs);
-      if (e.data.done) {
-        clearTimeout(timeout);
-        worker.terminate();
-        resolve({ lines: logs, ok: e.data.ok, ms: performance.now() - start });
-      }
-    };
-
-    worker.onerror = () => {
-      clearTimeout(timeout);
-      worker.terminate();
-      resolve({
-        lines: [
-          ...logs,
-          'تعذر الاتصال ببيئة تشغيل Python السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'
-        ],
-        ok: false,
-        ms: performance.now() - start
-      });
-    };
-
-    worker.postMessage(code);
-  });
-};
-
-/* ---------------- JavaScript: sandboxed Web Worker with infinite-loop guard ---------------- */
-
-const JS_TIMEOUT_MS = 5000;
-
-const runJavaScript = (code: string): Promise<RunResult> => {
-  return new Promise(resolve => {
-    const workerSource = `
-      self.onmessage = (e) => {
-        const logs = [];
-        const fmt = (a) => {
-          try { return typeof a === 'string' ? a : JSON.stringify(a); } catch (_) { return String(a); }
-        };
-        const push = (prefix, args) => logs.push((prefix ? prefix + ': ' : '') + args.map(fmt).join(' '));
-        console.log = (...a) => push('', a);
-        console.info = (...a) => push('info', a);
-        console.warn = (...a) => push('warn', a);
-        console.error = (...a) => push('error', a);
-        try {
-          new Function(e.data)();
-          self.postMessage({ logs, done: true, ok: true });
-        } catch (err) {
-          logs.push(String(err));
-          self.postMessage({ logs, done: true, ok: false });
-        }
-      };
-    `;
-    const blob = new Blob([workerSource], { type: 'application/javascript' });
-    const worker = new Worker(URL.createObjectURL(blob));
-    const logs: string[] = [];
-    const start = performance.now();
-
-    const timeout = setTimeout(() => {
-      worker.terminate();
-      resolve({
-        lines: [
-          ...logs,
-          `خطأ: تجاوز الحد الزمني للتشغيل (${JS_TIMEOUT_MS / 1000} ثوانٍ)، تحقق من وجود حلقة لا نهائية في الكود`
-        ],
-        ok: false,
-        ms: JS_TIMEOUT_MS
-      });
-    }, JS_TIMEOUT_MS);
-
-    worker.onmessage = e => {
-      if (Array.isArray(e.data.logs)) logs.push(...e.data.logs);
-      if (e.data.done) {
-        clearTimeout(timeout);
-        worker.terminate();
-        resolve({ lines: logs, ok: e.data.ok, ms: performance.now() - start });
-      }
-    };
-    worker.onerror = err => {
-      clearTimeout(timeout);
-      worker.terminate();
-      resolve({ lines: [...logs, err.message || 'خطأ غير معروف'], ok: false, ms: performance.now() - start });
-    };
-
-    worker.postMessage(code);
-  });
-};
+const codeStorageKey = (storageKey: string, language: string) =>
+  `codyteens_code_${storageKey}_${language}`;
 
 /* ---------------- Component ---------------- */
 
@@ -152,9 +24,20 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   initialCode = '',
   language = 'python',
   title,
-  className = ''
+  className = '',
+  storageKey,
 }) => {
-  const [code, setCode] = useState(initialCode);
+  const [code, setCode] = useState<string>(() => {
+    if (storageKey && typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(codeStorageKey(storageKey, language));
+        if (saved !== null) return saved;
+      } catch {
+        // ignore
+      }
+    }
+    return initialCode;
+  });
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
@@ -163,6 +46,18 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
   const [consoleSize, setConsoleSize] = useState(33);
   const [dragging, setDragging] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!storageKey || typeof window === 'undefined') return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(codeStorageKey(storageKey, language), code);
+      } catch {
+        // ignore quota errors
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [code, language, storageKey]);
 
   useEffect(() => () => {
     document.body.style.cursor = '';
@@ -200,6 +95,18 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleReset = () => {
+    setCode(initialCode);
+    setOutput(null);
+    if (storageKey && typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(codeStorageKey(storageKey, language));
+      } catch {
+        // ignore
+      }
+    }
+  };
+
   const handleRun = async () => {
     const token = ++runToken.current;
     setIsRunning(true);
@@ -207,7 +114,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
     if (language === 'python') {
       let result: RunResult;
       try {
-        result = await runPython(code);
+        result = await runPythonInWorker(code);
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : String(err);
         result = {
@@ -220,7 +127,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
       const body = result.lines.length > 0 ? result.lines.join('\n') : '(تم تشغيل الكود بنجاح دون مخرجات)';
       setOutput(body);
     } else {
-      const result = await runJavaScript(code);
+      const result = await runJavaScriptInWorker(code);
       if (token !== runToken.current) return;
       const body = result.lines.length > 0 ? result.lines.join('\n') : '(تم تشغيل الكود بنجاح دون مخرجات)';
       setOutput(body);
@@ -268,8 +175,17 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
             </button>
           </div>
           <button
+            type="button"
+            onClick={handleReset}
+            title="استعادة الكود الافتراضي"
+            className="flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'تم النسخ' : 'نسخ الكود'}</span>

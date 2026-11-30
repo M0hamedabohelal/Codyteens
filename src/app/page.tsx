@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
 import {
   MarketingNavbar,
   HeroSection,
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col selection:bg-[var(--primary)] selection:text-white relative">
+      <AnimatedBackground />
       <div className="relative z-10 flex flex-col flex-1">
         <MarketingNavbar />
         <main id="main-content" className="flex-1">

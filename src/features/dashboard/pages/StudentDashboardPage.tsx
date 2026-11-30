@@ -59,7 +59,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 animate-fade-in">
       {/* 1. Welcome & Greeting Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-brand-primary">
@@ -140,7 +140,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
             padding="lg"
             hoverable
             onClick={() => onNavigate('/curriculum')}
-            className="border border-brand-border dark:border-slate-800 cursor-pointer bg-white dark:bg-slate-900 group"
+            className="border border-[var(--line)] cursor-pointer bg-[var(--surface)] group"
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between">
@@ -235,7 +235,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         </div>
 
         {recentResults.length === 0 ? (
-          <Card padding="md" className="border border-brand-border dark:border-slate-800 text-center text-xs text-textMuted py-8">
+          <Card padding="md" className="border border-[var(--line)] bg-[var(--surface)] text-center text-xs text-[var(--ink-muted)] py-8">
             لم تسجل نتائج اختبارات بعد. ابدأ حل أسئلة نهاية الدروس لتظهر هنا!
           </Card>
         ) : (
@@ -244,10 +244,10 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
               <Card
                 key={idx}
                 padding="md"
-                className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3"
+                className="border border-[var(--line)] bg-[var(--surface)] space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold text-brand-navy line-clamp-1">
+                  <span className="text-xs font-bold text-[var(--ink)] line-clamp-1">
                     {res.title}
                   </span>
                   <Badge variant={res.passed ? 'success' : 'danger'} size="sm">
@@ -255,7 +255,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                   </Badge>
                 </div>
 
-                <div className="flex items-center justify-end text-xs text-textMuted pt-2 border-t border-brand-border/60">
+                <div className="flex items-center justify-end text-xs text-[var(--ink-muted)] pt-2 border-t border-[var(--line)]/60">
                   <span className="font-mono text-[11px]">{res.date.split(' ')[0]}</span>
                 </div>
               </Card>

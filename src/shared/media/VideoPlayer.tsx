@@ -98,7 +98,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   ) : null;
 
   // Floating IDE toggle — only shown while fullscreen (the page header button is out of view)
-  const ideFab = isFullscreen && idePanel ? (
+  const ideFab = isFullscreen && (idePanel || onIdeOpenChange) ? (
     <button
       type="button"
       onClick={() => onIdeOpenChange?.(!ideOpen)}

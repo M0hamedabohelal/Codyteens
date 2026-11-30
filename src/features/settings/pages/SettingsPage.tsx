@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import NextImage from 'next/image';
 import { useAuth } from '@/features/auth';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Card } from '@/shared/ui/Card';
@@ -99,32 +100,35 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       />
 
       {/* Page Header */}
-      <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <Badge variant="primary" size="sm">تخصيص حسابك</Badge>
-        <h1 className="text-2xl sm:text-3xl font-black text-brand-navy mt-2">
+        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-2">
           الإعدادات
         </h1>
       </div>
 
       {/* Account Section */}
       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy flex items-center gap-2">
-          <UserIcon className="w-5 h-5 text-brand-primary" />
+        <h2 className="text-xl font-bold text-[var(--ink)] flex items-center gap-2">
+          <UserIcon className="w-5 h-5 text-[var(--primary)]" />
           <span>الحساب</span>
         </h2>
 
-        <Card padding="lg" className="bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800">
+        <Card padding="lg" className="bg-[var(--surface)] border border-[var(--line)]">
           <div className="space-y-8">
             {/* Profile Picture */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {user?.avatar ? (
-                <img
+                <NextImage
                   src={user.avatar}
-                  alt={user?.name}
-                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[#315BEF]/15 dark:ring-sky-400/15 shrink-0"
+                  alt={user?.name || 'صورة الطالب'}
+                  width={80}
+                  height={80}
+                  unoptimized={user.avatar.startsWith('data:') || user.avatar.startsWith('blob:')}
+                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[var(--primary)]/15 shrink-0"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#1C276A] to-[#2563EB] text-white flex items-center justify-center text-2xl font-black ring-4 ring-[#315BEF]/15 dark:ring-sky-400/15 shrink-0 shadow-sm select-none">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-black ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
                   {user?.role === 'admin' ? 'أ.د' : (user?.name ? user.name.slice(0, 2) : 'ط')}
                 </div>
               )}
@@ -164,12 +168,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="border-t border-brand-border/60 dark:border-slate-800" />
+            <div className="border-t border-[var(--line)]/60" />
 
             {/* Name */}
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] sm:items-end gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-brand-navy block" htmlFor="settings-name">
+                <label className="text-xs font-bold text-[var(--ink)] block" htmlFor="settings-name">
                   الاسم الكامل
                 </label>
                 <input
@@ -180,10 +184,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                     setName(e.target.value);
                     if (nameError) setNameError(null);
                   }}
-                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-brand-secondaryBg/50 dark:bg-slate-800/60 border text-brand-navy dark:text-white focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border text-[var(--ink)] focus:outline-none focus:ring-2 transition-all ${
                     nameError
                       ? 'border-rose-400 focus:ring-rose-300/50'
-                      : 'border-brand-border dark:border-slate-700 focus:ring-brand-primary/30 focus:border-brand-primary/50'
+                      : 'border-[var(--line)] focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]/50'
                   }`}
                   placeholder="اكتب اسمك هنا"
                 />
@@ -201,21 +205,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
               </Button>
             </div>
 
-            <div className="border-t border-brand-border/60 dark:border-slate-800" />
+            <div className="border-t border-[var(--line)]/60" />
 
             {/* Email (read-only) */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-brand-navy block" htmlFor="settings-email">
+              <label className="text-xs font-bold text-[var(--ink)] block" htmlFor="settings-email">
                 البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-textMuted absolute right-4 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute right-4 top-1/2 -translate-y-1/2" />
                 <input
                   id="settings-email"
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-4 py-2.5 pr-11 rounded-xl text-sm bg-slate-100 dark:bg-slate-800/40 border border-brand-border dark:border-slate-700 text-textMuted cursor-not-allowed"
+                  className="w-full px-4 py-2.5 pr-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
                 />
               </div>
               <p className="text-[11px] text-textMuted">

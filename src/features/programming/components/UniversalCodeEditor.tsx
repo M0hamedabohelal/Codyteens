@@ -6,7 +6,6 @@ import {
   RotateCcw,
   Copy,
   Check,
-  Download,
   Terminal,
   Maximize2,
   Minimize2,
@@ -15,8 +14,13 @@ import {
   Loader2,
   Code2,
   PanelBottom,
-  PanelRight
+  PanelRight,
+  Sparkles,
 } from 'lucide-react';
+import {
+  runPythonInWorker,
+  runJavaScriptInWorker,
+} from '@/features/programming/lib/codeRunner';
 
 export type SupportedLanguage = 'python' | 'javascript' | 'html' | 'cpp' | 'sql';
 
@@ -27,6 +31,7 @@ export interface UniversalCodeEditorProps {
   className?: string;
   height?: string;
   showLanguageSelector?: boolean;
+  storageKey?: string;
 }
 
 interface LanguageMeta {
@@ -346,57 +351,6 @@ function executePython(code: string): { lines: string[]; ok: boolean; ms: number
 }
 
 /**
- * JavaScript Execution Engine
- */
-function executeJavaScript(code: string): { lines: string[]; ok: boolean; ms: number } {
-  const start = performance.now();
-  const logs: string[] = [];
-
-  const fmt = (a: any) => {
-    try {
-      return typeof a === 'string' ? a : JSON.stringify(a, null, 2);
-    } catch (_) {
-      return String(a);
-    }
-  };
-
-  const originalLog = console.log;
-  const originalError = console.error;
-  const originalWarn = console.warn;
-
-  try {
-    console.log = (...args: any[]) => logs.push(args.map(fmt).join(' '));
-    console.error = (...args: any[]) => logs.push('[ERROR] ' + args.map(fmt).join(' '));
-    console.warn = (...args: any[]) => logs.push('[WARN] ' + args.map(fmt).join(' '));
-
-    const result = new Function(code)();
-    if (result !== undefined) {
-      logs.push('=> ' + fmt(result));
-    }
-
-    const outputLines = logs.length > 0
-      ? logs
-      : ['(تم تنفيذ كود JavaScript بنجاح - لا توجد مخرجات console.log)'];
-
-    return {
-      lines: outputLines,
-      ok: true,
-      ms: Math.max(1, Math.round(performance.now() - start))
-    };
-  } catch (err: any) {
-    return {
-      lines: [`خطأ في تشغيل JavaScript: ${err?.message || err}`],
-      ok: false,
-      ms: Math.round(performance.now() - start)
-    };
-  } finally {
-    console.log = originalLog;
-    console.error = originalError;
-    console.warn = originalWarn;
-  }
-}
-
-/**
  * C++ High School Execution Simulator
  */
 function executeCpp(code: string): { lines: string[]; ok: boolean; ms: number } {
@@ -647,22 +601,55 @@ function executeSql(code: string): { lines: string[]; ok: boolean; ms: number } 
 /* Universal Code Editor Component                               */
 /* ------------------------------------------------------------- */
 
+const editorStorageKey = (storageKey: string, lang: SupportedLanguage) =>
+  `codyteens_editor_${storageKey}_${lang}`;
+
 export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
   initialLanguage = 'python',
   initialCode,
   lessonContext,
   className = '',
   height = '580px',
-  showLanguageSelector = true
+  showLanguageSelector = true,
+  storageKey = 'default',
 }) => {
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>(initialLanguage);
-  const [codes, setCodes] = useState<Record<SupportedLanguage, string>>(() => ({
-    python: initialLanguage === 'python' && initialCode ? initialCode : LANGUAGES.python.defaultCode,
-    javascript: initialLanguage === 'javascript' && initialCode ? initialCode : LANGUAGES.javascript.defaultCode,
-    html: initialLanguage === 'html' && initialCode ? initialCode : LANGUAGES.html.defaultCode,
-    cpp: initialLanguage === 'cpp' && initialCode ? initialCode : LANGUAGES.cpp.defaultCode,
-    sql: initialLanguage === 'sql' && initialCode ? initialCode : LANGUAGES.sql.defaultCode
-  }));
+  const [codes, setCodes] = useState<Record<SupportedLanguage, string>>(() => {
+    const readSaved = (lang: SupportedLanguage, fallback: string) => {
+      if (typeof window !== 'undefined') {
+        try {
+          const saved = localStorage.getItem(editorStorageKey(storageKey, lang));
+          if (saved !== null) return saved;
+        } catch {
+          // ignore
+        }
+      }
+      return fallback;
+    };
+
+    return {
+      python: readSaved('python', initialLanguage === 'python' && initialCode ? initialCode : LANGUAGES.python.defaultCode),
+      javascript: readSaved('javascript', initialLanguage === 'javascript' && initialCode ? initialCode : LANGUAGES.javascript.defaultCode),
+      html: readSaved('html', initialLanguage === 'html' && initialCode ? initialCode : LANGUAGES.html.defaultCode),
+      cpp: readSaved('cpp', initialLanguage === 'cpp' && initialCode ? initialCode : LANGUAGES.cpp.defaultCode),
+      sql: readSaved('sql', initialLanguage === 'sql' && initialCode ? initialCode : LANGUAGES.sql.defaultCode),
+    };
+  });
+
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(editorStorageKey(storageKey, selectedLang), codes[selectedLang]);
+        setSavedNotice(true);
+      } catch {
+        // ignore quota errors
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [codes, selectedLang, storageKey]);
 
   const [output, setOutput] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -742,37 +729,48 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
     }
   };
 
-  const handleRun = () => {
+  const runTokenRef = useRef(0);
+
+  const handleRun = async () => {
+    const token = ++runTokenRef.current;
     setIsRunning(true);
     setIsSuccess(null);
 
-    // Slight timeout to give immediate visual feedback
-    setTimeout(() => {
-      let res: { lines: string[]; ok: boolean; ms: number };
+    let res: { lines: string[]; ok: boolean; ms: number };
 
-      if (selectedLang === 'python') {
-        res = executePython(currentCode);
-      } else if (selectedLang === 'javascript') {
-        res = executeJavaScript(currentCode);
-      } else if (selectedLang === 'cpp') {
-        res = executeCpp(currentCode);
-      } else if (selectedLang === 'sql') {
-        res = executeSql(currentCode);
+    if (selectedLang === 'python') {
+      const canUseOnlinePyodide = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (canUseOnlinePyodide) {
+        const workerRes = await runPythonInWorker(currentCode);
+        const offlineError =
+          !workerRes.ok &&
+          workerRes.lines.some(line => line.includes('تعذر الاتصال ببيئة تشغيل Python'));
+        res = offlineError ? executePython(currentCode) : workerRes;
       } else {
-        // HTML Preview
-        setActiveTab('preview');
-        res = {
-          lines: ['✓ تم تحديث المعاينة الحية لصفحة الويب بنجاح.'],
-          ok: true,
-          ms: 10
-        };
+        res = executePython(currentCode);
       }
+    } else if (selectedLang === 'javascript') {
+      res = await runJavaScriptInWorker(currentCode);
+    } else if (selectedLang === 'cpp') {
+      res = executeCpp(currentCode);
+    } else if (selectedLang === 'sql') {
+      res = executeSql(currentCode);
+    } else {
+      // HTML Preview
+      setActiveTab('preview');
+      res = {
+        lines: ['✓ تم تحديث المعاينة الحية لصفحة الويب بنجاح.'],
+        ok: true,
+        ms: 10
+      };
+    }
 
-      setOutput(res.lines.join('\n'));
-      setIsSuccess(res.ok);
-      setExecTimeMs(res.ms);
-      setIsRunning(false);
-    }, 120);
+    if (token !== runTokenRef.current) return;
+
+    setOutput(res.lines.length > 0 ? res.lines.join('\n') : '(تم تشغيل الكود بنجاح دون مخرجات)');
+    setIsSuccess(res.ok);
+    setExecTimeMs(res.ms);
+    setIsRunning(false);
   };
 
   const handleCopy = async () => {
@@ -784,22 +782,19 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
   };
 
   const handleReset = () => {
-    if (window.confirm('هل تريد استعادة الكود الافتراضي لهذا المسار؟')) {
-      setCodes(prev => ({ ...prev, [selectedLang]: currentLang.defaultCode }));
-      setOutput(null);
-      setIsSuccess(null);
-      setExecTimeMs(null);
+    const fallback = selectedLang === initialLanguage && initialCode ? initialCode : currentLang.defaultCode;
+    setCodes(prev => ({ ...prev, [selectedLang]: fallback }));
+    setOutput(null);
+    setIsSuccess(null);
+    setExecTimeMs(null);
+    setSavedNotice(false);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(editorStorageKey(storageKey, selectedLang));
+      } catch {
+        // ignore
+      }
     }
-  };
-
-  const handleDownload = () => {
-    const blob = new Blob([currentCode], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `codyteens_${selectedLang}${currentLang.extension}`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -945,13 +940,44 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
         {/* Editor Pane: STRICTLY dir="ltr" so line numbers are LEFT */}
         {/* ======================================================== */}
         <div className="min-h-0 min-w-0 flex flex-col bg-[#080C14] overflow-hidden" style={{ flex: '1 1 0%' }} dir="ltr">
-          {/* File Label Tab */}
-          <div className="bg-[#0B0F19] px-3 py-2 border-b border-slate-800/60 flex items-center justify-between text-xs text-slate-400 font-mono select-none">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-emerald-400 border border-slate-700 shadow-xs">
-              <Code2 className="w-3.5 h-3.5" />
-              <span>Editor</span>
-            </span>
-            <span className="text-[11px] text-slate-500">{lineCount} lines</span>
+          {/* File Label Tab & Quick Templates */}
+          <div className="bg-[#0B0F19] px-3 py-2 border-b border-slate-800/60 flex items-center justify-between gap-2 flex-wrap text-xs text-slate-400 font-mono select-none">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-emerald-400 border border-slate-700 shadow-xs">
+                <Code2 className="w-3.5 h-3.5" />
+                <span>{currentLang.fileName}</span>
+              </span>
+              {currentLang.templates.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap" dir="rtl">
+                  <span className="text-[11px] text-slate-500 flex items-center gap-1 font-body">
+                    <Sparkles className="w-3 h-3 text-amber-400" />
+                    أمثلة جاهزة:
+                  </span>
+                  {currentLang.templates.map((tpl) => (
+                    <button
+                      key={tpl.title}
+                      type="button"
+                      onClick={() => {
+                        setCodes(prev => ({ ...prev, [selectedLang]: tpl.code }));
+                        setOutput(null);
+                        setIsSuccess(null);
+                      }}
+                      className="px-2 py-0.5 rounded-md bg-slate-800/70 hover:bg-slate-700 text-[11px] font-body text-slate-300 border border-slate-700/70 transition-colors cursor-pointer"
+                    >
+                      {tpl.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-2.5">
+              {savedNotice && currentCode.length > 0 && (
+                <span className="text-[10px] font-body text-emerald-400/80" dir="rtl">
+                  محفوظ تلقائياً
+                </span>
+              )}
+              <span className="text-[11px] text-slate-500">{lineCount} lines</span>
+            </div>
           </div>
 
           {/* Code Textarea with Integrated Left Gutter */}

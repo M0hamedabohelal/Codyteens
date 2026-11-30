@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'منصة تعليمية متكاملة لمنهج الحاسب وتكنولوجيا المعلومات للصفين الأول والثاني الثانوي',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FBFBFA',
-    theme_color: '#155DFC',
+    background_color: '#FAF6EF',
+    theme_color: '#0E5E4E',
     dir: 'rtl',
     lang: 'ar',
     icons: [

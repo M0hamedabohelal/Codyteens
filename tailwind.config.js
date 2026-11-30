@@ -56,8 +56,21 @@ export default {
         'card': '24px',
       },
       boxShadow: {
+        '2xs': '0 1px 1px rgba(23,33,29,.03)',
+        'xs': '0 1px 2px rgba(23,33,29,.05)',
+        'soft': '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
+        'soft-lg': '0 2px 6px rgba(23,33,29,.06), 0 18px 36px -18px rgba(23,33,29,.16)',
         'nile-1': '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
         'nile-2': '0 2px 4px rgba(23,33,29,.05), 0 24px 48px -24px rgba(23,33,29,.18)',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.25s ease-out both',
       },
     },
   },

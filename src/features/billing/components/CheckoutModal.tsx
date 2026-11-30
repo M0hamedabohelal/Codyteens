@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
-import { useProgress } from '@/features/progress';
+import { useOptionalProgress } from '@/features/progress';
 import {
   PricingItem,
   PROGRAMMING_PRICING_ITEMS,
@@ -58,7 +58,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 }) => {
   const { user, updateUser, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
-  const { setSubscription } = useProgress();
+  const progressCtx = useOptionalProgress();
+  const setSubscription = progressCtx?.setSubscription;
   const { gradePricingFor, itemById, activeSemester, isTerm2Locked } = usePricing();
 
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
@@ -267,20 +268,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6 text-center">
         <div
-          className="w-full max-w-xl transform overflow-hidden rounded-xl bg-white dark:bg-slate-900 text-right align-middle shadow-2xl transition-all border border-[#DCE6FC] dark:border-slate-800 animate-fade-in relative text-[#1C276A] dark:text-slate-100"
+          className="w-full max-w-xl transform overflow-hidden rounded-[24px] bg-[var(--surface)] text-right align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]"
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-5 border-b border-[#DCE6FC] dark:border-slate-800 bg-[#F8FAFE] dark:bg-slate-900/60">
+          <div className="flex items-center justify-between p-5 border-b border-[var(--line)] bg-[var(--bg-alt)]/60">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#EEF4FF] dark:bg-slate-800 text-[#2563EB] dark:text-sky-400 flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center font-bold">
                 <CreditCard className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-[#1C276A] dark:text-white leading-tight">
+                <h3 className="text-base sm:text-lg font-bold font-heading text-[var(--ink)] leading-tight">
                   إتمام الاشتراك وتأكيد الدفع
                 </h3>
-                <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">
                   طرق دفع سهلة مع تفعيل الحساب بعد مراجعة المشرف أو عبر كود السنتر
                 </p>
               </div>
@@ -288,7 +289,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#64748B] hover:text-[#1C276A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
               aria-label="إغلاق"
             >
               <X className="w-5 h-5" />
@@ -304,10 +305,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
                 <div className="space-y-1.5">
-                  <h4 className="text-xl font-black text-[#1C276A] dark:text-white">
+                  <h4 className="text-xl font-black text-[var(--ink)]">
                     مبروك! تم تفعيل اشتراكك بنجاح
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-300 max-w-md mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto leading-relaxed">
                     {successMessage}
                   </p>
                 </div>
@@ -317,10 +318,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     onClick={() => {
                       onClose();
                       if (onNavigate) {
-                      onNavigate(selectedItems[0]?.category === 'practical' ? '/programming' : '/curriculum');
+                        onNavigate(selectedItems[0]?.category === 'practical' ? '/programming' : '/curriculum');
                       }
                     }}
-                    className="px-6 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="px-6 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span>الانتقال للمنهج الدراسي</span>
                     <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -330,7 +331,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClose();
                       if (onNavigate) onNavigate('/dashboard');
                     }}
-                    className="px-5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#1C276A] dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--bg-alt)] text-[var(--ink)] hover:bg-[var(--line)] font-bold text-xs sm:text-sm transition-colors cursor-pointer"
                   >
                     لوحة التحكم
                   </button>
@@ -340,7 +341,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <>
                 {/* 1. Plan Selector Pills */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-slate-400">
+                  <label className="block text-xs font-bold text-[var(--ink-muted)]">
                     الخطة المختارة:
                   </label>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -350,13 +351,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClick={() => setSelectedPlan('term')}
                       className={`relative p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
                         selectedPlan === 'term'
-                          ? 'border-[#2563EB] bg-[#EEF4FF] dark:bg-blue-950/30 text-[#1C276A] dark:text-white ring-2 ring-[#2563EB]/20'
-                          : 'border-[#DCE6FC] dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/40 text-[#475569] dark:text-slate-300'
+                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]/50 text-[var(--ink)] ring-2 ring-[var(--primary)]/20'
+                          : 'border-[var(--line)] hover:border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--ink-muted)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 mb-1">
                         <span className="text-xs font-bold flex items-center gap-1">
-                          <Crown className="w-3.5 h-3.5 text-[#2563EB] dark:text-sky-400" />
+                          <Crown className="w-3.5 h-3.5 text-[var(--primary)]" />
                           {!gradePricing.hasTerms
                             ? 'باقة المنهج كاملاً'
                             : initialPlan === 'term-1'
@@ -365,15 +366,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             ? 'الباقة البرمجية الشاملة'
                             : 'باقة العام كاملاً'}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#2563EB] text-white">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[var(--primary)] text-white">
                           {gradePricing.fullTermPlan.discountPercentage ? `وفر ${gradePricing.fullTermPlan.discountPercentage}` : 'الأوفر'}
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-black text-[#2563EB] dark:text-sky-400">
+                        <span className="text-lg font-black text-[var(--primary)]">
                           {planInfo.price}
                         </span>
-                        <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">
+                        <span className="text-[11px] font-bold text-[var(--ink-muted)]">
                           {!gradePricing.hasTerms
                             ? 'ج.م / المنهج كاملاً'
                             : initialPlan === 'term-1'
@@ -391,21 +392,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClick={() => setSelectedPlan('unit')}
                       className={`p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
                         selectedPlan === 'unit'
-                          ? 'border-[#2563EB] bg-[#EEF4FF] dark:bg-blue-950/30 text-[#1C276A] dark:text-white ring-2 ring-[#2563EB]/20'
-                          : 'border-[#DCE6FC] dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/40 text-[#475569] dark:text-slate-300'
+                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]/50 text-[var(--ink)] ring-2 ring-[var(--primary)]/20'
+                          : 'border-[var(--line)] hover:border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--ink-muted)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 mb-1">
                         <span className="text-xs font-bold flex items-center gap-1">
-                          <Layers className="w-3.5 h-3.5 text-slate-500" />
+                          <Layers className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                           بالوحدة / المسار
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-black text-[#1C276A] dark:text-white">
+                        <span className="text-lg font-black text-[var(--ink)]">
                           {selectedItems.length > 1 ? unitTotal : selectedItems[0]?.price}
                         </span>
-                        <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400">
+                        <span className="text-[11px] font-bold text-[var(--ink-muted)]">
                           ج.م ({selectedItems.length > 1 ? `${selectedItems.length} عناصر مختارة` : selectedItems[0]?.shortName.split(':')[0]})
                         </span>
                       </div>
@@ -415,18 +416,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                 {/* If Unit Plan, show multi-select checklist of units & programming tracks */}
                 {selectedPlan === 'unit' && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-[#DCE6FC] dark:border-slate-800 space-y-2.5 animate-fade-in">
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-alt)]/60 border border-[var(--line)] space-y-2.5 animate-fade-in">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#1C276A] dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[var(--ink)]">
                         اختر ما تريد تفعيله — يمكنك تحديد أكثر من عنصر:
                       </label>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#2563EB] text-white">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[var(--primary)] text-white">
                         {unitTotal} ج.م
                       </span>
                     </div>
 
                     <div className="space-y-1.5 max-h-56 overflow-y-auto pl-1">
-                      <p className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 pt-1">
+                      <p className="text-[10px] font-bold text-[var(--ink-muted)] pt-1">
                         الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
                       </p>
                       {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => {
@@ -440,30 +441,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             onClick={() => { if (!termLocked) toggleUnit(u.id); }}
                             className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
                               termLocked
-                                ? 'border-dashed border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/40 opacity-65 cursor-not-allowed'
+                                ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                                 : checked
-                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20 cursor-pointer'
-                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40 cursor-pointer'
+                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
+                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                             }`}
                           >
                             {termLocked ? (
-                              <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
                             ) : (
-                              <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
+                              <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
                                 {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
                               </span>
                             )}
-                            <span className="text-xs text-[#1C276A] dark:text-slate-200 truncate flex-1">{u.shortName}</span>
+                            <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                             {termLocked ? (
                               <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
                             ) : (
-                              <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                              <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                             )}
                           </button>
                         );
                       })}
 
-                      <p className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 pt-2">
+                      <p className="text-[10px] font-bold text-[var(--ink-muted)] pt-2">
                         مسارات لغات البرمجة (مستقلة):
                       </p>
                       {PROGRAMMING_PRICING_ITEMS.map(u => {
@@ -475,21 +476,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             onClick={() => toggleUnit(u.id)}
                             className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all cursor-pointer ${
                               checked
-                                ? 'border-[#2563EB] bg-white dark:bg-slate-900 ring-1 ring-[#2563EB]/20'
-                                : 'border-[#DCE6FC] dark:border-slate-700 bg-transparent hover:border-[#2563EB]/40'
+                                ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
+                                : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40'
                             }`}
                           >
-                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[#2563EB] border-[#2563EB]' : 'border-slate-300 dark:border-slate-600 bg-transparent'}`}>
+                            <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
                               {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
                             </span>
-                            <span className="text-xs text-[#1C276A] dark:text-slate-200 truncate flex-1">{u.shortName}</span>
-                            <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400 shrink-0">{u.price} ج.م</span>
+                            <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
+                            <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                           </button>
                         );
                       })}
                     </div>
 
-                    <p className="text-[11px] text-[#64748B] dark:text-slate-400 leading-relaxed pr-1">
+                    <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed pr-1">
                       {selectedItems.length === 1
                         ? selectedItems[0].description
                         : `تم اختيار ${selectedItems.length} عناصر بإجمالي ${unitTotal} ج.م — سيتم تفعيلها جميعاً بعد تأكيد الدفع.`}
@@ -500,22 +501,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {/* 2. Payment Method Navigation Tabs */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-[#64748B] dark:text-slate-400">
+                    <label className="block text-xs font-bold text-[var(--ink-muted)]">
                       اختر وسيلة الدفع:
                     </label>
-                    <span className="text-xs font-bold text-[#2563EB] dark:text-sky-400">
+                    <span className="text-xs font-bold text-[var(--primary)]">
                       المبلغ المطلوب: <strong>{currentPrice} ج.م</strong>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-[11px] font-bold">
+                  <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-alt)] text-[11px] font-bold">
                     <button
                       type="button"
                       onClick={() => setActiveTab('wallets')}
                       className={`py-2 px-1 rounded-lg text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 ${
                         activeTab === 'wallets'
-                          ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-sky-400 shadow-2xs'
-                          : 'text-[#475569] dark:text-slate-400 hover:text-[#1C276A] dark:hover:text-white'
+                          ? 'bg-[var(--surface)] text-[var(--primary)] shadow-2xs'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -527,8 +528,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClick={() => setActiveTab('instapay')}
                       className={`py-2 px-1 rounded-lg text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 ${
                         activeTab === 'instapay'
-                          ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-sky-400 shadow-2xs'
-                          : 'text-[#475569] dark:text-slate-400 hover:text-[#1C276A] dark:hover:text-white'
+                          ? 'bg-[var(--surface)] text-[var(--primary)] shadow-2xs'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       <Send className="w-3.5 h-3.5 shrink-0" />
@@ -540,8 +541,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClick={() => setActiveTab('code')}
                       className={`py-2 px-1 rounded-lg text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 ${
                         activeTab === 'code'
-                          ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-sky-400 shadow-2xs'
-                          : 'text-[#475569] dark:text-slate-400 hover:text-[#1C276A] dark:hover:text-white'
+                          ? 'bg-[var(--surface)] text-[var(--primary)] shadow-2xs'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       <Ticket className="w-3.5 h-3.5 shrink-0" />
@@ -553,8 +554,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       onClick={() => setActiveTab('fawry')}
                       className={`py-2 px-1 rounded-lg text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 ${
                         activeTab === 'fawry'
-                          ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-sky-400 shadow-2xs'
-                          : 'text-[#475569] dark:text-slate-400 hover:text-[#1C276A] dark:hover:text-white'
+                          ? 'bg-[var(--surface)] text-[var(--primary)] shadow-2xs'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       <CreditCard className="w-3.5 h-3.5 shrink-0" />
@@ -565,23 +566,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {/* 3. Tab Body */}
-                <div className="p-4 rounded-xl border border-[#DCE6FC] dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3.5">
+                <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-alt)]/50 space-y-3.5">
                   {/* TAB 1: VODAFONE CASH & WALLETS */}
                   {activeTab === 'wallets' && (
                     <div className="space-y-3 animate-fade-in">
-                      <div className="flex items-center justify-between bg-white dark:bg-slate-800 p-3 rounded-lg border border-[#DCE6FC] dark:border-slate-700">
+                      <div className="flex items-center justify-between bg-[var(--surface)] p-3 rounded-lg border border-[var(--line)]">
                         <div>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                          <p className="text-[11px] text-[var(--ink-muted)]">
                             رقم المحفظة الإلكترونية (فودافون كاش / أورنج / وي / اتصالات):
                           </p>
-                          <p className="text-base sm:text-lg font-mono font-black text-[#1C276A] dark:text-white tracking-wider dir-ltr text-right mt-0.5">
+                          <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-right mt-0.5">
                             010 2345 6789
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => copyToClipboard('01023456789', 'wallet')}
-                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 hover:bg-[#DCE6FC] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] hover:opacity-90 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           {copiedType === 'wallet' ? (
                             <>
@@ -597,21 +598,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </button>
                       </div>
 
-                      <div className="space-y-1.5 text-xs text-[#475569] dark:text-slate-300 leading-relaxed pr-1">
+                      <div className="space-y-1.5 text-xs text-[var(--ink-muted)] leading-relaxed pr-1">
                         <p className="flex items-start gap-1.5">
-                          <span className="w-4 h-4 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-4 h-4 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             1
                           </span>
-                          <span>حوّل مبلغ <strong>{currentPrice} ج.م</strong> إلى رقم المحفظة عبر خدمة تحويل الأموال.</span>
+                          <span>حوّل مبلغ <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong> إلى رقم المحفظة عبر خدمة تحويل الأموال.</span>
                         </p>
                         <p className="flex items-start gap-1.5">
-                          <span className="w-4 h-4 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-4 h-4 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             2
                           </span>
                           <span>التقط لقطة شاشة (Screenshot) لرسالة تأكيد التحويل.</span>
                         </p>
                         <p className="flex items-start gap-1.5">
-                          <span className="w-4 h-4 rounded-full bg-[#2563EB]/10 text-[#2563EB] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-4 h-4 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             3
                           </span>
                           <span>اضغط على الزر بالأسفل لإرسال الإيصال على واتساب لتفعيل حسابك خلال 5 دقائق.</span>
@@ -621,7 +622,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <button
                         type="button"
                         onClick={handleWhatsAppConfirm}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#12B76A] hover:bg-[#0E9355] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 rounded-xl bg-[#12B76A] hover:bg-[#0E9355] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
                         <Send className="w-4 h-4 rtl:rotate-180" />
                         <span>إرسال إيصال التحويل عبر واتساب (تفعيل فوري)</span>
@@ -632,19 +633,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {/* TAB 2: INSTAPAY */}
                   {activeTab === 'instapay' && (
                     <div className="space-y-3 animate-fade-in">
-                      <div className="flex items-center justify-between bg-white dark:bg-slate-800 p-3 rounded-lg border border-[#DCE6FC] dark:border-slate-700">
+                      <div className="flex items-center justify-between bg-[var(--surface)] p-3 rounded-lg border border-[var(--line)]">
                         <div>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                          <p className="text-[11px] text-[var(--ink-muted)]">
                             عنوان الدفع اللحظي (InstaPay IPA):
                           </p>
-                          <p className="text-base sm:text-lg font-mono font-black text-[#1C276A] dark:text-white tracking-wider dir-ltr text-right mt-0.5">
+                          <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-right mt-0.5">
                             codyteens@instapay
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => copyToClipboard('codyteens@instapay', 'instapay')}
-                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 hover:bg-[#DCE6FC] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] hover:opacity-90 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           {copiedType === 'instapay' ? (
                             <>
@@ -660,15 +661,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         </button>
                       </div>
 
-                      <p className="text-xs text-[#475569] dark:text-slate-300 leading-relaxed pr-1">
+                      <p className="text-xs text-[var(--ink-muted)] leading-relaxed pr-1">
                         افتح تطبيق إنستاباي، اختر إرسال نقود بواسطة عنوان الدفع اللحظي، حوّل مبلغ{' '}
-                        <strong>{currentPrice} ج.م</strong>، ثم أرسل الإشعار عبر واتساب للتفعيل المباشر.
+                        <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong>، ثم أرسل الإشعار عبر واتساب للتفعيل المباشر.
                       </p>
 
                       <button
                         type="button"
                         onClick={handleWhatsAppConfirm}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#12B76A] hover:bg-[#0E9355] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 rounded-xl bg-[#12B76A] hover:bg-[#0E9355] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
                         <Send className="w-4 h-4 rtl:rotate-180" />
                         <span>تأكيد التحويل عبر واتساب</span>
@@ -680,7 +681,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {activeTab === 'code' && (
                     <form onSubmit={handleVoucherRedeem} className="space-y-3 animate-fade-in">
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-[#1C276A] dark:text-slate-200">
+                        <label className="block text-xs font-bold text-[var(--ink)]">
                           أدخل كود الشحن المطبوع على كارت السنتر:
                         </label>
                         <div className="relative">
@@ -689,10 +690,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             value={voucherCode}
                             onChange={e => setVoucherCode(e.target.value)}
                             placeholder="مثال: CW-2026-XXXX أو STUDENT2026"
-                            className="w-full p-2.5 rounded-lg border border-[#DCE6FC] dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono uppercase text-[#1C276A] dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] tracking-wider"
+                            className="w-full p-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-sm font-mono uppercase text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:border-[var(--primary)] tracking-wider"
                           />
                         </div>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                        <p className="text-[11px] text-[var(--ink-muted)]">
                           * يمكنك الحصول على كروت الشحن والأكواد الأكاديمية من السناتر والمكتبات المعتمدة، أو التواصل عبر واتساب لتأكيد تفعيل الاشتراك.
                         </p>
                       </div>
@@ -707,7 +708,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <button
                         type="submit"
                         disabled={voucherLoading}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-60 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
                         {voucherLoading ? (
                           <>
@@ -726,28 +727,28 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   {/* TAB 4: FAWRY & CARD */}
                   {activeTab === 'fawry' && (
-                    <div className="space-y-3 animate-fade-in text-center p-5 bg-white dark:bg-slate-800 rounded-lg border border-[#DCE6FC] dark:border-slate-700">
+                    <div className="space-y-3 animate-fade-in text-center p-5 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
                       <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
                         <CreditCard className="w-5 h-5" />
                       </div>
-                      <h4 className="text-sm font-bold text-[#1C276A] dark:text-white">
+                      <h4 className="text-sm font-bold text-[var(--ink)]">
                         بوابات الدفع الإلكتروني (قيد الربط والتجهيز)
                       </h4>
-                      <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed max-w-md mx-auto">
+                      <p className="text-xs text-[var(--ink-muted)] leading-relaxed max-w-md mx-auto">
                         يجري حالياً إنهاء الربط المصرفي الرسمي للبوابات الإلكترونية وماكينات فوري وبطاقات ميزة وفيزا. في هذه الأثناء، يمكنك تفعيل حسابك فوراً عبر:
                       </p>
                       <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1 text-xs">
                         <button
                           type="button"
                           onClick={() => setActiveTab('instapay')}
-                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 font-bold hover:bg-[#DCE6FC] transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] font-bold hover:opacity-90 transition-colors cursor-pointer"
                         >
                           تحويل إنستاباي / محفظة
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveTab('code')}
-                          className="px-3 py-1.5 rounded-lg bg-[#EEF4FF] dark:bg-slate-700 text-[#2563EB] dark:text-sky-400 font-bold hover:bg-[#DCE6FC] transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] font-bold hover:opacity-90 transition-colors cursor-pointer"
                         >
                           كود شحن السنتر
                         </button>
@@ -757,9 +758,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {/* Footer Notes */}
-                <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-slate-400 pt-1">
+                <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)] pt-1">
                   <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
                     ضمان استرداد كامل خلال 48 ساعة في حال عدم الرضا
                   </span>
                   <button

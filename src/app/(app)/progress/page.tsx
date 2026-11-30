@@ -1,15 +1,11 @@
-'use client';
+import type { Metadata } from 'next';
+import { ProgressClient } from './ProgressClient';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { RequireAuth } from '@/shell/guards';
-import { ProgressReportPage } from '@/features/progress/pages/ProgressReportPage';
+export const metadata: Metadata = {
+  title: 'تقرير التقدم والاختبارات | منصة CodyTeens',
+  description: 'إحصائيات الإنجاز ودرجات اختبارات الدروس والوحدات والامتحانات التراكمية.',
+};
 
 export default function ProgressPage() {
-  const router = useRouter();
-  return (
-    <RequireAuth>
-      <ProgressReportPage onNavigate={(path, param) => router.push(param ? `${path}/${param}` : path)} />
-    </RequireAuth>
-  );
+  return <ProgressClient />;
 }

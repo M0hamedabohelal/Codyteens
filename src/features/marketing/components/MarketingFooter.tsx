@@ -10,9 +10,9 @@ export function MarketingFooter() {
           {/* Brand */}
           <div className="space-y-3 md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-slate-900">
+              <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-[var(--bg-alt)]">
                 <Image
-                  src="/logo-mascot-characters-v2.png"
+                  src="/logo-mascot-characters-v2.webp"
                   alt="CodyTeens Logo"
                   width={36}
                   height={36}

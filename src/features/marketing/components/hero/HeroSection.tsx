@@ -34,7 +34,7 @@ export function HeroSection() {
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-heading font-bold text-[var(--ink)] leading-[1.3]">
               <span className="block">من الفهم إلى التفوق…</span>
-              <span className="block mt-2 text-[var(--primary)] whitespace-nowrap">
+              <span className="block mt-2 text-[var(--primary)] sm:whitespace-nowrap">
                 خطوة واحدة كل يوم.
               </span>
             </h1>
@@ -45,7 +45,7 @@ export function HeroSection() {
             </p>
 
             {/* 3 Quick Visual Summary Chips */}
-            <div className="grid grid-cols-3 gap-2.5 pt-1 max-w-md">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 pt-1 max-w-md">
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-right transition-transform hover:scale-[1.02]">
                                 <span className="text-xs font-bold text-[var(--ink)] block font-heading">شرح مبسط</span>
                 <span className="text-[10px] text-[var(--ink-muted)]">فيديوهات قصيرة</span>
@@ -107,7 +107,7 @@ export function HeroSection() {
             <div className="relative w-full max-w-xl rounded-[28px] border border-[var(--line)] bg-[var(--surface)] p-2 sm:p-2.5 shadow-2xl shadow-emerald-950/10 transition-all duration-300 hover:shadow-3xl group">
               <div className="relative w-full aspect-[16/10.5] sm:aspect-[16/10] rounded-[22px] overflow-hidden bg-[var(--bg-alt)]">
                 <Image
-                  src="/hero-cartoon-characters.jpg"
+                  src="/hero-cartoon-characters.webp"
                   alt="شخصيات منصة CodyTeens الكرتونية يتعلمون البرمجة — باجز باني ودافي داك وتويتي وسلفستر وبيب بيب"
                   fill
                   priority

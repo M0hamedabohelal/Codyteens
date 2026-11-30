@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/features/auth';
+import { ThemeToggle } from '@/shell/layouts/ThemeToggle';
 import {
   ArrowLeft,
   BookOpen,
@@ -99,7 +100,7 @@ export function MarketingNavbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 15);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -129,9 +130,9 @@ export function MarketingNavbar() {
             title="CodyTeens - منصة المتفوق"
           >
             {/* Mascot Badge with Golden Ring */}
-            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-amber-400/80 shadow-sm shadow-amber-500/10 group-hover:scale-105 group-hover:border-amber-400 group-hover:shadow-amber-400/25 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-slate-900">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-amber-400/80 shadow-sm shadow-amber-500/10 group-hover:scale-105 group-hover:border-amber-400 group-hover:shadow-amber-400/25 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
               <Image
-                src="/logo-mascot-characters-v2.png"
+                src="/logo-mascot-characters-v2.webp"
                 alt="CodyTeens Mascot Logo"
                 width={44}
                 height={44}
@@ -184,8 +185,9 @@ export function MarketingNavbar() {
             })}
           </nav>
 
-          {/* 3. Left Side: Auth Actions & Menu Toggle */}
+          {/* 3. Left Side: Theme Toggle, Auth Actions & Menu Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle />
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
