@@ -101,16 +101,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--line)] shadow-xs transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-16 sm:h-18">
           {/* Right: CodyTeens Logo & Slogan */}
-          <div className="flex items-center gap-3 shrink-0 me-4 lg:me-8">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 me-1 sm:me-4 lg:me-8">
             <button
               onClick={() => handleLinkClick('/')}
-              className="flex items-center gap-3 text-right focus:outline-none group cursor-pointer select-none"
+              className="flex items-center gap-2 sm:gap-3 text-right focus:outline-none group cursor-pointer select-none"
               title="CodyTeens - منصة المتفوق"
             >
-              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400/80 shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
+              <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400/80 shadow-md group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
                 <Image
                   src="/logo-mascot-characters-v2.webp"
                   alt="CodyTeens Logo"
@@ -120,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </div>
               <div className="text-right">
-                <span className="text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
+                <span className="text-base sm:text-xl lg:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
                   CodyTeens
                 </span>
               </div>
@@ -167,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Left Action Items */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ThemeToggle />
             <NotificationPopover onNavigate={handleLinkClick} />
 
@@ -238,10 +238,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={handleStartLearning}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                  aria-label="ابدأ التعلم الآن"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
                 >
-                  <span>ابدأ التعلم الآن</span>
-                  <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
+                  <span className="hidden sm:inline">ابدأ التعلم الآن</span>
+                  <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" aria-hidden="true" />
                 </button>
               </div>
             )}

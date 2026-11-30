@@ -17,6 +17,7 @@ import {
   Terminal,
   User,
   X,
+  LayoutDashboard,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -121,8 +122,8 @@ export function MarketingNavbar() {
           : 'bg-[var(--surface)]/85 dark:bg-[#0E1713]/85 backdrop-blur-sm border-b border-[var(--line)]/60 py-2.5 sm:py-3'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 md:gap-3 h-13 sm:h-14">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 md:gap-3 h-13 sm:h-14">
           {/* 1. Right Side: Brand Logo & Title */}
           <Link
             href="/"
@@ -130,7 +131,7 @@ export function MarketingNavbar() {
             title="CodyTeens - منصة المتفوق"
           >
             {/* Mascot Badge with Golden Ring */}
-            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-amber-400/80 shadow-sm shadow-amber-500/10 group-hover:scale-105 group-hover:border-amber-400 group-hover:shadow-amber-400/25 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
+            <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 border-amber-400/80 shadow-sm shadow-amber-500/10 group-hover:scale-105 group-hover:border-amber-400 group-hover:shadow-amber-400/25 transition-all duration-300 flex items-center justify-center overflow-hidden shrink-0 bg-amber-50/80 dark:bg-[var(--surface)]">
               <Image
                 src="/logo-mascot-characters-v2.webp"
                 alt="CodyTeens Mascot Logo"
@@ -143,7 +144,7 @@ export function MarketingNavbar() {
 
             {/* Brand Title */}
             <div className="text-right">
-              <span className="text-lg sm:text-xl lg:text-2xl font-heading font-black text-[var(--ink)] tracking-tight group-hover:text-[var(--primary)] transition-colors leading-none block">
+              <span className="text-base sm:text-xl lg:text-2xl font-heading font-black text-[var(--ink)] tracking-tight group-hover:text-[var(--primary)] transition-colors leading-none block">
                 CodyTeens
               </span>
             </div>
@@ -191,10 +192,12 @@ export function MarketingNavbar() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0"
+                aria-label="لوحة الطالب"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0"
               >
-                <span>لوحة الطالب</span>
-                <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
+                <LayoutDashboard className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">لوحة الطالب</span>
+                <ArrowLeft className="hidden sm:inline w-4 h-4 rtl:rotate-0" aria-hidden="true" />
               </Link>
             ) : (
               <>
@@ -208,10 +211,12 @@ export function MarketingNavbar() {
 
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0"
+                  aria-label="إنشاء حساب"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0"
                 >
-                  <span>إنشاء حساب</span>
-                  <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
+                  <User className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                  <span className="hidden sm:inline">إنشاء حساب</span>
+                  <ArrowLeft className="hidden sm:inline w-4 h-4 rtl:rotate-0" aria-hidden="true" />
                 </Link>
               </>
             )}

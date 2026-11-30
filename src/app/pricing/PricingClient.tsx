@@ -173,29 +173,29 @@ export function PricingClient() {
 
             {/* 1. Main Category Tabs: Secondary Curriculum vs Programming Languages */}
             <div className="mt-8 flex items-center justify-center">
-              <div className="p-1.5 rounded-2xl bg-[var(--surface)] border-2 border-[var(--primary)]/30 shadow-md flex gap-2 max-w-full">
+              <div className="p-1.5 rounded-2xl bg-[var(--surface)] border-2 border-[var(--primary)]/30 shadow-md flex flex-col sm:flex-row gap-1.5 sm:gap-2 max-w-full w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setActiveCategory('secondary')}
-                  className={`px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     activeCategory === 'secondary'
                       ? 'bg-[var(--primary)] text-white shadow-xs'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                   }`}
                 >
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4 shrink-0" />
                   <span>اشتراكات المنهج الثانوي (أولى وتانية ثانوي)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveCategory('programming')}
-                  className={`px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     activeCategory === 'programming'
                       ? 'bg-brand-purple text-white shadow-xs'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                   }`}
                 >
-                  <Code2 className="w-4 h-4" />
+                  <Code2 className="w-4 h-4 shrink-0" />
                   <span>اشتراكات تعليم لغات البرمجة (مستقلة)</span>
                 </button>
               </div>
@@ -210,7 +210,7 @@ export function PricingClient() {
               {/* Secondary Grade Switcher */}
               <div className="text-center space-y-4">
                 <span className="text-xs font-bold text-[var(--ink-muted)] block">اختر المرحلة الثانوية:</span>
-                <div className="inline-flex p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs gap-2">
+                <div className="flex flex-wrap justify-center sm:inline-flex p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs gap-1.5 sm:gap-2 max-w-full">
                   {mockGrades.map(grade => {
                     const isSelected = selectedGradeId === grade.id;
                     const isG1 = grade.id === 'grade-1';
@@ -220,7 +220,7 @@ export function PricingClient() {
                         key={grade.id}
                         type="button"
                         onClick={() => setSelectedGradeId(grade.id)}
-                        className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                           isSelected
                             ? 'bg-[var(--primary)] text-white shadow-xs'
                             : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -783,15 +783,15 @@ export function PricingClient() {
               </p>
             </div>
 
-            <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] overflow-hidden shadow-xs">
-              <table className="w-full text-right text-sm">
+            <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] overflow-x-auto shadow-xs">
+              <table className="w-full text-right text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-[var(--bg-alt)] border-b border-[var(--line)]">
-                    <th className="py-4 px-6 font-semibold text-[var(--ink)]">الميزة التعليمية</th>
-                    <th className="py-4 px-6 font-semibold text-[var(--ink)] text-center w-36 sm:w-44">
+                    <th className="py-3.5 sm:py-4 px-3.5 sm:px-6 font-semibold text-[var(--ink)]">الميزة التعليمية</th>
+                    <th className="py-3.5 sm:py-4 px-2.5 sm:px-6 font-semibold text-[var(--ink)] text-center w-20 sm:w-44">
                       الوحدة
                     </th>
-                    <th className="py-4 px-6 font-semibold text-[var(--primary)] text-center w-40 sm:w-52">
+                    <th className="py-3.5 sm:py-4 px-2.5 sm:px-6 font-semibold text-[var(--primary)] text-center w-24 sm:w-52">
                       الباقة الكاملة
                     </th>
                   </tr>
@@ -799,15 +799,15 @@ export function PricingClient() {
                 <tbody className="divide-y divide-[var(--line)]">
                   {COMPARISON_ROWS.map((row, idx) => (
                     <tr key={idx} className="hover:bg-[var(--bg-alt)]/50 transition-colors">
-                      <td className="py-4 px-6 text-[var(--ink)] font-medium">{row.feature}</td>
-                      <td className="py-4 px-6 text-center text-xs">
+                      <td className="py-3.5 sm:py-4 px-3.5 sm:px-6 text-[var(--ink)] font-medium">{row.feature}</td>
+                      <td className="py-3.5 sm:py-4 px-2.5 sm:px-6 text-center text-xs">
                         {row.unit ? (
                           <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                         ) : (
                           <X className="w-5 h-5 text-slate-300 mx-auto" />
                         )}
                       </td>
-                      <td className="py-4 px-6 text-center text-xs">
+                      <td className="py-3.5 sm:py-4 px-2.5 sm:px-6 text-center text-xs">
                         {row.term ? (
                           <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                         ) : (

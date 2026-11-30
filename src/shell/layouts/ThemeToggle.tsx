@@ -9,7 +9,7 @@ export const ThemeToggle: React.FC<{ className?: string }> = ({ className = '' }
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none group ${className}`}
+      className={`relative p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none group ${className}`}
       title={isDark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
       aria-label="تبديل الوضع الليلي والنهاري"
     >

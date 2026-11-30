@@ -99,7 +99,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none"
+        className="relative p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none"
         title={bellLabel}
         aria-label={bellLabel}
       >

@@ -98,4 +98,12 @@ describe('Navbar desktop and role navigation rendering', () => {
     const htmlEmpty = renderToStaticMarkup(<NotificationPopover onNavigate={vi.fn()} />);
     expect(htmlEmpty).toContain('aria-label="الإشعارات والتنبيهات"');
   });
+
+  it('hides verbose CTA text below sm breakpoint while preserving accessible labels (V6-05)', () => {
+    const html = renderToStaticMarkup(<Navbar currentPath="/curriculum" />);
+
+    expect(html).toContain('aria-label="ابدأ التعلم الآن"');
+    expect(html).toContain('hidden sm:inline');
+    expect(html).toContain('px-2.5 sm:px-6');
+  });
 });
