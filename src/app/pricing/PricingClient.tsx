@@ -37,12 +37,12 @@ import { mockGrades } from '@/features/curriculum/grades';
 import { useAuth } from '@/features/auth';
 
 const COMPARISON_ROWS = [
-  { feature: 'شروحات الفيديو لجميع نواتج التعلم الوزارية', unit: true, term: true },
-  { feature: 'ملخصات وكتيب المفاهيم الرسمية (PDF جاهزة للطباعة)', unit: true, term: true },
-  { feature: 'كويز فوري بعد كل درس للتقييم والتصحيح التلقائي', unit: true, term: true },
+  { feature: 'محاور ونواتج التعلم المعتمدة لكل درس ووحدة', unit: true, term: true },
+  { feature: 'تقييمات فورية بعد كل درس مع تفسير الإجابات', unit: true, term: true },
+  { feature: 'متابعة نسبة الإنجاز والدرجات لكل وحدة دراسية', unit: true, term: true },
   { feature: 'امتحانات إلكترونية محاكية لشاشة التابلت المدرسي', unit: true, term: true },
   { feature: 'نماذج امتحانات الشهر ونصف ونهاية العام التراكمية', unit: false, term: true },
-  { feature: 'دعم أكاديمي مباشر ومتابعة تقارير ولي الأمر', unit: false, term: true },
+  { feature: 'تقارير الإنجاز الشاملة ومتابعة التقدم الدراسي', unit: false, term: true },
 ];
 
 const FAQS = [
@@ -60,7 +60,7 @@ const FAQS = [
   },
   {
     q: 'ما هو نظام الدفع بالوحدة؟ وهل تظل الوحدة مفتوحة معي؟',
-    a: 'نظام الدفع بالوحدة يتيح لك فتح وحدة دراسية واحدة أو مسار برمجي محدد، وتظل مفتوحة بحسابك طوال العام مع كامل ملخصاتها واختباراتها وموادها.',
+    a: 'نظام الدفع بالوحدة يتيح لك فتح وحدة دراسية واحدة أو مسار برمجي محدد، وتظل مفتوحة بحسابك طوال العام مع كامل دروسها واختباراتها وتدريباتها.',
   },
   {
     q: 'هل المحاضرة التجريبية الأولى مجانية حقاً؟',
@@ -267,7 +267,7 @@ export function PricingClient() {
                         باقة الترم الأول (الوحدتان 1 و 2)
                       </h3>
                       <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
-                        شروحات وملخصات نظم التشغيل والخوارزميات، كويزات الدروس، وامتحان نصف العام التراكمي.
+                        محاور نظم التشغيل والخوارزميات، كويزات الدروس، وامتحان نصف العام التراكمي.
                       </p>
 
                       <div className="mb-6">
@@ -293,7 +293,7 @@ export function PricingClient() {
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                          <span>ملخصات المفاهيم PDF + اختبار تراكمي بعد كل وحدة</span>
+                          <span>كويزات الدروس الفورية + اختبار تراكمي بعد كل وحدة</span>
                         </li>
                       </ul>
                     </div>
@@ -372,7 +372,7 @@ export function PricingClient() {
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
-                          <span>ملخصات المفاهيم PDF + اختبار تراكمي بعد كل وحدة</span>
+                          <span>كويزات الدروس الفورية + اختبار تراكمي بعد كل وحدة</span>
                         </li>
                       </ul>
                     </div>
@@ -421,7 +421,7 @@ export function PricingClient() {
                       <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
                         {isTerm2Locked
                           ? 'تُفتح وحدات الترم الأول فوراً، وتُفتح وحدات واختبارات الترم الثاني تلقائياً عند بداية الفصل الدراسي الثاني.'
-                          : 'وصول كامل للترمين معاً (الوحدات 1، 2، 3، 4) وكافة الملخصات وبنك الأسئلة والامتحانات التراكمية.'}
+                          : 'وصول كامل للترمين معاً (الوحدات 1، 2، 3، 4) وكافة الدروس وبنك الأسئلة والامتحانات التراكمية.'}
                       </p>
 
                       <div className="mb-6">
@@ -517,7 +517,7 @@ export function PricingClient() {
                         </li>
                         <li className="flex items-center gap-2.5 text-[var(--ink)]">
                           <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                          <span>ملخصات كتيب المفاهيم الرسمية بصيغة PDF جاهزة للطباعة</span>
+                          <span>تغطية شاملة لنواتج التعلم وبنك أسئلة بتصحيح فوري</span>
                         </li>
                         <li className="flex items-center gap-2.5 text-[var(--ink)]">
                           <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
@@ -630,7 +630,7 @@ export function PricingClient() {
 
               {/* Secondary Curriculum Independent Notice */}
               <div className="max-w-3xl mx-auto p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs leading-relaxed text-center font-semibold">
-                🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لشروحات المناهج الدراسية الوزارية وملخصات المفاهيم وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
+                🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لدروس المناهج الدراسية الوزارية وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
               </div>
             </div>
           )}

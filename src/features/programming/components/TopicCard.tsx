@@ -8,7 +8,9 @@ import {
   FileText,
   Lock,
   Play,
-  Clock
+  Clock,
+  Code2,
+  BookOpen
 } from 'lucide-react';
 import { LessonIcon } from '@/shared/icons/LessonIcon';
 
@@ -30,6 +32,10 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   onQuiz,
   onOpenPdf
 }) => {
+  const hasRealVideo = Boolean(topic.videoUrl);
+  const hasRealPdf = Boolean(
+    topic.pdfUrl && (topic.pdfUrl.startsWith('http://') || topic.pdfUrl.startsWith('https://'))
+  );
   return (
     <Card
       padding="md"
@@ -79,19 +85,33 @@ export const TopicCard: React.FC<TopicCardProps> = ({
             </h4>
 
             {/* Media Indicators */}
-            <div className="flex items-center gap-3 mt-2.5 text-xs text-textMuted">
+            <div className="flex items-center gap-3 mt-2.5 text-xs text-textMuted flex-wrap">
               <span className="flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-slate-400" />
                 {topic.durationMinutes} دقيقة
               </span>
-              <span className="flex items-center gap-1">
-                <Video className="w-3.5 h-3.5 text-brand-primary" />
-                فيديو تطبيقي
-              </span>
-              <span className="flex items-center gap-1">
-                <FileText className="w-3.5 h-3.5 text-brand-purple" />
-                ملخص برمجي
-              </span>
+              {hasRealVideo ? (
+                <span className="flex items-center gap-1">
+                  <Video className="w-3.5 h-3.5 text-brand-primary" />
+                  فيديو تطبيقي
+                </span>
+              ) : (
+                <span className="flex items-center gap-1">
+                  <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  تطبيق كود تفاعلي
+                </span>
+              )}
+              {hasRealPdf ? (
+                <span className="flex items-center gap-1">
+                  <FileText className="w-3.5 h-3.5 text-brand-purple" />
+                  ملخص PDF
+                </span>
+              ) : (
+                <span className="flex items-center gap-1">
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  شرح وأمثلة تطبيقية
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -121,7 +141,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
                 متابعة الدرس
               </Button>
 
-              {onOpenPdf && (
+              {hasRealPdf && onOpenPdf && (
                 <Button
                   variant="outline"
                   size="sm"

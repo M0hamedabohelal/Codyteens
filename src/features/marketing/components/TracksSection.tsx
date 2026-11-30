@@ -43,15 +43,15 @@ export function TracksSection() {
               <ul className="space-y-3 text-sm text-ink font-title pt-2">
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>فيديوهات شرح احترافية لنواتج التعلم</span>
+                  <span>دروس منظمة تغطي نواتج التعلم الوزارية</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>ملخصات وكتيب المفاهيم بتنسيق PDF</span>
+                  <span>تدريب فوري بعد كل درس مع تفسير الإجابات</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>اختبارات وحدات وامتحانات تراكمية شاملة</span>
+                  <span>اختبارات وحدات وامتحانات تراكمية محاكية للتابلت</span>
                 </li>
               </ul>
             </div>

@@ -50,7 +50,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
       setLessonNumber(5);
       setDurationMinutes(30);
       setVideoUrl('');
-      setPdfTitle('ملخص الدرس الجديد المعتمد.pdf');
+      setPdfTitle('');
     }
   }, [initialLesson, isOpen]);
 
@@ -58,17 +58,18 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     e.preventDefault();
     if (!title.trim()) return;
 
+    const cleanVideoUrl = videoUrl.trim();
     onSave({
       title: title.trim(),
       description: description.trim(),
       lessonNumber,
       durationMinutes,
-      videoUrl: videoUrl || '',
-      videoDuration: `${durationMinutes}:00`,
-      pdfUrl: '/materials/sample-lesson.pdf',
-      pdfTitle: pdfTitle || 'ملخص الدرس.pdf',
-      pdfPages: 10,
-      pdfSize: '2.5 MB'
+      videoUrl: cleanVideoUrl,
+      videoDuration: cleanVideoUrl ? `${durationMinutes}:00` : '',
+      pdfUrl: '',
+      pdfTitle: '',
+      pdfPages: 0,
+      pdfSize: ''
     });
     onClose();
   };

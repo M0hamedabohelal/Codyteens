@@ -36,10 +36,10 @@ export const mockProgrammingLanguages: ProgrammingLanguage[] = [
         description: 'فهم مفهوم المتغير، قواعد التسمية، الأنواع الأساسية (نصوص، أعداد صحيحة، أعداد عشرية، بوليان)، والمدخلات والمخرجات.',
         durationMinutes: 45,
         videoUrl: '',
-        videoDuration: '45:10',
-        pdfUrl: '/materials/python-topic1-guide.pdf',
-        pdfTitle: 'دليل Python العملي - المتغيرات والأنواع.pdf',
-        pdfPages: 14,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 1,
         codeSnippet: `# تعريف المتغيرات بأنواع بيانات مختلفة
 student_name = "أحمد مصطفى"       # نص (String)
@@ -148,10 +148,10 @@ print("عمرك في العام القادم سيكون:", next_year_age)`
         description: 'اتخاذ القرارات باستخدام if, elif, else، المعاملات المنطقية (and, or, not)، ومعاملات المقارنة والشروط المتداخلة.',
         durationMinutes: 50,
         videoUrl: '',
-        videoDuration: '50:20',
-        pdfUrl: '/materials/python-topic2-guide.pdf',
-        pdfTitle: 'دليل Python العملي - الشروط والتحكم.pdf',
-        pdfPages: 16,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 2,
         codeSnippet: `score = 85
 
@@ -249,10 +249,10 @@ else:
         description: 'التكرار بعداد محدد باستخدام for ودالة range()، والتكرار المشروط باستخدام while، والتحكم بالتدفق عبر break و continue.',
         durationMinutes: 55,
         videoUrl: '',
-        videoDuration: '55:40',
-        pdfUrl: '/materials/python-topic3-guide.pdf',
-        pdfTitle: 'دليل Python العملي - حلقات التكرار.pdf',
-        pdfPages: 18,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 3,
         codeSnippet: `# حساب مجموع الأعداد الزوجية من 2 إلى 20
 total_even = 0
@@ -342,10 +342,10 @@ while attempts > 0:
         description: 'بناء الدوال باستخدام def، المعاملات والوسائط (Parameters & Arguments)، القيم المعادة return، والنطاق المحلي والعام Scope.',
         durationMinutes: 60,
         videoUrl: '',
-        videoDuration: '60:15',
-        pdfUrl: '/materials/python-topic4-guide.pdf',
-        pdfTitle: 'دليل Python العملي - الدوال البرمجية.pdf',
-        pdfPages: 20,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 4,
         codeSnippet: `def calculate_final_grade(exam_score, homework_score, attendance=10):
     """
@@ -443,10 +443,10 @@ print("حالة النجاح:", result)  # يطبع True`
         description: 'التعامل مع القوائم (Lists)، الإضافة والحذف والفهرسة، والقواميس (Dictionaries) لتمثيل بيانات الطلاب المتكاملة.',
         durationMinutes: 65,
         videoUrl: '',
-        videoDuration: '65:30',
-        pdfUrl: '/materials/python-topic5-guide.pdf',
-        pdfTitle: 'دليل Python العملي - القوائم وهياكل البيانات.pdf',
-        pdfPages: 22,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 5,
         codeSnippet: `# إنشاء قائمة بالدرجات وحساب المتوسط
 grades = [88, 92, 79, 95, 84]
@@ -558,10 +558,10 @@ print(capitals["مصر"])  # يطبع: القاهرة`
         description: 'الفارق بين var و let و const، أنواع البيانات الأولية، واستخدام console.log والـ Template Literals.',
         durationMinutes: 40,
         videoUrl: '',
-        videoDuration: '40:30',
-        pdfUrl: '/materials/js-topic1-guide.pdf',
-        pdfTitle: 'دليل JavaScript العملي - المتغيرات الحديثة.pdf',
-        pdfPages: 12,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 1,
         codeSnippet: `// إعلان المتغيرات الحديثة
 const studentName = "سلمى محمود"; // ثابت لا يتغير
@@ -626,10 +626,10 @@ console.log(\`الإجمالي بالضريبة: \${price * (1 + tax)} جنيه\
         description: 'المقارنة الصارمة (===) مقابل المقارنة الفضفاضة (==)، جمل if-else المتداخلة، ومعامل الاختيار Ternary.',
         durationMinutes: 45,
         videoUrl: '',
-        videoDuration: '45:15',
-        pdfUrl: '/materials/js-topic2-guide.pdf',
-        pdfTitle: 'دليل JavaScript - الشروط والمقارنات.pdf',
-        pdfPages: 15,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 2,
         codeSnippet: `const userAge = 17;
 const hasNationalId = true;
@@ -688,10 +688,10 @@ console.log(a == b);  // true بسبب التحويل التلقائي للأن�
         description: 'بناء الدوال بالصيغة السهمية الحديثة () => {}، المعاملات، الإرجاع الضمني، واستخدام الدوال كوسائط.',
         durationMinutes: 50,
         videoUrl: '',
-        videoDuration: '50:40',
-        pdfUrl: '/materials/js-topic3-guide.pdf',
-        pdfTitle: 'دليل JavaScript - الدوال السهمية.pdf',
-        pdfPages: 16,
+        videoDuration: '',
+        pdfUrl: '',
+        pdfTitle: '',
+        pdfPages: 0,
         order: 3,
         codeSnippet: `// دالة عادية
 function multiplyOld(x, y) {

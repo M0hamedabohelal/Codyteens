@@ -41,8 +41,8 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/curriculum" className="hover:text-primary transition-colors">
-                  كتيب المفاهيم (PDF)
+                <Link href="/playground" className="hover:text-primary transition-colors">
+                  محرر الأكواد التفاعلي
                 </Link>
               </li>
             </ul>

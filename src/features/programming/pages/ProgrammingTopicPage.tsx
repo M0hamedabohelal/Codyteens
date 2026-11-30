@@ -151,6 +151,85 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
       {/* Main Content Sections */}
       <div className="space-y-10">
+        {/* Interactive Theory & Concept Sections */}
+        {(topic.description || (topic.contentSections && topic.contentSections.length > 0)) && (
+          <section className="space-y-4">
+            {topic.description && (
+              <div className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
+                  {topic.description}
+                </p>
+              </div>
+            )}
+
+            {topic.contentSections && topic.contentSections.length > 0 && (
+              <div className="space-y-4">
+                {topic.contentSections.map((sec) => (
+                  <div
+                    key={sec.id}
+                    className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 space-y-3"
+                  >
+                    <h2 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)]">
+                      {sec.title}
+                    </h2>
+                    <p className="text-sm text-[var(--ink-muted)] leading-[1.8]">
+                      {sec.body}
+                    </p>
+                    {sec.codeSnippet && (
+                      <pre
+                        dir="ltr"
+                        className="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto border border-slate-800"
+                      >
+                        {sec.codeSnippet}
+                      </pre>
+                    )}
+                    {sec.tip && (
+                      <div className="p-3 rounded-xl bg-[var(--primary-soft)]/50 border border-[var(--primary)]/20 text-xs text-[var(--ink)]">
+                        <strong className="text-[var(--primary)]">ملاحظة: </strong>
+                        {sec.tip}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Standalone Interactive Code Playground (when no video is attached) */}
+        {!topic.videoUrl && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
+                <Terminal className="w-5 h-5 text-[var(--primary)]" />
+                <span>التطبيق العملي بالمتصفح</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleIdeOpenChange(!ideOpen)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  ideOpen
+                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
+                    : 'bg-[var(--surface)] text-[var(--primary)] border-[var(--primary)]/40 hover:bg-[var(--primary-soft)]/40'
+                }`}
+              >
+                <Terminal className="w-3.5 h-3.5" />
+                <span>{ideOpen ? 'إغلاق محرر الأكواد' : 'تجربة الكود في المحرر'}</span>
+              </button>
+            </div>
+
+            {hasOpenedIde && ideOpen && (
+              <div className="h-[440px]">
+                <CodePlayground
+                  initialCode={topic.codeSnippet || ''}
+                  language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
+                  storageKey={`topic_${topic.id}`}
+                />
+              </div>
+            )}
+          </section>
+        )}
+
         {/* 1. Video Explanation — only shown when real videoUrl exists (P0-D Honest Content) */}
         {topic.videoUrl ? (
         <section className="space-y-3">

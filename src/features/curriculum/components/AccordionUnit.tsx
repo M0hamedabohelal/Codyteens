@@ -12,7 +12,8 @@ import {
   ArrowLeft,
   Play,
   FileText,
-  HelpCircle
+  HelpCircle,
+  BookOpen
 } from 'lucide-react';
 
 export interface AccordionUnitProps {
@@ -232,6 +233,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             const completed = isLessonCompleted(lesson.id);
             const locked = isLessonLocked(lesson.id, unit.id);
             const isCurrent = !completed && !locked;
+            const hasRealPdf = Boolean(
+              lesson.pdfUrl && (lesson.pdfUrl.startsWith('http://') || lesson.pdfUrl.startsWith('https://'))
+            );
+            const hasRealVideo = Boolean(lesson.videoUrl);
 
             return (
               <div
@@ -301,56 +306,66 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                     </button>
                   )}
 
-                  {/* 2. ملف PDF */}
-                  {locked ? (
-                    <button
-                      disabled
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
-                    >
-                      <span>ملف PDF</span>
-                      <Lock className="w-3 h-3 text-slate-400" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        sessionStorage.setItem('scroll_to_section', 'summary-section');
-                        if (onSelectLessonPdf) {
-                          onSelectLessonPdf(lesson);
-                        } else {
-                          onSelectLesson(lesson);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
-                    >
-                      <span>ملف PDF</span>
-                      <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
-                    </button>
+                  {/* 2. ملف PDF (يُعرض فقط عند توفر ملف معتمد حقيقي) */}
+                  {hasRealPdf && (
+                    locked ? (
+                      <button
+                        disabled
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                      >
+                        <span>ملف PDF</span>
+                        <Lock className="w-3 h-3 text-slate-400" />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          sessionStorage.setItem('scroll_to_section', 'summary-section');
+                          if (onSelectLessonPdf) {
+                            onSelectLessonPdf(lesson);
+                          } else {
+                            onSelectLesson(lesson);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                      >
+                        <span>ملف PDF</span>
+                        <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
+                      </button>
+                    )
                   )}
 
-                  {/* 3. مشاهدة / متابعة الدرس */}
+                  {/* 3. فتح / متابعة الدرس */}
                   {locked ? (
                     <button
                       disabled
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
                     >
-                      <span>مشاهدة الدرس</span>
+                      <span>{hasRealVideo ? 'مشاهدة الدرس' : 'فتح الدرس'}</span>
                       <Lock className="w-3 h-3 text-slate-400" />
                     </button>
                   ) : isCurrent ? (
                     <button
                       onClick={() => onSelectLesson(lesson)}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-500/25 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
                       <span>متابعة الدرس</span>
-                      <Play className="w-3.5 h-3.5 fill-white text-white rtl:rotate-180" />
+                      {hasRealVideo ? (
+                        <Play className="w-3.5 h-3.5 fill-white text-white rtl:rotate-180" />
+                      ) : (
+                        <BookOpen className="w-3.5 h-3.5 text-white" />
+                      )}
                     </button>
                   ) : (
                     <button
                       onClick={() => onSelectLesson(lesson)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 text-[var(--ink)] text-xs font-bold transition-all shadow-xs cursor-pointer"
                     >
-                      <span>مشاهدة الدرس</span>
-                      <Play className="w-3.5 h-3.5 fill-[#315BEF] text-[#315BEF] rtl:rotate-180" />
+                      <span>{hasRealVideo ? 'مشاهدة الدرس' : 'فتح الدرس'}</span>
+                      {hasRealVideo ? (
+                        <Play className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180" />
+                      ) : (
+                        <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
+                      )}
                     </button>
                   )}
                 </div>

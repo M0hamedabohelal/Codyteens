@@ -48,11 +48,11 @@ export function PricingSection() {
               <ul className="space-y-3 text-xs text-ink-muted font-title">
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>فتح كافة دروس وشروحات الوحدة المحددة</span>
+                  <span>فتح كافة دروس ومحاور الوحدة المحددة</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>ملخص PDF شامل نواتج التعلم جاهز للطباعة</span>
+                  <span>متابعة نسبة الإنجاز وتفسير فوري للإجابات</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />
@@ -107,7 +107,7 @@ export function PricingSection() {
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-4 h-4 text-primary shrink-0" />
-                  <span>ملخصات كتيب المفاهيم الرسمية بصيغة PDF</span>
+                  <span>تقييمات فورية لكل درس مع تصحيح وتفسير الإجابات</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-primary shrink-0" />

@@ -35,7 +35,7 @@ const MARKETING_NAV_LINKS: readonly NavLinkItem[] = [
     href: '/curriculum',
     label: 'المنهج',
     mobileLabel: 'المنهج الدراسي',
-    subtitle: 'فيديوهات ونواتج التعلم',
+    subtitle: 'دروس ونواتج التعلم',
     icon: BookOpen,
     iconTone: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
   },

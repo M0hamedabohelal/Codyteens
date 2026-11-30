@@ -47,8 +47,8 @@ export function HeroSection() {
             {/* 3 Quick Visual Summary Chips */}
             <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 pt-1 max-w-md">
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-right transition-transform hover:scale-[1.02]">
-                                <span className="text-xs font-bold text-[var(--ink)] block font-heading">شرح مبسط</span>
-                <span className="text-[10px] text-[var(--ink-muted)]">فيديوهات قصيرة</span>
+                <span className="text-xs font-bold text-[var(--ink)] block font-heading">نواتج التعلم</span>
+                <span className="text-[10px] text-[var(--ink-muted)]">دروس منظمة ومركّزة</span>
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-right transition-transform hover:scale-[1.02]">
                                 <span className="text-xs font-bold text-[var(--ink)] block font-heading">محرر كود</span>

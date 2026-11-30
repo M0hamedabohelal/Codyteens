@@ -17,7 +17,8 @@ import {
   Play,
   RotateCcw,
   Clock,
-  Sparkles
+  Sparkles,
+  BookOpen
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 
@@ -146,6 +147,22 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
       {/* Main Content Areas */}
       <div className="space-y-10">
+        {/* Lesson Overview & Learning Outcomes (always present from real lesson data) */}
+        <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-nile-1 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[var(--primary)]" />
+              <span>محاور الدرس ونواتج التعلم</span>
+            </h2>
+            <span className="text-xs font-heading font-semibold px-3 py-1 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]">
+              {lesson.questions.length} أسئلة تقييم تفاعلية
+            </span>
+          </div>
+          <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
+            {lesson.description}
+          </p>
+        </section>
+
         {/* 1. Video Section — only shown when real videoUrl exists (P0-D Honest Content) */}
         {lesson.videoUrl ? (
         <section id="video-section" className="space-y-4 scroll-mt-24">
