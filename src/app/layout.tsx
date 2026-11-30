@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Alexandria, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
+import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import { RootProviders } from '@/shell/RootProviders';
 
@@ -8,21 +8,15 @@ const fontTitle = Alexandria({
   weight: ['600', '700'],
   variable: '--font-title',
   display: 'swap',
+  preload: true,
 });
 
 const fontBody = IBM_Plex_Sans_Arabic({
   subsets: ['arabic'],
-  weight: ['400', '500', '600'],
+  weight: ['400'],
   variable: '--font-body',
   display: 'swap',
-});
-
-const fontMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -65,7 +59,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${fontTitle.variable} ${fontBody.variable} ${fontMono.variable}`}
+      className={`${fontTitle.variable} ${fontBody.variable}`}
     >
       <head>
         <script

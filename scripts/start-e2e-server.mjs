@@ -21,6 +21,19 @@ fs.cpSync(path.join(root, 'public'), path.join(standaloneDir, 'public'), {
   force: true,
 });
 
+// On Windows, Next standalone file tracing omits libvips DLLs required by sharp's image optimizer
+if (process.platform === 'win32') {
+  const sharpSrcDir = path.join(root, 'node_modules', '@img', 'sharp-win32-x64', 'lib');
+  const sharpDstDir = path.join(standaloneDir, 'node_modules', '@img', 'sharp-win32-x64', 'lib');
+  if (fs.existsSync(sharpSrcDir) && fs.existsSync(sharpDstDir)) {
+    for (const entry of fs.readdirSync(sharpSrcDir)) {
+      if (entry.endsWith('.dll')) {
+        fs.cpSync(path.join(sharpSrcDir, entry), path.join(sharpDstDir, entry), { force: true });
+      }
+    }
+  }
+}
+
 // Reset isolated E2E SQLite directory cleanly before launching the server
 const dataDir = process.env.CODYTEENS_DATA_DIR || path.join(root, '.data', 'e2e-db');
 fs.rmSync(dataDir, { recursive: true, force: true });

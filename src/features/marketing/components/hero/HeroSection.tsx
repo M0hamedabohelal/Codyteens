@@ -64,7 +64,7 @@ export function HeroSection() {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 href="/curriculum"
-                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-heading font-semibold text-base transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer select-none"
+                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-heading font-semibold text-base transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer select-none"
               >
                 <span>ابدأ التعلم مجاناً</span>
                 <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
@@ -111,7 +111,8 @@ export function HeroSection() {
                   alt="شخصيات منصة CodyTeens الكرتونية يتعلمون البرمجة — باجز باني ودافي داك وتويتي وسلفستر وبيب بيب"
                   fill
                   priority
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+                  quality={75}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 50vw, 576px"
                   className="object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 />
               </div>

@@ -138,7 +138,6 @@ export function MarketingNavbar() {
                 width={44}
                 height={44}
                 className="w-full h-full object-contain p-0.5"
-                priority
               />
             </div>
 
@@ -193,7 +192,7 @@ export function MarketingNavbar() {
               <Link
                 href="/dashboard"
                 aria-label="لوحة الطالب"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0"
               >
                 <LayoutDashboard className="w-4 h-4 sm:hidden" aria-hidden="true" />
                 <span className="hidden sm:inline">لوحة الطالب</span>
@@ -212,7 +211,7 @@ export function MarketingNavbar() {
                 <Link
                   href="/signup"
                   aria-label="إنشاء حساب"
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0"
                 >
                   <User className="w-4 h-4 sm:hidden" aria-hidden="true" />
                   <span className="hidden sm:inline">إنشاء حساب</span>
@@ -303,7 +302,7 @@ export function MarketingNavbar() {
                 <Link
                   href="/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold shadow-xs transition-colors"
+                  className="text-center py-2.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold shadow-xs transition-colors"
                 >
                   إنشاء حساب جديد
                 </Link>
