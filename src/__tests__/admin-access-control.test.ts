@@ -168,6 +168,12 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
     const qG1U3L1 = getQuizDefinition('g1-u3-l1')!;
     const qPyTopic1 = getQuizDefinition('py-top-1')!;
 
+    // Guard missing quiz definition cleanly (V7-04)
+    const missingQuizRes = authorizeQuiz(adminUser, undefined, 'sem-1', policy);
+    expect(missingQuizRes.allowed).toBe(false);
+    expect(missingQuizRes.status).toBe(404);
+    expect(missingQuizRes.error).toBe('not_found');
+
     // Locking g1-unit-1 denies even free-preview lesson 1 and term subscribers, while admin stays allowed
     const lockResFree = authorizeQuiz(freeStudent, qG1U1L1, 'sem-1', policy);
     expect(lockResFree.allowed).toBe(false);

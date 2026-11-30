@@ -144,10 +144,19 @@ export interface UserAuthContext {
 
 export function authorizeQuiz(
   user: UserAuthContext | null | undefined,
-  quiz: QuizDefinition,
+  quiz: QuizDefinition | null | undefined,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): { allowed: boolean; status: number; error?: string; message?: string } {
+  if (!quiz) {
+    return {
+      allowed: false,
+      status: 404,
+      error: 'not_found',
+      message: 'الاختبار غير موجود.',
+    };
+  }
+
   if (user?.role === 'admin') {
     return { allowed: true, status: 200 };
   }
