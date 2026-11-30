@@ -179,10 +179,10 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
         {/* Grade 1 Term Selector OR Grade 2 Continuous Curriculum Notice */}
         {isGrade1 ? (
           <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-brand-secondaryBg/70 dark:bg-slate-800/70 border border-brand-border dark:border-slate-700">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-alt)]/75 border border-[var(--line)]">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-brand-primary" />
-                <span className="text-xs font-bold text-brand-navy">اختر الفصل الدراسي (الترم):</span>
+                <Calendar className="w-4 h-4 text-[var(--primary)]" />
+                <span className="text-xs font-bold text-[var(--ink)]">اختر الفصل الدراسي (الترم):</span>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
@@ -190,8 +190,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   onClick={() => setSelectedSemester('sem-1')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     effectiveSemester === 'sem-1'
-                      ? 'bg-brand-primary text-white shadow-xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                      ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                      : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)]'
                   }`}
                 >
                   الترم الأول (الوحدتان 1 و 2)
@@ -202,15 +202,15 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     effectiveSemester === 'sem-2'
                       ? isTerm2Locked
-                        ? 'bg-slate-700 text-white shadow-xs'
-                        : 'bg-brand-primary text-white shadow-xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                        ? 'bg-[var(--ink)] text-[var(--surface)] shadow-xs'
+                        : 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                      : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)]'
                   }`}
                 >
                   {isTerm2Locked && <Lock className="w-3.5 h-3.5" />}
                   <span>الترم الثاني (الوحدتان 3 و 4)</span>
                   {isTerm2Locked && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 dark:text-amber-300 font-bold">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[var(--gold)] font-bold">
                       مغلق
                     </span>
                   )}
@@ -221,8 +221,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                     onClick={() => setSelectedSemester('all')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       effectiveSemester === 'all'
-                        ? 'bg-brand-navy text-white shadow-xs dark:bg-slate-700'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-brand-navy border border-brand-border dark:border-slate-700'
+                        ? 'bg-[var(--ink)] text-[var(--surface)] shadow-xs'
+                        : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)]'
                     }`}
                   >
                     الترمين معاً
@@ -232,8 +232,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
             </div>
 
             {isTerm2Locked && (
-              <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 font-bold">
-                <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-[var(--ink)] font-bold">
+                <Lock className="w-4 h-4 text-[var(--gold)] shrink-0" />
                 <span>
                   نحن الآن في الفصل الدراسي الأول — محتوى واختبارات الترم الثاني مقفولة بالكامل حتى بداية الترم الثاني.
                 </span>
@@ -241,8 +241,8 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
-            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[var(--accent-soft)]/50 border border-[var(--accent)]/20 text-xs text-[var(--ink)] font-bold">
+            <Layers className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>مقرر الصف الثاني الثانوي متكامل على بعضه بالوحدات فقط (4 وحدات دراسية متصلة على مدار العام مع امتحاناتها التراكمية).</span>
           </div>
         )}
@@ -418,13 +418,13 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                               )}
                             </div>
 
-                            <h2 className="text-base sm:text-lg font-black text-brand-navy">
+                            <h2 className="text-base sm:text-lg font-black text-[var(--ink)]">
                               {associatedCumulativeExam.title}
                             </h2>
 
                             {associatedCumulativeExam.description &&
                             associatedCumulativeExam.description.trim() !== '' && (
-                              <p className="text-xs text-textSecondary max-w-xl leading-relaxed">
+                              <p className="text-xs text-[var(--ink-muted)] max-w-xl leading-relaxed">
                                 {associatedCumulativeExam.description}
                               </p>
                             )}
@@ -449,16 +449,16 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                               disabled
                               fullWidth
                               icon={<Lock className="w-4 h-4" />}
-                              className="sm:w-auto text-slate-400"
+                              className="sm:w-auto text-[var(--ink-muted)]"
                             >
                               {examTermLocked ? 'الترم الثاني مغلق حالياً' : 'أكمل الوحدات السابقة أولاً'}
                             </Button>
                           ) : (
                             <Button
-                              variant="primary"
+                              variant="accent"
                               size="md"
                               fullWidth
-                              className="bg-brand-purple hover:bg-brand-purple/90 sm:w-auto shadow-md"
+                              className="sm:w-auto shadow-md"
                               icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
                               iconPosition="end"
                               onClick={() => onSelectCumulativeExam(associatedCumulativeExam.id)}

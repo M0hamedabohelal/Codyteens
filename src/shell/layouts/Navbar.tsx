@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center Links */}
-          <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
+          <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[var(--ink-muted)] whitespace-nowrap">
             {desktopNavItems.map((item) => {
               const active = isNavbarItemActive(currentPath, item);
               return (

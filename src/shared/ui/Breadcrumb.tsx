@@ -15,7 +15,7 @@ export interface BreadcrumbProps {
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', onHomeClick }) => {
   return (
-    <nav className={`flex items-center text-xs sm:text-sm text-textMuted py-2 overflow-x-auto ${className}`}>
+    <nav aria-label="مسار التنقل" className={`flex items-center text-xs sm:text-sm text-textMuted py-2 overflow-x-auto ${className}`}>
       {onHomeClick && (
         <button
           type="button"

@@ -81,13 +81,13 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
       </div>
 
       {/* Language Header */}
-      <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
+            <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
               موضوعات مسار: {language.nameAr}
             </h1>
-            <p className="text-xs sm:text-sm text-textSecondary">
+            <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
               {language.topics.length} موضوعات متسلسلة • أكمل كل موضوع واجتز أسئلته لفتح التالي
             </p>
           </div>
@@ -107,8 +107,8 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
       {/* Topics List */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-navy flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-brand-purple" />
+          <h2 className="text-xl font-bold text-[var(--ink)] flex items-center gap-2">
+            <Terminal className="w-5 h-5 text-[var(--accent)]" />
             <span>خطة التعلم المتسلسلة</span>
           </h2>
         </div>
@@ -139,10 +139,10 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                     padding="md"
                     className={`border-r-4 transition-all duration-300 ${
                       cumCompleted
-                        ? 'border-r-brand-green border-y border-l border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900'
+                        ? 'border-r-[var(--success)] border-y border-l border-[var(--line)] bg-[var(--surface)]'
                         : cumLocked
-                        ? 'border-r-slate-300 dark:border-r-slate-700 border-y border-l border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 opacity-75'
-                        : 'border-r-brand-purple border-y border-l border-brand-purple/30 bg-white dark:bg-slate-900 hover:border-brand-purple/60 hover:shadow-card-hover cursor-pointer'
+                        ? 'border-r-[var(--line)] border-y border-l border-[var(--line)] bg-[var(--bg-alt)]/75'
+                        : 'border-r-[var(--accent)] border-y border-l border-[var(--accent)]/30 bg-[var(--surface)] hover:border-[var(--accent)]/60 hover:shadow-md cursor-pointer'
                     }`}
                     onClick={!cumLocked ? () => onSelectCumulative(topic.id) : undefined}
                   >
@@ -151,10 +151,10 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                             cumCompleted
-                              ? 'bg-emerald-100 text-brand-green'
+                              ? 'bg-[var(--success)]/12 text-[var(--success)]'
                               : cumLocked
-                              ? 'bg-slate-200 text-slate-400'
-                              : 'bg-purple-50 text-brand-purple'
+                              ? 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                              : 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           }`}
                         >
                           {cumLocked ? (
@@ -166,9 +166,9 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
 
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="text-sm font-bold text-brand-navy">
+                            <h3 className="text-sm font-bold text-[var(--ink)]">
                               الأسئلة التراكمية للمواضيع (1–{topic.topicNumber})
-                            </h4>
+                            </h3>
                             {!cumCompleted && !cumLocked && (
                               <Badge variant="primary" size="sm">متاح الآن</Badge>
                             )}

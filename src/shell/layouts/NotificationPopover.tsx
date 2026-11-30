@@ -107,7 +107,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
+            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white dark:text-slate-950 text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
           >
             {unreadCount > 9 ? '+9' : unreadCount}
           </span>
@@ -163,7 +163,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                 onClick={() => setFilter('all')}
                 className={`flex-1 py-1.5 px-3 rounded-lg transition-colors cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-[var(--primary)] text-white shadow-xs'
+                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -174,7 +174,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                 onClick={() => setFilter('unread')}
                 className={`flex-1 py-1.5 px-3 rounded-lg transition-colors cursor-pointer ${
                   filter === 'unread'
-                    ? 'bg-[var(--primary)] text-white shadow-xs'
+                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >

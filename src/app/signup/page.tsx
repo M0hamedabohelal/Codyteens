@@ -353,7 +353,7 @@ function SignUpFormContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 mt-2 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full h-12 mt-2 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {loading ? 'جاري إنشاء الحساب وتخصيص المنهج...' : 'إنشاء الحساب وبدء التعلم'}
               </button>

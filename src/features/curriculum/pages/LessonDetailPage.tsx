@@ -11,16 +11,15 @@ import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import {
   CheckCircle2,
-  Lock,
   ArrowLeft,
+  ArrowRight,
   FileText,
   Play,
-  RotateCcw,
   Clock,
-  Sparkles,
   BookOpen
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
+import { isValidPdfUrl } from '@/shared/lib';
 
 export interface LessonDetailPageProps {
   lessonId: string;
@@ -34,7 +33,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   onNavigate
 }) => {
   const { getLessonById } = useCurriculum();
-  const { isUnitTermLocked, isLessonLocked, isLessonCompleted, progress, setLastActive } = useProgress();
+  const { isUnitTermLocked, isLessonLocked, isLessonCompleted, isUnitPurchased, progress, setLastActive } = useProgress();
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -73,7 +72,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   if (!lessonData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">الدرس غير موجود</h2>
+        <h1 className="text-xl font-bold text-[var(--ink)]">الدرس غير موجود</h1>
         <Button variant="primary" onClick={() => onNavigate('/curriculum')}>
           العودة للمنهج النظري
         </Button>
@@ -83,22 +82,52 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
   const { lesson, unit } = lessonData;
   const termLocked = isUnitTermLocked(unit.id);
+  const unitPurchased = isUnitPurchased(unit.id);
+  const isFreePreview = unit.order === 1 && lesson.order === 1;
   const locked = isLessonLocked(lesson.id, unit.id);
   const completed = isLessonCompleted(lesson.id);
   const quizResult = progress.examResults[lesson.id];
 
+  const sortedLessons = [...unit.lessons].sort((a, b) => a.order - b.order);
+  const currentIdx = sortedLessons.findIndex(l => l.id === lesson.id);
+  const prevLesson = currentIdx > 0 ? sortedLessons[currentIdx - 1] : null;
+  const nextLesson = currentIdx !== -1 && currentIdx < sortedLessons.length - 1 ? sortedLessons[currentIdx + 1] : null;
+  const nextLessonLocked = nextLesson ? isLessonLocked(nextLesson.id, unit.id) : true;
+
   if (locked) {
+    const subscriptionLocked = !termLocked && !isFreePreview && !unitPurchased;
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
+          variant={termLocked ? 'term' : subscriptionLocked ? 'subscription' : 'sequence'}
           title={`الدرس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`}
           reason={
             termLocked
               ? 'هذا الدرس ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+              : subscriptionLocked
+              ? `هذا الدرس متاح ضمن باقة "${unit.title}" أو باقة الترم الكامل. فعّل اشتراكك للوصول الفوري إلى الشروحات والاختبارات.`
               : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس.'
           }
-          recommendedAction="العودة للمنهج ومتابعة الدرس المتاح"
-          onAction={() => onNavigate('/curriculum')}
+          recommendedAction={
+            subscriptionLocked
+              ? 'استعراض باقات الاشتراك'
+              : prevLesson
+              ? `الانتقال للدرس ${prevLesson.lessonNumber}`
+              : 'العودة للمنهج ومتابعة الدرس المتاح'
+          }
+          onAction={() =>
+            onNavigate(
+              subscriptionLocked
+                ? '/pricing'
+                : prevLesson
+                ? `/curriculum/lesson/${prevLesson.id}`
+                : '/curriculum'
+            )
+          }
+          secondaryActionLabel={subscriptionLocked || prevLesson ? 'العودة للمنهج النظري' : undefined}
+          onSecondaryAction={
+            subscriptionLocked || prevLesson ? () => onNavigate('/curriculum') : undefined
+          }
         />
       </div>
     );
@@ -187,8 +216,8 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         </section>
         ) : null}
 
-        {/* 2. Lesson Summary PDF Section — only shown when pdfUrl points to a real external URL (P0-D) */}
-        {lesson.pdfUrl && (lesson.pdfUrl.startsWith('http://') || lesson.pdfUrl.startsWith('https://')) ? (
+        {/* 2. Lesson Summary PDF Section — only shown when pdfUrl is a valid external or /materials/ URL */}
+        {isValidPdfUrl(lesson.pdfUrl) ? (
         <section id="summary-section" className="space-y-4 scroll-mt-24">
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
@@ -219,15 +248,15 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
                   الخطوة التالية
                 </span>
                 {completed && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
                     تم الاجتياز سابقاً ({quizResult?.percentage || 100}%) ✓
                   </span>
                 )}
               </div>
 
-              <h3 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
+              <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
                 اختبار درس: {lesson.title}
-              </h3>
+              </h2>
             </div>
           </div>
 
@@ -243,6 +272,41 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
               {completed ? 'إعادة اختبار الدرس' : 'ابدأ اختبار الدرس الآن'}
             </Button>
           </div>
+        </div>
+
+        {/* 4. Sequential Prev / Next Navigation Bar */}
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--line)]/70">
+          {prevLesson ? (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<ArrowRight className="w-4 h-4 rtl:rotate-0" />}
+              onClick={() => onNavigate(`/curriculum/lesson/${prevLesson.id}`)}
+            >
+              الدرس السابق: {prevLesson.lessonNumber}
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<ArrowRight className="w-4 h-4 rtl:rotate-0" />}
+              onClick={() => onNavigate('/curriculum')}
+            >
+              العودة للوحدات
+            </Button>
+          )}
+
+          {nextLesson && !nextLessonLocked && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
+              iconPosition="end"
+              onClick={() => onNavigate(`/curriculum/lesson/${nextLesson.id}`)}
+            >
+              الدرس التالي: {nextLesson.lessonNumber}
+            </Button>
+          )}
         </div>
       </div>
     </div>

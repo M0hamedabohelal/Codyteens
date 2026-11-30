@@ -54,9 +54,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           {/* Col 2: Learning Paths */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider font-heading">
+            <h2 className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider font-heading">
               مسارات التعلم
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-[var(--ink-muted)]">
               <li>
                 <button
@@ -106,9 +106,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           {/* Col 3: Support & System */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider font-heading">
+            <h2 className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider font-heading">
               الدعم والخدمات
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-[var(--ink-muted)]">
               <li>
                 <button
@@ -118,20 +118,38 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   خطط الاشتراك والدفع
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/design')}
-                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
-                >
-                  نظام التصميم (Design System)
-                </button>
-              </li>
+              {process.env.NODE_ENV !== 'production' && (
+                <li>
+                  <button
+                    onClick={() => handleNav('/design')}
+                    className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                  >
+                    نظام التصميم (Design System)
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   onClick={() => handleNav('/settings')}
                   className="hover:text-[var(--primary)] transition-colors cursor-pointer"
                 >
                   إعدادات الحساب
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/privacy')}
+                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                >
+                  سياسة الخصوصية
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/terms')}
+                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                >
+                  الشروط والأحكام
                 </button>
               </li>
             </ul>

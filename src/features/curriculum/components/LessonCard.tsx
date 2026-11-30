@@ -27,10 +27,10 @@ export const LessonCard: React.FC<LessonCardProps> = ({
       hoverable={!isLocked}
       className={`transition-all duration-200 border ${
         isCurrent
-          ? 'border-brand-primary ring-2 ring-brand-primary/15 bg-white dark:bg-slate-900'
+          ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/15 bg-[var(--surface)]'
           : isLocked
-          ? 'opacity-70 bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
-          : 'bg-white dark:bg-slate-900 border-brand-border dark:border-slate-800 hover:border-brand-primary/40'
+          ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
+          : 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/40'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -39,11 +39,11 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           {/* Status Indicator Icon */}
           <div className="shrink-0 mt-0.5">
             {isCompleted ? (
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[var(--success)]/12 text-[var(--success)] flex items-center justify-center">
                 <LessonIcon className="w-5 h-5" />
               </div>
             ) : isLocked ? (
-              <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)] flex items-center justify-center">
                 <Lock className="w-4 h-4" />
               </div>
             ) : (
@@ -55,26 +55,26 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="text-xs font-bold text-textMuted">الدرس {lesson.lessonNumber}</span>
+              <span className="text-xs font-bold text-[var(--ink-muted)]">الدرس {lesson.lessonNumber}</span>
               {isCurrent && <Badge variant="primary" size="sm">متاح الآن</Badge>}
             </div>
 
-            <h4
+            <h3
               className={`text-sm sm:text-base font-bold transition-colors ${
-                isLocked ? 'text-textMuted' : 'text-brand-navy hover:text-brand-primary'
+                isLocked ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)] hover:text-[var(--primary)]'
               }`}
             >
               {lesson.title}
-            </h4>
+            </h3>
 
             {/* Media Indicators */}
-            <div className="flex items-center gap-3 mt-2.5 text-xs text-textMuted">
+            <div className="flex items-center gap-3 mt-2.5 text-xs text-[var(--ink-muted)]">
               <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                 {lesson.durationMinutes} دقيقة
               </span>
               <span className="flex items-center gap-1">
-                <FileText className="w-3.5 h-3.5 text-brand-primary" />
+                <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
                 شرح تفصيلي واختبار
               </span>
             </div>
@@ -100,7 +100,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
               disabled
               fullWidth
               icon={<Lock className="w-3.5 h-3.5" />}
-              className="sm:w-auto text-slate-400"
+              className="sm:w-auto text-[var(--ink-muted)]"
             >
               أكمل السابق أولاً
             </Button>

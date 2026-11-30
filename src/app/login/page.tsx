@@ -161,7 +161,7 @@ function LoginFormContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 mt-2 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-12 mt-2 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {loading ? 'جاري التحقق...' : 'تسجيل الدخول'}
               </button>

@@ -28,9 +28,11 @@ import {
   Terminal,
   Sparkles,
   CheckCircle2,
-  ArrowLeft
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
+import { isValidPdfUrl } from '@/shared/lib';
 
 export interface ProgrammingTopicPageProps {
   topicId: string;
@@ -72,7 +74,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   if (!topicData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">الموضوع البرمجي غير موجود</h2>
+        <h1 className="text-xl font-bold text-[var(--ink)]">الموضوع البرمجي غير موجود</h1>
         <Button variant="primary" onClick={() => onNavigate('/programming')}>
           العودة للمسار العملي
         </Button>
@@ -85,19 +87,27 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const locked = isTopicLocked(topic.id, language.id);
   const completed = isTopicCompleted(topic.id);
   const quizResult = progress.examResults[topic.id];
+  const sortedTopics = [...language.topics].sort((a, b) => a.order - b.order);
+  const currentTopicIdx = sortedTopics.findIndex(t => t.id === topic.id);
+  const prevTopic = currentTopicIdx > 0 ? sortedTopics[currentTopicIdx - 1] : null;
+  const nextTopic = currentTopicIdx !== -1 && currentTopicIdx < sortedTopics.length - 1 ? sortedTopics[currentTopicIdx + 1] : null;
+  const nextTopicLocked = nextTopic ? isTopicLocked(nextTopic.id, language.id) : true;
 
   if (locked) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
+          variant={termLocked ? 'term' : 'sequence'}
           title={`الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
           reason={
             termLocked
               ? 'هذا الموضوع ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : 'يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع.'
           }
-          recommendedAction="العودة لمسار البرمجة"
-          onAction={() => onNavigate('/programming')}
+          recommendedAction={prevTopic ? `الانتقال للموضوع ${prevTopic.topicNumber}` : 'العودة لمسار البرمجة'}
+          onAction={() => onNavigate(prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')}
+          secondaryActionLabel={prevTopic ? 'العودة لمسار البرمجة' : undefined}
+          onSecondaryAction={prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined}
         />
       </div>
     );
@@ -234,12 +244,12 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         {topic.videoUrl ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
-              <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
+            <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
+              <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)]" />
               <span>فيديو الشرح</span>
             </h2>
             <div className="flex items-center gap-3">
-              <span className="text-xs text-textMuted font-mono">المدة: {topic.videoDuration}</span>
+              <span className="text-xs text-[var(--ink-muted)] font-mono">المدة: {topic.videoDuration}</span>
               <button
                 type="button"
                 onClick={() => handleIdeOpenChange(!ideOpen)}
@@ -274,15 +284,15 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         </section>
         ) : null}
 
-        {/* 4. Learning Material PDF — only shown when pdfUrl points to a real external URL (P0-D) */}
-        {topic.pdfUrl && (topic.pdfUrl.startsWith('http://') || topic.pdfUrl.startsWith('https://')) ? (
+        {/* 4. Learning Material PDF — only shown when pdfUrl is a valid external or /materials/ URL */}
+        {isValidPdfUrl(topic.pdfUrl) ? (
         <section id="pdf-section" className="space-y-3 scroll-mt-24">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-brand-navy dark:text-white flex items-center gap-2">
-              <FileText className="w-5 h-5 text-brand-purple" />
+            <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
+              <FileText className="w-5 h-5 text-[var(--accent)]" />
               <span>دليل الموضوع البرمجي (PDF)</span>
             </h2>
-            <span className="text-xs text-textMuted">{topic.pdfPages} صفحات</span>
+            <span className="text-xs text-[var(--ink-muted)]">{topic.pdfPages} صفحات</span>
           </div>
 
           <PdfViewer
@@ -307,15 +317,15 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
                   الخطوة التالية
                 </span>
                 {completed && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
                     تم الاجتياز سابقاً ({quizResult?.percentage || 100}%) ✓
                   </span>
                 )}
               </div>
 
-              <h3 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
+              <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
                 اختبار الموضوع: {topic.titleAr}
-              </h3>
+              </h2>
             </div>
           </div>
 
@@ -331,6 +341,41 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               {completed ? 'إعادة اختبار الموضوع' : 'ابدأ اختبار الموضوع الآن'}
             </Button>
           </div>
+        </div>
+
+        {/* Sequential Prev / Next Topic Navigation */}
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--line)]/70">
+          {prevTopic ? (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<ArrowRight className="w-4 h-4 rtl:rotate-0" />}
+              onClick={() => onNavigate(`/programming/topic/${prevTopic.id}`)}
+            >
+              الموضوع السابق: {prevTopic.topicNumber}
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<ArrowRight className="w-4 h-4 rtl:rotate-0" />}
+              onClick={() => onNavigate(`/programming/lang/${language.id}`)}
+            >
+              العودة لموضوعات {language.nameAr}
+            </Button>
+          )}
+
+          {nextTopic && !nextTopicLocked && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
+              iconPosition="end"
+              onClick={() => onNavigate(`/programming/topic/${nextTopic.id}`)}
+            >
+              الموضوع التالي: {nextTopic.topicNumber}
+            </Button>
+          )}
         </div>
       </div>
     </div>

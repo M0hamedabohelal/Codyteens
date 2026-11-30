@@ -167,7 +167,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                 onClick={termLocked ? undefined : () => onSelectLanguage(lang.id)}
                 className={`transition-all duration-300 border bg-[var(--surface)] group ${
                   termLocked
-                    ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75 cursor-not-allowed'
+                    ? 'border-dashed border-slate-300 dark:border-slate-700 bg-[var(--bg-alt)]/75 cursor-not-allowed'
                     : 'cursor-pointer border-[var(--line)] hover:border-[var(--primary)]/60'
                 }`}
               >

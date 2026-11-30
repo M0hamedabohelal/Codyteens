@@ -13,6 +13,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { LessonIcon } from '@/shared/icons/LessonIcon';
+import { isValidPdfUrl } from '@/shared/lib';
 
 export interface TopicCardProps {
   topic: Topic;
@@ -33,19 +34,17 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   onOpenPdf
 }) => {
   const hasRealVideo = Boolean(topic.videoUrl);
-  const hasRealPdf = Boolean(
-    topic.pdfUrl && (topic.pdfUrl.startsWith('http://') || topic.pdfUrl.startsWith('https://'))
-  );
+  const hasRealPdf = isValidPdfUrl(topic.pdfUrl);
   return (
     <Card
       padding="md"
       hoverable={!isLocked}
       className={`transition-all duration-200 border ${
         isCompleted
-          ? 'border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900'
+          ? 'border-[var(--success)]/40 bg-[var(--surface)]'
           : isLocked
-          ? 'opacity-70 bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
-          : 'border-brand-primary ring-2 ring-brand-primary/15 bg-white dark:bg-slate-900'
+          ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
+          : 'border-[var(--primary)] ring-2 ring-[var(--primary)]/15 bg-[var(--surface)]'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -54,11 +53,11 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           {/* Status Indicator Icon */}
           <div className="shrink-0 mt-0.5">
             {isCompleted ? (
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[var(--success)]/12 text-[var(--success)] flex items-center justify-center">
                 <LessonIcon className="w-5 h-5" />
               </div>
             ) : isLocked ? (
-              <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)] flex items-center justify-center">
                 <Lock className="w-4 h-4" />
               </div>
             ) : (
@@ -70,29 +69,29 @@ export const TopicCard: React.FC<TopicCardProps> = ({
 
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="text-xs font-bold text-textMuted">
+              <span className="text-xs font-bold text-[var(--ink-muted)]">
                 الموضوع {topic.topicNumber}
               </span>
               {!isCompleted && !isLocked && <Badge variant="primary" size="sm">متاح الآن</Badge>}
             </div>
 
-            <h4
+            <h3
               className={`text-sm sm:text-base font-bold transition-colors ${
-                isLocked ? 'text-textMuted' : 'text-brand-navy hover:text-brand-primary'
+                isLocked ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)] hover:text-[var(--primary)]'
               }`}
             >
               {topic.titleAr}
-            </h4>
+            </h3>
 
             {/* Media Indicators */}
-            <div className="flex items-center gap-3 mt-2.5 text-xs text-textMuted flex-wrap">
+            <div className="flex items-center gap-3 mt-2.5 text-xs text-[var(--ink-muted)] flex-wrap">
               <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                 {topic.durationMinutes} دقيقة
               </span>
               {hasRealVideo ? (
                 <span className="flex items-center gap-1">
-                  <Video className="w-3.5 h-3.5 text-brand-primary" />
+                  <Video className="w-3.5 h-3.5 text-[var(--primary)]" />
                   فيديو تطبيقي
                 </span>
               ) : (
@@ -103,7 +102,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
               )}
               {hasRealPdf ? (
                 <span className="flex items-center gap-1">
-                  <FileText className="w-3.5 h-3.5 text-brand-purple" />
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
                   ملخص PDF
                 </span>
               ) : (
@@ -125,7 +124,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
               disabled
               fullWidth
               icon={<Lock className="w-3.5 h-3.5" />}
-              className="text-slate-400"
+              className="text-[var(--ink-muted)]"
             >
               أكمل السابق أولاً
             </Button>
@@ -145,7 +144,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
                 <Button
                   variant="outline"
                   size="sm"
-                  icon={<FileText className="w-3.5 h-3.5 text-brand-primary" />}
+                  icon={<FileText className="w-3.5 h-3.5 text-[var(--primary)]" />}
                   onClick={() => onOpenPdf(topic)}
                   className="!rounded-full !px-4"
                 >

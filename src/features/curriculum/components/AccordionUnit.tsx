@@ -15,6 +15,7 @@ import {
   HelpCircle,
   BookOpen
 } from 'lucide-react';
+import { isValidPdfUrl } from '@/shared/lib';
 
 export interface AccordionUnitProps {
   unit: Unit;
@@ -139,7 +140,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
     <div
       className={`rounded-[20px] border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-r-4 ${
         examDone
-          ? 'border-r-[#12B76A]'
+          ? 'border-r-[var(--success)]'
           : !examLocked
           ? 'border-r-[var(--primary)]'
           : 'border-r-[var(--line)]'
@@ -168,14 +169,14 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             </h2>
 
             {/* Meta Row: X دروس • اختبار الوحدة */}
-            <div className="flex items-center gap-3 pt-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-3 pt-0.5 text-xs font-bold text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Play className="w-3.5 h-3.5 fill-[#315BEF] text-[#315BEF] rtl:rotate-180" />
+                <Play className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180" />
                 <span>{totalLessons} دروس</span>
               </span>
 
               <span className="inline-flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
+                <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>اختبار الوحدة</span>
               </span>
             </div>
@@ -186,27 +187,27 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {/* Status Badge (Term Locked / Completed) or Progress Bar (In-progress) */}
           {termLocked ? (
-            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold text-xs">
+            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)] font-bold text-xs">
               <Lock className="w-3.5 h-3.5" />
               <span>مغلق — الترم الثاني</span>
             </div>
           ) : examDone ? (
-            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#EBF9F1] dark:bg-emerald-950/50 text-[#12B76A] dark:text-emerald-400 border border-[#D1FADF] dark:border-emerald-800/60 font-bold text-xs shadow-soft-sm">
+            <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25 font-bold text-xs shadow-2xs">
               <span>مكتملة</span>
-              <CheckCircle2 className="w-4 h-4 fill-[#12B76A] text-white" />
+              <CheckCircle2 className="w-4 h-4 fill-[var(--success)] text-[var(--surface)]" />
             </div>
           ) : (
             <div className="flex flex-col items-start gap-1">
-              <span className="text-xs sm:text-sm font-black text-brand-navy dark:text-slate-100">
+              <span className="text-xs sm:text-sm font-black text-[var(--ink)]">
                 {progressPercent}%
               </span>
-              <div className="w-24 sm:w-32 md:w-36 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/50 dark:border-slate-700/50">
+              <div className="w-24 sm:w-32 md:w-36 h-2 bg-[var(--bg-alt)] rounded-full overflow-hidden border border-[var(--line)]">
                 <div
-                  className="h-full bg-[#12B76A] rounded-full transition-all duration-500"
+                  className="h-full bg-[var(--success)] rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold text-[var(--ink-muted)]">
                 {completedLessonsCount} من {totalLessons} دروس
               </span>
             </div>
@@ -233,52 +234,50 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             const completed = isLessonCompleted(lesson.id);
             const locked = isLessonLocked(lesson.id, unit.id);
             const isCurrent = !completed && !locked;
-            const hasRealPdf = Boolean(
-              lesson.pdfUrl && (lesson.pdfUrl.startsWith('http://') || lesson.pdfUrl.startsWith('https://'))
-            );
+            const hasRealPdf = isValidPdfUrl(lesson.pdfUrl);
             const hasRealVideo = Boolean(lesson.videoUrl);
 
             return (
               <div
                 key={lesson.id}
-                className={`p-3 sm:p-3.5 rounded-lg border transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 ${
+                className={`p-3 sm:p-3.5 rounded-xl border transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 ${
                   isCurrent
-                    ? 'bg-[#F2F6FE] dark:bg-blue-950/30 border-[#D4E2FD] dark:border-blue-900/60 shadow-soft-sm'
+                    ? 'bg-[var(--primary-soft)]/45 border-[var(--primary)]/35 shadow-2xs'
                     : completed
-                    ? 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800/80 hover:border-slate-200 dark:hover:border-slate-700 shadow-soft-sm'
-                    : 'bg-white/80 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800/50 opacity-80'
+                    ? 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/35 shadow-2xs'
+                    : 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
                 }`}
               >
                 {/* Right side in RTL: Lesson number + Status + Title */}
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Number or Active Circle */}
                   {isCurrent ? (
-                    <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-black shrink-0 shadow-sm">
+                    <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center text-xs font-black shrink-0 shadow-xs">
                       {lesson.lessonNumber}
                     </div>
                   ) : (
-                    <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 w-5 text-center shrink-0">
+                    <span className="text-xs sm:text-sm font-bold text-[var(--ink-muted)] w-5 text-center shrink-0">
                       {lesson.lessonNumber}
                     </span>
                   )}
 
                   {/* Status Indicator (Completed check / Locked lock) */}
                   {completed ? (
-                    <div className="w-5 h-5 rounded-full bg-[#12B76A] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-5 h-5 rounded-full bg-[var(--success)] text-white flex items-center justify-center shrink-0 shadow-2xs">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </div>
                   ) : locked ? (
-                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Lock className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
                   ) : null}
 
                   {/* Lesson Title */}
                   <h3
                     className={`text-xs sm:text-sm font-bold truncate sm:whitespace-normal ${
                       isCurrent
-                        ? 'text-[#1E3A8A] dark:text-blue-300 font-extrabold'
+                        ? 'text-[var(--primary)] font-extrabold'
                         : completed
-                        ? 'text-brand-navy dark:text-slate-100'
-                        : 'text-slate-600 dark:text-slate-400'
+                        ? 'text-[var(--ink)]'
+                        : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     {lesson.title}
@@ -291,18 +290,18 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                   {locked ? (
                     <button
                       disabled
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
                     >
                       <span>حل الأسئلة</span>
-                      <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
+                      <HelpCircle className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                     </button>
                   ) : (
                     <button
                       onClick={() => (onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson))}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
                     >
                       <span>حل الأسئلة</span>
-                      <HelpCircle className="w-3.5 h-3.5 text-[#315BEF]" />
+                      <HelpCircle className="w-3.5 h-3.5 text-[var(--primary)]" />
                     </button>
                   )}
 
@@ -311,10 +310,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                     locked ? (
                       <button
                         disabled
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
                       >
                         <span>ملف PDF</span>
-                        <Lock className="w-3 h-3 text-slate-400" />
+                        <Lock className="w-3 h-3 text-[var(--ink-muted)]" />
                       </button>
                     ) : (
                       <button
@@ -326,10 +325,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                             onSelectLesson(lesson);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-soft-sm cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
                       >
                         <span>ملف PDF</span>
-                        <FileText className="w-3.5 h-3.5 text-[#315BEF]" />
+                        <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
                       </button>
                     )
                   )}
@@ -338,21 +337,21 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                   {locked ? (
                     <button
                       disabled
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-semibold cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
                     >
                       <span>{hasRealVideo ? 'مشاهدة الدرس' : 'فتح الدرس'}</span>
-                      <Lock className="w-3 h-3 text-slate-400" />
+                      <Lock className="w-3 h-3 text-[var(--ink-muted)]" />
                     </button>
                   ) : isCurrent ? (
                     <button
                       onClick={() => onSelectLesson(lesson)}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
                       <span>متابعة الدرس</span>
                       {hasRealVideo ? (
-                        <Play className="w-3.5 h-3.5 fill-white text-white rtl:rotate-180" />
+                        <Play className="w-3.5 h-3.5 fill-current rtl:rotate-180" />
                       ) : (
-                        <BookOpen className="w-3.5 h-3.5 text-white" />
+                        <BookOpen className="w-3.5 h-3.5" />
                       )}
                     </button>
                   ) : (
@@ -377,12 +376,12 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
           <div className="pt-2">
             <Card
               padding="sm"
-              className={`border transition-all duration-300 rounded-lg ${
+              className={`border transition-all duration-300 rounded-xl ${
                 examDone
-                  ? 'border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/20'
+                  ? 'border-[var(--success)]/35 bg-[var(--success)]/5'
                   : !examLocked
-                  ? 'border-brand-purple/40 bg-purple-50/30 dark:bg-purple-950/20'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 opacity-75'
+                  ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]/35'
+                  : 'border-[var(--line)] bg-[var(--bg-alt)]/75'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1 sm:p-2">
@@ -390,10 +389,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       examDone
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        ? 'bg-[var(--success)]/15 text-[var(--success)]'
                         : !examLocked
                         ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-sm'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                        : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
                     }`}
                   >
                     {examDone ? (
@@ -408,15 +407,15 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <Badge
-                        variant={examDone ? 'success' : !examLocked ? 'purple' : 'muted'}
+                        variant={examDone ? 'success' : !examLocked ? 'accent' : 'muted'}
                         size="sm"
                       >
                         اختبار نهاية الوحدة {unit.unitNumber}
                       </Badge>
-                      <span className="text-xs text-textMuted">• {unit.examQuestions.length} أسئلة</span>
+                      <span className="text-xs text-[var(--ink-muted)]">• {unit.examQuestions.length} أسئلة</span>
                     </div>
 
-                    <h3 className="text-xs sm:text-sm font-bold text-brand-navy dark:text-slate-200">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--ink)]">
                       الاختبار التقييمي الشامل لجميع دروس الوحدة
                     </h3>
                   </div>
@@ -440,19 +439,19 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                       disabled
                       fullWidth
                       icon={<Lock className="w-3 h-3" />}
-                      className="sm:w-auto text-slate-400 text-xs"
+                      className="sm:w-auto text-[var(--ink-muted)] text-xs"
                     >
                       {termLocked ? 'الترم الثاني مغلق حالياً' : 'أكمل جميع دروس الوحدة لفتح الاختبار'}
                     </Button>
                   ) : (
                     <Button
-                      variant="primary"
+                      variant="accent"
                       size="sm"
                       fullWidth
                       icon={<ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />}
                       iconPosition="end"
                       onClick={() => onStartUnitExam(unit)}
-                      className="sm:w-auto bg-brand-purple hover:bg-brand-purple/90 border-transparent shadow-sm text-xs"
+                      className="sm:w-auto shadow-sm text-xs"
                     >
                       بدء اختبار الوحدة
                     </Button>
