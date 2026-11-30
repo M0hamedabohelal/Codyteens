@@ -15,6 +15,12 @@ import { usePricing } from '@/features/billing/model/PricingContext';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { isTermLockedForGrade } from '@/lib/academicTerm';
 import {
+  DEFAULT_ACCESS_CONTROL_POLICY,
+  getTrackAccessOverride,
+  getUnitAccessOverride,
+  isUnitEffectiveTermLocked,
+} from '@/lib/accessControl';
+import {
   X,
   Smartphone,
   Send,
@@ -61,24 +67,40 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { addNotification } = useNotifications();
   const progressCtx = useOptionalProgress();
   const setSubscription = progressCtx?.setSubscription;
-  const { gradePricingFor, itemById, activeSemester, isTerm2Locked } = usePricing();
+  const {
+    gradePricingFor,
+    itemById,
+    activeSemester,
+    isTerm2Locked,
+    accessPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
+  } = usePricing();
 
   const activeGradeId = gradeId || user?.gradeId || 'grade-2';
   const gradePricing = gradePricingFor(activeGradeId);
 
-  // Resolve the initial multi-selection: filter out locked Grade 1 Term 2 items when in Term 1
+  const isCheckoutItemDisabled = (item: { id: string; semesterId?: string }) => {
+    const unitOverride = getUnitAccessOverride(accessPolicy, item.id);
+    if (unitOverride.mode === 'locked') return true;
+    return isUnitEffectiveTermLocked(
+      { id: item.id, gradeId: activeGradeId, semesterId: item.semesterId },
+      activeSemester,
+      accessPolicy
+    );
+  };
+
+  // Resolve the initial multi-selection: filter out locked Grade 1 Term 2 or admin-locked items
   const resolveInitialIds = (): string[] => {
     const wanted = initialUnitIds && initialUnitIds.length > 0 ? initialUnitIds : [initialUnitId];
     const valid = wanted.filter((id): id is string => {
       if (!id) return false;
       const gradeItem = gradePricing.individualItems.find(i => i.id === id);
       if (gradeItem) {
-        return !isTermLockedForGrade(activeGradeId, gradeItem.semesterId, activeSemester);
+        return !isCheckoutItemDisabled(gradeItem);
       }
       return ALL_PRICING_ITEMS.some(i => i.id === id);
     });
     const fallbackItem = gradePricing.individualItems.find(
-      i => !isTermLockedForGrade(activeGradeId, i.semesterId, activeSemester)
+      i => !isCheckoutItemDisabled(i)
     );
     return valid.length > 0
       ? Array.from(new Set(valid))
@@ -432,23 +454,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
                       </p>
                       {gradePricing.individualItems.filter(u => u.category === 'theoretical').map(u => {
-                        const termLocked = isTermLockedForGrade(activeGradeId, u.semesterId, activeSemester);
-                        const checked = !termLocked && selectedUnits.includes(u.id);
+                        const adminLocked = getUnitAccessOverride(accessPolicy, u.id).mode === 'locked';
+                        const freePreview = getUnitAccessOverride(accessPolicy, u.id).mode === 'free_preview';
+                        const termLocked = isUnitEffectiveTermLocked(
+                          { id: u.id, gradeId: activeGradeId, semesterId: u.semesterId },
+                          activeSemester,
+                          accessPolicy
+                        );
+                        const disabled = adminLocked || termLocked;
+                        const checked = !disabled && selectedUnits.includes(u.id);
                         return (
                           <button
                             key={u.id}
                             type="button"
-                            disabled={termLocked}
-                            onClick={() => { if (!termLocked) toggleUnit(u.id); }}
+                            disabled={disabled}
+                            onClick={() => { if (!disabled) toggleUnit(u.id); }}
                             className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
-                              termLocked
+                              disabled
                                 ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                                 : checked
                                 ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
                                 : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                             }`}
                           >
-                            {termLocked ? (
+                            {disabled ? (
                               <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
                             ) : (
                               <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
@@ -456,8 +485,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               </span>
                             )}
                             <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
-                            {termLocked ? (
+                            {adminLocked ? (
+                              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                            ) : termLocked ? (
                               <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
+                            ) : freePreview ? (
+                              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">مفتوح مجاناً</span>
                             ) : (
                               <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                             )}
@@ -474,22 +507,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           ? mockProgrammingLanguages.find(l => l.id === trackMeta.languageId)
                           : undefined;
                         const trackReady = (langData?.topics.length ?? 0) > 0;
-                        const checked = trackReady && selectedUnits.includes(u.id);
+                        const adminLocked = trackMeta
+                          ? getTrackAccessOverride(accessPolicy, trackMeta.languageId).mode === 'locked'
+                          : false;
+                        const freePreview = trackMeta
+                          ? getTrackAccessOverride(accessPolicy, trackMeta.languageId).mode === 'free_preview'
+                          : false;
+                        const disabled = !trackReady || adminLocked;
+                        const checked = !disabled && selectedUnits.includes(u.id);
                         return (
                           <button
                             key={u.id}
                             type="button"
-                            disabled={!trackReady}
-                            onClick={() => { if (trackReady) toggleUnit(u.id); }}
+                            disabled={disabled}
+                            onClick={() => { if (!disabled) toggleUnit(u.id); }}
                             className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
-                              !trackReady
+                              disabled
                                 ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                                 : checked
                                 ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
                                 : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                             }`}
                           >
-                            {!trackReady ? (
+                            {disabled ? (
                               <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
                             ) : (
                               <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
@@ -497,8 +537,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               </span>
                             )}
                             <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
-                            {!trackReady ? (
+                            {adminLocked ? (
+                              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                            ) : !trackReady ? (
                               <span className="text-[10px] font-bold text-[var(--gold)] shrink-0">قريباً</span>
+                            ) : freePreview ? (
+                              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">مفتوح مجاناً</span>
                             ) : (
                               <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                             )}

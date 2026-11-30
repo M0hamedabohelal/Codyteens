@@ -23,6 +23,7 @@ import {
 import { MarketingNavbar } from '@/features/marketing/components/MarketingNavbar';
 import { MarketingFooter } from '@/features/marketing/components/MarketingFooter';
 import { usePricing } from '@/features/billing/model/PricingContext';
+import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControl';
 
 const CheckoutModal = dynamic(
   () => import('@/features/billing/components/CheckoutModal').then(m => m.CheckoutModal),
@@ -72,7 +73,11 @@ const FAQS = [
 export function PricingClient() {
   const router = useRouter();
   const { user, isAuthenticated, isReady } = useAuth();
-  const { gradePricingFor, isTerm2Locked } = usePricing();
+  const {
+    gradePricingFor,
+    isTerm2Locked,
+    accessPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
+  } = usePricing();
 
   // Top Category Tab: Secondary Curriculum vs Programming Languages
   const [activeCategory, setActiveCategory] = useState<'secondary' | 'programming'>('secondary');
@@ -127,10 +132,16 @@ export function PricingClient() {
     setSelectedIds(prev => (prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]));
   };
 
-  const effectiveIds = selectedIds.length
-    ? selectedIds
-    : gradePricing.individualItems[0]
-    ? [gradePricing.individualItems[0].id]
+  const unlockedItems = gradePricing.individualItems.filter(
+    i => accessPolicy.units?.[i.id]?.mode !== 'locked'
+  );
+  const selectableSelectedIds = selectedIds.filter(
+    id => accessPolicy.units?.[id]?.mode !== 'locked'
+  );
+  const effectiveIds = selectableSelectedIds.length
+    ? selectableSelectedIds
+    : unlockedItems[0]
+    ? [unlockedItems[0].id]
     : [];
   const pickedItems = gradePricing.individualItems.filter(i => effectiveIds.includes(i.id));
   const selectedTotal = pickedItems.reduce((sum, i) => sum + i.price, 0);
@@ -590,30 +601,49 @@ export function PricingClient() {
                         {gradePricing.individualItems.map(item => {
                           const isSelected = effectiveIds.includes(item.id);
                           const isOwned = ownsFullYear || ownedUnits.has(item.id);
+                          const unitOverride = accessPolicy.units?.[item.id];
+                          const adminLocked = unitOverride?.mode === 'locked';
+                          const freePreview = unitOverride?.mode === 'free_preview';
                           return (
                             <button
                               key={item.id}
                               type="button"
-                              onClick={() => toggleItem(item.id)}
-                              className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-right transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20'
-                                  : 'border-[var(--line)] bg-[var(--bg-alt)] hover:border-[var(--primary)]/40'
+                              disabled={adminLocked}
+                              onClick={() => { if (!adminLocked) toggleItem(item.id); }}
+                              className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-right transition-all ${
+                                adminLocked
+                                  ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/50 opacity-65 cursor-not-allowed'
+                                  : isSelected
+                                  ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
+                                  : 'border-[var(--line)] bg-[var(--bg-alt)] hover:border-[var(--primary)]/40 cursor-pointer'
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)]'}`}>
-                                  {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
+                                <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center ${isSelected && !adminLocked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)]'}`}>
+                                  {isSelected && !adminLocked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
                                 </span>
                                 <span className="text-xs font-bold text-[var(--ink)] truncate">{item.shortName}</span>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                {isOwned && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
-                                    مُفعّلة
+                                {adminLocked ? (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                                    مغلقة من الإدارة
                                   </span>
+                                ) : (
+                                  <>
+                                    {freePreview && (
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
+                                        متاحة مجاناً
+                                      </span>
+                                    )}
+                                    {isOwned && (
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
+                                        مُفعّلة
+                                      </span>
+                                    )}
+                                    <span className="text-xs font-bold text-[var(--primary)]">{item.price} ج.م</span>
+                                  </>
                                 )}
-                                <span className="text-xs font-bold text-[var(--primary)]">{item.price} ج.م</span>
                               </div>
                             </button>
                           );
