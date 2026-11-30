@@ -1,5 +1,37 @@
 import type { NextConfig } from 'next';
 
+const isDev = process.env.NODE_ENV === 'development';
+
+function buildCsp(options: { allowRunner: boolean; allowSameOriginFrame?: boolean }): string {
+  const scriptSrc = options.allowRunner
+    ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"
+    : `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`;
+
+  const workerSrc = options.allowRunner ? "worker-src 'self' blob:" : "worker-src 'self'";
+  const frameAncestors = options.allowSameOriginFrame
+    ? "frame-ancestors 'self'"
+    : "frame-ancestors 'none'";
+
+  return [
+    "default-src 'self'",
+    scriptSrc,
+    workerSrc,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' https: blob: data:",
+    "media-src 'self' blob: https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    frameAncestors,
+  ].join('; ');
+}
+
+const STRICT_CSP = buildCsp({ allowRunner: false });
+const RUNNER_CSP = buildCsp({ allowRunner: true });
+const SANDBOX_IFRAME_CSP = buildCsp({ allowRunner: true, allowSameOriginFrame: true });
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -25,26 +57,32 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              // 'unsafe-eval' is required by the code playground: the runner executes
-              // student code through `new Function(...)` (UniversalCodeEditor.tsx:327,372,452,
-              // CodePlayground.tsx:106). Removing it breaks the practical track.
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
-              "worker-src 'self' blob:",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https:",
-              "font-src 'self' data: https:",
-              "connect-src 'self' https: blob: data:",
-              "media-src 'self' blob: https:",
-              "object-src 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-              "frame-ancestors 'none'",
-            ].join('; '),
-          },
+          { key: 'Content-Security-Policy', value: STRICT_CSP },
+        ],
+      },
+      // Lab & sandbox routes get Pyodide / JS runner CSP without relaxing the rest of the site.
+      {
+        source: '/playground',
+        headers: [{ key: 'Content-Security-Policy', value: RUNNER_CSP }],
+      },
+      {
+        source: '/playground/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: RUNNER_CSP }],
+      },
+      {
+        source: '/programming',
+        headers: [{ key: 'Content-Security-Policy', value: RUNNER_CSP }],
+      },
+      {
+        source: '/programming/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: RUNNER_CSP }],
+      },
+      {
+        source: '/sandbox/runner.html',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: SANDBOX_IFRAME_CSP },
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
         ],
       },
       {

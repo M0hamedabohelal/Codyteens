@@ -7,6 +7,7 @@ import { GET as getAdminData } from '@/app/api/admin/data/route';
 import { POST as postAdminPricing } from '@/app/api/admin/pricing/route';
 import { GET as getAdminTerm, POST as postAdminTerm } from '@/app/api/admin/term/route';
 import { GET as getAdminStudents } from '@/app/api/admin/students/route';
+import nextConfig from '../../next.config';
 
 describe('Server Fetch-Metadata & Origin Hardening (V5-03)', () => {
   const origEnv = { ...process.env };
@@ -81,5 +82,34 @@ describe('Server Fetch-Metadata & Origin Hardening (V5-03)', () => {
       },
     });
     expect(validateOrigin(validReq)).toBe(true);
+  });
+
+  it('scopes unsafe-eval, wasm-unsafe-eval, and jsdelivr CDN CSP strictly to runner routes', async () => {
+    const rules = await nextConfig.headers!();
+    const globalRule = rules.find(r => r.source === '/(.*)');
+    const playgroundRule = rules.find(r => r.source === '/playground');
+    const programmingRule = rules.find(r => r.source === '/programming/:path*');
+    const sandboxRule = rules.find(r => r.source === '/sandbox/runner.html');
+
+    expect(globalRule).toBeDefined();
+    expect(playgroundRule).toBeDefined();
+    expect(programmingRule).toBeDefined();
+    expect(sandboxRule).toBeDefined();
+
+    const globalCsp = globalRule!.headers.find(h => h.key === 'Content-Security-Policy')?.value || '';
+    const playgroundCsp = playgroundRule!.headers.find(h => h.key === 'Content-Security-Policy')?.value || '';
+    const sandboxCsp = sandboxRule!.headers.find(h => h.key === 'Content-Security-Policy')?.value || '';
+
+    expect(globalCsp).toContain("worker-src 'self';");
+    expect(globalCsp).not.toContain("worker-src 'self' blob:");
+    expect(globalCsp).not.toContain("'unsafe-wasm'");
+    expect(globalCsp).not.toContain("'wasm-unsafe-eval'");
+    expect(globalCsp).not.toContain('cdn.jsdelivr.net');
+    expect(globalCsp).not.toContain("'unsafe-eval'");
+
+    expect(playgroundCsp).toContain("'unsafe-eval'");
+    expect(playgroundCsp).toContain("'wasm-unsafe-eval'");
+    expect(playgroundCsp).toContain('cdn.jsdelivr.net');
+    expect(sandboxCsp).toContain("frame-ancestors 'self'");
   });
 });
