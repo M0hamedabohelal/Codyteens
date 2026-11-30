@@ -258,4 +258,128 @@ test.describe('CodyTeens Critical Production E2E Flows', () => {
     await guestPage.waitForURL('**/signup?next=/pricing', { timeout: 10000 });
     await guestCtx.close();
   });
+
+  test('Flow 6: Access Control locks/unlocks quiz & PDF access server-side and cleans up policy', async ({ browser, baseURL }) => {
+    const adminCtx = await browser.newContext({ baseURL });
+    const adminLoginRes = await adminCtx.request.post('/api/auth/session', {
+      headers: { 'Content-Type': 'application/json' },
+      data: { action: 'login', email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+    });
+    expect(adminLoginRes.status()).toBe(200);
+
+    // Admin UI smoke check for /admin/access
+    const adminPage = await adminCtx.newPage();
+    await adminPage.goto('/admin/access', { waitUntil: 'domcontentloaded' });
+    await expect(adminPage.getByRole('heading', { name: 'التحكم في القفل والفتح والإتاحة المجانية' })).toBeVisible({ timeout: 10000 });
+
+    const studentCtx = await browser.newContext({ baseURL });
+    const signupRes = await studentCtx.request.post('/api/auth/session', {
+      headers: { 'Content-Type': 'application/json' },
+      data: {
+        action: 'signup',
+        name: 'سلمى حسام الدين',
+        email: `access_e2e_${Date.now()}@example.com`,
+        password: 'StudentPass123!',
+        gradeId: 'grade-2',
+        studentPhone: '01033445566',
+        parentPhone: '01133445566',
+      },
+    });
+    expect(signupRes.status()).toBe(200);
+    const { user: signedUpStudent } = await signupRes.json();
+
+    // Admin grants manual unit-1 subscription to the student
+    const grantRes = await adminCtx.request.patch('/api/admin/students', {
+      headers: { 'Content-Type': 'application/json' },
+      data: {
+        studentId: signedUpStudent.id,
+        subscriptionType: 'unit',
+        subscribedUnitIds: ['unit-1'],
+      },
+    });
+    expect(grantRes.status()).toBe(200);
+
+    try {
+      // 1. Admin locks unit-1 with custom reason
+      const lockRes = await adminCtx.request.put('/api/admin/access-control', {
+        headers: { 'Content-Type': 'application/json' },
+        data: {
+          policy: {
+            units: {
+              'unit-1': { mode: 'locked', reason: 'صيانة الوحدة الأولى مؤقتاً' },
+            },
+            tracks: {},
+            exams: {},
+          },
+        },
+      });
+      expect(lockRes.status()).toBe(200);
+
+      // 2. Even subscribed student gets 403 admin_locked on unit-1 quiz and free-preview u1-l1 quiz
+      const evalLockedUnitRes = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
+        headers: { 'Content-Type': 'application/json' },
+        data: { quizId: 'unit-1', answers: {} },
+      });
+      expect(evalLockedUnitRes.status()).toBe(403);
+      const evalLockedJson = await evalLockedUnitRes.json();
+      expect(evalLockedJson.error).toBe('admin_locked');
+      expect(evalLockedJson.message).toBe('صيانة الوحدة الأولى مؤقتاً');
+
+      // 3. Subscribed student gets 403 admin_locked on unit-1 PDF
+      const pdfLockedRes = await studentCtx.request.get('/materials/unit-1-summary.pdf');
+      expect(pdfLockedRes.status()).toBe(403);
+      expect((await pdfLockedRes.json()).error).toBe('admin_locked');
+
+      // 4. Student UI reflects the admin lock notice
+      const studentPage = await studentCtx.newPage();
+      await studentPage.goto('/curriculum/lesson/u1-l1', { waitUntil: 'domcontentloaded' });
+      await expect(studentPage.getByText('صيانة الوحدة الأولى مؤقتاً')).toBeVisible({ timeout: 10000 });
+
+      // 5. Admin opens unit-2 as free_preview -> student without unit-2 subscription gets quiz access
+      const freeUnit2Res = await adminCtx.request.put('/api/admin/access-control', {
+        headers: { 'Content-Type': 'application/json' },
+        data: {
+          policy: {
+            units: { 'unit-2': { mode: 'free_preview' } },
+            tracks: {},
+            exams: {},
+          },
+        },
+      });
+      expect(freeUnit2Res.status()).toBe(200);
+
+      const evalUnit2FreeRes = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
+        headers: { 'Content-Type': 'application/json' },
+        data: { quizId: 'unit-2', answers: {} },
+      });
+      expect(evalUnit2FreeRes.status()).toBe(200);
+
+      // 6. Admin restores policy to defaults -> subscribed student passes unit-1 quiz & material auth
+      const restoreRes = await adminCtx.request.put('/api/admin/access-control', {
+        headers: { 'Content-Type': 'application/json' },
+        data: {
+          policy: { units: {}, tracks: {}, exams: {} },
+        },
+      });
+      expect(restoreRes.status()).toBe(200);
+
+      const evalRestoredRes = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
+        headers: { 'Content-Type': 'application/json' },
+        data: { quizId: 'unit-1', answers: {} },
+      });
+      expect(evalRestoredRes.status()).toBe(200);
+
+      const pdfRestoredRes = await studentCtx.request.get('/materials/unit-1-summary.pdf');
+      expect(pdfRestoredRes.status()).not.toBe(403);
+    } finally {
+      await adminCtx.request
+        .put('/api/admin/access-control', {
+          headers: { 'Content-Type': 'application/json' },
+          data: { policy: { units: {}, tracks: {}, exams: {} } },
+        })
+        .catch(() => {});
+      await studentCtx.close();
+      await adminCtx.close();
+    }
+  });
 });
