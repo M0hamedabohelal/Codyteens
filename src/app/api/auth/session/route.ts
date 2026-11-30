@@ -38,6 +38,13 @@ function cookieOptions() {
 }
 
 export async function GET(request: NextRequest) {
+  if (!validateOrigin(request)) {
+    return NextResponse.json(
+      { error: 'forbidden', message: 'طلب غير مصرح به.' },
+      { status: 403 }
+    );
+  }
+
   const secret = getSessionSecret();
   if (!secret) {
     return NextResponse.json({ user: null, configured: false });

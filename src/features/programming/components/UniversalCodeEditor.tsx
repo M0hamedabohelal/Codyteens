@@ -155,7 +155,7 @@ const LANGUAGES: Record<SupportedLanguage, LanguageMeta> = {
  * High-precision, zero-latency Python runtime for high school curriculum.
  * Accurately parses and executes functions, loops, f-strings, multi-returns, lists, and dicts.
  */
-function executePython(code: string): { lines: string[]; ok: boolean; ms: number } {
+async function executePython(code: string): Promise<{ lines: string[]; ok: boolean; ms: number }> {
   const start = performance.now();
   const declaredVars = new Set<string>();
   const lines = code.split('\n');
@@ -327,13 +327,19 @@ function executePython(code: string): { lines: string[]; ok: boolean; ms: number
       jsLines.push(' '.repeat(indentStack[indentStack.length - 1]) + '}');
     }
 
-    jsLines.push('return __output;');
+    jsLines.push('__output.forEach(line => console.log(line));');
     const fullJs = jsLines.join('\n');
-    const runner = new Function(fullJs);
-    const result = runner();
+    const res = await runJavaScriptInWorker(fullJs);
+    if (!res.ok) {
+      return {
+        lines: res.lines.length > 0 ? res.lines : ['خطأ في تنفيذ كود Python: تأكد من صحة الصياغة وتناسق المسافات البادئة'],
+        ok: false,
+        ms: res.ms
+      };
+    }
 
-    const outputLines = Array.isArray(result) && result.length > 0
-      ? result
+    const outputLines = res.lines.length > 0
+      ? res.lines
       : ['(تم تنفيذ كود Python بنجاح - لا توجد مخرجات print)'];
 
     return {
@@ -353,7 +359,7 @@ function executePython(code: string): { lines: string[]; ok: boolean; ms: number
 /**
  * C++ High School Execution Simulator
  */
-function executeCpp(code: string): { lines: string[]; ok: boolean; ms: number } {
+async function executeCpp(code: string): Promise<{ lines: string[]; ok: boolean; ms: number }> {
   const start = performance.now();
   try {
     if (!code.includes('main')) {
@@ -401,13 +407,19 @@ function executeCpp(code: string): { lines: string[]; ok: boolean; ms: number } 
 
     jsLines.push('__main();');
     jsLines.push('if (__buffer) __endl();');
-    jsLines.push('return __output;');
+    jsLines.push('__output.forEach(line => console.log(line));');
 
-    const runner = new Function(jsLines.join('\n'));
-    const result = runner();
+    const res = await runJavaScriptInWorker(jsLines.join('\n'));
+    if (!res.ok) {
+      return {
+        lines: res.lines.length > 0 ? res.lines : ['خطأ في تشغيل C++: تأكد من صحة بناء جمل C++ والقوسين'],
+        ok: false,
+        ms: res.ms
+      };
+    }
 
-    const outputLines = Array.isArray(result) && result.length > 0
-      ? result
+    const outputLines = res.lines.length > 0
+      ? res.lines
       : ['(تم تجميع وتشغيل برنامج C++ بنجاح - لا توجد مخرجات cout)'];
 
     return {
@@ -745,14 +757,14 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
         const offlineError =
           !workerRes.ok &&
           workerRes.lines.some(line => line.includes('تعذر الاتصال ببيئة تشغيل Python'));
-        res = offlineError ? executePython(currentCode) : workerRes;
+        res = offlineError ? await executePython(currentCode) : workerRes;
       } else {
-        res = executePython(currentCode);
+        res = await executePython(currentCode);
       }
     } else if (selectedLang === 'javascript') {
       res = await runJavaScriptInWorker(currentCode);
     } else if (selectedLang === 'cpp') {
-      res = executeCpp(currentCode);
+      res = await executeCpp(currentCode);
     } else if (selectedLang === 'sql') {
       res = executeSql(currentCode);
     } else {

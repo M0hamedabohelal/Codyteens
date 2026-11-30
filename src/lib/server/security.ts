@@ -3,14 +3,35 @@ import type { NextRequest } from 'next/server';
 const IPV4_OR_IPV6_RE = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]+)$/;
 
 /**
- * Validates request Origin, Referer, and Sec-Fetch-Site against the current request Host (CSRF mitigation).
- * Rejects cross-origin POST/PUT/DELETE requests.
+ * Validates request Origin, Referer, Sec-Fetch-Site, and Sec-Fetch-Mode against
+ * the current request Host (CSRF & sandboxed-iframe isolation mitigation).
+ * Rejects cross-origin, null-origin, and suspicious fetch-metadata requests.
  */
 export function validateOrigin(request: NextRequest): boolean {
-  // Reject explicitly cross-site requests signaled by modern browsers
-  const secFetchSite = request.headers.get('sec-fetch-site');
-  if (secFetchSite === 'cross-site') {
-    return false;
+  const secFetchSite = request.headers.get('sec-fetch-site')?.toLowerCase().trim();
+  const secFetchMode = request.headers.get('sec-fetch-mode')?.toLowerCase().trim();
+  const method = request.method.toUpperCase();
+  const isMutating = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
+
+  if (secFetchSite) {
+    if (isMutating) {
+      // Mutating requests from browsers must originate from the exact same origin
+      if (secFetchSite !== 'same-origin') {
+        return false;
+      }
+    } else if (secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+      // Reject cross-site and same-site (e.g. sandboxed null-origin iframes) reads
+      return false;
+    }
+  }
+
+  if (secFetchMode) {
+    if (secFetchMode === 'no-cors') {
+      return false;
+    }
+    if (isMutating && secFetchMode === 'navigate') {
+      return false;
+    }
   }
 
   const host = request.headers.get('host') || request.nextUrl?.host;
@@ -20,6 +41,9 @@ export function validateOrigin(request: NextRequest): boolean {
 
   const origin = request.headers.get('origin');
   if (origin) {
+    if (origin === 'null') {
+      return false;
+    }
     try {
       const originUrl = new URL(origin);
       if (originUrl.host !== host) {

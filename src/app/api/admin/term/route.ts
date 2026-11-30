@@ -6,6 +6,10 @@ import { validateOrigin } from '@/lib/server/security';
 import { getActiveSemester, setActiveSemester } from '@/lib/server/academicTerm';
 
 export async function GET(request: NextRequest) {
+  if (!validateOrigin(request)) {
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
+  }
+
   const admin = await requireAdmin(request);
   if (!admin) return adminDenied();
   return NextResponse.json({ activeSemester: getActiveSemester() });

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, adminDenied } from '@/lib/adminGuard';
 import { setPricingOverrides, getPricingOverrides, getMergedPricing, type GradePricingOverride } from '@/lib/pricing';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
+import { validateOrigin } from '@/lib/server/security';
 
 const VALID_GRADES = Object.keys(GRADE_PRICING);
 
@@ -21,6 +22,10 @@ const parsePrice = (n: unknown): number | null => {
  * returns the newly merged public pricing.
  */
 export async function POST(request: NextRequest) {
+  if (!validateOrigin(request)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
   const admin = await requireAdmin(request);
   if (!admin) return adminDenied();
 
