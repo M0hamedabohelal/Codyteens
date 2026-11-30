@@ -70,7 +70,7 @@ const FAQS = [
 
 export function PricingClient() {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isReady } = useAuth();
   const { gradePricingFor, isTerm2Locked } = usePricing();
 
   // Top Category Tab: Secondary Curriculum vs Programming Languages
@@ -140,6 +140,8 @@ export function PricingClient() {
     customTitle?: string;
     customPrice?: number;
   }) => {
+    // Wait for session hydration before deciding whether to open checkout or redirect to signup
+    if (!isReady) return;
     if (!isAuthenticated) {
       router.push(`/signup?next=/pricing`);
       return;
@@ -300,13 +302,14 @@ export function PricingClient() {
 
                     <button
                       type="button"
+                      disabled={!isReady}
                       onClick={() => handleOpenCheckout({
                         initialPlan: 'term-1',
                         gradeId: 'grade-1',
                         customTitle: 'باقة الترم الأول — الصف الأول الثانوي',
                         customPrice: gradePricing.term1Plan?.price ?? 110,
                       })}
-                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
                     >
                       <span>الاشتراك في الترم الأول ({gradePricing.term1Plan?.price ?? 110} ج.م)</span>
                       <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
@@ -389,13 +392,14 @@ export function PricingClient() {
                     ) : (
                       <button
                         type="button"
+                        disabled={!isReady}
                         onClick={() => handleOpenCheckout({
                           initialPlan: 'term-2',
                           gradeId: 'grade-1',
                           customTitle: 'باقة الترم الثاني — الصف الأول الثانوي',
                           customPrice: gradePricing.term2Plan?.price ?? 110,
                         })}
-                        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
                       >
                         <span>الاشتراك في الترم الثاني ({gradePricing.term2Plan?.price ?? 110} ج.م)</span>
                         <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
@@ -459,13 +463,14 @@ export function PricingClient() {
 
                     <button
                       type="button"
+                      disabled={!isReady}
                       onClick={() => handleOpenCheckout({
                         initialPlan: 'term',
                         gradeId: 'grade-1',
                         customTitle: 'باقة العام كاملاً (الترمين) — الصف الأول الثانوي',
                         customPrice: gradePricing.fullTermPlan.price,
                       })}
-                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-brand-purple hover:bg-brand-purple/90 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-brand-purple hover:bg-brand-purple/90 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
                     >
                       <span>الاشتراك في العام كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
                       <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
@@ -528,13 +533,14 @@ export function PricingClient() {
 
                     <button
                       type="button"
+                      disabled={!isReady}
                       onClick={() => handleOpenCheckout({
                         initialPlan: 'term',
                         gradeId: 'grade-2',
                         customTitle: 'باقة منهج الصف الثاني الثانوي كاملاً',
                         customPrice: gradePricing.fullTermPlan.price,
                       })}
-                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
                     >
                       <span>الاشتراك في منهج الصف الثاني كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
                       <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -584,6 +590,7 @@ export function PricingClient() {
 
                     <button
                       type="button"
+                      disabled={!isReady}
                       onClick={() => handleOpenCheckout({
                         initialPlan: 'unit',
                         gradeId: 'grade-2',
@@ -591,7 +598,7 @@ export function PricingClient() {
                         customPrice: selectedTotal,
                         customTitle: `${countLabel} — الصف الثاني الثانوي`,
                       })}
-                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--bg-alt)] hover:bg-[var(--line)] border border-[var(--line)] text-[var(--ink)] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--bg-alt)] hover:bg-[var(--line)] border border-[var(--line)] text-[var(--ink)] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
                     >
                       <span>تفعيل {countLabel} ({selectedTotal} ج.م)</span>
                       <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -616,12 +623,13 @@ export function PricingClient() {
                   </div>
                   <button
                     type="button"
+                    disabled={!isReady}
                     onClick={() => handleOpenCheckout({
                       initialPlan: 'unit',
                       gradeId: 'grade-1',
                       initialUnitIds: ['g1-unit-1'],
                     })}
-                    className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--surface)] hover:bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink)] transition-all cursor-pointer"
+                    className="shrink-0 px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--surface)] hover:bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink)] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                   >
                     اختيار الوحدات المنفردة
                   </button>
@@ -700,12 +708,13 @@ export function PricingClient() {
 
                     <button
                       type="button"
+                      disabled={!isReady}
                       onClick={() => handleOpenCheckout({
                         initialPlan: 'bundle',
                         customTitle: PROGRAMMING_PRICING.bundlePlan.name,
                         customPrice: PROGRAMMING_PRICING.bundlePlan.price,
                       })}
-                      className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
                     >
                       <span>الاشتراك في الباقة الشاملة (220 ج.م)</span>
                       <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -741,13 +750,14 @@ export function PricingClient() {
                       <div className="pt-5 mt-4 border-t border-[var(--line)]">
                         <button
                           type="button"
+                          disabled={!isReady}
                           onClick={() => handleOpenCheckout({
                             initialPlan: 'unit',
                             initialUnitIds: [track.id],
                             customTitle: track.name,
                             customPrice: track.price,
                           })}
-                          className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-brand-purple hover:text-white text-brand-navy dark:text-slate-200 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                          className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-brand-purple hover:text-white text-brand-navy dark:text-slate-200 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
                         >
                           <span>الاشتراك بالمسار ({track.price} ج.م)</span>
                           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
