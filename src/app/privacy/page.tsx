@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
+
+export const revalidate = 300;
 import { Shield, Lock, FileText, ArrowRight, UserCheck, Eye, Phone, Mail } from 'lucide-react';
 
 export const metadata: Metadata = {

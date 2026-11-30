@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { PricingClient } from './PricingClient';
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'الباقات والأسعار | منصة CodyTeens',
   description:

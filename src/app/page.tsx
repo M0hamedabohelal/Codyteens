@@ -1,6 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
+
+export const revalidate = 300;
 import {
   MarketingNavbar,
   HeroSection,
