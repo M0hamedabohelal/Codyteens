@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  cacheDir: '.data/.vitest-cache',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -10,5 +11,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    isolate: false,
+    fsModuleCachePath: '.data/.vitest-fs-cache',
   },
 });
