@@ -10,6 +10,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ExamResult } from '@/shared/types';
 import { Sparkles, ArrowLeft } from 'lucide-react';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface CumulativeQuizPageProps {
   topicId: string;
@@ -23,6 +24,8 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
   const { getTopicById } = useCurriculum();
   const {
     isTrackTermLocked,
+    isTrackAdminLocked = () => false,
+    getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicCumulativeLocked,
     isTopicCumulativeCompleted,
     recordExamResult
@@ -46,6 +49,8 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
 
   const { topic, language } = topicData;
   const termLocked = isTrackTermLocked(language.id);
+  const adminLocked = isTrackAdminLocked(language.id);
+  const trackOverride = getTrackOverride(language.id);
   const locked = isTopicCumulativeLocked(topic.id, language.id);
   const questions = topic.cumulativeQuestions || [];
 
@@ -60,14 +65,17 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          title={`${title} مغلقة حالياً`}
+          variant={adminLocked || termLocked ? 'term' : 'sequence'}
+          title={adminLocked ? `مسار ${language.nameAr} مغلق من الإدارة` : `${title} مغلقة حالياً`}
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(trackOverride)
+              : termLocked
               ? 'هذه الأسئلة التراكمية ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهي مقفولة بالكامل حالياً أثناء الترم الأول.'
               : `يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`
           }
-          recommendedAction={termLocked ? 'العودة للمسار العملي' : `الانتقال لموضوع ${topic.titleAr}`}
-          onAction={() => onNavigate(termLocked ? '/programming' : `/programming/topic/${topic.id}`)}
+          recommendedAction={adminLocked || termLocked ? 'العودة للمسار العملي' : `الانتقال لموضوع ${topic.titleAr}`}
+          onAction={() => onNavigate(adminLocked || termLocked ? '/programming' : `/programming/topic/${topic.id}`)}
         />
       </div>
     );

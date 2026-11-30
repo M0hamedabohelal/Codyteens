@@ -10,6 +10,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ExamResult } from '@/shared/types';
 import { Award, CheckCircle2, Lock, ArrowLeft } from 'lucide-react';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface UnitExamPageProps {
   unitId?: string;
@@ -26,6 +27,10 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
   const {
     isUnitTermLocked,
     isExamTermLocked,
+    isUnitAdminLocked = () => false,
+    isExamAdminLocked = () => false,
+    getUnitOverride = () => ({ mode: 'default' as const }),
+    getExamOverride = () => ({ mode: 'default' as const }),
     isUnitExamLocked,
     isUnitExamCompleted,
     isCumulativeExamLocked,
@@ -43,6 +48,12 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
   const termLocked = isCumulative
     ? (cumulativeExamId ? isExamTermLocked(cumulativeExamId) : false)
     : (unitId ? isUnitTermLocked(unitId) : false);
+  const adminLocked = isCumulative
+    ? (cumulativeExamId ? isExamAdminLocked(cumulativeExamId) : false)
+    : (unitId ? isUnitAdminLocked(unitId) : false);
+  const overrideEntry = isCumulative
+    ? (cumulativeExamId ? getExamOverride(cumulativeExamId) : undefined)
+    : (unitId ? getUnitOverride(unitId) : undefined);
   const isLocked = isCumulative
     ? isCumulativeExamLocked(cumulativeExamId!)
     : unitId
@@ -73,9 +84,12 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          title={`${title} مغلق حالياً`}
+          variant={adminLocked || termLocked ? 'term' : 'sequence'}
+          title={adminLocked ? `${title} مغلق من الإدارة` : `${title} مغلق حالياً`}
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(overrideEntry)
+              : termLocked
               ? 'هذا الامتحان ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : isCumulative
               ? 'يجب إكمال واجتياز اختبارات الوحدات السابقة المحددة لفتح هذا الاختبار التراكمي.'

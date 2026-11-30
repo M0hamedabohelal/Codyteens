@@ -6,7 +6,19 @@ import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { logger } from '@/shared/lib/logger';
-import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTerm';
+import { type AcademicSemesterId } from '@/lib/academicTerm';
+import {
+  type AccessControlEntry,
+  type AccessControlPolicy,
+  getExamAccessOverride,
+  getTrackAccessOverride,
+  getUnitAccessOverride,
+  isEntryAdminLocked,
+  isEntryFreePreview,
+  isExamEffectiveTermLocked,
+  isTrackEffectiveTermLocked,
+  isUnitEffectiveTermLocked,
+} from '@/lib/accessControl';
 import {
   emptyProgress,
   migrateProgress,
@@ -31,6 +43,16 @@ interface ProgressContextType {
   progress: StudentProgress;
   activeSemester: AcademicSemesterId;
   isTerm2Locked: boolean;
+  accessPolicy: AccessControlPolicy;
+  getUnitOverride: (unitId: string) => AccessControlEntry;
+  getTrackOverride: (languageId: string) => AccessControlEntry;
+  getExamOverride: (examId: string) => AccessControlEntry;
+  isUnitAdminLocked: (unitId: string) => boolean;
+  isUnitFreePreview: (unitId: string) => boolean;
+  isTrackAdminLocked: (languageId: string) => boolean;
+  isTrackFreePreview: (languageId: string) => boolean;
+  isExamAdminLocked: (examId: string) => boolean;
+  isExamFreePreview: (examId: string) => boolean;
   setSelectedGradeId: (gradeId: string) => void;
   isUnitTermLocked: (unitId: string) => boolean;
   isExamTermLocked: (examId: string) => boolean;
@@ -70,7 +92,7 @@ const ProgressContext = createContext<ProgressContextType | undefined>(undefined
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { units, cumulativeExams, programmingLanguages } = useCurriculum();
   const { user } = useAuth();
-  const { activeSemester, isTerm2Locked } = usePricing();
+  const { activeSemester, isTerm2Locked, accessPolicy } = usePricing();
 
   const userEmail = user?.email?.toLowerCase().trim();
   const storageKey = userEmail
@@ -150,23 +172,50 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
   };
 
+  const getUnitOverride = (unitId: string): AccessControlEntry =>
+    getUnitAccessOverride(accessPolicy, unitId);
+
+  const getTrackOverride = (languageId: string): AccessControlEntry =>
+    getTrackAccessOverride(accessPolicy, languageId);
+
+  const getExamOverride = (examId: string): AccessControlEntry =>
+    getExamAccessOverride(accessPolicy, examId);
+
+  const isUnitAdminLocked = (unitId: string): boolean =>
+    isEntryAdminLocked(getUnitOverride(unitId));
+
+  const isUnitFreePreview = (unitId: string): boolean =>
+    isEntryFreePreview(getUnitOverride(unitId));
+
+  const isTrackAdminLocked = (languageId: string): boolean =>
+    isEntryAdminLocked(getTrackOverride(languageId));
+
+  const isTrackFreePreview = (languageId: string): boolean =>
+    isEntryFreePreview(getTrackOverride(languageId));
+
+  const isExamAdminLocked = (examId: string): boolean =>
+    isEntryAdminLocked(getExamOverride(examId));
+
+  const isExamFreePreview = (examId: string): boolean =>
+    isEntryFreePreview(getExamOverride(examId));
+
   const isUnitTermLocked = (unitId: string): boolean => {
     const unit = units.find(u => u.id === unitId);
-    return checkUnitTermLocked(unit, activeSemester);
+    return checkUnitTermLocked(unit, activeSemester, accessPolicy);
   };
 
   const isExamTermLocked = (examId: string): boolean => {
     const exam = cumulativeExams.find(e => e.id === examId);
-    return exam ? isTermLockedForGrade(exam.gradeId, exam.semesterId, activeSemester) : false;
+    return isExamEffectiveTermLocked(exam, activeSemester, accessPolicy);
   };
 
   const isTrackTermLocked = (languageId: string): boolean => {
     const lang = programmingLanguages.find(l => l.id === languageId);
-    return checkTrackTermLocked(lang, activeSemester);
+    return checkTrackTermLocked(lang, activeSemester, accessPolicy);
   };
 
   const isLessonLocked = (lessonId: string, unitId: string): boolean => {
-    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll, activeSemester);
+    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll, activeSemester, accessPolicy);
   };
 
   const isLessonCompleted = (lessonId: string): boolean => {
@@ -174,7 +223,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isUnitExamLocked = (unitId: string): boolean => {
-    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll, activeSemester);
+    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll, activeSemester, accessPolicy);
   };
 
   const isUnitExamCompleted = (unitId: string): boolean => {
@@ -182,7 +231,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isCumulativeExamLocked = (examId: string): boolean => {
-    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll, activeSemester);
+    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll, activeSemester, accessPolicy);
   };
 
   const isCumulativeExamCompleted = (examId: string): boolean => {
@@ -190,7 +239,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester);
+    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester, accessPolicy);
   };
 
   const isTopicCompleted = (topicId: string): boolean => {
@@ -198,7 +247,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicCumulativeLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester);
+    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester, accessPolicy);
   };
 
   const isTopicCumulativeCompleted = (topicId: string): boolean => {
@@ -288,10 +337,16 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const getTheoreticalProgress = (): number => {
     const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
     const gradeUnits = units.filter(
-      u => u.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, u.semesterId, activeSemester)
+      u =>
+        u.gradeId === activeGradeId &&
+        !isUnitEffectiveTermLocked(u, activeSemester, accessPolicy) &&
+        !isUnitAdminLocked(u.id)
     );
     const gradeExams = cumulativeExams.filter(
-      e => e.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, e.semesterId, activeSemester)
+      e =>
+        e.gradeId === activeGradeId &&
+        !isExamEffectiveTermLocked(e, activeSemester, accessPolicy) &&
+        !isExamAdminLocked(e.id)
     );
     return calcTheoreticalProgress(progress, gradeUnits.length > 0 ? gradeUnits : units, gradeExams);
   };
@@ -299,7 +354,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const getPracticalProgress = (): number => {
     const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
     const gradeLanguages = programmingLanguages.filter(
-      l => l.gradeId === activeGradeId && !isTermLockedForGrade(activeGradeId, l.termId, activeSemester)
+      l =>
+        l.gradeId === activeGradeId &&
+        !isTrackEffectiveTermLocked(l, activeSemester, accessPolicy) &&
+        !isTrackAdminLocked(l.id)
     );
     return calcPracticalProgress(progress, gradeLanguages.length > 0 ? gradeLanguages : programmingLanguages);
   };
@@ -357,6 +415,16 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         progress,
         activeSemester,
         isTerm2Locked,
+        accessPolicy,
+        getUnitOverride,
+        getTrackOverride,
+        getExamOverride,
+        isUnitAdminLocked,
+        isUnitFreePreview,
+        isTrackAdminLocked,
+        isTrackFreePreview,
+        isExamAdminLocked,
+        isExamFreePreview,
         setSelectedGradeId,
         isUnitTermLocked,
         isExamTermLocked,

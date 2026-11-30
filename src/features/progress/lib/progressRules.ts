@@ -4,21 +4,75 @@ import {
   DEFAULT_ACTIVE_SEMESTER,
   isTermLockedForGrade,
 } from '@/lib/academicTerm';
+import {
+  type AccessControlPolicy,
+  DEFAULT_ACCESS_CONTROL_POLICY,
+  getExamAccessOverride,
+  getTrackAccessOverride,
+  getUnitAccessOverride,
+  isEntryAdminLocked,
+  isEntryFreePreview,
+  isExamEffectiveTermLocked,
+  isTrackEffectiveTermLocked,
+  isUnitEffectiveTermLocked,
+} from '@/lib/accessControl';
 
 export function isUnitTermLocked(
-  unit: Pick<Unit, 'gradeId' | 'semesterId'> | undefined,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  unit: Pick<Unit, 'id' | 'gradeId' | 'semesterId'> | undefined,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
-  if (!unit) return false;
-  return isTermLockedForGrade(unit.gradeId, unit.semesterId, activeSemester);
+  return isUnitEffectiveTermLocked(unit, activeSemester, accessPolicy);
+}
+
+export function isUnitAdminLocked(
+  unit: Pick<Unit, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(unit && isEntryAdminLocked(getUnitAccessOverride(accessPolicy, unit.id)));
+}
+
+export function isUnitFreePreview(
+  unit: Pick<Unit, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(unit && isEntryFreePreview(getUnitAccessOverride(accessPolicy, unit.id)));
 }
 
 export function isPracticalTrackTermLocked(
-  language: Pick<ProgrammingLanguage, 'gradeId' | 'termId'> | undefined,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  language: Pick<ProgrammingLanguage, 'id' | 'gradeId' | 'termId'> | undefined,
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
-  if (!language) return false;
-  return isTermLockedForGrade(language.gradeId, language.termId, activeSemester);
+  return isTrackEffectiveTermLocked(language, activeSemester, accessPolicy);
+}
+
+export function isTrackAdminLocked(
+  language: Pick<ProgrammingLanguage, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(language && isEntryAdminLocked(getTrackAccessOverride(accessPolicy, language.id)));
+}
+
+export function isTrackFreePreview(
+  language: Pick<ProgrammingLanguage, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(language && isEntryFreePreview(getTrackAccessOverride(accessPolicy, language.id)));
+}
+
+export function isExamAdminLocked(
+  exam: Pick<CumulativeExam, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(exam && isEntryAdminLocked(getExamAccessOverride(accessPolicy, exam.id)));
+}
+
+export function isExamFreePreview(
+  exam: Pick<CumulativeExam, 'id'> | undefined,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+): boolean {
+  return Boolean(exam && isEntryFreePreview(getExamAccessOverride(accessPolicy, exam.id)));
 }
 
 export const emptyProgress: StudentProgress = {
@@ -63,12 +117,21 @@ export function isLessonLocked(
   unitId: string,
   units: Unit[],
   demoUnlockAll = false,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
 
-  if (isUnitTermLocked(unit, activeSemester)) {
+  if (isUnitAdminLocked(unit, accessPolicy)) {
+    return true;
+  }
+
+  if (isUnitFreePreview(unit, accessPolicy)) {
+    return false;
+  }
+
+  if (isUnitTermLocked(unit, activeSemester, accessPolicy)) {
     return true;
   }
 
@@ -110,12 +173,21 @@ export function isUnitExamLocked(
   unitId: string,
   units: Unit[],
   demoUnlockAll = false,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const unit = units.find(u => u.id === unitId);
   if (!unit) return false;
 
-  if (isUnitTermLocked(unit, activeSemester)) {
+  if (isUnitAdminLocked(unit, accessPolicy)) {
+    return true;
+  }
+
+  if (isUnitFreePreview(unit, accessPolicy)) {
+    return false;
+  }
+
+  if (isUnitTermLocked(unit, activeSemester, accessPolicy)) {
     return true;
   }
 
@@ -141,12 +213,25 @@ export function isCumulativeExamLocked(
   examId: string,
   cumulativeExams: CumulativeExam[],
   demoUnlockAll = false,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const exam = cumulativeExams.find(e => e.id === examId);
   if (!exam) return false;
 
-  if (isTermLockedForGrade(exam.gradeId, exam.semesterId, activeSemester)) {
+  if (isExamAdminLocked(exam, accessPolicy)) {
+    return true;
+  }
+
+  if (isExamFreePreview(exam, accessPolicy)) {
+    return false;
+  }
+
+  if (isExamEffectiveTermLocked(exam, activeSemester, accessPolicy)) {
+    return true;
+  }
+
+  if (exam.requiredUnitIds.some(uId => isEntryAdminLocked(getUnitAccessOverride(accessPolicy, uId)))) {
     return true;
   }
 
@@ -165,12 +250,21 @@ export function isTopicLocked(
   languageId: string,
   programmingLanguages: ProgrammingLanguage[],
   demoUnlockAll = false,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const language = programmingLanguages.find(l => l.id === languageId);
   if (!language) return false;
 
-  if (isPracticalTrackTermLocked(language, activeSemester)) {
+  if (isTrackAdminLocked(language, accessPolicy)) {
+    return true;
+  }
+
+  if (isTrackFreePreview(language, accessPolicy)) {
+    return false;
+  }
+
+  if (isPracticalTrackTermLocked(language, activeSemester, accessPolicy)) {
     return true;
   }
 
@@ -198,7 +292,8 @@ export function isTopicCumulativeLocked(
   languageId?: string,
   programmingLanguages?: ProgrammingLanguage[],
   demoUnlockAll = false,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   if (!languageId || !programmingLanguages) {
     return demoUnlockAll ? false : !progress.completedTopics.includes(topicId);
@@ -206,7 +301,15 @@ export function isTopicCumulativeLocked(
   const language = programmingLanguages.find(l => l.id === languageId);
   if (!language) return false;
 
-  if (isPracticalTrackTermLocked(language, activeSemester)) {
+  if (isTrackAdminLocked(language, accessPolicy)) {
+    return true;
+  }
+
+  if (isTrackFreePreview(language, accessPolicy)) {
+    return false;
+  }
+
+  if (isPracticalTrackTermLocked(language, activeSemester, accessPolicy)) {
     return true;
   }
 

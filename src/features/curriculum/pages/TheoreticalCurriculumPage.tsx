@@ -10,6 +10,7 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { Lesson, Unit, CumulativeExam } from '@/shared/types';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 import {
   BookOpen,
   Award,
@@ -46,6 +47,11 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
     isUnitTermLocked,
     isExamTermLocked,
     isTerm2Locked,
+    getUnitOverride = () => ({ mode: 'default' as const }),
+    isUnitAdminLocked = () => false,
+    isUnitFreePreview = () => false,
+    isExamAdminLocked = () => false,
+    isExamFreePreview = () => false,
     isLessonLocked,
     isLessonCompleted,
     isUnitExamLocked,
@@ -326,7 +332,12 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
               : undefined;
 
             const unitTermLocked = isUnitTermLocked(unit.id);
+            const unitAdminLocked = isUnitAdminLocked(unit.id);
+            const unitFreePreview = isUnitFreePreview(unit.id);
+            const unitOverride = getUnitOverride(unit.id);
             const examTermLocked = associatedCumulativeExam ? isExamTermLocked(associatedCumulativeExam.id) : false;
+            const examAdminLocked = associatedCumulativeExam ? isExamAdminLocked(associatedCumulativeExam.id) : false;
+            const examFreePreview = associatedCumulativeExam ? isExamFreePreview(associatedCumulativeExam.id) : false;
 
             return (
               <React.Fragment key={unit.id}>
@@ -334,7 +345,10 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                 <AccordionUnit
                   unit={unit}
                   termLocked={unitTermLocked}
-                  defaultExpanded={index === 0 && !unitTermLocked}
+                  adminLocked={unitAdminLocked}
+                  adminLockReason={unitAdminLocked ? resolveAdminLockReason(unitOverride) : undefined}
+                  freePreview={unitFreePreview}
+                  defaultExpanded={index === 0 && !unitTermLocked && !unitAdminLocked}
                   forceExpanded={hasActiveFilter}
                   isLessonLocked={isLessonLocked}
                   isLessonCompleted={isLessonCompleted}
@@ -411,6 +425,11 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                                       : 'اختبار تراكمي • الترم الثاني')
                                   : 'اختبار تراكمي متعدد الوحدات'}
                               </Badge>
+                              {!examAdminLocked && examFreePreview && (
+                                <Badge variant="success" size="sm">
+                                  متاح مجاناً للجميع
+                                </Badge>
+                              )}
                               {isCumulativeExamCompleted(associatedCumulativeExam.id) && (
                                 <span className="text-xs text-brand-green font-bold">
                                   تم الاجتياز بنجاح ✓
@@ -451,7 +470,11 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                               icon={<Lock className="w-4 h-4" />}
                               className="sm:w-auto text-[var(--ink-muted)]"
                             >
-                              {examTermLocked ? 'الترم الثاني مغلق حالياً' : 'أكمل الوحدات السابقة أولاً'}
+                              {examAdminLocked
+                                ? 'مغلق من الإدارة'
+                                : examTermLocked
+                                ? 'الترم الثاني مغلق حالياً'
+                                : 'أكمل الوحدات السابقة أولاً'}
                             </Button>
                           ) : (
                             <Button

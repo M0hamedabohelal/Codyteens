@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 import { Sparkles, Terminal, GraduationCap, Lock, Layers, Calendar } from 'lucide-react';
 
 export interface PracticalCurriculumPageProps {
@@ -48,6 +49,9 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
   const {
     isTopicCompleted,
     isTrackTermLocked,
+    isTrackAdminLocked = () => false,
+    isTrackFreePreview = () => false,
+    getTrackOverride = () => ({ mode: 'default' as const }),
     isTerm2Locked,
     progress,
     setSelectedGradeId,
@@ -154,6 +158,10 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {visibleLanguages.map(lang => {
             const termLocked = isTrackTermLocked(lang.id);
+            const adminLocked = isTrackAdminLocked(lang.id);
+            const freePreview = isTrackFreePreview(lang.id);
+            const trackOverride = getTrackOverride(lang.id);
+            const cardLocked = termLocked || adminLocked;
             const badge = LANGUAGE_BADGES[lang.id] ?? DEFAULT_LANGUAGE_BADGE;
             const totalTopics = lang.topics.length;
             const completedTopics = lang.topics.filter(t => isTopicCompleted(t.id)).length;
@@ -163,10 +171,10 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
               <Card
                 key={lang.id}
                 padding="md"
-                hoverable={!termLocked}
-                onClick={termLocked ? undefined : () => onSelectLanguage(lang.id)}
+                hoverable={!cardLocked}
+                onClick={cardLocked ? undefined : () => onSelectLanguage(lang.id)}
                 className={`transition-all duration-300 border bg-[var(--surface)] group ${
-                  termLocked
+                  cardLocked
                     ? 'border-dashed border-slate-300 dark:border-slate-700 bg-[var(--bg-alt)]/75 cursor-not-allowed'
                     : 'cursor-pointer border-[var(--line)] hover:border-[var(--primary)]/60'
                 }`}
@@ -176,18 +184,18 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-black ${
                         badge.isHtml ? 'text-xs' : 'text-lg'
-                      } shrink-0 transition-transform ${termLocked ? '' : 'group-hover:scale-105'} shadow-xs ${
-                        termLocked
+                      } shrink-0 transition-transform ${cardLocked ? '' : 'group-hover:scale-105'} shadow-xs ${
+                        cardLocked
                           ? 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
                           : badge.className
                       }`}
                     >
-                      {termLocked ? <Lock className="w-5 h-5" /> : badge.code}
+                      {cardLocked ? <Lock className="w-5 h-5" /> : badge.code}
                     </div>
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className={`text-base sm:text-lg font-bold text-[var(--ink)] ${termLocked ? '' : 'group-hover:text-[var(--primary)]'} transition-colors`}>
+                        <h3 className={`text-base sm:text-lg font-bold text-[var(--ink)] ${cardLocked ? '' : 'group-hover:text-[var(--primary)]'} transition-colors`}>
                           <span dir="ltr" className="inline-block">{lang.name}</span>
                         </h3>
                         {isGrade1 && (
@@ -195,14 +203,19 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                             {lang.termId === 'term-1' ? 'الترم الأول' : 'الترم الثاني'}
                           </Badge>
                         )}
+                        {!cardLocked && freePreview && (
+                          <Badge variant="success" size="sm">
+                            متاح مجاناً
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {termLocked ? (
+                  {cardLocked ? (
                     <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
                       <Lock className="w-3 h-3" />
-                      مغلق حالياً
+                      {adminLocked ? 'مغلق من الإدارة' : 'مغلق حالياً'}
                     </span>
                   ) : (
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--bg-alt)] text-[var(--ink)] border border-[var(--line)] shrink-0">
@@ -213,7 +226,11 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 
                 {/* Per-language progress bar or locked notice */}
                 <div className="mt-5 pt-3.5 border-t border-[var(--line)]/60">
-                  {termLocked ? (
+                  {adminLocked ? (
+                    <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                      {resolveAdminLockReason(trackOverride)}
+                    </p>
+                  ) : termLocked ? (
                     <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       مسار الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول — يفتح مع بداية الترم الثاني.
                     </p>

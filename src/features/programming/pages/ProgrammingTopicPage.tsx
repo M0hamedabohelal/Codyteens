@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 import { isValidPdfUrl } from '@/shared/lib';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface ProgrammingTopicPageProps {
   topicId: string;
@@ -46,7 +47,15 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   onStartCumulative
 }) => {
   const { getTopicById } = useCurriculum();
-  const { isTrackTermLocked, isTopicLocked, isTopicCompleted, setLastActive, progress } = useProgress();
+  const {
+    isTrackTermLocked,
+    isTrackAdminLocked = () => false,
+    getTrackOverride = () => ({ mode: 'default' as const }),
+    isTopicLocked,
+    isTopicCompleted,
+    setLastActive,
+    progress,
+  } = useProgress();
   const { isAuthenticated } = useAuth();
 
   const topicData = getTopicById(topicId);
@@ -84,6 +93,8 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
   const { topic, language } = topicData;
   const termLocked = isTrackTermLocked(language.id);
+  const adminLocked = isTrackAdminLocked(language.id);
+  const trackOverride = getTrackOverride(language.id);
   const locked = isTopicLocked(topic.id, language.id);
   const completed = isTopicCompleted(topic.id);
   const quizResult = progress.examResults[topic.id];
@@ -97,17 +108,29 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          variant={termLocked ? 'term' : 'sequence'}
-          title={`الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
+          variant={adminLocked || termLocked ? 'term' : 'sequence'}
+          title={
+            adminLocked
+              ? `مسار ${language.nameAr} مغلق مؤقتاً من الإدارة`
+              : `الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`
+          }
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(trackOverride)
+              : termLocked
               ? 'هذا الموضوع ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : 'يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع.'
           }
-          recommendedAction={prevTopic ? `الانتقال للموضوع ${prevTopic.topicNumber}` : 'العودة لمسار البرمجة'}
-          onAction={() => onNavigate(prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')}
-          secondaryActionLabel={prevTopic ? 'العودة لمسار البرمجة' : undefined}
-          onSecondaryAction={prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined}
+          recommendedAction={
+            adminLocked
+              ? 'العودة للمسار العملي'
+              : prevTopic
+              ? `الانتقال للموضوع ${prevTopic.topicNumber}`
+              : 'العودة لمسار البرمجة'
+          }
+          onAction={() => onNavigate(!adminLocked && prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')}
+          secondaryActionLabel={!adminLocked && prevTopic ? 'العودة لمسار البرمجة' : undefined}
+          onSecondaryAction={!adminLocked && prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined}
         />
       </div>
     );

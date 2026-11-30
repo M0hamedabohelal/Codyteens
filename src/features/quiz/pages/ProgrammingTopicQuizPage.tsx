@@ -7,6 +7,7 @@ import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ExamResult } from '@/shared/types';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface ProgrammingTopicQuizPageProps {
   topicId: string;
@@ -18,7 +19,14 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
   onNavigate
 }) => {
   const { getTopicById } = useCurriculum();
-  const { isTrackTermLocked, isTopicLocked, markTopicCompleted, recordExamResult } = useProgress();
+  const {
+    isTrackTermLocked,
+    isTrackAdminLocked = () => false,
+    getTrackOverride = () => ({ mode: 'default' as const }),
+    isTopicLocked,
+    markTopicCompleted,
+    recordExamResult,
+  } = useProgress();
   const { isAuthenticated } = useAuth();
 
   const [quizSubmittedResult, setQuizSubmittedResult] = useState<ExamResult | null>(null);
@@ -41,6 +49,8 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
 
   const { topic, language } = topicData;
   const termLocked = isTrackTermLocked(language.id);
+  const adminLocked = isTrackAdminLocked(language.id);
+  const trackOverride = getTrackOverride(language.id);
   const locked = isTopicLocked(topic.id, language.id);
 
   // Next topic in the same language (for the continue action after passing)
@@ -72,14 +82,21 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          title={`اختبار الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`}
+          variant={adminLocked || termLocked ? 'term' : 'sequence'}
+          title={
+            adminLocked
+              ? `مسار ${language.nameAr} مغلق مؤقتاً من الإدارة`
+              : `اختبار الموضوع ${topic.topicNumber}: ${topic.titleAr} مغلق`
+          }
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(trackOverride)
+              : termLocked
               ? 'هذا الاختبار ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : 'يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار.'
           }
-          recommendedAction="العودة إلى قائمة الموضوعات"
-          onAction={() => onNavigate(termLocked ? '/programming' : `/programming/lang/${language.id}`)}
+          recommendedAction={adminLocked ? 'العودة للمسار العملي' : 'العودة إلى قائمة الموضوعات'}
+          onAction={() => onNavigate(adminLocked || termLocked ? '/programming' : `/programming/lang/${language.id}`)}
         />
       </div>
     );

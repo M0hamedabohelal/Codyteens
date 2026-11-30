@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 import { isValidPdfUrl } from '@/shared/lib';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface LessonDetailPageProps {
   lessonId: string;
@@ -33,7 +34,17 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   onNavigate
 }) => {
   const { getLessonById } = useCurriculum();
-  const { isUnitTermLocked, isLessonLocked, isLessonCompleted, isUnitPurchased, progress, setLastActive } = useProgress();
+  const {
+    isUnitTermLocked,
+    isUnitAdminLocked = () => false,
+    isUnitFreePreview = () => false,
+    getUnitOverride = () => ({ mode: 'default' as const }),
+    isLessonLocked,
+    isLessonCompleted,
+    isUnitPurchased,
+    progress,
+    setLastActive,
+  } = useProgress();
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
@@ -82,8 +93,11 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
   const { lesson, unit } = lessonData;
   const termLocked = isUnitTermLocked(unit.id);
+  const adminLocked = isUnitAdminLocked(unit.id);
+  const unitFreeOverride = isUnitFreePreview(unit.id);
+  const unitOverride = getUnitOverride(unit.id);
   const unitPurchased = isUnitPurchased(unit.id);
-  const isFreePreview = unit.order === 1 && lesson.order === 1;
+  const isFreePreview = (unit.order === 1 && lesson.order === 1) || unitFreeOverride;
   const locked = isLessonLocked(lesson.id, unit.id);
   const completed = isLessonCompleted(lesson.id);
   const quizResult = progress.examResults[lesson.id];
@@ -95,21 +109,29 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   const nextLessonLocked = nextLesson ? isLessonLocked(nextLesson.id, unit.id) : true;
 
   if (locked) {
-    const subscriptionLocked = !termLocked && !isFreePreview && !unitPurchased;
+    const subscriptionLocked = !adminLocked && !termLocked && !isFreePreview && !unitPurchased;
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          variant={termLocked ? 'term' : subscriptionLocked ? 'subscription' : 'sequence'}
-          title={`الدرس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`}
+          variant={adminLocked || termLocked ? 'term' : subscriptionLocked ? 'subscription' : 'sequence'}
+          title={
+            adminLocked
+              ? `الوحدة ${unit.unitNumber}: ${unit.title} مغلقة من الإدارة`
+              : `الدرس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`
+          }
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(unitOverride)
+              : termLocked
               ? 'هذا الدرس ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : subscriptionLocked
               ? `هذا الدرس متاح ضمن باقة "${unit.title}" أو باقة الترم الكامل. فعّل اشتراكك للوصول الفوري إلى الشروحات والاختبارات.`
               : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس.'
           }
           recommendedAction={
-            subscriptionLocked
+            adminLocked
+              ? 'العودة للمنهج النظري'
+              : subscriptionLocked
               ? 'استعراض باقات الاشتراك'
               : prevLesson
               ? `الانتقال للدرس ${prevLesson.lessonNumber}`
@@ -117,16 +139,18 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
           }
           onAction={() =>
             onNavigate(
-              subscriptionLocked
+              adminLocked
+                ? '/curriculum'
+                : subscriptionLocked
                 ? '/pricing'
                 : prevLesson
                 ? `/curriculum/lesson/${prevLesson.id}`
                 : '/curriculum'
             )
           }
-          secondaryActionLabel={subscriptionLocked || prevLesson ? 'العودة للمنهج النظري' : undefined}
+          secondaryActionLabel={!adminLocked && (subscriptionLocked || prevLesson) ? 'العودة للمنهج النظري' : undefined}
           onSecondaryAction={
-            subscriptionLocked || prevLesson ? () => onNavigate('/curriculum') : undefined
+            !adminLocked && (subscriptionLocked || prevLesson) ? () => onNavigate('/curriculum') : undefined
           }
         />
       </div>

@@ -9,6 +9,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 import { Terminal, Lock, Sparkles } from 'lucide-react';
 
 export interface ProgrammingLanguagePageProps {
@@ -31,6 +32,9 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
   const { programmingLanguages } = useCurriculum();
   const {
     isTrackTermLocked,
+    isTrackAdminLocked = () => false,
+    isTrackFreePreview = () => false,
+    getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicLocked,
     isTopicCompleted,
     isTopicCumulativeLocked,
@@ -51,12 +55,22 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
     );
   }
 
-  if (isTrackTermLocked(language.id)) {
+  const trackAdminLocked = isTrackAdminLocked(language.id);
+  const trackTermLocked = isTrackTermLocked(language.id);
+  const trackFreePreview = isTrackFreePreview(language.id);
+  const trackOverride = getTrackOverride(language.id);
+
+  if (trackAdminLocked || trackTermLocked) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          title={`مسار ${language.nameAr} مغلق حالياً`}
-          reason="هذا المسار ضمن محتوى الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول."
+          variant="term"
+          title={trackAdminLocked ? `مسار ${language.nameAr} مغلق من الإدارة` : `مسار ${language.nameAr} مغلق حالياً`}
+          reason={
+            trackAdminLocked
+              ? resolveAdminLockReason(trackOverride)
+              : 'هذا المسار ضمن محتوى الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+          }
           recommendedAction="العودة للمسار العملي"
           onAction={() => onNavigate('/programming')}
         />
@@ -84,9 +98,16 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
       <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
-              موضوعات مسار: {language.nameAr}
-            </h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
+                موضوعات مسار: {language.nameAr}
+              </h1>
+              {trackFreePreview && (
+                <Badge variant="success" size="sm">
+                  متاح مجاناً للجميع
+                </Badge>
+              )}
+            </div>
             <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
               {language.topics.length} موضوعات متسلسلة • أكمل كل موضوع واجتز أسئلته لفتح التالي
             </p>

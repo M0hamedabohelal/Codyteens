@@ -22,6 +22,9 @@ export interface AccordionUnitProps {
   defaultExpanded?: boolean;
   forceExpanded?: boolean;
   termLocked?: boolean;
+  adminLocked?: boolean;
+  adminLockReason?: string;
+  freePreview?: boolean;
   isLessonLocked: (lessonId: string, unitId: string) => boolean;
   isLessonCompleted: (lessonId: string) => boolean;
   isUnitExamLocked: (unitId: string) => boolean;
@@ -118,6 +121,9 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   defaultExpanded = true,
   forceExpanded = false,
   termLocked = false,
+  adminLocked = false,
+  adminLockReason,
+  freePreview = false,
   isLessonLocked,
   isLessonCompleted,
   isUnitExamLocked,
@@ -127,7 +133,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   onSelectLessonPdf,
   onStartUnitExam
 }) => {
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [expanded, setExpanded] = useState(defaultExpanded && !adminLocked);
   const isExpanded = forceExpanded || expanded;
 
   const completedLessonsCount = unit.lessons.filter(l => isLessonCompleted(l.id)).length;
@@ -139,7 +145,9 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   return (
     <div
       className={`rounded-[20px] border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-r-4 ${
-        examDone
+        adminLocked
+          ? 'border-r-amber-500/60 opacity-90'
+          : examDone
           ? 'border-r-[var(--success)]'
           : !examLocked
           ? 'border-r-[var(--primary)]'
@@ -157,10 +165,15 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
           <div className="space-y-1 min-w-0">
             {/* Pill Badge: الوحدة X */}
-            <div>
+            <div className="flex items-center gap-1.5 flex-wrap">
               <span className="inline-block px-3 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold">
                 الوحدة {unit.unitNumber}
               </span>
+              {!adminLocked && freePreview && (
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-[var(--success)] border border-emerald-500/25 text-[11px] font-bold">
+                  متاح مجاناً للجميع
+                </span>
+              )}
             </div>
 
             {/* Title */}
@@ -185,8 +198,16 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
         {/* Left Section in RTL: Status Badge or Progress Bar + Expand Button */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-          {/* Status Badge (Term Locked / Completed) or Progress Bar (In-progress) */}
-          {termLocked ? (
+          {/* Status Badge (Admin Locked / Term Locked / Completed) or Progress Bar (In-progress) */}
+          {adminLocked ? (
+            <div
+              title={adminLockReason}
+              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>مغلق من الإدارة</span>
+            </div>
+          ) : termLocked ? (
             <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)] font-bold text-xs">
               <Lock className="w-3.5 h-3.5" />
               <span>مغلق — الترم الثاني</span>

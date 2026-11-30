@@ -10,6 +10,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ExamResult } from '@/shared/types';
 import { HelpCircle, CheckCircle2, Lock, ArrowLeft, BookOpen } from 'lucide-react';
+import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface LessonQuizPageProps {
   lessonId: string;
@@ -23,6 +24,8 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
   const { getLessonById } = useCurriculum();
   const {
     isUnitTermLocked,
+    isUnitAdminLocked = () => false,
+    getUnitOverride = () => ({ mode: 'default' as const }),
     isLessonLocked,
     isLessonCompleted,
     markLessonCompleted,
@@ -47,6 +50,8 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
 
   const { lesson, unit } = lessonData;
   const termLocked = isUnitTermLocked(unit.id);
+  const adminLocked = isUnitAdminLocked(unit.id);
+  const unitOverride = getUnitOverride(unit.id);
   const locked = isLessonLocked(lesson.id, unit.id);
 
   // Find next lesson if available
@@ -78,9 +83,16 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          title={`اختبار درس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`}
+          variant={adminLocked || termLocked ? 'term' : 'sequence'}
+          title={
+            adminLocked
+              ? `اختبار درس ${lesson.lessonNumber} مغلق مؤقتاً من الإدارة`
+              : `اختبار درس ${lesson.lessonNumber}: ${lesson.title} مغلق حالياً`
+          }
           reason={
-            termLocked
+            adminLocked
+              ? resolveAdminLockReason(unitOverride)
+              : termLocked
               ? 'هذا الاختبار ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
               : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال ومذاكرة الدرس السابق واجتياز اختباره أولاً لفتح هذا الاختبار.'
           }
