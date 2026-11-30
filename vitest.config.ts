@@ -13,5 +13,6 @@ export default defineConfig({
     environment: 'node',
     isolate: false,
     fsModuleCachePath: '.data/.vitest-fs-cache',
+    exclude: ['**/node_modules/**', 'e2e/**'],
   },
 });

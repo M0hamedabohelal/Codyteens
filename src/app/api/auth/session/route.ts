@@ -58,7 +58,8 @@ export async function GET(request: NextRequest) {
   // If admin session, verify admin eligibility
   if (payload.role === 'admin') {
     const adminEmails = getAdminEmails();
-    if (!adminEmails.includes(payload.email) || !process.env.ADMIN_PASSWORD) {
+    const hasAdminAuth = Boolean(process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD);
+    if (!adminEmails.includes(payload.email) || !hasAdminAuth) {
       const response = NextResponse.json({ user: null, configured: true });
       response.cookies.set(SESSION_COOKIE, '', { ...cookieOptions(), maxAge: 0 });
       return response;

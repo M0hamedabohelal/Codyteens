@@ -34,6 +34,9 @@ const SANDBOX_IFRAME_CSP = buildCsp({ allowRunner: true, allowSameOriginFrame: t
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingExcludes: {
+    '/*': ['./data/**/*', './.data/**/*', './e2e/**/*', './playwright-report/**/*', './test-results/**/*'],
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,

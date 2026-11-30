@@ -44,3 +44,11 @@ jobs:
         run: npm run build
         env:
           SESSION_SECRET: 'ci_dummy_session_secret_at_least_32_characters_long_for_test'
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
+        env:
+          CI: 'true'

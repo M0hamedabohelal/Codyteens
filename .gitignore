@@ -44,3 +44,7 @@ data/
 *.db
 *.sqlite
 
+# Playwright E2E
+playwright-report/
+test-results/
+

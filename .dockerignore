@@ -10,5 +10,8 @@ data/backups/
 *.sqlite
 *.log
 coverage
+e2e
+playwright-report
+test-results
 council-report-*.html
 council-transcript-*.md
