@@ -14,6 +14,32 @@ export interface PracticalCurriculumPageProps {
   onSelectLanguage: (languageId: string) => void;
 }
 
+const LANGUAGE_BADGES: Record<string, { code: string; className: string; isHtml?: boolean }> = {
+  python: {
+    code: 'Py',
+    className:
+      'bg-[#3776AB]/15 text-[#2B5F8A] border border-[#3776AB]/30 dark:bg-[#3776AB]/25 dark:text-[#64B5F6] dark:border-[#3776AB]/50',
+  },
+  scratch: {
+    code: 'Sc',
+    className:
+      'bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/60',
+  },
+  html: {
+    code: 'HTML',
+    isHtml: true,
+    className:
+      'bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
+  },
+};
+
+const DEFAULT_LANGUAGE_BADGE = {
+  code: 'JS',
+  isHtml: false,
+  className:
+    'bg-[#F7DF1E]/20 text-[#856404] border border-[#F7DF1E]/40 dark:bg-[#F7DF1E]/20 dark:text-[#FFD54F] dark:border-[#F7DF1E]/30',
+};
+
 export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = ({
   onNavigate,
   onSelectLanguage
@@ -128,10 +154,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {visibleLanguages.map(lang => {
             const termLocked = isTrackTermLocked(lang.id);
-            const isPython = lang.id === 'python';
-            const isScratch = lang.id === 'scratch';
-            const isHtml = lang.id === 'html';
-            const badgeCode = isPython ? 'Py' : isScratch ? 'Sc' : isHtml ? 'HTML' : 'JS';
+            const badge = LANGUAGE_BADGES[lang.id] ?? DEFAULT_LANGUAGE_BADGE;
             const totalTopics = lang.topics.length;
             const completedTopics = lang.topics.filter(t => isTopicCompleted(t.id)).length;
             const progressPercent = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
@@ -152,20 +175,14 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center font-mono font-black ${
-                        isHtml ? 'text-xs' : 'text-lg'
+                        badge.isHtml ? 'text-xs' : 'text-lg'
                       } shrink-0 transition-transform ${termLocked ? '' : 'group-hover:scale-105'} shadow-xs ${
                         termLocked
-                          ? 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-700'
-                          : isPython
-                          ? 'bg-[#3776AB]/15 text-[#3776AB] border border-[#3776AB]/30 dark:bg-[#3776AB]/25 dark:text-[#64B5F6] dark:border-[#3776AB]/50'
-                          : isScratch
-                          ? 'bg-orange-100 text-orange-600 border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/60'
-                          : isHtml
-                          ? 'bg-rose-100 text-rose-600 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60'
-                          : 'bg-[#F7DF1E]/20 text-[#856404] border border-[#F7DF1E]/40 dark:bg-[#F7DF1E]/20 dark:text-[#FFD54F] dark:border-[#F7DF1E]/30'
+                          ? 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                          : badge.className
                       }`}
                     >
-                      {termLocked ? <Lock className="w-5 h-5" /> : badgeCode}
+                      {termLocked ? <Lock className="w-5 h-5" /> : badge.code}
                     </div>
 
                     <div>
@@ -183,7 +200,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                   </div>
 
                   {termLocked ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
                       <Lock className="w-3 h-3" />
                       مغلق حالياً
                     </span>
@@ -197,7 +214,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                 {/* Per-language progress bar or locked notice */}
                 <div className="mt-5 pt-3.5 border-t border-[var(--line)]/60">
                   {termLocked ? (
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       مسار الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول — يفتح مع بداية الترم الثاني.
                     </p>
                   ) : (
@@ -210,7 +227,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                           ? `${completedTopics}/${totalTopics} موضوع مكتمل`
                           : 'قريباً — جاري تجهيز الدروس التطبيقية'
                       }
-                      color={isPython ? 'primary' : 'yellow'}
+                      color={lang.id === 'python' ? 'primary' : 'yellow'}
                     />
                   )}
                 </div>
