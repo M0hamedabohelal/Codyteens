@@ -724,3 +724,71 @@ export function listStudents(): Array<{
     };
   });
 }
+
+/** Updates a student's grade and/or subscription entitlements directly from the Admin dashboard. */
+export function updateStudentAdminControls(
+  userId: string,
+  updates: {
+    gradeId?: 'grade-1' | 'grade-2';
+    subscriptionType?: 'none' | 'unit' | 'term';
+    subscribedUnitIds?: string[];
+  }
+): {
+  id: string;
+  name: string;
+  email: string;
+  gradeId: string;
+  studentPhone: string;
+  parentPhone: string;
+  subscriptionType: 'none' | 'unit' | 'term';
+  subscribedUnitIds: string[];
+  createdAt: number;
+} | null {
+  const existing = getUserById(userId);
+  if (!existing || existing.role !== 'student') {
+    return null;
+  }
+
+  const nextGradeId = updates.gradeId ?? existing.grade_id;
+  const nextSubscriptionType: 'none' | 'unit' | 'term' =
+    updates.subscriptionType ?? existing.subscription_type;
+
+  const existingUnits = parseJsonStringArray(existing.subscribed_unit_ids);
+  let nextUnits: string[];
+  if (nextSubscriptionType === 'none') {
+    nextUnits = [];
+  } else if (updates.subscribedUnitIds !== undefined) {
+    nextUnits = Array.from(
+      new Set(updates.subscribedUnitIds.filter((id) => VALID_UNIT_OR_TRACK_RE.test(id)))
+    ).slice(0, 32);
+  } else if (nextSubscriptionType === 'term') {
+    nextUnits =
+      nextGradeId === 'grade-1'
+        ? ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
+        : ['unit-1', 'unit-2', 'unit-3', 'unit-4'];
+  } else {
+    nextUnits = existingUnits;
+  }
+
+  const db = getDb();
+  const stmt = db.prepare(`
+    UPDATE users
+    SET grade_id = ?, subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
+    WHERE id = ?
+  `);
+  stmt.run(nextGradeId, nextSubscriptionType, JSON.stringify(nextUnits), Date.now(), userId);
+
+  const updated = getUserById(userId);
+  if (!updated) return null;
+  return {
+    id: updated.id,
+    name: updated.name,
+    email: updated.email,
+    gradeId: updated.grade_id,
+    studentPhone: updated.student_phone,
+    parentPhone: updated.parent_phone,
+    subscriptionType: updated.subscription_type,
+    subscribedUnitIds: parseJsonStringArray(updated.subscribed_unit_ids),
+    createdAt: updated.created_at,
+  };
+}

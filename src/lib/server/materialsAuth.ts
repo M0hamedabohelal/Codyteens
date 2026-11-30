@@ -5,6 +5,13 @@ import {
   DEFAULT_ACTIVE_SEMESTER,
   isTermLockedForGrade,
 } from '@/lib/academicTerm';
+import {
+  type AccessControlPolicy,
+  DEFAULT_ACCESS_CONTROL_POLICY,
+  getTrackAccessOverride,
+  getUnitAccessOverride,
+  resolveAdminLockReason,
+} from '@/lib/accessControl';
 import type { UserAuthContext } from './quizCatalog';
 
 export interface MaterialDescriptor {
@@ -108,9 +115,30 @@ export function resolveMaterialDescriptor(filename: string): MaterialDescriptor 
 export function authorizeMaterialAccess(
   user: UserAuthContext | null | undefined,
   filename: string,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): MaterialAuthResult {
   const descriptor = resolveMaterialDescriptor(filename);
+
+  if (user?.role === 'admin') {
+    return { allowed: true, status: 200, isPublicCacheable: false };
+  }
+
+  const override = descriptor.unitId
+    ? getUnitAccessOverride(accessPolicy, descriptor.unitId)
+    : descriptor.languageId
+      ? getTrackAccessOverride(accessPolicy, descriptor.languageId)
+      : undefined;
+
+  if (override?.mode === 'locked') {
+    return {
+      allowed: false,
+      status: 403,
+      error: 'admin_locked',
+      message: resolveAdminLockReason(override),
+      isPublicCacheable: false,
+    };
+  }
 
   if (descriptor.isFreePreview) {
     return { allowed: true, status: 200, isPublicCacheable: true };
@@ -125,7 +153,7 @@ export function authorizeMaterialAccess(
     };
   }
 
-  if (user.role === 'admin') {
+  if (override?.mode === 'free_preview') {
     return { allowed: true, status: 200, isPublicCacheable: false };
   }
 

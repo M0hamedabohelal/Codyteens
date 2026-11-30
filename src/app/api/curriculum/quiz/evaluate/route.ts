@@ -8,6 +8,7 @@ import { validateOrigin } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
 import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
 import { getActiveSemester } from '@/lib/server/academicTerm';
+import { getAccessControlPolicy } from '@/lib/server/accessControl';
 
 export async function POST(request: NextRequest) {
   // 1. CSRF Protection
@@ -91,7 +92,8 @@ export async function POST(request: NextRequest) {
   }
 
   const activeSemester = getActiveSemester();
-  const authResult = authorizeQuiz(userContext, quiz, activeSemester);
+  const accessPolicy = getAccessControlPolicy();
+  const authResult = authorizeQuiz(userContext, quiz, activeSemester, accessPolicy);
   if (!authResult.allowed) {
     return NextResponse.json(
       { error: authResult.error || 'forbidden', message: authResult.message },

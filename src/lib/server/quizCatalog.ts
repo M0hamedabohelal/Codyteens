@@ -6,6 +6,14 @@ import {
   DEFAULT_ACTIVE_SEMESTER,
   isTermLockedForGrade,
 } from '@/lib/academicTerm';
+import {
+  type AccessControlPolicy,
+  DEFAULT_ACCESS_CONTROL_POLICY,
+  getExamAccessOverride,
+  getTrackAccessOverride,
+  getUnitAccessOverride,
+  resolveAdminLockReason,
+} from '@/lib/accessControl';
 
 export type QuizKind =
   | 'lesson'
@@ -137,8 +145,36 @@ export interface UserAuthContext {
 export function authorizeQuiz(
   user: UserAuthContext | null | undefined,
   quiz: QuizDefinition,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): { allowed: boolean; status: number; error?: string; message?: string } {
+  if (user?.role === 'admin') {
+    return { allowed: true, status: 200 };
+  }
+
+  const unitOverride = quiz.unitId ? getUnitAccessOverride(accessPolicy, quiz.unitId) : undefined;
+  const trackOverride = quiz.languageId
+    ? getTrackAccessOverride(accessPolicy, quiz.languageId)
+    : undefined;
+  const examOverride =
+    quiz.kind === 'cumulative_exam' ? getExamAccessOverride(accessPolicy, quiz.id) : undefined;
+
+  const primaryOverride =
+    quiz.kind === 'cumulative_exam'
+      ? examOverride
+      : quiz.kind === 'topic' || quiz.kind === 'topic_cumulative'
+        ? trackOverride
+        : unitOverride;
+
+  if (primaryOverride?.mode === 'locked') {
+    return {
+      allowed: false,
+      status: 403,
+      error: 'admin_locked',
+      message: resolveAdminLockReason(primaryOverride),
+    };
+  }
+
   // Free preview (g1-u1-l1 and u1-l1) is accessible to everyone including unauthenticated users
   if (quiz.isFreePreview) {
     return { allowed: true, status: 200 };
@@ -153,12 +189,17 @@ export function authorizeQuiz(
     };
   }
 
-  if (user.role === 'admin') {
+  if (primaryOverride?.mode === 'free_preview') {
     return { allowed: true, status: 200 };
   }
 
+  const termLocked =
+    quiz.kind === 'cumulative_exam'
+      ? isTermLockedForGrade(quiz.gradeId, quiz.semesterId, activeSemester)
+      : isTermLockedForGrade(quiz.gradeId, quiz.semesterId, activeSemester);
+
   // Grade 1 Term 2 is strictly locked while the platform is in Term 1
-  if (isTermLockedForGrade(quiz.gradeId, quiz.semesterId, activeSemester)) {
+  if (termLocked) {
     return {
       allowed: false,
       status: 403,

@@ -18,6 +18,11 @@ import {
   DEFAULT_ACTIVE_SEMESTER,
   normalizeSemester,
 } from '@/lib/academicTerm';
+import {
+  type AccessControlPolicy,
+  DEFAULT_ACCESS_CONTROL_POLICY,
+  sanitizeAccessControlPolicy,
+} from '@/lib/accessControl';
 
 type PricingMap = Record<string, GradePricing>;
 
@@ -25,6 +30,7 @@ interface PricingApi {
   pricing: PricingMap;
   activeSemester: AcademicSemesterId;
   isTerm2Locked: boolean;
+  accessPolicy: AccessControlPolicy;
   ready: boolean;
   gradePricingFor: (gradeId?: string) => GradePricing;
   itemById: (id?: string, gradeId?: string) => PricingItem | undefined;
@@ -36,6 +42,7 @@ const PricingContext = createContext<PricingApi | null>(null);
 export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pricing, setPricing] = useState<PricingMap>(GRADE_PRICING);
   const [activeSemester, setActiveSemester] = useState<AcademicSemesterId>(DEFAULT_ACTIVE_SEMESTER);
+  const [accessPolicy, setAccessPolicy] = useState<AccessControlPolicy>(DEFAULT_ACCESS_CONTROL_POLICY);
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -45,12 +52,16 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const data = (await res.json()) as {
         pricing?: PricingMap;
         activeSemester?: AcademicSemesterId;
+        accessPolicy?: AccessControlPolicy;
       };
       if (data.pricing && Object.keys(data.pricing).length > 0) {
         setPricing(data.pricing);
       }
       if (data.activeSemester) {
         setActiveSemester(normalizeSemester(data.activeSemester));
+      }
+      if (data.accessPolicy) {
+        setAccessPolicy(sanitizeAccessControlPolicy(data.accessPolicy));
       }
     } catch {
       // Keep bundled defaults offline.
@@ -89,6 +100,7 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         pricing,
         activeSemester,
         isTerm2Locked: activeSemester === 'sem-1',
+        accessPolicy,
         ready,
         gradePricingFor,
         itemById,

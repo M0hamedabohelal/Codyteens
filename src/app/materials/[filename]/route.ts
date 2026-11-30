@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
 import { getUserById, getUserByEmail } from '@/lib/server/db';
 import { getActiveSemester } from '@/lib/server/academicTerm';
+import { getAccessControlPolicy } from '@/lib/server/accessControl';
 import { validateOrigin } from '@/lib/server/security';
 import { authorizeMaterialAccess } from '@/lib/server/materialsAuth';
 import type { UserAuthContext } from '@/lib/server/quizCatalog';
@@ -62,7 +63,8 @@ export async function GET(
   }
 
   const activeSemester = getActiveSemester();
-  const auth = authorizeMaterialAccess(userContext, safeFilename, activeSemester);
+  const accessPolicy = getAccessControlPolicy();
+  const auth = authorizeMaterialAccess(userContext, safeFilename, activeSemester, accessPolicy);
   if (!auth.allowed) {
     return NextResponse.json(
       { error: auth.error || 'forbidden', message: auth.message },
