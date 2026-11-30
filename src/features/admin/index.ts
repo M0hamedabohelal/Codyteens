@@ -5,6 +5,7 @@ export * from './components/QuestionModal';
 export * from './components/TopicModal';
 export * from './components/UnitModal';
 export * from './pages/AdminOverviewPage';
+export * from './pages/AdminAccessPage';
 export * from './pages/AdminTheoreticalPage';
 export * from './pages/AdminPracticalPage';
 export * from './pages/AdminExamsPage';

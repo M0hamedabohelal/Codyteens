@@ -4,7 +4,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import crypto from 'node:crypto';
 import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
-import { listStudents, getUserByEmail, createUser } from '@/lib/server/db';
+import {
+  listStudents,
+  getUserByEmail,
+  createUser,
+  updateStudentAdminControls,
+} from '@/lib/server/db';
 import { validateOrigin } from '@/lib/server/security';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -117,5 +122,100 @@ export async function POST(request: NextRequest) {
       subscribedUnitIds: [],
       createdAt: newUser.created_at,
     },
+  });
+}
+
+export async function PATCH(request: NextRequest) {
+  if (!validateOrigin(request)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
+  const secret = getSessionSecret();
+  if (!secret) {
+    return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
+  }
+
+  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
+  if (!payload || payload.role !== 'admin') {
+    return NextResponse.json({ error: 'unauthorized', message: 'مخصص للمشرفين فقط.' }, { status: 401 });
+  }
+
+  let body: {
+    studentId?: string;
+    gradeId?: string;
+    subscriptionType?: string;
+    subscribedUnitIds?: unknown;
+  } = {};
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'invalid_json', message: 'بيانات الطلب غير صالحة.' },
+      { status: 400 }
+    );
+  }
+
+  const studentId = (body.studentId || '').trim();
+  if (!studentId) {
+    return NextResponse.json(
+      { error: 'missing_student_id', message: 'معرف الطالب مطلوب.' },
+      { status: 400 }
+    );
+  }
+
+  let nextGradeId: 'grade-1' | 'grade-2' | undefined;
+  if (body.gradeId !== undefined) {
+    if (body.gradeId !== 'grade-1' && body.gradeId !== 'grade-2') {
+      return NextResponse.json(
+        { error: 'invalid_grade_id', message: 'الصف الدراسي يجب أن يكون الأول أو الثاني الثانوي.' },
+        { status: 400 }
+      );
+    }
+    nextGradeId = body.gradeId;
+  }
+
+  let nextSubType: 'none' | 'unit' | 'term' | undefined;
+  if (body.subscriptionType !== undefined) {
+    if (
+      body.subscriptionType !== 'none' &&
+      body.subscriptionType !== 'unit' &&
+      body.subscriptionType !== 'term'
+    ) {
+      return NextResponse.json(
+        { error: 'invalid_subscription_type', message: 'نوع الاشتراك غير صالح.' },
+        { status: 400 }
+      );
+    }
+    nextSubType = body.subscriptionType;
+  }
+
+  let nextUnitIds: string[] | undefined;
+  if (body.subscribedUnitIds !== undefined) {
+    if (!Array.isArray(body.subscribedUnitIds)) {
+      return NextResponse.json(
+        { error: 'invalid_unit_ids', message: 'قائمة الوحدات المفعلة غير صالحة.' },
+        { status: 400 }
+      );
+    }
+    nextUnitIds = body.subscribedUnitIds.filter((id): id is string => typeof id === 'string');
+  }
+
+  const updated = updateStudentAdminControls(studentId, {
+    gradeId: nextGradeId,
+    subscriptionType: nextSubType,
+    subscribedUnitIds: nextUnitIds,
+  });
+
+  if (!updated) {
+    return NextResponse.json(
+      { error: 'student_not_found', message: 'حساب الطالب غير موجود.' },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json({
+    success: true,
+    message: 'تم تحديث بيانات واشتراك الطالب بنجاح.',
+    student: updated,
   });
 }

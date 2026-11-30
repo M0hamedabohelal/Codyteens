@@ -18,12 +18,14 @@ import {
   X,
   Wallet,
   Ticket,
+  ShieldCheck,
 } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'theoretical' | 'practical' | 'exams' | 'students' | 'vouchers' | 'pricing';
+export type AdminTab = 'overview' | 'access' | 'theoretical' | 'practical' | 'exams' | 'students' | 'vouchers' | 'pricing';
 
 export const ADMIN_TAB_ROUTES: Record<AdminTab, string> = {
   overview: '/admin',
+  access: '/admin/access',
   theoretical: '/admin/theoretical',
   practical: '/admin/practical',
   exams: '/admin/exams',
@@ -54,6 +56,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   let activeTab: AdminTab = 'overview';
   if (propTab) {
     activeTab = propTab;
+  } else if (pathname?.includes('/admin/access')) {
+    activeTab = 'access';
   } else if (pathname?.includes('/admin/theoretical')) {
     activeTab = 'theoretical';
   } else if (pathname?.includes('/admin/practical')) {
@@ -92,6 +96,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const navItems = [
     { id: 'overview' as AdminTab, label: 'لوحة المؤشرات العامة', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { id: 'access' as AdminTab, label: 'التحكم في القفل والفتح', icon: <ShieldCheck className="w-5 h-5" /> },
     { id: 'theoretical' as AdminTab, label: 'المنهج النظري (الوحدات والدروس)', icon: <BookOpen className="w-5 h-5" /> },
     { id: 'practical' as AdminTab, label: 'المسار العملي (اللغات والموضوعات)', icon: <Code2 className="w-5 h-5" /> },
     { id: 'exams' as AdminTab, label: 'بنك الأسئلة والامتحانات التراكمية', icon: <FileCheck2 className="w-5 h-5" /> },

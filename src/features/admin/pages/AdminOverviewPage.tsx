@@ -14,7 +14,8 @@ import {
   ArrowLeft,
   Wallet,
   BadgeCheck,
-  Banknote
+  Banknote,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface AdminStats {
@@ -127,6 +128,24 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
           <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
             نظرة عامة على النظام والمناهج
           </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<ShieldCheck className="w-4 h-4" />}
+            onClick={() => onTabChange('access')}
+          >
+            التحكم في القفل والفتح
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Users className="w-4 h-4" />}
+            onClick={() => onTabChange('students')}
+          >
+            تفعيل اشتراكات الطلاب
+          </Button>
         </div>
       </div>
 
