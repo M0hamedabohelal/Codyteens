@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
@@ -13,7 +13,6 @@ import {
 } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
-import { isTermLockedForGrade } from '@/lib/academicTerm';
 import {
   DEFAULT_ACCESS_CONTROL_POLICY,
   getTrackAccessOverride,
@@ -121,17 +120,26 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Sync initialPlan & selection when modal opens
+  const initialUnitIdsKey = (initialUnitIds || []).join('|');
+  const wasOpenRef = useRef(false);
+
+  // Sync initialPlan & selection when modal opens without wiping out live/success state on parent re-renders
   useEffect(() => {
-    if (isOpen) {
-      setSelectedPlan(isTermLike ? 'term' : 'unit');
-      setSelectedUnits(resolveInitialIds());
-      setIsSuccess(false);
-      setVoucherError(null);
-      setVoucherCode('');
-      setCopiedType(null);
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
     }
-  }, [isOpen, initialPlan, initialUnitId, initialUnitIds, activeGradeId]);
+    if (wasOpenRef.current) {
+      return;
+    }
+    wasOpenRef.current = true;
+    setSelectedPlan(isTermLike ? 'term' : 'unit');
+    setSelectedUnits(resolveInitialIds());
+    setIsSuccess(false);
+    setVoucherError(null);
+    setVoucherCode('');
+    setCopiedType(null);
+  }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId]);
 
   if (!isOpen) return null;
 
@@ -220,22 +228,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         return;
       }
 
-      // Update user state immediately in AuthContext & refresh session (R-03)
+      // Show confirmation immediately without blocking on background session refresh
       if (data.user) {
         updateUser(data.user);
       }
-      try {
-        await refreshSession();
-      } catch {
-        // ignore
-      }
-
       if (setSubscription && data.user) {
         setSubscription(data.user.subscriptionType || 'term', data.user.subscribedUnitIds || []);
       }
 
-      setIsSuccess(true);
       setSuccessMessage(`تم التحقق بنجاح من الكود الأكاديمي (${cleanCode})! تم تفعيل "${currentPlanTitle}" لحسابك.`);
+      setIsSuccess(true);
+
+      void refreshSession().catch(() => {});
 
       // Fire confetti celebration
       try {

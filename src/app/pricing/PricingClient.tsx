@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -132,17 +132,19 @@ export function PricingClient() {
     setSelectedIds(prev => (prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]));
   };
 
-  const unlockedItems = gradePricing.individualItems.filter(
-    i => accessPolicy.units?.[i.id]?.mode !== 'locked'
-  );
-  const selectableSelectedIds = selectedIds.filter(
-    id => accessPolicy.units?.[id]?.mode !== 'locked'
-  );
-  const effectiveIds = selectableSelectedIds.length
-    ? selectableSelectedIds
-    : unlockedItems[0]
-    ? [unlockedItems[0].id]
-    : [];
+  const effectiveIds = useMemo(() => {
+    const unlockedItems = gradePricing.individualItems.filter(
+      i => accessPolicy.units?.[i.id]?.mode !== 'locked'
+    );
+    const selectableSelectedIds = selectedIds.filter(
+      id => accessPolicy.units?.[id]?.mode !== 'locked'
+    );
+    return selectableSelectedIds.length
+      ? selectableSelectedIds
+      : unlockedItems[0]
+      ? [unlockedItems[0].id]
+      : [];
+  }, [gradePricing.individualItems, accessPolicy.units, selectedIds]);
   const pickedItems = gradePricing.individualItems.filter(i => effectiveIds.includes(i.id));
   const selectedTotal = pickedItems.reduce((sum, i) => sum + i.price, 0);
   const countLabel =

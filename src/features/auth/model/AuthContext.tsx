@@ -214,10 +214,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshSession = useCallback(async (): Promise<User | null> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
       const res = await fetch('/api/auth/session', {
         credentials: 'same-origin',
         cache: 'no-store',
+        signal: controller.signal,
       });
       if (!res.ok) throw new Error(`session GET failed: ${res.status}`);
       const data = (await res.json()) as { user: User | null };
@@ -238,6 +241,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       logger.error('Failed to refresh session', e);
       return null;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }, []);
 
