@@ -269,11 +269,16 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
           </div>
         )}
 
-        {Object.keys(voucherUsage).length > 0 && (
+        {Object.keys(voucherUsage).length > 0 ? (
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-textSecondary">
-              استخدام أكواد الشحن (فعلي — محفوظ على الخادم — كل الصفوف: {stats?.voucherRedemptions ?? 0} عملية شحن)
-            </h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold text-textSecondary">
+                استخدام أكواد الشحن (فعلي — محفوظ على الخادم — كل الصفوف: {stats?.voucherRedemptions ?? 0} عملية شحن)
+              </h4>
+              <Button variant="outline" size="sm" onClick={() => onTabChange('vouchers')}>
+                إدارة وتوليد الأكواد
+              </Button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {Object.entries(voucherUsage).map(([code, usage]) => (
                 <div
@@ -292,6 +297,13 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
                 </div>
               ))}
             </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-brand-border text-xs">
+            <span className="font-semibold text-textMuted">لم تُنشأ أكواد شحن بعد في قاعدة البيانات.</span>
+            <Button variant="outline" size="sm" onClick={() => onTabChange('vouchers')}>
+              إنشاء دفعة أكواد
+            </Button>
           </div>
         )}
       </Card>

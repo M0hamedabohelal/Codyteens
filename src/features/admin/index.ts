@@ -9,3 +9,5 @@ export * from './pages/AdminTheoreticalPage';
 export * from './pages/AdminPracticalPage';
 export * from './pages/AdminExamsPage';
 export * from './pages/AdminStudentsPage';
+export * from './pages/AdminVouchersPage';
+export * from './pages/AdminPricingPage';

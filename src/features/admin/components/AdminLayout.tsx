@@ -17,9 +17,20 @@ import {
   Menu,
   X,
   Wallet,
+  Ticket,
 } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'theoretical' | 'practical' | 'exams' | 'students' | 'pricing';
+export type AdminTab = 'overview' | 'theoretical' | 'practical' | 'exams' | 'students' | 'vouchers' | 'pricing';
+
+export const ADMIN_TAB_ROUTES: Record<AdminTab, string> = {
+  overview: '/admin',
+  theoretical: '/admin/theoretical',
+  practical: '/admin/practical',
+  exams: '/admin/exams',
+  students: '/admin/students',
+  vouchers: '/admin/vouchers',
+  pricing: '/admin/pricing',
+};
 
 export interface AdminLayoutProps {
   currentTab?: AdminTab;
@@ -51,6 +62,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     activeTab = 'exams';
   } else if (pathname?.includes('/admin/students')) {
     activeTab = 'students';
+  } else if (pathname?.includes('/admin/vouchers')) {
+    activeTab = 'vouchers';
   } else if (pathname?.includes('/admin/pricing')) {
     activeTab = 'pricing';
   }
@@ -60,15 +73,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     if (propOnTabChange) {
       propOnTabChange(tab);
     } else {
-      const routes: Record<AdminTab, string> = {
-        overview: '/admin',
-        theoretical: '/admin/theoretical',
-        practical: '/admin/practical',
-        exams: '/admin/exams',
-        students: '/admin/students',
-        pricing: '/admin/pricing',
-      };
-      router.push(routes[tab]);
+      router.push(ADMIN_TAB_ROUTES[tab]);
     }
   };
 
@@ -91,6 +96,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'practical' as AdminTab, label: 'المسار العملي (اللغات والموضوعات)', icon: <Code2 className="w-5 h-5" /> },
     { id: 'exams' as AdminTab, label: 'بنك الأسئلة والامتحانات التراكمية', icon: <FileCheck2 className="w-5 h-5" /> },
     { id: 'students' as AdminTab, label: 'شؤون الطلاب وسجلات التقدم', icon: <Users className="w-5 h-5" /> },
+    { id: 'vouchers' as AdminTab, label: 'أكواد الشحن والدفع', icon: <Ticket className="w-5 h-5" /> },
     { id: 'pricing' as AdminTab, label: 'أسعار الاشتراكات', icon: <Wallet className="w-5 h-5" /> },
   ];
 

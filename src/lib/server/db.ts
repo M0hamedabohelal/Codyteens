@@ -51,7 +51,8 @@ export function getDb(): DatabaseSync {
     db = new DatabaseSync(':memory:');
     db.exec('PRAGMA foreign_keys = ON;');
   } else {
-    const dataDir = path.join(process.cwd(), 'data');
+    const configuredDir = process.env.CODYTEENS_DATA_DIR?.trim();
+    const dataDir = configuredDir ? path.resolve(configuredDir) : path.join(process.cwd(), 'data');
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
@@ -113,6 +114,31 @@ export function getDb(): DatabaseSync {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL,
       updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS payment_orders (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      plan TEXT NOT NULL,
+      grade_id TEXT NOT NULL,
+      unit_ids TEXT NOT NULL DEFAULT '[]',
+      amount_piasters INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      provider_ref TEXT,
+      raw_payload TEXT,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders(user_id);
+
+    CREATE TABLE IF NOT EXISTS payment_webhook_events (
+      event_id TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      order_id TEXT NOT NULL,
+      received_at INTEGER NOT NULL
     );
   `);
 
@@ -258,12 +284,221 @@ export function setSetting(key: string, value: string): void {
   ).run(key, value, Date.now());
 }
 
+const VOUCHER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const VALID_UNIT_OR_TRACK_RE = /^(g1-unit-[1-4]|unit-[1-4]|track-[a-z0-9-]+)$/;
+
+export interface VoucherView {
+  code: string;
+  plan: 'unit' | 'term';
+  gradeId: string | null;
+  unitIds: string[];
+  maxUses: number;
+  usedCount: number;
+  isActive: boolean;
+  createdAt: number;
+}
+
+function parseJsonStringArray(raw: string | null | undefined): string[] {
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function toVoucherView(v: VoucherRecord): VoucherView {
+  return {
+    code: v.code,
+    plan: v.plan === 'term' ? 'term' : 'unit',
+    gradeId: v.grade_id || null,
+    unitIds: parseJsonStringArray(v.unit_ids),
+    maxUses: v.max_uses,
+    usedCount: v.used_count,
+    isActive: Boolean(v.is_active),
+    createdAt: v.created_at,
+  };
+}
+
+/** Resolves granted unit/track IDs cleanly for both vouchers and verified payment webhooks. */
+export function resolveSubscriptionEntitlements(options: {
+  gradeId: string;
+  currentType: string;
+  currentUnits: string[];
+  grantedPlan: 'unit' | 'term';
+  grantedUnitIds?: string[];
+  requestedUnitId?: string;
+}): {
+  ok: true;
+  newSubscriptionType: 'unit' | 'term';
+  finalUnits: string[];
+} | {
+  ok: false;
+  error: string;
+  message: string;
+} {
+  const effectiveGradeId = options.gradeId === 'grade-2' ? 'grade-2' : 'grade-1';
+  const rawSemester = getSetting('active_semester');
+  const activeSemester = rawSemester ? normalizeSemester(rawSemester) : DEFAULT_ACTIVE_SEMESTER;
+  const newSubscriptionType: 'unit' | 'term' =
+    options.currentType === 'term' || options.grantedPlan === 'term' ? 'term' : 'unit';
+
+  if (newSubscriptionType === 'term') {
+    const finalUnits =
+      effectiveGradeId === 'grade-1'
+        ? activeSemester === 'sem-1'
+          ? ['g1-unit-1', 'g1-unit-2']
+          : ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
+        : ['unit-1', 'unit-2', 'unit-3', 'unit-4'];
+    return { ok: true, newSubscriptionType, finalUnits };
+  }
+
+  const candidateUnits =
+    options.grantedUnitIds && options.grantedUnitIds.length > 0
+      ? options.grantedUnitIds
+      : options.requestedUnitId && VALID_UNIT_OR_TRACK_RE.test(options.requestedUnitId)
+        ? [options.requestedUnitId]
+        : [effectiveGradeId === 'grade-1' ? 'g1-unit-1' : 'unit-1'];
+
+  for (const unitId of candidateUnits) {
+    const targetSemester =
+      unitId === 'g1-unit-3' || unitId === 'g1-unit-4' ? 'sem-2' : 'sem-1';
+    if (isTermLockedForGrade(effectiveGradeId, targetSemester, activeSemester)) {
+      return {
+        ok: false,
+        error: 'term_locked',
+        message: 'الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول ولا يمكن تفعيل وحداته.',
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    newSubscriptionType,
+    finalUnits: Array.from(new Set([...options.currentUnits, ...candidateUnits])),
+  };
+}
+
+function generateSecureVoucherCode(prefix: string): string {
+  const cleanPrefix = prefix
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 8) || 'CODY';
+  const randomBlock = (len: number) => {
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      out += VOUCHER_ALPHABET[crypto.randomInt(0, VOUCHER_ALPHABET.length)];
+    }
+    return out;
+  };
+  return `${cleanPrefix}-${randomBlock(4)}-${randomBlock(4)}`;
+}
+
 export function getVoucher(code: string): VoucherRecord | null {
   const db = getDb();
   const cleanCode = code.trim().toUpperCase();
   const stmt = db.prepare('SELECT * FROM vouchers WHERE code = ?');
   const row = stmt.get(cleanCode) as VoucherRecord | undefined;
   return row || null;
+}
+
+export function listVouchers(): VoucherView[] {
+  const db = getDb();
+  const rows = db
+    .prepare('SELECT * FROM vouchers ORDER BY created_at DESC')
+    .all() as unknown as VoucherRecord[];
+  return rows.map(toVoucherView);
+}
+
+export function createVoucherBatch(options: {
+  count: number;
+  prefix?: string;
+  plan: 'unit' | 'term';
+  gradeId?: string | null;
+  unitIds?: string[];
+  maxUses: number;
+}): VoucherView[] {
+  const count = Math.trunc(options.count);
+  const maxUses = Math.trunc(options.maxUses);
+  if (!Number.isFinite(count) || count < 1 || count > 100) {
+    throw new Error('invalid_count');
+  }
+  if (!Number.isFinite(maxUses) || maxUses < 1 || maxUses > 10000) {
+    throw new Error('invalid_max_uses');
+  }
+  const plan = options.plan === 'term' ? 'term' : 'unit';
+  const gradeId =
+    options.gradeId === 'grade-1' || options.gradeId === 'grade-2' ? options.gradeId : null;
+  const sanitizedUnits =
+    plan === 'unit'
+      ? (options.unitIds || []).filter((id) => VALID_UNIT_OR_TRACK_RE.test(id))
+      : [];
+
+  const db = getDb();
+  const prefix = options.prefix || 'CODY';
+  const checkStmt = db.prepare('SELECT code FROM vouchers WHERE code = ?');
+  const insertStmt = db.prepare(`
+    INSERT INTO vouchers (code, plan, grade_id, unit_ids, max_uses, used_count, is_active, created_at)
+    VALUES (?, ?, ?, ?, ?, 0, 1, ?)
+  `);
+
+  const created: VoucherView[] = [];
+  const baseTime = Date.now();
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    for (let i = 0; i < count; i++) {
+      let code = generateSecureVoucherCode(prefix);
+      let guard = 0;
+      while (checkStmt.get(code) && guard < 10) {
+        code = generateSecureVoucherCode(prefix);
+        guard++;
+      }
+      const ts = baseTime + i;
+      insertStmt.run(code, plan, gradeId, JSON.stringify(sanitizedUnits), maxUses, ts);
+      created.push({
+        code,
+        plan,
+        gradeId,
+        unitIds: sanitizedUnits,
+        maxUses,
+        usedCount: 0,
+        isActive: true,
+        createdAt: ts,
+      });
+    }
+    db.exec('COMMIT;');
+  } catch (err) {
+    db.exec('ROLLBACK;');
+    throw err;
+  }
+
+  return created;
+}
+
+export function setVoucherActive(code: string, isActive: boolean): VoucherView | null {
+  const db = getDb();
+  const cleanCode = code.trim().toUpperCase();
+  const existing = getVoucher(cleanCode);
+  if (!existing) return null;
+
+  db.prepare('UPDATE vouchers SET is_active = ? WHERE code = ?').run(isActive ? 1 : 0, cleanCode);
+  const updated = getVoucher(cleanCode);
+  return updated ? toVoucherView(updated) : null;
+}
+
+export function updateVoucherMaxUses(code: string, maxUses: number): VoucherView | null {
+  const cleanMax = Math.trunc(maxUses);
+  if (!Number.isFinite(cleanMax) || cleanMax < 1 || cleanMax > 10000) {
+    throw new Error('invalid_max_uses');
+  }
+  const db = getDb();
+  const cleanCode = code.trim().toUpperCase();
+  const existing = getVoucher(cleanCode);
+  if (!existing) return null;
+
+  db.prepare('UPDATE vouchers SET max_uses = ? WHERE code = ?').run(cleanMax, cleanCode);
+  const updated = getVoucher(cleanCode);
+  return updated ? toVoucherView(updated) : null;
 }
 
 /**
@@ -331,60 +566,34 @@ export function redeemVoucherTransaction(
 
   // 3. Resolve plan & units strictly on server
   const effectiveGradeId = user.grade_id || studentGradeId || 'grade-1';
-  const voucherPlan = voucher.plan;
-  const newSubscriptionType: 'unit' | 'term' =
-    user.subscription_type === 'term' || voucherPlan === 'term' ? 'term' : 'unit';
-
-  let currentUnits: string[] = [];
-  try {
-    currentUnits = JSON.parse(user.subscribed_unit_ids || '[]');
-  } catch {
-    currentUnits = [];
+  if (voucher.grade_id && voucher.grade_id !== effectiveGradeId) {
+    return {
+      success: false,
+      error: 'grade_mismatch',
+      message: 'كود الشحن هذا مخصص لصف دراسي مختلف عن صف حسابك.',
+    };
   }
 
-  const rawSemester = getSetting('active_semester');
-  const activeSemester = rawSemester ? normalizeSemester(rawSemester) : DEFAULT_ACTIVE_SEMESTER;
+  const currentUnits = parseJsonStringArray(user.subscribed_unit_ids);
+  const voucherUnitIds = parseJsonStringArray(voucher.unit_ids);
+  const resolved = resolveSubscriptionEntitlements({
+    gradeId: effectiveGradeId,
+    currentType: user.subscription_type,
+    currentUnits,
+    grantedPlan: voucher.plan === 'term' ? 'term' : 'unit',
+    grantedUnitIds: voucherUnitIds,
+    requestedUnitId,
+  });
 
-  let finalUnits: string[] = [];
-  if (newSubscriptionType === 'term') {
-    // Grade 1 in Term 1 grants Term 1 units only (g1-unit-1..2) while Term 2 is locked;
-    // when Term 2 opens, grants g1-unit-1..4. Grade 2 gets unit-1..4 ("كله على بعضه").
-    finalUnits =
-      effectiveGradeId === 'grade-1'
-        ? (activeSemester === 'sem-1'
-            ? ['g1-unit-1', 'g1-unit-2']
-            : ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4'])
-        : ['unit-1', 'unit-2', 'unit-3', 'unit-4'];
-  } else {
-    // Unit plan: Validate sanitized target unit
-    let targetUnit = 'unit-1';
-    let voucherUnitIds: string[] = [];
-    try {
-      voucherUnitIds = JSON.parse(voucher.unit_ids || '[]');
-    } catch {
-      voucherUnitIds = [];
-    }
-
-    if (voucherUnitIds.length > 0) {
-      targetUnit = voucherUnitIds[0];
-    } else if (requestedUnitId && /^(unit-[1-4]|g1-unit-[1-4])$/.test(requestedUnitId)) {
-      targetUnit = requestedUnitId;
-    } else {
-      targetUnit = effectiveGradeId === 'grade-1' ? 'g1-unit-1' : 'unit-1';
-    }
-
-    const targetSemester =
-      targetUnit === 'g1-unit-3' || targetUnit === 'g1-unit-4' ? 'sem-2' : 'sem-1';
-    if (isTermLockedForGrade(effectiveGradeId, targetSemester, activeSemester)) {
-      return {
-        success: false,
-        error: 'term_locked',
-        message: 'الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول ولا يمكن تفعيل وحداته.',
-      };
-    }
-
-    finalUnits = Array.from(new Set([...currentUnits, targetUnit]));
+  if (!resolved.ok) {
+    return {
+      success: false,
+      error: resolved.error,
+      message: resolved.message,
+    };
   }
+
+  const { newSubscriptionType, finalUnits } = resolved;
 
   const now = Date.now();
 

@@ -7,6 +7,8 @@ import { GET as getAdminData } from '@/app/api/admin/data/route';
 import { POST as postAdminPricing } from '@/app/api/admin/pricing/route';
 import { GET as getAdminTerm, POST as postAdminTerm } from '@/app/api/admin/term/route';
 import { GET as getAdminStudents } from '@/app/api/admin/students/route';
+import { GET as getAdminVouchers, POST as postAdminVouchers, PATCH as patchAdminVouchers } from '@/app/api/admin/vouchers/route';
+import { GET as getPaymentOrders, POST as postPaymentOrders } from '@/app/api/payments/orders/route';
 import nextConfig from '../../next.config';
 
 describe('Server Fetch-Metadata & Origin Hardening (V5-03)', () => {
@@ -40,6 +42,11 @@ describe('Server Fetch-Metadata & Origin Hardening (V5-03)', () => {
       await getAdminTerm(new NextRequest('http://localhost:3000/api/admin/term', { headers: crossSiteHeaders })),
       await postAdminTerm(new NextRequest('http://localhost:3000/api/admin/term', { method: 'POST', headers: crossSiteHeaders })),
       await getAdminStudents(new NextRequest('http://localhost:3000/api/admin/students', { headers: crossSiteHeaders })),
+      await getAdminVouchers(new NextRequest('http://localhost:3000/api/admin/vouchers', { headers: crossSiteHeaders })),
+      await postAdminVouchers(new NextRequest('http://localhost:3000/api/admin/vouchers', { method: 'POST', headers: crossSiteHeaders })),
+      await patchAdminVouchers(new NextRequest('http://localhost:3000/api/admin/vouchers', { method: 'PATCH', headers: crossSiteHeaders })),
+      await getPaymentOrders(new NextRequest('http://localhost:3000/api/payments/orders', { headers: crossSiteHeaders })),
+      await postPaymentOrders(new NextRequest('http://localhost:3000/api/payments/orders', { method: 'POST', headers: crossSiteHeaders })),
     ];
 
     for (const res of checks) {
