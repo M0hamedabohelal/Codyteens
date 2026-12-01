@@ -31,17 +31,17 @@ export function MarketingFooter() {
             <h3 className="font-bold text-ink text-sm">المنهج الدراسي</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/curriculum" className="hover:text-primary transition-colors">
+                <Link href="/curriculum" prefetch={false} className="hover:text-primary transition-colors">
                   المنهج النظري
                 </Link>
               </li>
               <li>
-                <Link href="/programming" className="hover:text-primary transition-colors">
+                <Link href="/programming" prefetch={false} className="hover:text-primary transition-colors">
                   مسار Python العملي
                 </Link>
               </li>
               <li>
-                <Link href="/playground" className="hover:text-primary transition-colors">
+                <Link href="/playground" prefetch={false} className="hover:text-primary transition-colors">
                   محرر الأكواد التفاعلي
                 </Link>
               </li>
@@ -53,17 +53,17 @@ export function MarketingFooter() {
             <h3 className="font-bold text-ink text-sm">المنصة والاشتراك</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/pricing" className="hover:text-primary transition-colors">
+                <Link href="/pricing" prefetch={false} className="hover:text-primary transition-colors">
                   باقات الاشتراك
                 </Link>
               </li>
               <li>
-                <Link href="/#faq" className="hover:text-primary transition-colors">
+                <Link href="/#faq" prefetch={false} className="hover:text-primary transition-colors">
                   الأسئلة الشائعة
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-primary transition-colors">
+                <Link href="/login" prefetch={false} className="hover:text-primary transition-colors">
                   تسجيل الدخول
                 </Link>
               </li>
@@ -85,11 +85,11 @@ export function MarketingFooter() {
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ink-muted">
           <p>© {new Date().getFullYear()} منصة CodyTeens التعليمية. جميع الحقوق محفوظة.</p>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+            <Link href="/privacy" prefetch={false} className="hover:text-primary transition-colors underline-offset-4 hover:underline">
               سياسة الخصوصية
             </Link>
             <span>•</span>
-            <Link href="/terms" className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+            <Link href="/terms" prefetch={false} className="hover:text-primary transition-colors underline-offset-4 hover:underline">
               الشروط والأحكام
             </Link>
           </div>

@@ -19,6 +19,7 @@ export function FinalCtaSection() {
           <div className="pt-2">
             <Link
               href="/dashboard"
+              prefetch={false}
               className="inline-flex items-center gap-2 px-8 py-4 rounded-btn bg-surface hover:bg-bg text-primary font-title font-bold text-sm sm:text-base shadow-nile-1 hover:shadow-nile-2 transition-all cursor-pointer"
             >
               <span>ابدأ التعلم الآن مجاناً</span>

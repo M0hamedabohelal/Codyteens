@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Card, Button } from '@/shared/ui';
+import { Card } from '@/shared/ui/Card';
+import { Button } from '@/shared/ui/Button';
 import { isValidPdfUrl } from '@/shared/lib';
 import {
   FileText,

@@ -160,6 +160,7 @@ export function MarketingNavbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   onClick={() => setActiveHash(item.href === '/#faq' ? '#faq' : '')}
                   aria-current={active ? 'page' : undefined}
                   className={`px-3 xl:px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 border ${
@@ -191,6 +192,7 @@ export function MarketingNavbar() {
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
+                prefetch={false}
                 aria-label="لوحة الطالب"
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0"
               >
@@ -202,6 +204,7 @@ export function MarketingNavbar() {
               <>
                 <Link
                   href="/login"
+                  prefetch={false}
                   className="hidden sm:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-2 rounded-xl text-xs xl:text-[13px] font-heading font-bold text-[var(--ink)] hover:text-[var(--primary)] hover:bg-[var(--bg-alt)]/80 border border-transparent hover:border-[var(--line)]/70 transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <User className="w-3.5 h-3.5 text-[var(--primary)]" />
@@ -210,6 +213,7 @@ export function MarketingNavbar() {
 
                 <Link
                   href="/signup"
+                  prefetch={false}
                   aria-label="إنشاء حساب"
                   className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0"
                 >
@@ -249,6 +253,7 @@ export function MarketingNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={false}
                     onClick={() => {
                       setActiveHash(item.href === '/#faq' ? '#faq' : '');
                       setMobileMenuOpen(false);
@@ -294,6 +299,7 @@ export function MarketingNavbar() {
               <div className="sm:hidden pt-2 mt-1 border-t border-[var(--line)]/80 grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-center py-2.5 px-3 rounded-xl border border-[var(--line)] bg-[var(--bg-alt)]/50 hover:bg-[var(--bg-alt)] text-[var(--ink)] text-xs font-bold transition-colors"
                 >
@@ -301,6 +307,7 @@ export function MarketingNavbar() {
                 </Link>
                 <Link
                   href="/signup"
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-center py-2.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold shadow-xs transition-colors"
                 >

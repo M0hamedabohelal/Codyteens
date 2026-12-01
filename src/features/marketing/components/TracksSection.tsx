@@ -58,6 +58,7 @@ export function TracksSection() {
 
             <Link
               href="/curriculum"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-btn bg-surface hover:bg-bg-alt text-primary font-title font-semibold text-sm border border-line transition-colors"
             >
               <span>استعراض المنهج النظري</span>
@@ -104,6 +105,7 @@ export function TracksSection() {
 
             <Link
               href="/programming"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-btn bg-surface hover:bg-bg-alt text-accent font-title font-semibold text-sm border border-line transition-colors"
             >
               <span>استعراض المسار البرمجي</span>

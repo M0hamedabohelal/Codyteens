@@ -69,6 +69,7 @@ export function PricingSection() {
 
             <Link
               href="/pricing"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-btn bg-surface hover:bg-bg-alt text-ink font-title font-semibold text-sm border border-line transition-colors"
             >
               <span>اختر الوحدة المناسبة</span>
@@ -128,6 +129,7 @@ export function PricingSection() {
 
             <Link
               href="/pricing"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-btn bg-primary hover:bg-primary-hover text-surface font-title font-semibold text-sm transition-colors shadow-nile-1"
             >
               <span>اشترك في باقة المنهج كاملاً</span>
@@ -139,6 +141,7 @@ export function PricingSection() {
         <div className="text-center pt-2">
           <Link
             href="/pricing"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 text-xs font-title font-semibold text-primary hover:underline"
           >
             <span>استعراض جدول المقارنة الكامل وطرق الدفع (فودافون كاش / بطاقة)</span>

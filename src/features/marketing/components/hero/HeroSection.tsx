@@ -64,6 +64,7 @@ export function HeroSection() {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 href="/curriculum"
+                prefetch={false}
                 className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[14px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-heading font-semibold text-base transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer select-none"
               >
                 <span>ابدأ التعلم مجاناً</span>
@@ -72,6 +73,7 @@ export function HeroSection() {
 
               <Link
                 href="/programming"
+                prefetch={false}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[14px] bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink)] font-heading font-semibold text-base border border-[var(--line)] hover:border-[var(--line)]/80 transition-all duration-200 hover:-translate-y-0.5 shadow-xs cursor-pointer select-none"
               >
                 <span>المسار العملي</span>

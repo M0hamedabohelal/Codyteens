@@ -1,11 +1,7 @@
-'use client';
-
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronDown } from 'lucide-react';
 
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   const faqs = [
     {
       q: 'هل المنهج مطابق لقرارات وزارة التربية والتعليم للعام الدراسي الحالي؟',
@@ -46,33 +42,24 @@ export function FaqSection() {
         </div>
 
         <div className="space-y-3">
-          {faqs.map((faq, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div
-                key={faq.q}
-                className="bg-surface rounded-card border border-line overflow-hidden transition-all text-right"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between p-5 text-right font-title font-bold text-ink text-sm sm:text-base cursor-pointer hover:bg-bg-alt/50 transition-colors"
-                >
-                  <span className="flex-1 pr-1">{faq.q}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 ${
-                      isOpen ? 'rotate-180 text-primary' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-ink-muted leading-[1.8] border-t border-line/40">
-                    {faq.a}
-                  </div>
-                )}
+          {faqs.map((faq, idx) => (
+            <details
+              key={faq.q}
+              open={idx === 0}
+              className="group bg-surface rounded-card border border-line overflow-hidden transition-all text-right"
+            >
+              <summary className="w-full flex items-center justify-between p-5 text-right font-title font-bold text-ink text-sm sm:text-base cursor-pointer hover:bg-bg-alt/50 transition-colors list-none [&::-webkit-details-marker]:hidden">
+                <span className="flex-1 pr-1">{faq.q}</span>
+                <ChevronDown
+                  className="w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 group-open:rotate-180 group-open:text-primary"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-ink-muted leading-[1.8] border-t border-line/40">
+                {faq.a}
               </div>
-            );
-          })}
+            </details>
+          ))}
         </div>
       </div>
     </section>
