@@ -24,16 +24,22 @@ export async function calculateOrderAmountPiasters(options: {
   plan: 'unit' | 'term';
   unitIds: string[];
 }): Promise<number | null> {
+  if (options.gradeId !== 'grade-1' && options.gradeId !== 'grade-2') {
+    return null;
+  }
   const pricing = await getMergedPricing();
-  const grade = pricing[options.gradeId] || pricing['grade-2'];
+  const grade = pricing[options.gradeId];
   if (!grade) return null;
 
   if (options.plan === 'term') {
     return Math.round(grade.fullTermPlan.price * 100);
   }
 
+  const uniqueUnitIds = Array.from(new Set(options.unitIds));
+  if (uniqueUnitIds.length === 0) return null;
+
   let totalEgp = 0;
-  for (const id of options.unitIds) {
+  for (const id of uniqueUnitIds) {
     const item = grade.individualItems.find((i) => i.id === id);
     if (!item) return null;
     totalEgp += item.price;
@@ -49,10 +55,13 @@ export function createPaymentOrder(options: {
   unitIds: string[];
   amountPiasters: number;
 }): PaymentOrderRecord {
+  if (options.gradeId !== 'grade-1' && options.gradeId !== 'grade-2') {
+    throw new Error('invalid_grade_id');
+  }
   const db = getDb();
   const id = `ord_${crypto.randomUUID()}`;
   const now = Date.now();
-  const cleanGrade = options.gradeId === 'grade-2' ? 'grade-2' : 'grade-1';
+  const cleanGrade = options.gradeId;
   const cleanUnits = options.plan === 'unit' ? Array.from(new Set(options.unitIds)) : [];
 
   db.prepare(`
@@ -114,38 +123,20 @@ export function fulfillPaymentWebhook(options: {
     return { ok: false, status: 404, error: 'order_not_found' };
   }
 
+  if (order.provider !== options.provider) {
+    return { ok: false, status: 400, error: 'provider_mismatch' };
+  }
+
+  if (order.status === 'paid') {
+    return { ok: true, idempotent: true, status: 200 };
+  }
+
+  if (order.status !== 'pending') {
+    return { ok: false, status: 409, error: 'order_not_pending' };
+  }
+
   if (options.paidAmountPiasters < order.amount_piasters) {
     return { ok: false, status: 400, error: 'amount_mismatch' };
-  }
-
-  const user = getUserById(order.user_id);
-  if (!user) {
-    return { ok: false, status: 404, error: 'user_not_found' };
-  }
-
-  let currentUnits: string[] = [];
-  try {
-    currentUnits = JSON.parse(user.subscribed_unit_ids || '[]');
-  } catch {
-    currentUnits = [];
-  }
-  let orderUnits: string[] = [];
-  try {
-    orderUnits = JSON.parse(order.unit_ids || '[]');
-  } catch {
-    orderUnits = [];
-  }
-
-  const resolved = resolveSubscriptionEntitlements({
-    gradeId: order.grade_id || user.grade_id,
-    currentType: user.subscription_type,
-    currentUnits,
-    grantedPlan: order.plan,
-    grantedUnitIds: orderUnits,
-  });
-
-  if (!resolved.ok) {
-    return { ok: false, status: 400, error: resolved.error };
   }
 
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
@@ -158,26 +149,86 @@ export function fulfillPaymentWebhook(options: {
       return { ok: true, idempotent: true, status: 200 };
     }
 
-    db.prepare(
-      'INSERT INTO payment_webhook_events (event_id, provider, order_id, received_at) VALUES (?, ?, ?, ?)'
-    ).run(options.eventId, options.provider, order.id, now);
+    const freshOrder = getPaymentOrderById(options.orderId);
+    if (!freshOrder) {
+      db.exec('ROLLBACK;');
+      return { ok: false, status: 404, error: 'order_not_found' };
+    }
+    if (freshOrder.status === 'paid') {
+      db.exec('COMMIT;');
+      return { ok: true, idempotent: true, status: 200 };
+    }
+    if (freshOrder.status !== 'pending') {
+      db.exec('ROLLBACK;');
+      return { ok: false, status: 409, error: 'order_not_pending' };
+    }
 
-    db.prepare(
+    const user = getUserById(freshOrder.user_id);
+    if (!user) {
+      db.exec('ROLLBACK;');
+      return { ok: false, status: 404, error: 'user_not_found' };
+    }
+
+    let currentUnits: string[] = [];
+    try {
+      currentUnits = JSON.parse(user.subscribed_unit_ids || '[]');
+    } catch {
+      currentUnits = [];
+    }
+    let orderUnits: string[] = [];
+    try {
+      orderUnits = JSON.parse(freshOrder.unit_ids || '[]');
+    } catch {
+      orderUnits = [];
+    }
+
+    const resolved = resolveSubscriptionEntitlements({
+      gradeId: freshOrder.grade_id || user.grade_id,
+      currentType: user.subscription_type,
+      currentUnits,
+      grantedPlan: freshOrder.plan,
+      grantedUnitIds: orderUnits,
+    });
+
+    if (!resolved.ok) {
+      db.exec('ROLLBACK;');
+      return { ok: false, status: 400, error: resolved.error };
+    }
+
+    const orderUpdate = db.prepare(
       `UPDATE payment_orders
        SET status = 'paid', provider_ref = ?, raw_payload = ?, updated_at = ?
-       WHERE id = ?`
-    ).run(options.providerRef, options.rawPayload.slice(0, 8000), now, order.id);
+       WHERE id = ? AND status = 'pending'`
+    ).run(options.providerRef, options.rawPayload.slice(0, 8000), now, freshOrder.id);
 
+    if (orderUpdate.changes !== 1) {
+      db.exec('ROLLBACK;');
+      return { ok: true, idempotent: true, status: 200 };
+    }
+
+    db.prepare(
+      'INSERT INTO payment_webhook_events (event_id, provider, order_id, received_at) VALUES (?, ?, ?, ?)'
+    ).run(options.eventId, options.provider, freshOrder.id, now);
+
+    const unitsJson = JSON.stringify(resolved.finalUnits);
     db.prepare(
       `UPDATE users
        SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
        WHERE id = ?`
-    ).run(resolved.newSubscriptionType, JSON.stringify(resolved.finalUnits), now, user.id);
+    ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
+
+    db.prepare(
+      `UPDATE progress
+       SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
+       WHERE user_id = ?`
+    ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
     db.exec('COMMIT;');
     return { ok: true, status: 200 };
   } catch {
-    db.exec('ROLLBACK;');
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
     return { ok: false, status: 500, error: 'fulfillment_failed' };
   }
 }

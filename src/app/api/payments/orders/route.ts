@@ -41,12 +41,31 @@ export async function POST(request: NextRequest) {
     provider?: PaymentProvider;
     plan?: 'unit' | 'term';
     unitIds?: string[];
+    merchant_order_id?: unknown;
+    orderId?: unknown;
+    userId?: unknown;
+    amountPiasters?: unknown;
   } = {};
 
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
+  }
+
+  if (
+    body.merchant_order_id !== undefined ||
+    body.orderId !== undefined ||
+    body.userId !== undefined ||
+    body.amountPiasters !== undefined
+  ) {
+    return NextResponse.json(
+      {
+        error: 'forbidden_order_override',
+        message: 'لا يُسمح بتحديد معرف الطلب أو المستخدم أو السعر من العميل.',
+      },
+      { status: 400 }
+    );
   }
 
   const provider = body.provider === 'paymob' ? 'paymob' : body.provider === 'fawry' ? 'fawry' : null;

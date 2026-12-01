@@ -98,7 +98,57 @@ export interface FawryCallbackPayload {
   orderStatus?: string;
   paymentMethod?: string;
   paymentRefrenceNumber?: string;
+  currency?: string;
   messageSignature?: string;
+}
+
+export async function verifyPaymobTransactionWithApi(
+  txId: string,
+  expectedOrderId: string,
+  apiKey: string
+): Promise<{ verified: boolean; reason?: string }> {
+  try {
+    const authRes = await fetch('https://accept.paymob.com/api/auth/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: apiKey }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!authRes.ok) return { verified: false, reason: 'paymob_auth_failed' };
+    const authJson = (await authRes.json()) as { token?: string };
+    if (!authJson.token) return { verified: false, reason: 'paymob_token_missing' };
+
+    const txRes = await fetch(
+      `https://accept.paymob.com/api/acceptance/transactions/${encodeURIComponent(txId)}`,
+      {
+        headers: { Authorization: `Bearer ${authJson.token}` },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (!txRes.ok) return { verified: false, reason: 'paymob_tx_lookup_failed' };
+    const tx = (await txRes.json()) as PaymobTransactionObj;
+
+    const isSuccess = tx.success === true || tx.success === 'true';
+    const isPending = tx.pending === true || tx.pending === 'true';
+    const isRefunded = tx.is_refunded === true || tx.is_refunded === 'true';
+    const isVoided = tx.is_voided === true || tx.is_voided === 'true';
+    const hasError = tx.error_occured === true || tx.error_occured === 'true';
+    const currency = String(tx.currency || '').trim().toUpperCase();
+    const merchantOrderId = String(tx.order?.merchant_order_id || '').trim();
+
+    if (!isSuccess || isPending || isRefunded || isVoided || hasError) {
+      return { verified: false, reason: 'paymob_tx_not_settled' };
+    }
+    if (currency !== 'EGP') {
+      return { verified: false, reason: 'invalid_currency' };
+    }
+    if (merchantOrderId && merchantOrderId !== expectedOrderId) {
+      return { verified: false, reason: 'merchant_order_id_mismatch' };
+    }
+    return { verified: true };
+  } catch {
+    return { verified: false, reason: 'paymob_api_unreachable' };
+  }
 }
 
 /** Computes Fawry V2 SHA-256 callback digest. */

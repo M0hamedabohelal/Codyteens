@@ -196,6 +196,22 @@ export function getDb(): DatabaseSync {
   // even if SEED_DEMO_VOUCHERS is present in the environment.
   const isProd = process.env.NODE_ENV === 'production';
   const shouldSeedVouchers = Boolean(process.env.VITEST) && !isProd;
+  const TEST_VOUCHER_CODES = [
+    'CODY-TERM-2026',
+    'THANWEYA-TERM-2026',
+    'VIP-EXCELLENCE-2026',
+    'UNIT-ACCESS-2026',
+  ];
+
+  if (isProd && !process.env.VITEST) {
+    // Defense in depth: ensure test voucher codes never remain active/unredeemed in production DB.
+    const delStmt = db.prepare('DELETE FROM vouchers WHERE code = ? AND used_count = 0');
+    const disableStmt = db.prepare('UPDATE vouchers SET is_active = 0 WHERE code = ?');
+    for (const testCode of TEST_VOUCHER_CODES) {
+      delStmt.run(testCode);
+      disableStmt.run(testCode);
+    }
+  }
 
   if (shouldSeedVouchers) {
     const seedVouchers: Array<{ code: string; plan: 'term' | 'unit'; maxUses: number; unitIds: string[] }> = [
@@ -595,6 +611,8 @@ export function redeemVoucherTransaction(
   requestedUnitId?: string
 ): {
   success: boolean;
+  userId?: string;
+  status?: number;
   error?: string;
   message?: string;
   newSubscriptionType?: 'unit' | 'term';
@@ -602,105 +620,111 @@ export function redeemVoucherTransaction(
 } {
   const db = getDb();
   const cleanCode = code.trim().toUpperCase();
-
-  let user = getUserById(userId);
-  if (!user && userId.includes('@')) {
-    user = getUserByEmail(userId.replace(/^student-/, ''));
-  }
-  if (!user) {
-    // Graceful auto-provisioning for existing valid sessions during database transition
-    const fallbackEmail = userId.includes('@') ? userId.replace(/^student-/, '') : `${userId}@student.codyteens.edu.eg`;
-    const existing = getUserByEmail(fallbackEmail);
-    if (existing) {
-      user = existing;
-    } else {
-      user = createUser({
-        name: 'طالب مسجل',
-        email: fallbackEmail,
-        password: crypto.randomBytes(8).toString('hex'),
-        gradeId: studentGradeId || 'grade-2',
-      });
-    }
-  }
-
-  // 1. Check voucher
-  const voucherStmt = db.prepare('SELECT * FROM vouchers WHERE code = ?');
-  const voucher = voucherStmt.get(cleanCode) as VoucherRecord | undefined;
-
-  if (!voucher || !voucher.is_active || voucher.used_count >= voucher.max_uses) {
-    return { success: false, error: 'invalid_code', message: 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.' };
-  }
-
-  // 2. Check if student already redeemed this voucher
-  const checkRedemption = db.prepare('SELECT id FROM voucher_redemptions WHERE voucher_code = ? AND user_id = ?');
-  const alreadyRedeemed = checkRedemption.get(cleanCode, user.id);
-  if (alreadyRedeemed) {
-    return {
-      success: false,
-      error: 'already_redeemed',
-      message: 'تم استخدام كود الشحن هذا مسبقاً في حسابك.',
-    };
-  }
-
-  // 3. Resolve plan & units strictly on server
-  const effectiveGradeId = user.grade_id || studentGradeId || 'grade-1';
-  if (voucher.grade_id && voucher.grade_id !== effectiveGradeId) {
-    return {
-      success: false,
-      error: 'grade_mismatch',
-      message: 'كود الشحن هذا مخصص لصف دراسي مختلف عن صف حسابك.',
-    };
-  }
-
-  const currentUnits = parseJsonStringArray(user.subscribed_unit_ids);
-  const voucherUnitIds = parseJsonStringArray(voucher.unit_ids);
-  const resolved = resolveSubscriptionEntitlements({
-    gradeId: effectiveGradeId,
-    currentType: user.subscription_type,
-    currentUnits,
-    grantedPlan: voucher.plan === 'term' ? 'term' : 'unit',
-    grantedUnitIds: voucherUnitIds,
-    requestedUnitId,
-  });
-
-  if (!resolved.ok) {
-    return {
-      success: false,
-      error: resolved.error,
-      message: resolved.message,
-    };
-  }
-
-  const { newSubscriptionType, finalUnits } = resolved;
-
   const now = Date.now();
 
-  // 4. Execute atomic updates
+  // Execute the entire validation + conditional increment + entitlement update inside
+  // a single IMMEDIATE transaction to prevent concurrent max_uses race conditions.
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
   try {
-    // Record redemption
-    const insertRedemption = db.prepare(`
-      INSERT INTO voucher_redemptions (voucher_code, user_id, redeemed_at)
-      VALUES (?, ?, ?)
-    `);
-    insertRedemption.run(cleanCode, user.id, now);
+    const user = getUserById(userId);
+    if (!user) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 404,
+        error: 'user_not_found',
+        message: 'الحساب غير موجود. يرجى تسجيل الدخول بحساب صالح.',
+      };
+    }
 
-    // Update voucher usage count
-    const updateVoucher = db.prepare(`
+    const voucher = db
+      .prepare('SELECT * FROM vouchers WHERE code = ?')
+      .get(cleanCode) as VoucherRecord | undefined;
+
+    if (!voucher || !voucher.is_active || voucher.used_count >= voucher.max_uses) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 400,
+        error: 'invalid_code',
+        message: 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.',
+      };
+    }
+
+    const alreadyRedeemed = db
+      .prepare('SELECT id FROM voucher_redemptions WHERE voucher_code = ? AND user_id = ?')
+      .get(cleanCode, user.id);
+    if (alreadyRedeemed) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 400,
+        error: 'already_redeemed',
+        message: 'تم استخدام كود الشحن هذا مسبقاً في حسابك.',
+      };
+    }
+
+    const effectiveGradeId = user.grade_id || studentGradeId || 'grade-1';
+    if (voucher.grade_id && voucher.grade_id !== effectiveGradeId) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 400,
+        error: 'grade_mismatch',
+        message: 'كود الشحن هذا مخصص لصف دراسي مختلف عن صف حسابك.',
+      };
+    }
+
+    const currentUnits = parseJsonStringArray(user.subscribed_unit_ids);
+    const voucherUnitIds = parseJsonStringArray(voucher.unit_ids);
+    const resolved = resolveSubscriptionEntitlements({
+      gradeId: effectiveGradeId,
+      currentType: user.subscription_type,
+      currentUnits,
+      grantedPlan: voucher.plan === 'term' ? 'term' : 'unit',
+      grantedUnitIds: voucherUnitIds,
+      requestedUnitId,
+    });
+
+    if (!resolved.ok) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 400,
+        error: resolved.error,
+        message: resolved.message,
+      };
+    }
+
+    const { newSubscriptionType, finalUnits } = resolved;
+
+    const voucherUpdate = db.prepare(`
       UPDATE vouchers
       SET used_count = used_count + 1
-      WHERE code = ?
-    `);
-    updateVoucher.run(cleanCode);
+      WHERE code = ? AND used_count < max_uses AND is_active = 1
+    `).run(cleanCode);
 
-    // Update user subscription in database (Resolves P0-3)
+    if (voucherUpdate.changes !== 1) {
+      db.exec('ROLLBACK;');
+      return {
+        success: false,
+        status: 400,
+        error: 'invalid_code',
+        message: 'كود الشحن المدخل غير صالح أو استنفد الحد الأقصى للاستخدام.',
+      };
+    }
+
+    db.prepare(`
+      INSERT INTO voucher_redemptions (voucher_code, user_id, redeemed_at)
+      VALUES (?, ?, ?)
+    `).run(cleanCode, user.id, now);
+
     const unitsJson = JSON.stringify(finalUnits);
-    const updateUser = db.prepare(`
+    db.prepare(`
       UPDATE users
       SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
       WHERE id = ?
-    `);
-    updateUser.run(newSubscriptionType, unitsJson, now, user.id);
+    `).run(newSubscriptionType, unitsJson, now, user.id);
 
     db.prepare(`
       UPDATE progress
@@ -712,14 +736,18 @@ export function redeemVoucherTransaction(
 
     return {
       success: true,
+      userId: user.id,
       newSubscriptionType,
       newUnits: finalUnits,
       message: 'تم تفعيل كود الشحن بنجاح وإضافة الاشتراك لحسابك.',
     };
-  } catch (err) {
-    db.exec('ROLLBACK;');
+  } catch {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
     return {
       success: false,
+      status: 500,
       error: 'transaction_failed',
       message: 'حدث خطأ أثناء تفعيل كود الشحن. يرجى المحاولة مرة أخرى.',
     };
