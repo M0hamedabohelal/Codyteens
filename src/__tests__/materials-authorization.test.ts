@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { GET } from '@/app/materials/[filename]/route';
 import { signSession, SESSION_COOKIE } from '@/lib/session';
 import { createUser, updateUserSubscription, resetTestDbForTesting } from '@/lib/server/db';
-import { setActiveSemester } from '@/lib/server/academicTerm';
+import { setActiveSemester } from '@/lib/server/academicTermStore';
 import { authorizeMaterialAccess } from '@/lib/server/materialsAuth';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -5,7 +5,7 @@ import { signSession, SESSION_COOKIE } from '@/lib/session';
 import { createUser, updateUserSubscription, setUserProgressForTesting, resetTestDbForTesting } from '@/lib/server/db';
 import { getQuizDefinition } from '@/lib/server/quizCatalog';
 import { MASTER_QUIZ_BANK } from '@/lib/server/masterQuizBank';
-import { setActiveSemester } from '@/lib/server/academicTerm';
+import { setActiveSemester } from '@/lib/server/academicTermStore';
 
 describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
   const secret = 'test-secret-key-at-least-32-characters-long!';

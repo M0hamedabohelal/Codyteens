@@ -61,7 +61,12 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
       mockProgrammingLanguages.some(l => l.topics.some(t => Boolean(t.pdfUrl)));
 
     const storefrontFiles = [
-      'src/app/pricing/PricingClient.tsx',
+      'src/features/billing/pages/PricingPage.tsx',
+      'src/features/billing/components/pricing/PricingHeroTabs.tsx',
+      'src/features/billing/components/pricing/PricingGrade1Plans.tsx',
+      'src/features/billing/components/pricing/PricingGrade2Plans.tsx',
+      'src/features/billing/components/pricing/PricingProgrammingSection.tsx',
+      'src/features/billing/components/pricing/PricingComparisonFaq.tsx',
       'src/features/marketing/components/PricingSection.tsx',
       'src/features/marketing/components/TracksSection.tsx',
       'src/features/marketing/components/hero/HeroSection.tsx',

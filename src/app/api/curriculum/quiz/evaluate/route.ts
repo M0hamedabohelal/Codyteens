@@ -12,8 +12,8 @@ import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
 import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
-import { getActiveSemester } from '@/lib/server/academicTerm';
-import { getAccessControlPolicy } from '@/lib/server/accessControl';
+import { getActiveSemester } from '@/lib/server/academicTermStore';
+import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 
 export const MAX_QUIZ_ATTEMPTS = 3;
 

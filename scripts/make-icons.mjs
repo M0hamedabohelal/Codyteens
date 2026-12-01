@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const root = process.cwd();
-const sourcePath = path.join(root, 'assets-src', 'logo-mascot-badge.png');
+const sourcePath = path.join(root, 'public', 'logo-mascot-badge.png');
 const targets = [
   { size: 192, out: path.join(root, 'public', 'icon-192.png') },
   { size: 512, out: path.join(root, 'public', 'icon-512.png') },

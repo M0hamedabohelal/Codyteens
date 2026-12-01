@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
-import { RootProviders } from '@/shell/RootProviders';
+import { RootProviders } from '@/shell/providers';
 
 const fontTitle = Alexandria({
   subsets: ['arabic'],

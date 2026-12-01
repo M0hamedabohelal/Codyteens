@@ -1,6 +1,6 @@
 import React from 'react';
 import { JetBrains_Mono } from 'next/font/google';
-import { AppProviders } from '@/shell/providers/AppProviders';
+import { AppProviders } from '@/shell/providers';
 import { AppShell } from '@/shell/layouts/AppShell';
 
 const fontMono = JetBrains_Mono({

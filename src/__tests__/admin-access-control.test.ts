@@ -22,8 +22,8 @@ import {
   updateStudentAdminControls,
   resetTestDbForTesting,
 } from '@/lib/server/db';
-import { setActiveSemester } from '@/lib/server/academicTerm';
-import { getAccessControlPolicy, setAccessControlPolicy } from '@/lib/server/accessControl';
+import { setActiveSemester } from '@/lib/server/academicTermStore';
+import { getAccessControlPolicy, setAccessControlPolicy } from '@/lib/server/accessControlStore';
 import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
 import { authorizeMaterialAccess } from '@/lib/server/materialsAuth';
 import { signSession, SESSION_COOKIE } from '@/lib/session';

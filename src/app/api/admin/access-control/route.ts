@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, adminDenied } from '@/lib/adminGuard';
 import { validateOrigin } from '@/lib/server/security';
-import { getActiveSemester, setActiveSemester } from '@/lib/server/academicTerm';
+import { getActiveSemester, setActiveSemester } from '@/lib/server/academicTermStore';
 import {
   getAccessControlPolicy,
   setAccessControlPolicy,
-} from '@/lib/server/accessControl';
+} from '@/lib/server/accessControlStore';
 
 export async function GET(request: NextRequest) {
   const admin = await requireAdmin(request);

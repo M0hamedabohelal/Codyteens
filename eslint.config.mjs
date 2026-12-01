@@ -19,5 +19,26 @@ export default tseslint.config(
       '@typescript-eslint/no-empty-object-type': 'off',
       'prefer-const': 'warn',
     },
+  },
+  {
+    files: [
+      'src/features/**/*',
+      'src/shell/**/*',
+      'src/shared/**/*',
+      'src/components/**/*',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/lib/server', '@/lib/server/*', '**/lib/server/**'],
+              message: 'Client layers must not import server-only modules from @/lib/server.',
+            },
+          ],
+        },
+      ],
+    },
   }
 );

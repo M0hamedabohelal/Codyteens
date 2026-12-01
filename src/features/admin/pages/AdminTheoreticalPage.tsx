@@ -1,30 +1,19 @@
 import React, { useState } from 'react';
+import { CalendarRange, Layers, Lock, Plus, Unlock } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { usePricing } from '@/features/billing/model/PricingContext';
-import { Unit, Lesson } from '@/shared/types';
+import { Lesson, Unit } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { UnitModal } from '@/features/admin/components/UnitModal';
 import { LessonModal } from '@/features/admin/components/LessonModal';
 import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
-import {
-  Plus,
-  Edit2,
-  Trash2,
-  FileText,
-  HelpCircle,
-  ChevronDown,
-  Layers,
-  Clock,
-  Lock,
-  Unlock,
-  CalendarRange
-} from 'lucide-react';
+import { AdminUnitAccordionCard } from '@/features/admin/components/theoretical/AdminUnitAccordionCard';
 
 const TERM_SECTIONS: Array<{ id: string; label: string }> = [
   { id: 'sem-1', label: 'الترم الأول' },
-  { id: 'sem-2', label: 'الترم الثاني' }
+  { id: 'sem-2', label: 'الترم الثاني' },
 ];
 
 export const AdminTheoreticalPage: React.FC = () => {
@@ -36,10 +25,9 @@ export const AdminTheoreticalPage: React.FC = () => {
     addLesson,
     updateLesson,
     deleteLesson,
-    resetCurriculumToDefaults
+    resetCurriculumToDefaults,
   } = useCurriculum();
 
-  // Selected Grade filter
   const [selectedGradeId, setSelectedGradeId] = useState<string>('grade-2');
   const { activeSemester, isTerm2Locked, refresh: refreshPricing } = usePricing();
   const [termSaving, setTermSaving] = useState(false);
@@ -54,31 +42,24 @@ export const AdminTheoreticalPage: React.FC = () => {
         credentials: 'same-origin',
         body: JSON.stringify({ activeSemester: nextSemester }),
       });
-      if (res.ok) {
-        await refreshPricing();
-      }
+      if (res.ok) await refreshPricing();
     } finally {
       setTermSaving(false);
     }
   };
 
-  // Modals state
   const [unitModalOpen, setUnitModalOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
-
   const [lessonModalOpen, setLessonModalOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [targetUnitForLesson, setTargetUnitForLesson] = useState<Unit | null>(null);
-
   const [deleteConfirm, setDeleteConfirm] = useState<{
     type: 'unit' | 'lesson';
     id: string;
     title: string;
   } | null>(null);
-
   const [expandedUnitId, setExpandedUnitId] = useState<string>(units[0]?.id || '');
 
-  // Filtered units
   const filteredUnits = units.filter(u => u.gradeId === selectedGradeId);
 
   const handleSaveUnit = (unitData: {
@@ -88,188 +69,52 @@ export const AdminTheoreticalPage: React.FC = () => {
     semesterId: string;
     unitNumber: number;
   }) => {
-    if (editingUnit) {
-      updateUnit(editingUnit.id, unitData);
-    } else {
-      addUnit(unitData);
-    }
+    if (editingUnit) updateUnit(editingUnit.id, unitData);
+    else addUnit(unitData);
     setEditingUnit(null);
   };
 
   const handleSaveLesson = (lessonData: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>) => {
-    if (editingLesson) {
-      updateLesson(editingLesson.id, lessonData);
-    } else if (targetUnitForLesson) {
-      addLesson(targetUnitForLesson.id, lessonData);
-    }
+    if (editingLesson) updateLesson(editingLesson.id, lessonData);
+    else if (targetUnitForLesson) addLesson(targetUnitForLesson.id, lessonData);
     setEditingLesson(null);
     setTargetUnitForLesson(null);
   };
 
   const handleConfirmDelete = () => {
     if (!deleteConfirm) return;
-    if (deleteConfirm.type === 'unit') {
-      deleteUnit(deleteConfirm.id);
-    } else {
-      deleteLesson(deleteConfirm.id);
-    }
+    if (deleteConfirm.type === 'unit') deleteUnit(deleteConfirm.id);
+    else deleteLesson(deleteConfirm.id);
     setDeleteConfirm(null);
   };
 
-  const renderUnitCard = (unit: Unit) => {
-    const isExpanded = expandedUnitId === unit.id;
-
-    return (
-      <div
-        key={unit.id}
-        className="bg-white rounded-2xl border border-brand-border overflow-hidden shadow-soft transition-all"
-      >
-        {/* Unit Bar */}
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-surface border-b border-brand-border/60">
-          <div
-            onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
-            className="flex items-center gap-3 cursor-pointer flex-1"
-          >
-            <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary font-black text-sm flex items-center justify-center shrink-0">
-              {unit.unitNumber}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-brand-primary">الوحدة {unit.unitNumber}</span>
-                <span className="text-xs text-textMuted">• {unit.lessons.length} دروس</span>
-              </div>
-              <h3 className="text-base font-bold text-brand-navy">{unit.title}</h3>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-end sm:self-center">
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={<Plus className="w-3.5 h-3.5" />}
-              onClick={() => {
-                setTargetUnitForLesson(unit);
-                setEditingLesson(null);
-                setLessonModalOpen(true);
-              }}
-              className="text-xs py-1 px-2.5"
-            >
-              إضافة درس
-            </Button>
-
-            <button
-              onClick={() => {
-                setEditingUnit(unit);
-                setUnitModalOpen(true);
-              }}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
-              title="تعديل بيانات الوحدة"
-            >
-              <Edit2 className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() =>
-                setDeleteConfirm({
-                  type: 'unit',
-                  id: unit.id,
-                  title: unit.title
-                })
-              }
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              title="حذف الوحدة"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setExpandedUnitId(isExpanded ? '' : unit.id)}
-              className={`p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-transform duration-200 ${
-                isExpanded ? 'rotate-180' : ''
-              }`}
-            >
-              <ChevronDown className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Lessons Expanded Table */}
-        {isExpanded && (
-          <div className="p-4 sm:p-6 bg-slate-50/60 divide-y divide-brand-border/60">
-            {unit.lessons.length === 0 ? (
-              <p className="text-xs text-textMuted text-center py-4">
-                لا توجد دروس مضافة في هذه الوحدة بعد. انقر على "إضافة درس" لإضافة الدرس الأول.
-              </p>
-            ) : (
-              unit.lessons.map(lesson => (
-                <div
-                  key={lesson.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/80 px-3 rounded-xl transition-colors"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      {lesson.lessonNumber}
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-brand-navy">
-                        {lesson.title}
-                      </h4>
-                      <div className="flex items-center gap-3 text-xs text-textMuted mt-1">
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          {lesson.durationMinutes} دقيقة
-                        </span>
-                        <span className="flex items-center gap-1 truncate max-w-xs">
-                          <FileText className="w-3 h-3 text-brand-purple" />
-                          {lesson.pdfTitle}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <HelpCircle className="w-3 h-3 text-brand-yellow" />
-                          {lesson.questions.length} أسئلة
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 self-end sm:self-center">
-                    <button
-                      onClick={() => {
-                        setEditingLesson(lesson);
-                        setTargetUnitForLesson(unit);
-                        setLessonModalOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 transition-colors"
-                      title="تعديل الدرس"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        setDeleteConfirm({
-                          type: 'lesson',
-                          id: lesson.id,
-                          title: lesson.title
-                        })
-                      }
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                      title="حذف الدرس"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
+  const renderCard = (unit: Unit) => (
+    <AdminUnitAccordionCard
+      key={unit.id}
+      unit={unit}
+      isExpanded={expandedUnitId === unit.id}
+      onToggleExpand={setExpandedUnitId}
+      onAddLesson={u => {
+        setTargetUnitForLesson(u);
+        setEditingLesson(null);
+        setLessonModalOpen(true);
+      }}
+      onEditUnit={u => {
+        setEditingUnit(u);
+        setUnitModalOpen(true);
+      }}
+      onDeleteUnit={u => setDeleteConfirm({ type: 'unit', id: u.id, title: u.title })}
+      onEditLesson={(u, l) => {
+        setEditingLesson(l);
+        setTargetUnitForLesson(u);
+        setLessonModalOpen(true);
+      }}
+      onDeleteLesson={l => setDeleteConfirm({ type: 'lesson', id: l.id, title: l.title })}
+    />
+  );
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
           <Badge variant="primary" size="sm">إدارة المحتوى النظري</Badge>
@@ -282,15 +127,9 @@ export const AdminTheoreticalPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={resetCurriculumToDefaults}
-            className="text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={resetCurriculumToDefaults} className="text-xs">
             استعادة الافتراضي
           </Button>
-
           <Button
             variant="primary"
             size="sm"
@@ -305,42 +144,31 @@ export const AdminTheoreticalPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Grade Selector Switcher */}
       <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 w-fit text-xs font-bold">
-        <button
-          onClick={() => setSelectedGradeId('grade-1')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            selectedGradeId === 'grade-1'
-              ? 'bg-brand-primary text-white shadow-sm'
-              : 'text-textMuted hover:text-brand-navy'
-          }`}
-        >
-          الصف الأول الثانوي
-        </button>
-        <button
-          onClick={() => setSelectedGradeId('grade-2')}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            selectedGradeId === 'grade-2'
-              ? 'bg-brand-primary text-white shadow-sm'
-              : 'text-textMuted hover:text-brand-navy'
-          }`}
-        >
-          الصف الثاني الثانوي
-        </button>
+        {([
+          ['grade-1', 'الصف الأول الثانوي'],
+          ['grade-2', 'الصف الثاني الثانوي'],
+        ] as const).map(([gId, label]) => (
+          <button
+            key={gId}
+            onClick={() => setSelectedGradeId(gId)}
+            className={`px-4 py-2 rounded-xl transition-all ${
+              selectedGradeId === gId ? 'bg-brand-primary text-white shadow-sm' : 'text-textMuted hover:text-brand-navy'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* Units list: Grade 1 grouped by Term 1/Term 2 (with Term lock toggle), Grade 2 unified */}
       {selectedGradeId === 'grade-1' ? (
         <div className="space-y-6">
-          {/* Active Semester Toggle for Grade 1 */}
           <Card padding="md" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Badge variant={isTerm2Locked ? 'warning' : 'success'} size="sm">
-                    {isTerm2Locked ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)' : 'الوضع الحالي: الترم الثاني مفتوح'}
-                  </Badge>
-                </div>
+                <Badge variant={isTerm2Locked ? 'warning' : 'success'} size="sm">
+                  {isTerm2Locked ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)' : 'الوضع الحالي: الترم الثاني مفتوح'}
+                </Badge>
                 <p className="text-xs text-textSecondary">
                   {isTerm2Locked
                     ? 'جميع وحدات ودروس وامتحانات الترم الثاني والمسار العملي للترم الثاني مقفولة تلقائياً عن طلاب الصف الأول.'
@@ -397,7 +225,7 @@ export const AdminTheoreticalPage: React.FC = () => {
                   </div>
 
                   {termUnits.length > 0 ? (
-                    termUnits.map(renderUnitCard)
+                    termUnits.map(renderCard)
                   ) : (
                     <div className="p-6 rounded-xl border border-dashed border-brand-border text-center">
                       <p className="text-xs text-textMuted">
@@ -422,12 +250,11 @@ export const AdminTheoreticalPage: React.FC = () => {
               <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
             </Card>
           ) : (
-            <div className="space-y-3">{filteredUnits.map(renderUnitCard)}</div>
+            <div className="space-y-3">{filteredUnits.map(renderCard)}</div>
           )}
         </div>
       )}
 
-      {/* Modals */}
       <UnitModal
         isOpen={unitModalOpen}
         onClose={() => {
@@ -463,4 +290,3 @@ export const AdminTheoreticalPage: React.FC = () => {
     </div>
   );
 };
-

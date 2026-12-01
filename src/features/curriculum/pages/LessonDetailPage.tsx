@@ -1,26 +1,14 @@
 import React, { useEffect } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { VideoPlayer } from '@/shared/media/VideoPlayer';
-import { PdfViewer } from '@/shared/media/PdfViewer';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import {
-  CheckCircle2,
-  ArrowLeft,
-  ArrowRight,
-  FileText,
-  Play,
-  Clock,
-  BookOpen
-} from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
-import { isValidPdfUrl } from '@/shared/lib';
 import { resolveAdminLockReason } from '@/lib/accessControl';
+import { LessonContentSections } from '@/features/curriculum/components/LessonContentSections';
 
 export interface LessonDetailPageProps {
   lessonId: string;
@@ -31,7 +19,7 @@ export interface LessonDetailPageProps {
 export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   lessonId,
   initialSection,
-  onNavigate
+  onNavigate,
 }) => {
   const { getLessonById } = useCurriculum();
   const {
@@ -56,10 +44,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
     if (shouldScrollToPdf) {
       sessionStorage.removeItem('scroll_to_section');
       const timer = setTimeout(() => {
-        const el = document.getElementById('summary-section');
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        document.getElementById('summary-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -67,7 +52,6 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
 
   const lessonData = getLessonById(lessonId);
 
-  // Update lastActiveItem when student visits an unlocked lesson (T2-03 / D-09)
   useEffect(() => {
     if (lessonData && !isLessonLocked(lessonData.lesson.id, lessonData.unit.id)) {
       setLastActive({
@@ -75,7 +59,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         id: lessonData.lesson.id,
         title: lessonData.lesson.title,
         subtitle: `${lessonData.unit.title} • الدرس ${lessonData.lesson.lessonNumber}`,
-        link: `/curriculum/lesson/${lessonData.lesson.id}`
+        link: `/curriculum/lesson/${lessonData.lesson.id}`,
       });
     }
   }, [lessonId]);
@@ -105,7 +89,8 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   const sortedLessons = [...unit.lessons].sort((a, b) => a.order - b.order);
   const currentIdx = sortedLessons.findIndex(l => l.id === lesson.id);
   const prevLesson = currentIdx > 0 ? sortedLessons[currentIdx - 1] : null;
-  const nextLesson = currentIdx !== -1 && currentIdx < sortedLessons.length - 1 ? sortedLessons[currentIdx + 1] : null;
+  const nextLesson =
+    currentIdx !== -1 && currentIdx < sortedLessons.length - 1 ? sortedLessons[currentIdx + 1] : null;
   const nextLessonLocked = nextLesson ? isLessonLocked(nextLesson.id, unit.id) : true;
 
   if (locked) {
@@ -158,18 +143,16 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   }
 
   return (
-    <div className={`mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in transition-all duration-300 max-w-5xl`}>
-      {/* Breadcrumb Navigation */}
+    <div className="mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in transition-all duration-300 max-w-5xl">
       <Breadcrumb
         items={[
           { label: 'المنهج النظري', onClick: () => onNavigate('/curriculum') },
           { label: unit.title, onClick: () => onNavigate('/curriculum') },
-          { label: `الدرس ${lesson.lessonNumber}: ${lesson.title}`, active: true }
+          { label: `الدرس ${lesson.lessonNumber}: ${lesson.title}`, active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      {/* Lesson Header Banner */}
       <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2 flex-wrap">
@@ -198,68 +181,9 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         </div>
       </div>
 
-      {/* Main Content Areas */}
       <div className="space-y-10">
-        {/* Lesson Overview & Learning Outcomes (always present from real lesson data) */}
-        <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-nile-1 space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[var(--primary)]" />
-              <span>محاور الدرس ونواتج التعلم</span>
-            </h2>
-            <span className="text-xs font-heading font-semibold px-3 py-1 rounded-full bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]">
-              {lesson.questions.length} أسئلة تقييم تفاعلية
-            </span>
-          </div>
-          <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
-            {lesson.description}
-          </p>
-        </section>
+        <LessonContentSections lesson={lesson} />
 
-        {/* 1. Video Section — only shown when real videoUrl exists (P0-D Honest Content) */}
-        {lesson.videoUrl ? (
-        <section id="video-section" className="space-y-4 scroll-mt-24">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
-              <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)] rtl:rotate-180" />
-              <span>فيديو الدرس</span>
-            </h2>
-
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-mono text-[var(--ink-muted)] hidden sm:inline">
-                المدة: {lesson.durationMinutes} دقيقة
-              </span>
-            </div>
-          </div>
-
-          <VideoPlayer
-            title={lesson.title}
-            duration={lesson.videoDuration}
-            videoUrl={lesson.videoUrl}
-          />
-        </section>
-        ) : null}
-
-        {/* 2. Lesson Summary PDF Section — only shown when pdfUrl is a valid external or /materials/ URL */}
-        {isValidPdfUrl(lesson.pdfUrl) ? (
-        <section id="summary-section" className="space-y-4 scroll-mt-24">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[var(--accent)]" />
-              <span>ملخص الدرس وكتيب المفاهيم</span>
-            </h2>
-          </div>
-
-          <PdfViewer
-            title={lesson.pdfTitle}
-            pdfUrl={lesson.pdfUrl}
-            pagesCount={lesson.pdfPages}
-            fileSize={lesson.pdfSize}
-          />
-        </section>
-        ) : null}
-
-        {/* 3. Next Step CTA: Go to Lesson Quiz Card / Page */}
         <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
@@ -298,7 +222,6 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
           </div>
         </div>
 
-        {/* 4. Sequential Prev / Next Navigation Bar */}
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--line)]/70">
           {prevLesson ? (
             <Button

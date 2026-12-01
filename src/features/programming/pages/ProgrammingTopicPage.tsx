@@ -1,39 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { VideoPlayer } from '@/shared/media/VideoPlayer';
-import { PdfViewer } from '@/shared/media/PdfViewer';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
-
-const CodePlayground = dynamic(
-  () => import('@/features/programming/components/CodePlayground').then(m => m.CodePlayground),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-[340px] rounded-2xl bg-slate-900 border border-white/10 flex flex-col items-center justify-center gap-2 text-slate-300">
-        <div className="w-6 h-6 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
-        <span className="text-xs">جاري تحميل محرر الأكواد...</span>
-      </div>
-    ),
-  }
-);
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import {
-  Play,
-  FileText,
-  Terminal,
-  Sparkles,
-  CheckCircle2,
-  ArrowLeft,
-  ArrowRight
-} from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
-import { isValidPdfUrl } from '@/shared/lib';
 import { resolveAdminLockReason } from '@/lib/accessControl';
+import { TopicConceptSections } from '@/features/programming/components/TopicConceptSections';
+import { TopicPracticeMedia } from '@/features/programming/components/TopicPracticeMedia';
 
 export interface ProgrammingTopicPageProps {
   topicId: string;
@@ -44,7 +21,7 @@ export interface ProgrammingTopicPageProps {
 export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   topicId,
   onNavigate,
-  onStartCumulative
+  onStartCumulative,
 }) => {
   const { getTopicById } = useCurriculum();
   const {
@@ -67,7 +44,6 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
     setIdeOpen(open);
   };
 
-  // Update last active topic for the student (T2-03 / D-09)
   useEffect(() => {
     if (topicData && !isTopicLocked(topicData.topic.id, topicData.language.id)) {
       setLastActive({
@@ -75,7 +51,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         id: topicData.topic.id,
         title: topicData.topic.titleAr,
         subtitle: `${topicData.language.nameAr} • الموضوع ${topicData.topic.topicNumber}`,
-        link: `/programming/topic/${topicData.topic.id}`
+        link: `/programming/topic/${topicData.topic.id}`,
       });
     }
   }, [topicId]);
@@ -101,7 +77,10 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const sortedTopics = [...language.topics].sort((a, b) => a.order - b.order);
   const currentTopicIdx = sortedTopics.findIndex(t => t.id === topic.id);
   const prevTopic = currentTopicIdx > 0 ? sortedTopics[currentTopicIdx - 1] : null;
-  const nextTopic = currentTopicIdx !== -1 && currentTopicIdx < sortedTopics.length - 1 ? sortedTopics[currentTopicIdx + 1] : null;
+  const nextTopic =
+    currentTopicIdx !== -1 && currentTopicIdx < sortedTopics.length - 1
+      ? sortedTopics[currentTopicIdx + 1]
+      : null;
   const nextTopicLocked = nextTopic ? isTopicLocked(nextTopic.id, language.id) : true;
 
   if (locked) {
@@ -128,9 +107,13 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               ? `الانتقال للموضوع ${prevTopic.topicNumber}`
               : 'العودة لمسار البرمجة'
           }
-          onAction={() => onNavigate(!adminLocked && prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')}
+          onAction={() =>
+            onNavigate(!adminLocked && prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')
+          }
           secondaryActionLabel={!adminLocked && prevTopic ? 'العودة لمسار البرمجة' : undefined}
-          onSecondaryAction={!adminLocked && prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined}
+          onSecondaryAction={
+            !adminLocked && prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined
+          }
         />
       </div>
     );
@@ -138,17 +121,15 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
-      {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
           { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
           { label: language.nameAr, onClick: () => onNavigate('/programming') },
-          { label: `${topic.titleAr} (${topic.title})`, active: true }
+          { label: `${topic.titleAr} (${topic.title})`, active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      {/* Topic Header Banner */}
       <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
@@ -160,13 +141,9 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               </Badge>
             )}
           </div>
-
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">
-            {topic.titleAr}
-          </h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">{topic.titleAr}</h1>
         </div>
 
-        {/* Action Buttons: Cumulative (quiz moved to the page-bottom CTA) */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           {completed && topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (
             <Button
@@ -182,152 +159,20 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         </div>
       </div>
 
-      {/* Main Content Sections */}
       <div className="space-y-10">
-        {/* Interactive Theory & Concept Sections */}
-        {(topic.description || (topic.contentSections && topic.contentSections.length > 0)) && (
-          <section className="space-y-4">
-            {topic.description && (
-              <div className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
-                  {topic.description}
-                </p>
-              </div>
-            )}
+        <TopicConceptSections
+          description={topic.description}
+          contentSections={topic.contentSections}
+        />
 
-            {topic.contentSections && topic.contentSections.length > 0 && (
-              <div className="space-y-4">
-                {topic.contentSections.map((sec) => (
-                  <div
-                    key={sec.id}
-                    className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 space-y-3"
-                  >
-                    <h2 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)]">
-                      {sec.title}
-                    </h2>
-                    <p className="text-sm text-[var(--ink-muted)] leading-[1.8]">
-                      {sec.body}
-                    </p>
-                    {sec.codeSnippet && (
-                      <pre
-                        dir="ltr"
-                        className="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto border border-slate-800"
-                      >
-                        {sec.codeSnippet}
-                      </pre>
-                    )}
-                    {sec.tip && (
-                      <div className="p-3 rounded-xl bg-[var(--primary-soft)]/50 border border-[var(--primary)]/20 text-xs text-[var(--ink)]">
-                        <strong className="text-[var(--primary)]">ملاحظة: </strong>
-                        {sec.tip}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        <TopicPracticeMedia
+          topic={topic}
+          language={language}
+          ideOpen={ideOpen}
+          hasOpenedIde={hasOpenedIde}
+          onIdeOpenChange={handleIdeOpenChange}
+        />
 
-        {/* Standalone Interactive Code Playground (when no video is attached) */}
-        {!topic.videoUrl && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-[var(--primary)]" />
-                <span>التطبيق العملي بالمتصفح</span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => handleIdeOpenChange(!ideOpen)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                  ideOpen
-                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
-                    : 'bg-[var(--surface)] text-[var(--primary)] border-[var(--primary)]/40 hover:bg-[var(--primary-soft)]/40'
-                }`}
-              >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>{ideOpen ? 'إغلاق محرر الأكواد' : 'تجربة الكود في المحرر'}</span>
-              </button>
-            </div>
-
-            {hasOpenedIde && ideOpen && (
-              <div className="h-[440px]">
-                <CodePlayground
-                  initialCode={topic.codeSnippet || ''}
-                  language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
-                  storageKey={`topic_${topic.id}`}
-                />
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* 1. Video Explanation — only shown when real videoUrl exists (P0-D Honest Content) */}
-        {topic.videoUrl ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
-              <Play className="w-5 h-5 text-[var(--primary)] fill-[var(--primary)]" />
-              <span>فيديو الشرح</span>
-            </h2>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-[var(--ink-muted)] font-mono">المدة: {topic.videoDuration}</span>
-              <button
-                type="button"
-                onClick={() => handleIdeOpenChange(!ideOpen)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                  ideOpen
-                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
-                    : 'bg-transparent text-[var(--primary)] border-[var(--primary)]/30 hover:bg-[var(--primary-soft)]/50'
-                }`}
-              >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>{ideOpen ? 'إغلاق المحرر' : 'فتح محرر الأكواد'}</span>
-              </button>
-            </div>
-          </div>
-
-          <VideoPlayer
-            title={`${topic.titleAr}: تطبيق عملي`}
-            duration={topic.videoDuration}
-            videoUrl={topic.videoUrl}
-            ideOpen={ideOpen}
-            onIdeOpenChange={handleIdeOpenChange}
-            idePanel={
-              hasOpenedIde ? (
-                <CodePlayground
-                  initialCode=""
-                  language={topic.codeLanguage || (language.id === 'javascript' ? 'javascript' : 'python')}
-                  storageKey={`topic_${topic.id}`}
-                />
-              ) : undefined
-            }
-          />
-        </section>
-        ) : null}
-
-        {/* 4. Learning Material PDF — only shown when pdfUrl is a valid external or /materials/ URL */}
-        {isValidPdfUrl(topic.pdfUrl) ? (
-        <section id="pdf-section" className="space-y-3 scroll-mt-24">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[var(--accent)]" />
-              <span>دليل الموضوع البرمجي (PDF)</span>
-            </h2>
-            <span className="text-xs text-[var(--ink-muted)]">{topic.pdfPages} صفحات</span>
-          </div>
-
-          <PdfViewer
-            title={topic.pdfTitle}
-            pdfUrl={topic.pdfUrl}
-            pagesCount={topic.pdfPages}
-            fileSize="2.8 MB"
-          />
-        </section>
-        ) : null}
-
-        {/* 5. Next Step CTA: Topic Quiz — same pattern as the theoretical curriculum lesson page */}
         <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
@@ -345,7 +190,6 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
                   </span>
                 )}
               </div>
-
               <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)]">
                 اختبار الموضوع: {topic.titleAr}
               </h2>
@@ -366,7 +210,6 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           </div>
         </div>
 
-        {/* Sequential Prev / Next Topic Navigation */}
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--line)]/70">
           {prevTopic ? (
             <Button
@@ -404,4 +247,3 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
     </div>
   );
 };
-

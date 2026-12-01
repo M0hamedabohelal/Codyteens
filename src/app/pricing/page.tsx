@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PricingClient } from './PricingClient';
+import { PricingPage as PricingFeaturePage } from '@/features/billing/pages/PricingPage';
 
 export const revalidate = 300;
 
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function PricingPage() {
-  return <PricingClient />;
+  return <PricingFeaturePage />;
 }

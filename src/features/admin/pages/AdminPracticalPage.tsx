@@ -1,57 +1,32 @@
 import React, { useState } from 'react';
+import { CalendarRange, GraduationCap, Layers, Lock } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { usePricing } from '@/features/billing/model/PricingContext';
-import { Topic, ProgrammingLanguage } from '@/shared/types';
+import { Topic } from '@/shared/types';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
-import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { TopicModal } from '@/features/admin/components/TopicModal';
 import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
-import {
-  Code2,
-  Plus,
-  Edit2,
-  Trash2,
-  Clock,
-  Sparkles,
-  Layers,
-  GraduationCap,
-  CalendarRange,
-  Lock
-} from 'lucide-react';
-
-const GRADE_LABELS: Record<string, string> = {
-  'grade-1': 'الصف الأول الثانوي',
-  'grade-2': 'الصف الثاني الثانوي'
-};
+import { AdminPracticalLanguageCard } from '@/features/admin/components/practical/AdminPracticalLanguageCard';
 
 const TERM_LABELS: Record<string, string> = {
   'term-1': 'الترم الأول',
-  'term-2': 'الترم الثاني'
+  'term-2': 'الترم الثاني',
 };
 
 const TERM_ORDER: Array<'term-1' | 'term-2'> = ['term-1', 'term-2'];
 
 export const AdminPracticalPage: React.FC = () => {
-  const {
-    programmingLanguages,
-    addTopic,
-    updateTopic,
-    deleteTopic,
-    resetCurriculumToDefaults
-  } = useCurriculum();
+  const { programmingLanguages, addTopic, updateTopic, deleteTopic, resetCurriculumToDefaults } =
+    useCurriculum();
 
   const [selectedGrade, setSelectedGrade] = useState<string>('grade-1');
   const { isTerm2Locked } = usePricing();
   const [modalLangId, setModalLangId] = useState<string | null>(null);
   const [topicModalOpen, setTopicModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
-
-  const [deleteConfirm, setDeleteConfirm] = useState<{
-    id: string;
-    title: string;
-  } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
   const gradeLanguages = programmingLanguages.filter(l => l.gradeId === selectedGrade);
   const modalLanguage = programmingLanguages.find(l => l.id === modalLangId);
@@ -68,13 +43,12 @@ export const AdminPracticalPage: React.FC = () => {
     setTopicModalOpen(true);
   };
 
-  const handleSaveTopic = (topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>) => {
+  const handleSaveTopic = (
+    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>
+  ) => {
     if (!modalLangId) return;
-    if (editingTopic) {
-      updateTopic(editingTopic.id, topicData);
-    } else {
-      addTopic(modalLangId, topicData);
-    }
+    if (editingTopic) updateTopic(editingTopic.id, topicData);
+    else addTopic(modalLangId, topicData);
     setEditingTopic(null);
   };
 
@@ -84,113 +58,8 @@ export const AdminPracticalPage: React.FC = () => {
     setDeleteConfirm(null);
   };
 
-  const renderLanguageCard = (language: ProgrammingLanguage) => (
-    <Card
-      key={language.id}
-      padding="lg"
-      className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-purple-100 text-brand-purple font-mono font-black text-xs flex items-center justify-center shrink-0">
-            {language.name === 'Python' ? 'Py' : language.name === 'JavaScript' ? 'JS' : language.name === 'Scratch' ? 'Sc' : 'HTML'}
-          </span>
-          <div>
-            <h4 className="text-sm sm:text-base font-bold text-brand-navy dark:text-white">
-              مسار {language.nameAr}
-            </h4>
-            <p className="text-[11px] text-textMuted line-clamp-1 max-w-lg">{language.description}</p>
-          </div>
-        </div>
-        <Button
-          variant="primary"
-          size="sm"
-          icon={<Plus className="w-4 h-4" />}
-          onClick={() => openAddTopic(language.id)}
-        >
-          إضافة موضوع
-        </Button>
-      </div>
-
-      {language.topics.length === 0 ? (
-        <div className="py-8 text-center space-y-2">
-          <Code2 className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-          <p className="text-xs font-bold text-textSecondary">لا توجد موضوعات بعد في هذا المسار</p>
-          <p className="text-[11px] text-textMuted">ابدأ بإضافة أول موضوع برمجي لهذا الترم</p>
-        </div>
-      ) : (
-        <div className="divide-y divide-brand-border/60">
-          {language.topics.map((topic, index) => (
-            <div
-              key={topic.id}
-              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 p-3 rounded-xl transition-colors"
-            >
-              <div className="flex items-start gap-3.5">
-                <span className="w-8 h-8 rounded-xl bg-purple-100 text-brand-purple font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                  {index + 1}
-                </span>
-
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-sm sm:text-base font-bold text-brand-navy dark:text-white">
-                      {topic.titleAr}
-                    </h4>
-                    <span className="text-xs text-textMuted">({topic.title})</span>
-                  </div>
-
-                  <p className="text-xs text-textSecondary line-clamp-1 max-w-xl">
-                    {topic.description}
-                  </p>
-
-                  <div className="flex items-center gap-4 text-xs text-textMuted pt-1">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-400" />
-                      {topic.durationMinutes} دقيقة
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Layers className="w-3 h-3 text-brand-primary" />
-                      {topic.contentSections.length} أجزاء
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-brand-purple" />
-                      أسئلة تراكمية (1–{topic.topicNumber})
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button
-                  onClick={() => openEditTopic(language.id, topic)}
-                  className="p-2 rounded-xl text-slate-500 hover:text-brand-purple hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors"
-                  title="تعديل الموضوع"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() =>
-                    setDeleteConfirm({
-                      id: topic.id,
-                      title: topic.titleAr
-                    })
-                  }
-                  className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition-colors"
-                  title="حذف الموضوع"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </Card>
-  );
-
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">إدارة المسار العملي</Badge>
@@ -212,7 +81,6 @@ export const AdminPracticalPage: React.FC = () => {
         </Button>
       </div>
 
-      {/* Grade Switch — الصف الأول / الصف الثاني */}
       <div className="flex items-center gap-1 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 w-fit text-xs font-bold">
         {Object.values(GRADE_PRICING).map(grade => (
           <button
@@ -230,7 +98,6 @@ export const AdminPracticalPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Grade 1: Term Sections; Grade 2: Unified tracks ("كله على بعضه") */}
       {selectedGrade === 'grade-1' ? (
         TERM_ORDER.map(termId => {
           const termLanguages = gradeLanguages.filter(l => l.termId === termId);
@@ -257,7 +124,15 @@ export const AdminPracticalPage: React.FC = () => {
               </div>
 
               {termLanguages.length > 0 ? (
-                termLanguages.map(renderLanguageCard)
+                termLanguages.map(lang => (
+                  <AdminPracticalLanguageCard
+                    key={lang.id}
+                    language={lang}
+                    onAddTopic={openAddTopic}
+                    onEditTopic={openEditTopic}
+                    onDeleteTopic={t => setDeleteConfirm({ id: t.id, title: t.titleAr })}
+                  />
+                ))
               ) : (
                 <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
                   <p className="text-xs text-textMuted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
@@ -274,7 +149,15 @@ export const AdminPracticalPage: React.FC = () => {
           </div>
 
           {gradeLanguages.length > 0 ? (
-            gradeLanguages.map(renderLanguageCard)
+            gradeLanguages.map(lang => (
+              <AdminPracticalLanguageCard
+                key={lang.id}
+                language={lang}
+                onAddTopic={openAddTopic}
+                onEditTopic={openEditTopic}
+                onDeleteTopic={t => setDeleteConfirm({ id: t.id, title: t.titleAr })}
+              />
+            ))
           ) : (
             <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
               <p className="text-xs text-textMuted">لا توجد مسارات برمجية مسجلة لهذا الصف</p>
@@ -283,7 +166,6 @@ export const AdminPracticalPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modals */}
       <TopicModal
         isOpen={topicModalOpen}
         onClose={() => {
