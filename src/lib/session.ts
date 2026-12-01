@@ -27,6 +27,12 @@ export interface SessionPayload {
   parentPhone?: string;
   subscriptionType?: 'none' | 'unit' | 'term';
   subscribedUnitIds?: string[];
+  /** Unique token identifier (JWT ID style). */
+  jti?: string;
+  /** Issued-at timestamp, unix seconds. */
+  iat?: number;
+  /** Server-side session version for instant revocation (e.g. password change). */
+  sessionVersion?: number;
   /** Expiry, unix seconds. */
   exp: number;
 }
@@ -113,13 +119,18 @@ async function importKey(secret: string): Promise<CryptoKey> {
 }
 
 export async function signSession(payload: SessionPayload, secret: string): Promise<string> {
-  const body = bytesToB64url(encoder.encode(JSON.stringify(payload)));
+  const normalizedPayload: SessionPayload = {
+    ...payload,
+    jti: payload.jti || globalThis.crypto.randomUUID(),
+    iat: typeof payload.iat === 'number' ? payload.iat : Math.floor(Date.now() / 1000),
+  };
+  const body = bytesToB64url(encoder.encode(JSON.stringify(normalizedPayload)));
   const key = await importKey(secret);
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
   return `${body}.${bytesToB64url(new Uint8Array(signature))}`;
 }
 
-/** Returns the payload only when the signature and expiry are both valid. */
+/** Returns the payload only when the signature, claims, and expiry are all valid. */
 export async function verifySession(
   token: string | undefined | null,
   secret: string
@@ -142,6 +153,8 @@ export async function verifySession(
 
     const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(body))) as SessionPayload;
     if (!payload || (payload.role !== 'student' && payload.role !== 'admin')) return null;
+    if (typeof payload.jti !== 'string' || !payload.jti.trim()) return null;
+    if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat)) return null;
     if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) return null;
 
     return payload;

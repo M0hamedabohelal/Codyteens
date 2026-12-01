@@ -8,7 +8,7 @@ import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { ExamResult } from '@/shared/types';
+import { ExamResult, StudentProgress } from '@/shared/types';
 import { Sparkles, ArrowLeft } from 'lucide-react';
 import { resolveAdminLockReason } from '@/lib/accessControl';
 
@@ -28,7 +28,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
     getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicCumulativeLocked,
     isTopicCumulativeCompleted,
-    recordExamResult
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -56,9 +56,9 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
 
   const title = `أسئلة تراكمية: مسار ${language.nameAr} (الموضوعات 1–${topic.topicNumber})`;
 
-  const handleComplete = (res: ExamResult) => {
+  const handleComplete = (res: ExamResult & { progress?: StudentProgress }) => {
     setResult(res);
-    recordExamResult(res);
+    applyServerProgress(res.progress);
   };
 
   if (locked) {

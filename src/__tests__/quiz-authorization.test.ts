@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/curriculum/quiz/evaluate/route';
 import { signSession, SESSION_COOKIE } from '@/lib/session';
-import { createUser, updateUserSubscription, getUserById } from '@/lib/server/db';
+import { createUser, updateUserSubscription, setUserProgressForTesting, resetTestDbForTesting } from '@/lib/server/db';
 import { getQuizDefinition } from '@/lib/server/quizCatalog';
 import { MASTER_QUIZ_BANK } from '@/lib/server/masterQuizBank';
 import { setActiveSemester } from '@/lib/server/academicTerm';
@@ -10,13 +10,20 @@ import { setActiveSemester } from '@/lib/server/academicTerm';
 describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
   const secret = 'test-secret-key-at-least-32-characters-long!';
   process.env.SESSION_SECRET = secret;
+  process.env.ADMIN_EMAILS = 'admin@codyteens.com';
 
   let freeUserToken: string;
   let unit1UserToken: string;
+  let unit1UserId: string;
   let termUserToken: string;
+  let termUserId: string;
   let adminToken: string;
 
   beforeAll(async () => {
+    resetTestDbForTesting();
+    process.env.SESSION_SECRET = secret;
+    process.env.ADMIN_EMAILS = 'admin@codyteens.com';
+
     // 1. Create Free Student
     const freeUser = createUser({
       name: 'طالب مجاني',
@@ -45,6 +52,7 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
       role: 'student',
       gradeId: 'grade-2',
     });
+    unit1UserId = unit1User.id;
     updateUserSubscription(unit1User.id, 'unit', ['unit-1']);
     unit1UserToken = await signSession(
       {
@@ -66,6 +74,7 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
       role: 'student',
       gradeId: 'grade-2',
     });
+    termUserId = termUser.id;
     updateUserSubscription(termUser.id, 'term', []);
     termUserToken = await signSession(
       {
@@ -152,12 +161,16 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
     expect(body.error).toBe('subscription_required');
   });
 
-  it('Case 3b: Unit-1 subscriber evaluating u1-l2 (in unit-1) -> 200', async () => {
+  it('Case 3b: Unit-1 subscriber evaluating u1-l2 (in unit-1) requires u1-l1 completed -> 403 then 200', async () => {
     const quiz = getQuizDefinition('u1-l2')!;
     const answers: Record<string, number> = {};
     quiz.questionIds.forEach((qId) => {
       answers[qId] = 0;
     });
+    const blockedRes = await POST(makeRequest({ quizId: 'u1-l2', answers }, unit1UserToken));
+    expect(blockedRes.status).toBe(403);
+
+    setUserProgressForTesting(unit1UserId, { completedLessons: ['u1-l1'] });
     const res = await POST(makeRequest({ quizId: 'u1-l2', answers }, unit1UserToken));
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -171,11 +184,14 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
     expect(res.status).toBe(403);
   });
 
-  it('Case 5: Unit-1 subscriber evaluating unit-1 exam -> 200', async () => {
+  it('Case 5: Unit-1 subscriber evaluating unit-1 exam requires all unit-1 lessons -> 200', async () => {
     const quiz = getQuizDefinition('unit-1')!;
     const answers: Record<string, number> = {};
     quiz.questionIds.forEach((qId) => {
       answers[qId] = 0;
+    });
+    setUserProgressForTesting(unit1UserId, {
+      completedLessons: ['u1-l1', 'u1-l2', 'u1-l3', 'u1-l4'],
     });
     const res = await POST(makeRequest({ quizId: 'unit-1', answers }, unit1UserToken));
     expect(res.status).toBe(200);
@@ -192,11 +208,14 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
     expect(body.error).toBe('subscription_required');
   });
 
-  it('Case 7: Term subscriber evaluating cumulative exam cum-exam-1-2 -> 200', async () => {
+  it('Case 7: Term subscriber evaluating cumulative exam cum-exam-1-2 requires unit exams -> 200', async () => {
     const quiz = getQuizDefinition('cum-exam-1-2')!;
     const answers: Record<string, number> = {};
     quiz.questionIds.forEach((qId) => {
       answers[qId] = 0;
+    });
+    setUserProgressForTesting(termUserId, {
+      completedUnitExams: ['unit-1', 'unit-2'],
     });
     const res = await POST(makeRequest({ quizId: 'cum-exam-1-2', answers }, termUserToken));
     expect(res.status).toBe(200);
@@ -211,11 +230,14 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
     expect(body.error).toBe('subscription_required');
   });
 
-  it('Case 9: Term subscriber evaluating topic cumulative cum-py-top-1 -> 200', async () => {
+  it('Case 9: Term subscriber evaluating topic cumulative cum-py-top-1 requires py-top-1 -> 200', async () => {
     const quiz = getQuizDefinition('cum-py-top-1')!;
     const answers: Record<string, number> = {};
     quiz.questionIds.forEach((qId) => {
       answers[qId] = 0;
+    });
+    setUserProgressForTesting(termUserId, {
+      completedTopics: ['py-top-1'],
     });
     const res = await POST(makeRequest({ quizId: 'cum-py-top-1', answers }, termUserToken));
     expect(res.status).toBe(200);
@@ -313,6 +335,9 @@ describe('Quiz Authorization & Security Matrix (P0-A / P0-1 / P1-2)', () => {
       gradeId: 'grade-1',
     });
     updateUserSubscription(g1TermUser.id, 'term', ['g1-unit-1', 'g1-unit-2']);
+    setUserProgressForTesting(g1TermUser.id, {
+      completedUnitExams: ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4'],
+    });
     const g1Token = await signSession(
       {
         id: g1TermUser.id,

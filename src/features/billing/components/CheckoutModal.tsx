@@ -65,7 +65,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const { user, updateUser, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
   const progressCtx = useOptionalProgress();
-  const setSubscription = progressCtx?.setSubscription;
+  const refreshProgress = progressCtx?.refreshProgress;
   const {
     gradePricingFor,
     itemById,
@@ -232,14 +232,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       if (data.user) {
         updateUser(data.user);
       }
-      if (setSubscription && data.user) {
-        setSubscription(data.user.subscriptionType || 'term', data.user.subscribedUnitIds || []);
-      }
 
       setSuccessMessage(`تم التحقق بنجاح من الكود الأكاديمي (${cleanCode})! تم تفعيل "${currentPlanTitle}" لحسابك.`);
       setIsSuccess(true);
 
-      void refreshSession().catch(() => {});
+      void refreshSession().then(() => refreshProgress?.()).catch(() => {});
 
       // Fire confetti celebration
       try {

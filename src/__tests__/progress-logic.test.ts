@@ -126,8 +126,8 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     expect(isCumulativeExamLocked(progress, 'cum-exam-1-2')).toBe(true);
   });
 
-  it('9. Cumulative exam unlocks once all required unit exams are completed', () => {
-    const progress = createEmptyProgress();
+  it('9. Cumulative exam unlocks once all required unit exams are completed for term subscriber', () => {
+    const progress = createEmptyProgress('term', ['unit-1', 'unit-2']);
     progress.completedUnitExams.push('unit-1', 'unit-2');
     expect(isCumulativeExamLocked(progress, 'cum-exam-1-2')).toBe(false);
   });
@@ -137,18 +137,18 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     expect(isTopicLocked(progress, 'py-top-1', 'python')).toBe(false);
   });
 
-  it('11. Second topic in Python is locked until first topic is completed', () => {
-    const progress = createEmptyProgress();
+  it('11. Second topic in Python is locked until first topic is completed for track subscriber', () => {
+    const progress = createEmptyProgress('unit', ['unit-1', 'unit-2', 'track-python']);
     expect(isTopicLocked(progress, 'py-top-2', 'python')).toBe(true);
     progress.completedTopics.push('py-top-1');
     expect(isTopicLocked(progress, 'py-top-2', 'python')).toBe(false);
   });
 
-  it('12. Topic cumulative questions are locked until topic itself is completed', () => {
-    const progress = createEmptyProgress();
-    expect(isTopicCumulativeLocked(progress, 'py-top-1')).toBe(true);
+  it('12. Topic cumulative questions are locked until topic itself is completed for term subscriber', () => {
+    const progress = createEmptyProgress('term', []);
+    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(true);
     progress.completedTopics.push('py-top-1');
-    expect(isTopicCumulativeLocked(progress, 'py-top-1')).toBe(false);
+    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(false);
   });
 
   it('13. Theoretical progress calculates accurately and starts at 0%', () => {

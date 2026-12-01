@@ -109,7 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
-          body: JSON.stringify({ email, password, gradeId }),
+          body: JSON.stringify({ action: 'login', email, password, gradeId }),
         });
         if (!res.ok) {
           logger.error('Login failed', res.status);
@@ -143,6 +143,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
           body: JSON.stringify({
+            action: 'signup',
             name: data.name,
             email: data.email,
             password: data.password,
@@ -195,6 +196,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const setGrade = useCallback((gradeId: string) => {
+    if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
     setUser((prev) => {
       if (!prev) return prev;
       try {

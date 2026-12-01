@@ -8,7 +8,7 @@ import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { ExamResult } from '@/shared/types';
+import { ExamResult, StudentProgress } from '@/shared/types';
 import { Award, CheckCircle2, Lock, ArrowLeft } from 'lucide-react';
 import { resolveAdminLockReason } from '@/lib/accessControl';
 
@@ -35,7 +35,7 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     isUnitExamCompleted,
     isCumulativeExamLocked,
     isCumulativeExamCompleted,
-    recordExamResult
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -75,9 +75,9 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
   const quizId = isCumulative ? cumulativeExamId! : unitId!;
   const quizType: ExamResult['type'] = isCumulative ? 'cumulative_exam' : 'unit_exam';
 
-  const handleComplete = (result: ExamResult) => {
+  const handleComplete = (result: ExamResult & { progress?: StudentProgress }) => {
     setExamResult(result);
-    recordExamResult(result);
+    applyServerProgress(result.progress);
   };
 
   if (isLocked) {

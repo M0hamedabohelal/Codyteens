@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
+import { SESSION_COOKIE, getAdminEmails, getSessionSecret, verifySession } from '@/lib/session';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -11,9 +11,13 @@ export async function proxy(request: NextRequest) {
     ? await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret)
     : null;
 
-  // 1. Admin routes - require a validly signed session whose role is admin.
+  // 1. Admin routes - require a validly signed session whose role is admin and email is currently authorized.
   if (pathname.startsWith('/admin')) {
-    if (!session || session.role !== 'admin') {
+    const adminEmails = getAdminEmails();
+    const isAuthorizedAdmin =
+      Boolean(session && session.role === 'admin') &&
+      adminEmails.includes((session?.email || '').trim().toLowerCase());
+    if (!isAuthorizedAdmin) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('next', pathname);
       loginUrl.searchParams.set('error', 'admin_required');

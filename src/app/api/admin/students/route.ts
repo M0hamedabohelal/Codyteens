@@ -3,7 +3,8 @@ export const runtime = 'nodejs';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import crypto from 'node:crypto';
-import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
+import { getAdminEmails } from '@/lib/session';
+import { requireAdmin, adminDenied } from '@/lib/adminGuard';
 import {
   listStudents,
   getUserByEmail,
@@ -20,15 +21,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const secret = getSessionSecret();
-  if (!secret) {
-    return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
-  }
-
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload || payload.role !== 'admin') {
-    return NextResponse.json({ error: 'unauthorized', message: 'مخصص للمشرفين فقط.' }, { status: 401 });
-  }
+  const admin = await requireAdmin(request);
+  if (!admin) return adminDenied();
 
   const students = listStudents();
   return NextResponse.json({ students });
@@ -39,15 +33,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const secret = getSessionSecret();
-  if (!secret) {
-    return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
-  }
-
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload || payload.role !== 'admin') {
-    return NextResponse.json({ error: 'unauthorized', message: 'مخصص للمشرفين فقط.' }, { status: 401 });
-  }
+  const admin = await requireAdmin(request);
+  if (!admin) return adminDenied();
 
   let body: {
     name?: string;
@@ -74,6 +61,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid_email', message: 'صيغة البريد الإلكتروني غير صحيحة.' }, { status: 400 });
   }
 
+  if (getAdminEmails().includes(email)) {
+    return NextResponse.json(
+      { error: 'email_reserved_admin', message: 'هذا البريد مخصص لحساب مشرف ولا يمكن تسجيله كطالب.' },
+      { status: 409 }
+    );
+  }
+
+  if (body.gradeId !== undefined && body.gradeId !== 'grade-1' && body.gradeId !== 'grade-2') {
+    return NextResponse.json(
+      { error: 'invalid_grade_id', message: 'الصف الدراسي غير مدعوم. الخيارات المتاحة: grade-1 أو grade-2.' },
+      { status: 400 }
+    );
+  }
   const gradeId = body.gradeId === 'grade-1' ? 'grade-1' : 'grade-2';
 
   const studentPhone = (body.studentPhone || '').trim().replace(/\s+/g, '');
@@ -141,15 +141,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const secret = getSessionSecret();
-  if (!secret) {
-    return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
-  }
-
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload || payload.role !== 'admin') {
-    return NextResponse.json({ error: 'unauthorized', message: 'مخصص للمشرفين فقط.' }, { status: 401 });
-  }
+  const admin = await requireAdmin(request);
+  if (!admin) return adminDenied();
 
   let body: {
     studentId?: string;

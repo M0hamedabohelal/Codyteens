@@ -1,7 +1,8 @@
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
+import { getSessionSecret } from '@/lib/session';
+import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin } from '@/lib/server/security';
 import { getPaymentGatewayReadiness, type PaymentProvider } from '@/lib/server/payments/providers';
 import { calculateOrderAmountPiasters, createPaymentOrder } from '@/lib/server/payments/orders';
@@ -26,13 +27,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
   }
 
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload || payload.role !== 'student') {
+  const auth = await resolveAuthenticatedSession(request);
+  if (!auth || auth.kind !== 'student') {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول بحساب طالب لإنشاء طلب دفع.' },
       { status: 401 }
     );
   }
+
+  const dbUser = auth.user;
 
   let body: {
     provider?: PaymentProvider;
@@ -67,7 +70,13 @@ export async function POST(request: NextRequest) {
   }
 
   const plan = body.plan === 'term' ? 'term' : 'unit';
-  const gradeId = payload.gradeId === 'grade-2' ? 'grade-2' : 'grade-1';
+  if (dbUser.grade_id !== 'grade-1' && dbUser.grade_id !== 'grade-2') {
+    return NextResponse.json(
+      { error: 'invalid_grade_id', message: 'الصف الدراسي للحساب غير مدعوم.' },
+      { status: 400 }
+    );
+  }
+  const gradeId = dbUser.grade_id;
   const unitIds = Array.isArray(body.unitIds)
     ? body.unitIds.filter((id): id is string => typeof id === 'string')
     : [];
@@ -81,7 +90,7 @@ export async function POST(request: NextRequest) {
   }
 
   const order = createPaymentOrder({
-    userId: payload.id,
+    userId: dbUser.id,
     provider,
     plan,
     gradeId,

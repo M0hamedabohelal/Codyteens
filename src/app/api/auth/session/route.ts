@@ -9,18 +9,17 @@ import {
   getSessionSecret,
   signSession,
   toPublicUser,
-  verifySession,
   type SessionPayload,
 } from '@/lib/session';
 import {
   getUserByEmail,
-  getUserById,
   createUser,
   verifyPassword,
   checkRateLimit,
   recordFailedAttempt,
   clearRateLimit,
 } from '@/lib/server/db';
+import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 import { verifyAdminPassword } from '@/lib/server/adminAuth';
 
@@ -50,65 +49,58 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ user: null, configured: false });
   }
 
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload) {
+  const rawToken = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!rawToken) {
     return NextResponse.json({ user: null, configured: true });
   }
 
-  // If admin session, verify admin eligibility
-  if (payload.role === 'admin') {
-    const adminEmails = getAdminEmails();
+  let resolved: Awaited<ReturnType<typeof resolveAuthenticatedSession>> = null;
+  try {
+    resolved = await resolveAuthenticatedSession(request);
+  } catch (e) {
+    console.error('[session] failed to resolve user from database', e);
+    return NextResponse.json({ user: null, configured: true, degraded: true });
+  }
+
+  if (!resolved) {
+    const response = NextResponse.json({ user: null, configured: true });
+    response.cookies.set(SESSION_COOKIE, '', { ...cookieOptions(), maxAge: 0 });
+    return response;
+  }
+
+  if (resolved.kind === 'admin') {
     const hasAdminAuth = Boolean(process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD);
-    if (!adminEmails.includes(payload.email) || !hasAdminAuth) {
+    if (!hasAdminAuth) {
       const response = NextResponse.json({ user: null, configured: true });
       response.cookies.set(SESSION_COOKIE, '', { ...cookieOptions(), maxAge: 0 });
       return response;
     }
+    return NextResponse.json({ user: toPublicUser(resolved.payload), configured: true });
   }
 
-  // If student session, load source of truth from database (subscription, units, profile)
-  if (payload.role === 'student') {
-    let user: ReturnType<typeof getUserById> = null;
-    try {
-      user = getUserById(payload.id) || getUserByEmail(payload.email);
-    } catch (e) {
-      // A locked/unavailable DB must not become a 500 that blanks the whole shell.
-      // Serve "no session" and keep the real cause in the server log.
-      console.error('[session] failed to read user from database', e);
-      return NextResponse.json({ user: null, configured: true, degraded: true });
-    }
-    if (!user) {
-      // User was deleted or token forged
-      const response = NextResponse.json({ user: null, configured: true });
-      response.cookies.set(SESSION_COOKIE, '', { ...cookieOptions(), maxAge: 0 });
-      return response;
-    }
-
-    let units: string[] = [];
-    try {
-      units = JSON.parse(user.subscribed_unit_ids || '[]');
-    } catch {
-      units = [];
-    }
-
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-        gradeId: user.grade_id,
-        studentPhone: user.student_phone || undefined,
-        parentPhone: user.parent_phone || undefined,
-        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.name)}`,
-        subscriptionType: user.subscription_type,
-        subscribedUnitIds: units,
-      },
-      configured: true,
-    });
+  const user = resolved.user;
+  let units: string[] = [];
+  try {
+    units = JSON.parse(user.subscribed_unit_ids || '[]');
+  } catch {
+    units = [];
   }
 
-  return NextResponse.json({ user: toPublicUser(payload), configured: true });
+  return NextResponse.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      name: user.name,
+      gradeId: user.grade_id,
+      studentPhone: user.student_phone || undefined,
+      parentPhone: user.parent_phone || undefined,
+      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.name)}`,
+      subscriptionType: user.subscription_type,
+      subscribedUnitIds: units,
+    },
+    configured: true,
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -232,8 +224,8 @@ export async function POST(request: NextRequest) {
     return response;
   }
 
-  // 6. Flow B: Student Signup (when name is supplied or action === 'signup')
-  const isSignup = Boolean(body.name && body.name.trim().length > 0) || body.action === 'signup';
+  // 6. Flow B: Student Signup (explicit action === 'signup' ONLY)
+  const isSignup = body.action === 'signup';
 
   if (isSignup) {
     // Signup rate limit per IP
@@ -317,6 +309,7 @@ export async function POST(request: NextRequest) {
       gradeId: newUser.grade_id,
       subscriptionType: 'none',
       subscribedUnitIds: [],
+      sessionVersion: newUser.session_version,
       exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
     };
 
@@ -370,6 +363,7 @@ export async function POST(request: NextRequest) {
     gradeId: existingUser.grade_id,
     subscriptionType: existingUser.subscription_type,
     subscribedUnitIds: units,
+    sessionVersion: existingUser.session_version,
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
   };
 

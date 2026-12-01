@@ -6,7 +6,7 @@ import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { ExamResult } from '@/shared/types';
+import { ExamResult, StudentProgress } from '@/shared/types';
 import { resolveAdminLockReason } from '@/lib/accessControl';
 
 export interface ProgrammingTopicQuizPageProps {
@@ -24,8 +24,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
     isTrackAdminLocked = () => false,
     getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicLocked,
-    markTopicCompleted,
-    recordExamResult,
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -61,12 +60,9 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
       ? currentTopics[currentIndex + 1]
       : null;
 
-  const handleQuizComplete = (result: ExamResult) => {
+  const handleQuizComplete = (result: ExamResult & { progress?: StudentProgress }) => {
     setQuizSubmittedResult(result);
-    recordExamResult(result);
-    if (result.passed) {
-      markTopicCompleted(topic.id);
-    }
+    applyServerProgress(result.progress);
   };
 
   const handleNextAction = () => {

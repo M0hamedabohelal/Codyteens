@@ -34,13 +34,13 @@ import {
   isTopicCompleted as checkTopicCompleted,
   isTopicCumulativeLocked as checkTopicCumulativeLocked,
   isTopicCumulativeCompleted as checkTopicCumulativeCompleted,
-  recordExamResult as applyExamResult,
   getTheoreticalProgress as calcTheoreticalProgress,
   getPracticalProgress as calcPracticalProgress,
 } from '../lib/progressRules';
 
 interface ProgressContextType {
   progress: StudentProgress;
+  isHydrated: boolean;
   activeSemester: AcademicSemesterId;
   isTerm2Locked: boolean;
   accessPolicy: AccessControlPolicy;
@@ -67,10 +67,8 @@ interface ProgressContextType {
   isTopicCompleted: (topicId: string) => boolean;
   isTopicCumulativeLocked: (topicId: string, languageId: string) => boolean;
   isTopicCumulativeCompleted: (topicId: string) => boolean;
-  markLessonCompleted: (lessonId: string) => void;
-  recordExamResult: (result: ExamResult) => void;
-  markTopicCompleted: (topicId: string) => void;
-  markTopicCumulativeCompleted: (topicId: string) => void;
+  refreshProgress: () => Promise<StudentProgress | null>;
+  applyServerProgress: (serverProgress?: StudentProgress | null) => void;
   setLastActive: (item: StudentProgress['lastActiveItem']) => void;
   resetProgress: () => void;
   demoUnlockAll: boolean;
@@ -79,19 +77,60 @@ interface ProgressContextType {
   getPracticalProgress: () => number;
   getOverallProgress: () => number;
   recentResults: ExamResult[];
-  setSubscription: (type: 'term' | 'unit', unitIds?: string[]) => void;
   isUnitPurchased: (unitId: string) => boolean;
 }
 
-const isDevEnv =
-  process.env.NODE_ENV === 'development' ||
-  (typeof import.meta !== 'undefined' && Boolean(import.meta.env?.DEV));
+const isDevEnv = process.env.NODE_ENV === 'development';
+
+/**
+ * Reads only non-privileged cosmetic preferences (`selectedGradeId`, `lastActiveItem`)
+ * from a cached localStorage snapshot so tampering with `subscriptionType`,
+ * `subscribedUnitIds`, completions, or `examResults` in DevTools can never unlock content.
+ */
+export function sanitizeCachedDisplayProgress(
+  raw: unknown,
+  serverUser?: {
+    gradeId?: string;
+    subscriptionType?: 'none' | 'unit' | 'term';
+    subscribedUnitIds?: string[];
+  } | null
+): StudentProgress {
+  const parsed = raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as Partial<StudentProgress>)
+    : null;
+
+  const preferredGrade =
+    serverUser?.gradeId === 'grade-1' || serverUser?.gradeId === 'grade-2'
+      ? serverUser.gradeId
+      : parsed?.selectedGradeId === 'grade-1' || parsed?.selectedGradeId === 'grade-2'
+        ? parsed.selectedGradeId
+        : emptyProgress.selectedGradeId;
+
+  const safeLastActive =
+    parsed?.lastActiveItem &&
+    typeof parsed.lastActiveItem === 'object' &&
+    (parsed.lastActiveItem.type === 'lesson' || parsed.lastActiveItem.type === 'topic') &&
+    typeof parsed.lastActiveItem.id === 'string' &&
+    typeof parsed.lastActiveItem.link === 'string' &&
+    (parsed.lastActiveItem.link.startsWith('/curriculum/') ||
+      parsed.lastActiveItem.link.startsWith('/programming/'))
+      ? parsed.lastActiveItem
+      : undefined;
+
+  return {
+    ...emptyProgress,
+    selectedGradeId: preferredGrade,
+    lastActiveItem: safeLastActive,
+    subscriptionType: serverUser?.subscriptionType || 'none',
+    subscribedUnitIds: serverUser?.subscribedUnitIds || [],
+  };
+}
 
 const ProgressContext = createContext<ProgressContextType | undefined>(undefined);
 
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { units, cumulativeExams, programmingLanguages } = useCurriculum();
-  const { user } = useAuth();
+  const { user, isReady } = useAuth();
   const { activeSemester, isTerm2Locked, accessPolicy } = usePricing();
 
   const userEmail = user?.email?.toLowerCase().trim();
@@ -101,75 +140,151 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const loadedKeyRef = useRef<string>('');
   const [progress, setProgress] = useState<StudentProgress>(emptyProgress);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [demoUnlockAll, setDemoUnlockAll] = useState<boolean>(false);
 
-  // Hydrate from localStorage on client
+  const writeCache = useCallback((key: string, next: StudentProgress) => {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch (e) {
+      logger.error('Failed to save progress cache', e);
+    }
+  }, []);
+
+  const refreshProgress = useCallback(async (): Promise<StudentProgress | null> => {
+    if (!user) return null;
+    try {
+      const res = await fetch('/api/progress', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { progress?: StudentProgress };
+      if (!data.progress) return null;
+
+      const serverProgress = migrateProgress(data.progress);
+      setProgress(serverProgress);
+      writeCache(storageKey, serverProgress);
+      return serverProgress;
+    } catch (e) {
+      logger.error('Failed to load progress from server', e);
+      return null;
+    }
+  }, [user, storageKey, writeCache]);
+
+  // Hydrate cosmetic display cache safely, then overwrite from server GET /api/progress.
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    let cancelled = false;
+
     try {
       if (isDevEnv) {
         const unlock = localStorage.getItem('egypt_edu_demo_unlock') === 'true';
         setDemoUnlockAll(unlock);
-      }
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const loaded = migrateProgress(JSON.parse(saved));
-        if (user?.gradeId) {
-          loaded.selectedGradeId = user.gradeId;
-        }
-        setProgress(loaded);
       } else {
-        const init = { ...emptyProgress };
-        if (user?.gradeId) {
-          init.selectedGradeId = user.gradeId;
-        }
-        setProgress(init);
+        setDemoUnlockAll(false);
       }
+
+      const saved = localStorage.getItem(storageKey);
+      const parsed = saved ? JSON.parse(saved) : null;
+      const safeInitial = sanitizeCachedDisplayProgress(parsed, user);
+      setProgress(safeInitial);
+      // Immediately overwrite any tampered localStorage privileged fields with safe initial state
+      writeCache(storageKey, safeInitial);
     } catch (e) {
-      logger.error('Failed to load progress from storage', e);
-      setProgress(emptyProgress);
+      logger.error('Failed to initialize progress cache', e);
+      setProgress(sanitizeCachedDisplayProgress(null, user));
     }
     loadedKeyRef.current = storageKey;
-  }, [storageKey, user?.gradeId]);
 
-  // Sync subscription state from authenticated server session
+    if (!isReady) return;
+
+    if (!user) {
+      setIsHydrated(true);
+      return;
+    }
+
+    (async () => {
+      try {
+        const res = await fetch('/api/progress', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { progress?: StudentProgress };
+        if (cancelled || !data.progress) return;
+        const serverProgress = migrateProgress(data.progress);
+        setProgress(serverProgress);
+        writeCache(storageKey, serverProgress);
+      } catch (e) {
+        logger.error('Failed to hydrate server progress', e);
+      } finally {
+        if (!cancelled) setIsHydrated(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [storageKey, user?.id, user?.gradeId, isReady, writeCache]);
+
+  // Keep subscription state synced with authenticated server user
   useEffect(() => {
     if (user) {
-      setProgress(prev => ({
-        ...prev,
-        subscriptionType: user.subscriptionType || prev.subscriptionType || 'none',
-        subscribedUnitIds: user.subscribedUnitIds || prev.subscribedUnitIds || [],
-      }));
+      setProgress(prev => {
+        const next: StudentProgress = {
+          ...prev,
+          subscriptionType: user.subscriptionType || 'none',
+          subscribedUnitIds: user.subscribedUnitIds || [],
+        };
+        return next;
+      });
     }
   }, [user?.subscriptionType, user?.subscribedUnitIds]);
 
-  // Sync selectedGradeId whenever user.gradeId updates
-  useEffect(() => {
-    if (user?.gradeId && user.gradeId !== progress.selectedGradeId) {
-      setProgress(prev => ({
-        ...prev,
-        selectedGradeId: user.gradeId!
-      }));
-    }
-  }, [user?.gradeId]);
-
-  // Sync state to storage ONLY when loadedKeyRef matches current storageKey
+  // Sync display cache to localStorage ONLY when loadedKeyRef matches current storageKey
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (loadedKeyRef.current === storageKey) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(progress));
-      } catch (e) {
-        logger.error('Failed to save progress', e);
-      }
+      writeCache(storageKey, progress);
     }
-  }, [progress, storageKey]);
+  }, [progress, storageKey, writeCache]);
+
+  const syncPreferencesToServer = useCallback(
+    async (updates: {
+      selectedGradeId?: 'grade-1' | 'grade-2';
+      lastActiveItem?: StudentProgress['lastActiveItem'] | null;
+    }) => {
+      if (!user) return;
+      try {
+        const res = await fetch('/api/progress/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(updates),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { progress?: StudentProgress };
+        if (data.progress) {
+          const serverProgress = migrateProgress(data.progress);
+          setProgress(serverProgress);
+          writeCache(storageKey, serverProgress);
+        }
+      } catch (e) {
+        logger.error('Failed to sync progress preferences', e);
+      }
+    },
+    [user, storageKey, writeCache]
+  );
 
   const setSelectedGradeId = (gradeId: string) => {
+    if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
     setProgress(prev => ({
       ...prev,
-      selectedGradeId: gradeId
+      selectedGradeId: gradeId,
     }));
+    void syncPreferencesToServer({ selectedGradeId: gradeId });
   };
 
   const getUnitOverride = (unitId: string): AccessControlEntry =>
@@ -214,8 +329,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return checkTrackTermLocked(lang, activeSemester, accessPolicy);
   };
 
+  const effectiveDemoUnlock = isDevEnv && demoUnlockAll;
+
   const isLessonLocked = (lessonId: string, unitId: string): boolean => {
-    return checkLessonLocked(progress, lessonId, unitId, units, demoUnlockAll, activeSemester, accessPolicy);
+    return checkLessonLocked(progress, lessonId, unitId, units, effectiveDemoUnlock, activeSemester, accessPolicy);
   };
 
   const isLessonCompleted = (lessonId: string): boolean => {
@@ -223,7 +340,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isUnitExamLocked = (unitId: string): boolean => {
-    return checkUnitExamLocked(progress, unitId, units, demoUnlockAll, activeSemester, accessPolicy);
+    return checkUnitExamLocked(progress, unitId, units, effectiveDemoUnlock, activeSemester, accessPolicy);
   };
 
   const isUnitExamCompleted = (unitId: string): boolean => {
@@ -231,7 +348,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isCumulativeExamLocked = (examId: string): boolean => {
-    return checkCumulativeExamLocked(progress, examId, cumulativeExams, demoUnlockAll, activeSemester, accessPolicy);
+    return checkCumulativeExamLocked(progress, examId, cumulativeExams, effectiveDemoUnlock, activeSemester, accessPolicy);
   };
 
   const isCumulativeExamCompleted = (examId: string): boolean => {
@@ -239,7 +356,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester, accessPolicy);
+    return checkTopicLocked(progress, topicId, languageId, programmingLanguages, effectiveDemoUnlock, activeSemester, accessPolicy);
   };
 
   const isTopicCompleted = (topicId: string): boolean => {
@@ -247,67 +364,53 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const isTopicCumulativeLocked = (topicId: string, languageId: string): boolean => {
-    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, demoUnlockAll, activeSemester, accessPolicy);
+    return checkTopicCumulativeLocked(progress, topicId, languageId, programmingLanguages, effectiveDemoUnlock, activeSemester, accessPolicy);
   };
 
   const isTopicCumulativeCompleted = (topicId: string): boolean => {
     return checkTopicCumulativeCompleted(progress, topicId);
   };
 
-  const markLessonCompleted = (lessonId: string) => {
-    setProgress(prev => {
-      if (prev.completedLessons.includes(lessonId)) return prev;
-      return {
-        ...prev,
-        completedLessons: [...prev.completedLessons, lessonId]
-      };
-    });
-  };
-
-  const recordExamResult = (result: ExamResult) => {
-    setProgress(prev => applyExamResult(prev, result));
-  };
-
-  const markTopicCompleted = (topicId: string) => {
-    setProgress(prev => {
-      if (prev.completedTopics.includes(topicId)) return prev;
-      return {
-        ...prev,
-        completedTopics: [...prev.completedTopics, topicId]
-      };
-    });
-  };
-
-  const markTopicCumulativeCompleted = (topicId: string) => {
-    const rawId = topicId.replace(/^cum-/, '');
-    setProgress(prev => {
-      if (prev.completedTopicCumulative.includes(rawId)) return prev;
-      return {
-        ...prev,
-        completedTopicCumulative: [...prev.completedTopicCumulative, rawId]
-      };
-    });
-  };
-
-  const setLastActive = useCallback((item: StudentProgress['lastActiveItem']) => {
-    setProgress(prev => {
-      if (!item) {
-        if (!prev.lastActiveItem) return prev;
-        return { ...prev, lastActiveItem: undefined };
+  const applyServerProgress = useCallback(
+    (serverProgress?: StudentProgress | null) => {
+      if (serverProgress) {
+        const normalized = migrateProgress(serverProgress);
+        setProgress(normalized);
+        writeCache(storageKey, normalized);
+        return;
       }
-      if (
-        prev.lastActiveItem?.id === item.id &&
-        prev.lastActiveItem?.type === item.type &&
-        prev.lastActiveItem?.link === item.link
-      ) {
-        return prev;
+      if (user) {
+        void refreshProgress();
       }
-      return {
-        ...prev,
-        lastActiveItem: item
-      };
-    });
-  }, []);
+    },
+    [user, storageKey, writeCache, refreshProgress]
+  );
+
+  const setLastActive = useCallback(
+    (item: StudentProgress['lastActiveItem']) => {
+      setProgress(prev => {
+        if (!item) {
+          if (!prev.lastActiveItem) return prev;
+          return { ...prev, lastActiveItem: undefined };
+        }
+        if (
+          prev.lastActiveItem?.id === item.id &&
+          prev.lastActiveItem?.type === item.type &&
+          prev.lastActiveItem?.link === item.link
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          lastActiveItem: item,
+        };
+      });
+      if (item && user) {
+        void syncPreferencesToServer({ lastActiveItem: item });
+      }
+    },
+    [user, syncPreferencesToServer]
+  );
 
   const resetProgress = () => {
     if (typeof window !== 'undefined') {
@@ -317,10 +420,11 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         logger.error('Failed to remove progress', e);
       }
     }
-    setProgress(emptyProgress);
+    setProgress(sanitizeCachedDisplayProgress(null, user));
   };
 
   const toggleDemoUnlockAll = () => {
+    if (!isDevEnv) return;
     setDemoUnlockAll(prev => {
       const next = !prev;
       if (typeof window !== 'undefined') {
@@ -372,39 +476,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  const setSubscription = (type: 'term' | 'unit', unitIds?: string[]) => {
-    // Only permitted in dev/test environment without server session
-    if (isDevEnv) {
-      setProgress(prev => {
-        const activeGradeId = user?.gradeId || prev.selectedGradeId || 'grade-2';
-        const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
-        const allUnitIds = gradeUnits.map(u => u.id);
-
-        const nextSubscribedUnits = type === 'term'
-          ? Array.from(new Set([...(prev.subscribedUnitIds || []), ...allUnitIds]))
-          : Array.from(new Set([...(prev.subscribedUnitIds || []), ...(unitIds || [])]));
-
-        const next = {
-          ...prev,
-          subscriptionType: type === 'term' ? ('term' as const) : (prev.subscriptionType === 'term' ? ('term' as const) : ('unit' as const)),
-          subscribedUnitIds: nextSubscribedUnits
-        };
-
-        if (typeof window !== 'undefined') {
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(next));
-          } catch (e) {
-            logger.error('Failed to save subscription progress', e);
-          }
-        }
-
-        return next;
-      });
-    }
-  };
-
   const isUnitPurchased = (unitId: string): boolean => {
-    if (demoUnlockAll) return true;
+    if (effectiveDemoUnlock) return true;
     if (progress.subscriptionType === 'term') return true;
     return (progress.subscribedUnitIds || []).includes(unitId);
   };
@@ -413,6 +486,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <ProgressContext.Provider
       value={{
         progress,
+        isHydrated,
         activeSemester,
         isTerm2Locked,
         accessPolicy,
@@ -439,20 +513,17 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         isTopicCompleted,
         isTopicCumulativeLocked,
         isTopicCumulativeCompleted,
-        markLessonCompleted,
-        recordExamResult,
-        markTopicCompleted,
-        markTopicCumulativeCompleted,
+        refreshProgress,
+        applyServerProgress,
         setLastActive,
         resetProgress,
-        demoUnlockAll,
+        demoUnlockAll: effectiveDemoUnlock,
         toggleDemoUnlockAll,
         getTheoreticalProgress,
         getPracticalProgress,
         getOverallProgress,
         recentResults,
-        setSubscription,
-        isUnitPurchased
+        isUnitPurchased,
       }}
     >
       {children}

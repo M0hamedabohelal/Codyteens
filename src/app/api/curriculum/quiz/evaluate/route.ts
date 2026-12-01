@@ -2,13 +2,20 @@ export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
-import { getUserById, getUserByEmail, checkRateLimit } from '@/lib/server/db';
+import {
+  consumeRateLimits,
+  countQuizAttempts,
+  getUserProgress,
+  recordQuizAttemptAndProgress,
+} from '@/lib/server/db';
+import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
 import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
 import { getActiveSemester } from '@/lib/server/academicTerm';
 import { getAccessControlPolicy } from '@/lib/server/accessControl';
+
+export const MAX_QUIZ_ATTEMPTS = 3;
 
 export async function POST(request: NextRequest) {
   // 1. CSRF Protection
@@ -41,7 +48,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'not_found', message: 'الاختبار غير موجود.' }, { status: 404 });
   }
 
-  // 4. Validate answer keys against quiz.questionIds strictly (Prevents P0-1 leakage)
+  // 4. Validate answer keys and exact per-question option ranges strictly
   const answerKeys = Object.keys(answers);
   if (answerKeys.length > quiz.questionIds.length) {
     return NextResponse.json(
@@ -58,7 +65,8 @@ export async function POST(request: NextRequest) {
       );
     }
     const val = answers[qId];
-    if (typeof val !== 'number' || !Number.isInteger(val) || val < 0 || val > 10) {
+    const optionCount = quiz.questionOptionCounts[qId] ?? 0;
+    if (typeof val !== 'number' || !Number.isInteger(val) || val < 0 || val >= optionCount) {
       return NextResponse.json(
         { error: 'invalid_payload', message: `قيمة الإجابة للسؤال (${qId}) غير صالحة.` },
         { status: 400 }
@@ -66,41 +74,37 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // 5. Entitlement & Authorization Check (Resolves P0-1, P1-2)
-  const secret = getSessionSecret();
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const session = secret && token ? await verifySession(token, secret) : null;
+  // 5. Entitlement & Authorization Check (checks admin role before student DB lookup)
+  const auth = await resolveAuthenticatedSession(request);
 
   let userContext: UserAuthContext | null = null;
-  if (session) {
-    const dbUser = getUserById(session.id) || getUserByEmail(session.email);
-    if (dbUser) {
-      userContext = {
-        id: dbUser.id,
-        email: dbUser.email,
-        role: dbUser.role,
-        subscription_type: dbUser.subscription_type,
-        subscribed_unit_ids: dbUser.subscribed_unit_ids,
-      };
-    } else if (session.role === 'admin') {
-      userContext = {
-        id: session.id,
-        email: session.email,
-        role: 'admin',
-      };
-    }
+  if (auth?.kind === 'admin') {
+    userContext = {
+      id: auth.payload.id,
+      email: auth.payload.email,
+      role: 'admin',
+    };
+  } else if (auth?.kind === 'student') {
+    userContext = {
+      id: auth.user.id,
+      email: auth.user.email,
+      role: auth.user.role,
+      subscription_type: auth.user.subscription_type,
+      subscribed_unit_ids: auth.user.subscribed_unit_ids,
+    };
   }
 
-  // 5b. Rate limit grading requests (per user + per IP) to prevent flooding (P3-10)
+  // 5b. Atomic rate limit for grading requests (per IP + per user)
   const clientIp = getClientIp(request);
   const ipRateKey = `quiz-eval:ip:${clientIp}`;
   const userRateKey = userContext ? `quiz-eval:user:${userContext.id}` : null;
-  const ipLimit = checkRateLimit(ipRateKey, 30, 15 * 60);
-  const userLimit = userRateKey
-    ? checkRateLimit(userRateKey, 30, 15 * 60)
-    : { allowed: true, retryAfter: 0 };
-  if (!ipLimit.allowed || !userLimit.allowed) {
-    const retryAfter = Math.max(ipLimit.retryAfter || 60, userLimit.retryAfter || 60);
+  const rateChecks = [
+    { key: ipRateKey, maxAttempts: 30, windowSeconds: 15 * 60 },
+    ...(userRateKey ? [{ key: userRateKey, maxAttempts: 30, windowSeconds: 15 * 60 }] : []),
+  ];
+  const rateResult = consumeRateLimits(rateChecks);
+  if (!rateResult.allowed) {
+    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
     return NextResponse.json(
       {
         error: 'rate_limited',
@@ -114,11 +118,26 @@ export async function POST(request: NextRequest) {
 
   const activeSemester = getActiveSemester();
   const accessPolicy = getAccessControlPolicy();
-  const authResult = authorizeQuiz(userContext, quiz, activeSemester, accessPolicy);
+  const serverProgress = auth?.kind === 'student' ? getUserProgress(auth.user.id) : null;
+  const authResult = authorizeQuiz(userContext, quiz, activeSemester, accessPolicy, serverProgress);
   if (!authResult.allowed) {
     return NextResponse.json(
       { error: authResult.error || 'forbidden', message: authResult.message },
       { status: authResult.status }
+    );
+  }
+
+  const isAdmin = userContext?.role === 'admin';
+  const attemptUserId = userContext ? userContext.id : `anon:${clientIp}`;
+  if (!isAdmin && countQuizAttempts(attemptUserId, quiz.id) >= MAX_QUIZ_ATTEMPTS) {
+    return NextResponse.json(
+      {
+        error: 'max_attempts_exceeded',
+        remainingAttempts: 0,
+        maxAttempts: MAX_QUIZ_ATTEMPTS,
+        message: `لقد استنفدت الحد الأقصى للمحاولات المسموحة لهذا الاختبار (${MAX_QUIZ_ATTEMPTS} محاولات).`,
+      },
+      { status: 429 }
     );
   }
 
@@ -134,6 +153,38 @@ export async function POST(request: NextRequest) {
     .toString()
     .padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 
+  // 7. Atomically record attempt in SQLite and update student progress before responding
+  const recorded = recordQuizAttemptAndProgress({
+    attemptUserId,
+    progressUserId: auth?.kind === 'student' ? auth.user.id : null,
+    maxAttempts: MAX_QUIZ_ATTEMPTS,
+    bypassAttemptLimit: isAdmin,
+    result: {
+      quizId: quiz.id,
+      title: quiz.id,
+      type: quiz.kind,
+      score: evaluation.score,
+      totalQuestions: evaluation.totalQuestions,
+      percentage: evaluation.percentage,
+      passed: evaluation.passed,
+      passingScorePercentage: evaluation.passingScorePercentage,
+      date: formattedDate,
+      answers,
+    },
+  });
+
+  if (!recorded.allowed) {
+    return NextResponse.json(
+      {
+        error: 'max_attempts_exceeded',
+        remainingAttempts: 0,
+        maxAttempts: MAX_QUIZ_ATTEMPTS,
+        message: `لقد استنفدت الحد الأقصى للمحاولات المسموحة لهذا الاختبار (${MAX_QUIZ_ATTEMPTS} محاولات).`,
+      },
+      { status: 429 }
+    );
+  }
+
   return NextResponse.json({
     quizId: quiz.id,
     type: quiz.kind,
@@ -145,5 +196,7 @@ export async function POST(request: NextRequest) {
     date: formattedDate,
     answers,
     explanations: evaluation.explanations,
+    remainingAttempts: recorded.remainingAttempts,
+    ...(recorded.progress ? { progress: recorded.progress } : {}),
   });
 }

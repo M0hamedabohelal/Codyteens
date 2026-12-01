@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { DEFAULT_ACTIVE_SEMESTER, isTermLockedForGrade, normalizeSemester } from '@/lib/academicTerm';
+import { emptyProgress, recordExamResult as applyExamResult } from '@/features/progress/lib/progressRules';
+import type { ExamResult, StudentProgress } from '@/shared/types';
 
 export interface UserRecord {
   id: string;
@@ -15,6 +17,8 @@ export interface UserRecord {
   parent_phone: string;
   subscription_type: 'none' | 'unit' | 'term';
   subscribed_unit_ids: string; // JSON string array
+  session_version: number;
+  password_changed_at: number;
   created_at: number;
   updated_at: number;
 }
@@ -77,11 +81,44 @@ export function getDb(): DatabaseSync {
       parent_phone TEXT,
       subscription_type TEXT NOT NULL DEFAULT 'none',
       subscribed_unit_ids TEXT NOT NULL DEFAULT '[]',
+      session_version INTEGER NOT NULL DEFAULT 1,
+      password_changed_at INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+
+    CREATE TABLE IF NOT EXISTS progress (
+      user_id TEXT PRIMARY KEY,
+      selected_grade_id TEXT NOT NULL DEFAULT 'grade-2',
+      completed_lessons TEXT NOT NULL DEFAULT '[]',
+      completed_unit_exams TEXT NOT NULL DEFAULT '[]',
+      completed_cumulative_exams TEXT NOT NULL DEFAULT '[]',
+      completed_topics TEXT NOT NULL DEFAULT '[]',
+      completed_topic_cumulative TEXT NOT NULL DEFAULT '[]',
+      exam_results TEXT NOT NULL DEFAULT '{}',
+      last_active_item TEXT,
+      subscription_type TEXT NOT NULL DEFAULT 'none',
+      subscribed_unit_ids TEXT NOT NULL DEFAULT '[]',
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS quiz_attempts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      quiz_id TEXT NOT NULL,
+      type TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      total_questions INTEGER NOT NULL,
+      percentage INTEGER NOT NULL,
+      passed INTEGER NOT NULL,
+      answers TEXT NOT NULL DEFAULT '{}',
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_quiz_attempts_user_quiz ON quiz_attempts(user_id, quiz_id);
 
     CREATE TABLE IF NOT EXISTS vouchers (
       code TEXT PRIMARY KEY,
@@ -141,6 +178,18 @@ export function getDb(): DatabaseSync {
       received_at INTEGER NOT NULL
     );
   `);
+
+  // Ensure new security columns exist on pre-existing SQLite databases.
+  const userColumns = db
+    .prepare('PRAGMA table_info(users)')
+    .all() as Array<{ name: string }>;
+  const userColNames = new Set(userColumns.map((c) => c.name));
+  if (!userColNames.has('session_version')) {
+    db.exec('ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1;');
+  }
+  if (!userColNames.has('password_changed_at')) {
+    db.exec('ALTER TABLE users ADD COLUMN password_changed_at INTEGER NOT NULL DEFAULT 0;');
+  }
 
   // Seed default vouchers strictly for testing suites.
   // In production, vouchers must NEVER be seeded with hardcoded defaults,
@@ -232,8 +281,8 @@ export function createUser(data: {
   const stmt = db.prepare(`
     INSERT INTO users (
       id, email, name, password_hash, role, grade_id, student_phone, parent_phone,
-      subscription_type, subscribed_unit_ids, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'none', '[]', ?, ?)
+      subscription_type, subscribed_unit_ids, session_version, password_changed_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'none', '[]', 1, 0, ?, ?)
   `);
 
   stmt.run(
@@ -252,18 +301,47 @@ export function createUser(data: {
   return getUserById(id)!;
 }
 
+export function changeUserPassword(
+  userId: string,
+  newPassword: string
+): { success: boolean; sessionVersion: number; passwordChangedAt: number } | null {
+  const existing = getUserById(userId);
+  if (!existing) return null;
+
+  const db = getDb();
+  const now = Date.now();
+  const nextVersion = (existing.session_version || 1) + 1;
+  const newHash = hashPassword(newPassword);
+
+  db.prepare(`
+    UPDATE users
+    SET password_hash = ?, session_version = ?, password_changed_at = ?, updated_at = ?
+    WHERE id = ?
+  `).run(newHash, nextVersion, now, now, userId);
+
+  return { success: true, sessionVersion: nextVersion, passwordChangedAt: now };
+}
+
 export function updateUserSubscription(
   userId: string,
   subscriptionType: 'none' | 'unit' | 'term',
   subscribedUnitIds: string[]
 ): void {
   const db = getDb();
+  const now = Date.now();
+  const unitsJson = JSON.stringify(subscribedUnitIds);
   const stmt = db.prepare(`
     UPDATE users
     SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE id = ?
   `);
-  stmt.run(subscriptionType, JSON.stringify(subscribedUnitIds), Date.now(), userId);
+  stmt.run(subscriptionType, unitsJson, now, userId);
+
+  db.prepare(`
+    UPDATE progress
+    SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
+    WHERE user_id = ?
+  `).run(subscriptionType, unitsJson, now, userId);
 }
 
 /** Read a JSON-ish setting value. Returns null when the key is absent. */
@@ -616,12 +694,19 @@ export function redeemVoucherTransaction(
     updateVoucher.run(cleanCode);
 
     // Update user subscription in database (Resolves P0-3)
+    const unitsJson = JSON.stringify(finalUnits);
     const updateUser = db.prepare(`
       UPDATE users
       SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
       WHERE id = ?
     `);
-    updateUser.run(newSubscriptionType, JSON.stringify(finalUnits), now, user.id);
+    updateUser.run(newSubscriptionType, unitsJson, now, user.id);
+
+    db.prepare(`
+      UPDATE progress
+      SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
+      WHERE user_id = ?
+    `).run(newSubscriptionType, unitsJson, now, user.id);
 
     db.exec('COMMIT;');
 
@@ -641,17 +726,24 @@ export function redeemVoucherTransaction(
   }
 }
 
-/** Rate Limiting using database for persistence across worker restarts */
+/**
+ * Rate Limiting using database for persistence across worker restarts.
+ *
+ * Window policy: FIXED WINDOW.
+ * The first attempt in a window establishes `reset_at = now + windowSeconds`.
+ * Subsequent attempts within that active window increment `attempts` without
+ * extending `reset_at`. Once `reset_at <= now`, the window expires and the
+ * next attempt starts a fresh window with `attempts = 1`.
+ */
 export function checkRateLimit(
   key: string,
   maxAttempts: number,
-  windowSeconds: number
+  _windowSeconds: number
 ): { allowed: boolean; remaining: number; retryAfter?: number } {
   const db = getDb();
   const now = Math.floor(Date.now() / 1000);
 
-  // Clean expired
-  db.exec(`DELETE FROM rate_limits WHERE reset_at <= ${now}`);
+  db.prepare('DELETE FROM rate_limits WHERE reset_at <= ?').run(now);
 
   const stmt = db.prepare('SELECT attempts, reset_at FROM rate_limits WHERE key = ?');
   const record = stmt.get(key) as { attempts: number; reset_at: number } | undefined;
@@ -668,6 +760,56 @@ export function checkRateLimit(
   return { allowed: true, remaining: maxAttempts - record.attempts };
 }
 
+/**
+ * Atomically checks and consumes one attempt across one or more rate-limit keys
+ * in a single IMMEDIATE transaction, preventing concurrent requests from racing
+ * past `maxAttempts`. Uses fixed-window semantics for `reset_at`.
+ */
+export function consumeRateLimits(
+  checks: Array<{ key: string; maxAttempts: number; windowSeconds: number }>
+): { allowed: boolean; retryAfter: number } {
+  if (checks.length === 0) return { allowed: true, retryAfter: 0 };
+
+  const db = getDb();
+  const now = Math.floor(Date.now() / 1000);
+
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    db.prepare('DELETE FROM rate_limits WHERE reset_at <= ?').run(now);
+
+    const selectStmt = db.prepare('SELECT attempts, reset_at FROM rate_limits WHERE key = ?');
+    for (const check of checks) {
+      const record = selectStmt.get(check.key) as { attempts: number; reset_at: number } | undefined;
+      if (record && record.attempts >= check.maxAttempts) {
+        const retryAfter = Math.max(1, record.reset_at - now);
+        db.exec('COMMIT;');
+        return { allowed: false, retryAfter };
+      }
+    }
+
+    const upsertStmt = db.prepare(`
+      INSERT INTO rate_limits (key, attempts, reset_at)
+      VALUES (?, 1, ?)
+      ON CONFLICT(key) DO UPDATE SET
+        attempts = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.attempts + 1 END,
+        reset_at = CASE WHEN rate_limits.reset_at <= ? THEN excluded.reset_at ELSE rate_limits.reset_at END
+    `);
+
+    for (const check of checks) {
+      const resetAt = now + check.windowSeconds;
+      upsertStmt.run(check.key, resetAt, now, now);
+    }
+
+    db.exec('COMMIT;');
+    return { allowed: true, retryAfter: 0 };
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
+}
+
 export function recordFailedAttempt(key: string, windowSeconds: number): void {
   const db = getDb();
   const now = Math.floor(Date.now() / 1000);
@@ -677,9 +819,10 @@ export function recordFailedAttempt(key: string, windowSeconds: number): void {
     INSERT INTO rate_limits (key, attempts, reset_at)
     VALUES (?, 1, ?)
     ON CONFLICT(key) DO UPDATE SET
-      attempts = attempts + 1
+      attempts = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.attempts + 1 END,
+      reset_at = CASE WHEN rate_limits.reset_at <= ? THEN excluded.reset_at ELSE rate_limits.reset_at END
   `);
-  upsert.run(key, resetAt);
+  upsert.run(key, resetAt, now, now);
 }
 
 export function clearRateLimit(key: string): void {
@@ -771,12 +914,20 @@ export function updateStudentAdminControls(
   }
 
   const db = getDb();
+  const now = Date.now();
+  const unitsJson = JSON.stringify(nextUnits);
   const stmt = db.prepare(`
     UPDATE users
     SET grade_id = ?, subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE id = ?
   `);
-  stmt.run(nextGradeId, nextSubscriptionType, JSON.stringify(nextUnits), Date.now(), userId);
+  stmt.run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
+
+  db.prepare(`
+    UPDATE progress
+    SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
+    WHERE user_id = ?
+  `).run(nextSubscriptionType, unitsJson, now, userId);
 
   const updated = getUserById(userId);
   if (!updated) return null;
@@ -791,4 +942,308 @@ export function updateStudentAdminControls(
     subscribedUnitIds: parseJsonStringArray(updated.subscribed_unit_ids),
     createdAt: updated.created_at,
   };
+}
+
+interface ProgressRow {
+  user_id: string;
+  selected_grade_id: string;
+  completed_lessons: string;
+  completed_unit_exams: string;
+  completed_cumulative_exams: string;
+  completed_topics: string;
+  completed_topic_cumulative: string;
+  exam_results: string;
+  last_active_item: string | null;
+  subscription_type: string;
+  subscribed_unit_ids: string;
+  updated_at: number;
+}
+
+function parseExamResultsMap(raw: string | null | undefined): Record<string, ExamResult> {
+  try {
+    const parsed = JSON.parse(raw || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, ExamResult>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function parseLastActiveItem(raw: string | null | undefined): StudentProgress['lastActiveItem'] {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as StudentProgress['lastActiveItem'];
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function hydrateProgressFromRow(row: ProgressRow | undefined, user: UserRecord): StudentProgress {
+  const userGrade = user.grade_id === 'grade-2' ? 'grade-2' : 'grade-1';
+  const userUnits = parseJsonStringArray(user.subscribed_unit_ids);
+  if (!row) {
+    return {
+      ...emptyProgress,
+      selectedGradeId: userGrade,
+      subscriptionType: user.subscription_type || 'none',
+      subscribedUnitIds: userUnits,
+    };
+  }
+
+  return {
+    selectedGradeId:
+      row.selected_grade_id === 'grade-1' || row.selected_grade_id === 'grade-2'
+        ? row.selected_grade_id
+        : userGrade,
+    completedLessons: parseJsonStringArray(row.completed_lessons),
+    completedUnitExams: parseJsonStringArray(row.completed_unit_exams),
+    completedCumulativeExams: parseJsonStringArray(row.completed_cumulative_exams),
+    completedTopics: parseJsonStringArray(row.completed_topics),
+    completedTopicCumulative: Array.from(
+      new Set(parseJsonStringArray(row.completed_topic_cumulative).map((id) => id.replace(/^cum-/, '')))
+    ),
+    examResults: parseExamResultsMap(row.exam_results),
+    lastActiveItem: parseLastActiveItem(row.last_active_item),
+    // Authoritative subscription always comes from users table.
+    subscriptionType: user.subscription_type || 'none',
+    subscribedUnitIds: userUnits,
+  };
+}
+
+function upsertProgressRow(userId: string, progress: StudentProgress, user: UserRecord): void {
+  const db = getDb();
+  const now = Date.now();
+  const grade =
+    progress.selectedGradeId === 'grade-1' || progress.selectedGradeId === 'grade-2'
+      ? progress.selectedGradeId
+      : user.grade_id === 'grade-2'
+        ? 'grade-2'
+        : 'grade-1';
+
+  db.prepare(`
+    INSERT INTO progress (
+      user_id, selected_grade_id, completed_lessons, completed_unit_exams,
+      completed_cumulative_exams, completed_topics, completed_topic_cumulative,
+      exam_results, last_active_item, subscription_type, subscribed_unit_ids, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET
+      selected_grade_id = excluded.selected_grade_id,
+      completed_lessons = excluded.completed_lessons,
+      completed_unit_exams = excluded.completed_unit_exams,
+      completed_cumulative_exams = excluded.completed_cumulative_exams,
+      completed_topics = excluded.completed_topics,
+      completed_topic_cumulative = excluded.completed_topic_cumulative,
+      exam_results = excluded.exam_results,
+      last_active_item = excluded.last_active_item,
+      subscription_type = excluded.subscription_type,
+      subscribed_unit_ids = excluded.subscribed_unit_ids,
+      updated_at = excluded.updated_at
+  `).run(
+    userId,
+    grade,
+    JSON.stringify(progress.completedLessons),
+    JSON.stringify(progress.completedUnitExams),
+    JSON.stringify(progress.completedCumulativeExams),
+    JSON.stringify(progress.completedTopics),
+    JSON.stringify(progress.completedTopicCumulative),
+    JSON.stringify(progress.examResults),
+    progress.lastActiveItem ? JSON.stringify(progress.lastActiveItem) : null,
+    user.subscription_type || 'none',
+    user.subscribed_unit_ids || '[]',
+    now
+  );
+}
+
+/** Returns the server-authoritative student progress (creating the initial row if needed). */
+export function getUserProgress(userId: string): StudentProgress | null {
+  const user = getUserById(userId);
+  if (!user) return null;
+
+  const db = getDb();
+  const row = db
+    .prepare('SELECT * FROM progress WHERE user_id = ?')
+    .get(userId) as ProgressRow | undefined;
+
+  const progress = hydrateProgressFromRow(row, user);
+  if (!row) {
+    upsertProgressRow(userId, progress, user);
+  }
+  return progress;
+}
+
+/** Updates only non-privileged UX preferences (grade display preference & lastActiveItem). */
+export function updateUserPreferencesProgress(
+  userId: string,
+  updates: {
+    selectedGradeId?: 'grade-1' | 'grade-2';
+    lastActiveItem?: StudentProgress['lastActiveItem'] | null;
+  }
+): StudentProgress | null {
+  const user = getUserById(userId);
+  if (!user) return null;
+
+  const db = getDb();
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    const row = db
+      .prepare('SELECT * FROM progress WHERE user_id = ?')
+      .get(userId) as ProgressRow | undefined;
+    const current = hydrateProgressFromRow(row, user);
+
+    const next: StudentProgress = {
+      ...current,
+      ...(updates.selectedGradeId ? { selectedGradeId: updates.selectedGradeId } : {}),
+      ...(updates.lastActiveItem !== undefined
+        ? { lastActiveItem: updates.lastActiveItem ?? undefined }
+        : {}),
+    };
+
+    upsertProgressRow(userId, next, user);
+    db.exec('COMMIT;');
+    return next;
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
+}
+
+export function countQuizAttempts(userId: string, quizId: string): number {
+  const db = getDb();
+  const row = db
+    .prepare('SELECT COUNT(*) as cnt FROM quiz_attempts WHERE user_id = ? AND quiz_id = ?')
+    .get(userId, quizId) as { cnt: number } | undefined;
+  return Number(row?.cnt ?? 0);
+}
+
+export interface QuizAttemptRecord {
+  id: number;
+  user_id: string;
+  quiz_id: string;
+  type: string;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  passed: number;
+  answers: string;
+  created_at: number;
+}
+
+export function getQuizAttemptsForUser(userId: string, quizId: string): QuizAttemptRecord[] {
+  const db = getDb();
+  return db
+    .prepare('SELECT * FROM quiz_attempts WHERE user_id = ? AND quiz_id = ? ORDER BY id ASC')
+    .all(userId, quizId) as unknown as QuizAttemptRecord[];
+}
+
+/**
+ * Atomically checks the attempt cap, persists the graded attempt to `quiz_attempts`,
+ * and (when `progressUserId` maps to a student in `users`) updates the server `progress` table.
+ */
+export function recordQuizAttemptAndProgress(options: {
+  attemptUserId: string;
+  progressUserId: string | null;
+  result: ExamResult;
+  maxAttempts: number;
+  bypassAttemptLimit?: boolean;
+}):
+  | {
+      allowed: true;
+      attemptId: number;
+      remainingAttempts: number;
+      progress: StudentProgress | null;
+    }
+  | {
+      allowed: false;
+      remainingAttempts: number;
+    } {
+  const db = getDb();
+  const now = Date.now();
+
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    const countRow = db
+      .prepare('SELECT COUNT(*) as cnt FROM quiz_attempts WHERE user_id = ? AND quiz_id = ?')
+      .get(options.attemptUserId, options.result.quizId) as { cnt: number } | undefined;
+    const currentAttempts = Number(countRow?.cnt ?? 0);
+
+    if (!options.bypassAttemptLimit && currentAttempts >= options.maxAttempts) {
+      db.exec('COMMIT;');
+      return { allowed: false, remainingAttempts: 0 };
+    }
+
+    const insertRes = db.prepare(`
+      INSERT INTO quiz_attempts (
+        user_id, quiz_id, type, score, total_questions, percentage, passed, answers, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      options.attemptUserId,
+      options.result.quizId,
+      options.result.type,
+      options.result.score,
+      options.result.totalQuestions,
+      options.result.percentage,
+      options.result.passed ? 1 : 0,
+      JSON.stringify(options.result.answers || {}),
+      now
+    );
+
+    let updatedProgress: StudentProgress | null = null;
+    if (options.progressUserId) {
+      const user = getUserById(options.progressUserId);
+      if (user) {
+        const row = db
+          .prepare('SELECT * FROM progress WHERE user_id = ?')
+          .get(user.id) as ProgressRow | undefined;
+        const current = hydrateProgressFromRow(row, user);
+        updatedProgress = applyExamResult(current, options.result);
+        upsertProgressRow(user.id, updatedProgress, user);
+      }
+    }
+
+    db.exec('COMMIT;');
+    const usedAfter = currentAttempts + 1;
+    return {
+      allowed: true,
+      attemptId: Number(insertRes.lastInsertRowid),
+      remainingAttempts: options.bypassAttemptLimit
+        ? options.maxAttempts
+        : Math.max(0, options.maxAttempts - usedAfter),
+      progress: updatedProgress,
+    };
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
+}
+
+/** Vitest-only helper for seeding prerequisite server progress rows in unit tests. */
+export function setUserProgressForTesting(
+  userId: string,
+  partial: Partial<StudentProgress>
+): StudentProgress {
+  if (!process.env.VITEST) {
+    throw new Error('setUserProgressForTesting is only available in test environments');
+  }
+  const user = getUserById(userId);
+  if (!user) {
+    throw new Error(`User not found: ${userId}`);
+  }
+  const current = getUserProgress(userId)!;
+  const next: StudentProgress = {
+    ...current,
+    ...partial,
+    subscriptionType: user.subscription_type || 'none',
+    subscribedUnitIds: parseJsonStringArray(user.subscribed_unit_ids),
+  };
+  upsertProgressRow(userId, next, user);
+  return next;
 }

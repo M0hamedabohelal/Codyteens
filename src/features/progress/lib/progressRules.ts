@@ -111,6 +111,9 @@ export function isLessonCompleted(progress: StudentProgress, lessonId: string): 
   return progress.completedLessons.includes(lessonId);
 }
 
+const allowDemoUnlock = (demoUnlockAll: boolean): boolean =>
+  demoUnlockAll && process.env.NODE_ENV !== 'production';
+
 export function isLessonLocked(
   progress: StudentProgress,
   lessonId: string,
@@ -121,7 +124,7 @@ export function isLessonLocked(
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const unit = units.find(u => u.id === unitId);
-  if (!unit) return false;
+  if (!unit) return true;
 
   if (isUnitAdminLocked(unit, accessPolicy)) {
     return true;
@@ -135,27 +138,25 @@ export function isLessonLocked(
     return true;
   }
 
-  if (demoUnlockAll) return false;
+  if (allowDemoUnlock(demoUnlockAll)) return false;
 
   const hasTermSubscription = progress.subscriptionType === 'term';
   const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
 
+  const lesson = unit.lessons.find(l => l.id === lessonId);
+  if (!lesson) return true;
+
   // If the unit is unlocked via subscription (Term or Single Unit purchase):
   if (hasTermSubscription || hasUnitSubscription) {
-    const lesson = unit.lessons.find(l => l.id === lessonId);
-    if (!lesson) return false;
     if (lesson.order === 1) return false;
     const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
-    if (!prevLesson) return false;
+    if (!prevLesson) return true;
     return !progress.completedLessons.includes(prevLesson.id);
   }
 
   // If student is NOT subscribed:
   // ONLY the very first lesson of the first unit (Unit 1, Lesson 1) is unlocked as a free preview.
   // All other lessons in Unit 1 and all subsequent units are strictly locked behind paid subscription (Resolves P0-B).
-  const lesson = unit.lessons.find(l => l.id === lessonId);
-  if (!lesson) return false;
-
   const isFreePreviewLesson = unit.order === 1 && lesson.order === 1;
   if (isFreePreviewLesson) {
     return false;
@@ -177,7 +178,7 @@ export function isUnitExamLocked(
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const unit = units.find(u => u.id === unitId);
-  if (!unit) return false;
+  if (!unit) return true;
 
   if (isUnitAdminLocked(unit, accessPolicy)) {
     return true;
@@ -191,7 +192,7 @@ export function isUnitExamLocked(
     return true;
   }
 
-  if (demoUnlockAll) return false;
+  if (allowDemoUnlock(demoUnlockAll)) return false;
 
   const hasTermSubscription = progress.subscriptionType === 'term';
   const hasUnitSubscription = (progress.subscribedUnitIds || []).includes(unitId);
@@ -217,7 +218,7 @@ export function isCumulativeExamLocked(
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const exam = cumulativeExams.find(e => e.id === examId);
-  if (!exam) return false;
+  if (!exam) return true;
 
   if (isExamAdminLocked(exam, accessPolicy)) {
     return true;
@@ -235,7 +236,12 @@ export function isCumulativeExamLocked(
     return true;
   }
 
-  if (demoUnlockAll) return false;
+  if (allowDemoUnlock(demoUnlockAll)) return false;
+
+  // Cumulative exams strictly require full term subscription (matches server authorizeQuiz)
+  if (progress.subscriptionType !== 'term') {
+    return true;
+  }
 
   return !exam.requiredUnitIds.every(uId => progress.completedUnitExams.includes(uId));
 }
@@ -254,7 +260,7 @@ export function isTopicLocked(
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   const language = programmingLanguages.find(l => l.id === languageId);
-  if (!language) return false;
+  if (!language) return true;
 
   if (isTrackAdminLocked(language, accessPolicy)) {
     return true;
@@ -268,15 +274,23 @@ export function isTopicLocked(
     return true;
   }
 
-  if (demoUnlockAll) return false;
+  if (allowDemoUnlock(demoUnlockAll)) return false;
 
   const topic = language.topics.find(t => t.id === topicId);
-  if (!topic) return false;
+  if (!topic) return true;
 
+  // Decision 1.6: Topic 1 (order === 1) in each programming track is an intended free preview
+  // (after admin-lock, admin-free-preview, and term-lock checks).
   if (topic.order === 1) return false;
 
+  const hasTermSubscription = progress.subscriptionType === 'term';
+  const hasTrackSubscription = (progress.subscribedUnitIds || []).includes(`track-${languageId}`);
+  if (!hasTermSubscription && !hasTrackSubscription) {
+    return true;
+  }
+
   const prevTopic = language.topics.find(t => t.order === topic.order - 1);
-  if (!prevTopic) return false;
+  if (!prevTopic) return true;
 
   return !progress.completedTopics.includes(prevTopic.id);
 }
@@ -296,10 +310,10 @@ export function isTopicCumulativeLocked(
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
 ): boolean {
   if (!languageId || !programmingLanguages) {
-    return demoUnlockAll ? false : !progress.completedTopics.includes(topicId);
+    return true;
   }
   const language = programmingLanguages.find(l => l.id === languageId);
-  if (!language) return false;
+  if (!language) return true;
 
   if (isTrackAdminLocked(language, accessPolicy)) {
     return true;
@@ -313,18 +327,32 @@ export function isTopicCumulativeLocked(
     return true;
   }
 
-  if (demoUnlockAll) return false;
+  if (allowDemoUnlock(demoUnlockAll)) return false;
+
+  if (progress.subscriptionType !== 'term') {
+    return true;
+  }
 
   const topic = language.topics.find(t => t.id === topicId);
-  if (!topic) return false;
+  if (!topic) return true;
 
   return !progress.completedTopics.includes(topic.id);
 }
 
 export function recordExamResult(prev: StudentProgress, result: ExamResult): StudentProgress {
+  const existing = prev.examResults[result.quizId];
+  let bestResult = result;
+  if (existing) {
+    if (existing.passed && !result.passed) {
+      bestResult = existing;
+    } else if (existing.passed === result.passed && existing.percentage > result.percentage) {
+      bestResult = existing;
+    }
+  }
+
   const newResults = {
     ...prev.examResults,
-    [result.quizId]: result
+    [result.quizId]: bestResult
   };
 
   const newCompletedUnitExams = [...prev.completedUnitExams];

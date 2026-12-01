@@ -16,6 +16,7 @@ describe('Materials Authorization & Privacy Cache Rules', () => {
   beforeEach(() => {
     process.env = { ...origEnv };
     process.env.SESSION_SECRET = secret;
+    process.env.ADMIN_EMAILS = 'admin@codyteens.com';
     resetTestDbForTesting();
     setActiveSemester('sem-1');
 

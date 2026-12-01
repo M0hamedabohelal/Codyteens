@@ -50,22 +50,26 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
   }
 
-  // If student, check persistent database
+  // If student, check persistent database & session version
   if (payload.role === 'student') {
     const user = getUserById(payload.id) || getUserByEmail(payload.email);
-    if (user) {
-      let units: string[] = [];
-      try {
-        units = JSON.parse(user.subscribed_unit_ids || '[]');
-      } catch {
-        units = [];
-      }
-      return NextResponse.json({
-        authenticated: true,
-        subscriptionType: user.subscription_type,
-        subscribedUnitIds: units,
-      });
+    if (!user) {
+      return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
     }
+    if ((payload.sessionVersion ?? 1) !== (user.session_version || 1)) {
+      return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
+    }
+    let units: string[] = [];
+    try {
+      units = JSON.parse(user.subscribed_unit_ids || '[]');
+    } catch {
+      units = [];
+    }
+    return NextResponse.json({
+      authenticated: true,
+      subscriptionType: user.subscription_type,
+      subscribedUnitIds: units,
+    });
   }
 
   return NextResponse.json({

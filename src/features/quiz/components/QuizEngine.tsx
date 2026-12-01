@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Question, ExamResult } from '@/shared/types';
+import { Question, ExamResult, StudentProgress } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
@@ -21,7 +21,7 @@ export interface QuizEngineProps {
   quizType: ExamResult['type'];
   passingScorePercentage?: number;
   timeLimitMinutes?: number;
-  onComplete: (result: ExamResult) => void;
+  onComplete: (result: ExamResult & { progress?: StudentProgress }) => void;
   onCancel?: () => void;
 }
 
@@ -113,7 +113,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       });
 
       if (res.ok) {
-        const data: ExamResult = await res.json();
+        const data: ExamResult & { progress?: StudentProgress } = await res.json();
         try {
           sessionStorage.removeItem(draftKey);
         } catch {

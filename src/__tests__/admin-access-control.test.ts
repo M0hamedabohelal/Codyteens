@@ -57,6 +57,7 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
   beforeEach(() => {
     process.env = { ...origEnv };
     process.env.SESSION_SECRET = secret;
+    process.env.ADMIN_EMAILS = 'admin@codyteens.com';
     resetTestDbForTesting();
     setActiveSemester('sem-1');
   });
@@ -288,7 +289,7 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
         body: JSON.stringify({ studentId: student.id, subscriptionType: 'term' }),
       })
     );
-    expect(deniedPatch.status).toBe(401);
+    expect(deniedPatch.status).toBe(403);
 
     // Admin upgrades student manually to grade-2 with unit-1 & track-python
     const patchReq = new NextRequest('http://localhost:3000/api/admin/students', {

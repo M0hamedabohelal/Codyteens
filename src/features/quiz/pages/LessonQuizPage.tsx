@@ -8,7 +8,7 @@ import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { ExamResult } from '@/shared/types';
+import { ExamResult, StudentProgress } from '@/shared/types';
 import { HelpCircle, CheckCircle2, Lock, ArrowLeft, BookOpen } from 'lucide-react';
 import { resolveAdminLockReason } from '@/lib/accessControl';
 
@@ -28,8 +28,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
     getUnitOverride = () => ({ mode: 'default' as const }),
     isLessonLocked,
     isLessonCompleted,
-    markLessonCompleted,
-    recordExamResult
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -62,12 +61,9 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
       ? currentUnitLessons[currentLessonIndex + 1]
       : null;
 
-  const handleQuizComplete = (result: ExamResult) => {
+  const handleQuizComplete = (result: ExamResult & { progress?: StudentProgress }) => {
     setQuizSubmittedResult(result);
-    recordExamResult(result);
-    if (result.passed) {
-      markLessonCompleted(lesson.id);
-    }
+    applyServerProgress(result.progress);
   };
 
   const handleNextStep = () => {

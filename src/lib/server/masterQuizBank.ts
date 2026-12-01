@@ -497,7 +497,7 @@ export function evaluateQuizSubmission(
   percentage: number;
   passed: boolean;
   passingScorePercentage: number;
-  explanations: Record<string, { correctOptionIndex: number; explanation: string; isCorrect: boolean }>;
+  explanations: Record<string, { correctOptionIndex?: number; explanation?: string; isCorrect: boolean }>;
 } {
   const targetQuestionIds =
     allowedQuestionIds && allowedQuestionIds.length > 0
@@ -505,13 +505,17 @@ export function evaluateQuizSubmission(
       : Object.keys(answers);
   const totalQuestions = targetQuestionIds.length;
   let score = 0;
-  const explanations: Record<string, { correctOptionIndex: number; explanation: string; isCorrect: boolean }> = {};
+  const explanations: Record<string, { correctOptionIndex?: number; explanation?: string; isCorrect: boolean }> = {};
 
   for (const qId of targetQuestionIds) {
     const master = MASTER_QUIZ_BANK[qId];
     const studentChoice = answers[qId];
+    if (studentChoice === undefined) {
+      // Never reveal correct answers or explanations for unanswered questions.
+      continue;
+    }
     if (master) {
-      const isCorrect = studentChoice !== undefined && studentChoice === master.correctOptionIndex;
+      const isCorrect = studentChoice === master.correctOptionIndex;
       if (isCorrect) score += 1;
       explanations[qId] = {
         correctOptionIndex: master.correctOptionIndex,
@@ -520,8 +524,6 @@ export function evaluateQuizSubmission(
       };
     } else {
       explanations[qId] = {
-        correctOptionIndex: -1,
-        explanation: '',
         isCorrect: false,
       };
     }

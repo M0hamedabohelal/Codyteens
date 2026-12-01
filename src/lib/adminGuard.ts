@@ -4,13 +4,25 @@
  * API routes must enforce this themselves.
  */
 import { NextResponse, type NextRequest } from 'next/server';
-import { SESSION_COOKIE, getSessionSecret, verifySession, type SessionPayload } from '@/lib/session';
+import {
+  SESSION_COOKIE,
+  getAdminEmails,
+  getSessionSecret,
+  verifySession,
+  type SessionPayload,
+} from '@/lib/session';
 
 export async function requireAdmin(request: NextRequest): Promise<SessionPayload | null> {
   const secret = getSessionSecret();
   if (!secret) return null;
   const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
   if (!payload || payload.role !== 'admin') return null;
+
+  const adminEmails = getAdminEmails();
+  if (!adminEmails.includes(payload.email.trim().toLowerCase())) {
+    return null;
+  }
+
   return payload;
 }
 

@@ -354,7 +354,7 @@ test.describe('CodyTeens Critical Production E2E Flows', () => {
       });
       expect(evalUnit2FreeRes.status()).toBe(200);
 
-      // 6. Admin restores policy to defaults -> subscribed student passes unit-1 quiz & material auth
+      // 6. Admin restores policy to defaults -> u1-l1 & material auth work, while unit-1 exam enforces lesson sequence (403 sequence_locked, not admin_locked)
       const restoreRes = await adminCtx.request.put('/api/admin/access-control', {
         headers: { 'Content-Type': 'application/json' },
         data: {
@@ -363,11 +363,18 @@ test.describe('CodyTeens Critical Production E2E Flows', () => {
       });
       expect(restoreRes.status()).toBe(200);
 
-      const evalRestoredRes = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
+      const evalRestoredL1Res = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
+        headers: { 'Content-Type': 'application/json' },
+        data: { quizId: 'u1-l1', answers: {} },
+      });
+      expect(evalRestoredL1Res.status()).toBe(200);
+
+      const evalRestoredUnitRes = await studentCtx.request.post('/api/curriculum/quiz/evaluate', {
         headers: { 'Content-Type': 'application/json' },
         data: { quizId: 'unit-1', answers: {} },
       });
-      expect(evalRestoredRes.status()).toBe(200);
+      expect(evalRestoredUnitRes.status()).toBe(403);
+      expect((await evalRestoredUnitRes.json()).error).toBe('sequence_locked');
 
       const pdfRestoredRes = await studentCtx.request.get('/materials/unit-1-summary.pdf');
       expect(pdfRestoredRes.status()).not.toBe(403);
