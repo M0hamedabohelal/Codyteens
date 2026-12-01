@@ -28,7 +28,7 @@ export const LockedNotice: React.FC<LockedNoticeProps> = ({
 
   return (
     <div
-      className={`rounded-[24px] border p-6 sm:p-8 text-center flex flex-col items-center shadow-xs ${
+      className={`rounded-card border p-5 sm:p-8 text-center flex flex-col items-center shadow-xs ${
         isSubscription
           ? 'border-[var(--primary)]/35 bg-[var(--surface)]'
           : isTerm
@@ -37,11 +37,11 @@ export const LockedNotice: React.FC<LockedNoticeProps> = ({
       } ${className}`}
     >
       <div
-        className={`w-13 h-13 rounded-2xl flex items-center justify-center mb-4 border ${
+        className={`w-[52px] h-[52px] rounded-2xl flex items-center justify-center mb-4 border ${
           isSubscription
             ? 'bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary)]/20'
             : isTerm
-            ? 'bg-amber-500/10 text-[var(--gold)] border-amber-500/20'
+            ? 'bg-amber-500/10 text-[var(--gold-ink)] border-amber-500/20'
             : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border-[var(--line)]'
         }`}
       >

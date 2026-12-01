@@ -169,7 +169,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
               <span className="font-bold text-[11px] text-slate-300">Console</span>
               {isSuccess !== null && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                  className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                     isSuccess ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
                   }`}
                 >
@@ -178,7 +178,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
               )}
             </div>
             {execTimeMs !== null && (
-              <span dir="ltr" className="text-[10px] font-mono text-slate-500">
+              <span dir="ltr" className="text-xs font-mono text-slate-400">
                 {execTimeMs}ms
               </span>
             )}

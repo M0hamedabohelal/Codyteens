@@ -61,13 +61,13 @@ export function AdminTable<T>({
           {/* Search Input */}
           {searchFilter && (
             <div className="relative min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pr-10 pl-4 py-2 rounded-xl border border-brand-border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy dark:text-white"
+                className="w-full ps-10 pe-4 py-2 rounded-xl border border-brand-border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy dark:text-white"
               />
             </div>
           )}
@@ -113,7 +113,7 @@ export function AdminTable<T>({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-right border-collapse text-xs sm:text-sm">
+          <table className="w-full text-start border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-brand-secondaryBg/50 dark:bg-slate-800/80 text-textMuted dark:text-slate-400 font-bold border-b border-brand-border dark:border-slate-800">
                 {columns.map((col, idx) => (
@@ -121,7 +121,7 @@ export function AdminTable<T>({
                     {col.header}
                   </th>
                 ))}
-                {actionsRender && <th className="p-4 text-left">إجراءات</th>}
+                {actionsRender && <th className="p-4 text-end">إجراءات</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border/60 dark:divide-slate-800">
@@ -140,7 +140,7 @@ export function AdminTable<T>({
                     </td>
                   ))}
                   {actionsRender && (
-                    <td className="p-4 text-left">
+                    <td className="p-4 text-end">
                       <div className="flex items-center justify-end gap-1.5">
                         {actionsRender(item)}
                       </div>

@@ -50,7 +50,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
     switch (type) {
       case 'achievement':
         return (
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[var(--gold)] flex items-center justify-center shrink-0 border border-amber-500/20">
+          <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[var(--gold-ink)] flex items-center justify-center shrink-0 border border-amber-500/20">
             <Trophy className="w-4 h-4" />
           </div>
         );
@@ -99,7 +99,8 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none"
+        aria-expanded={isOpen}
+        className="relative p-2 sm:p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)] shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
         title={bellLabel}
         aria-label={bellLabel}
       >
@@ -107,28 +108,28 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white dark:text-slate-950 text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
+            className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white dark:text-slate-950 text-[11px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
           >
             {unreadCount > 9 ? '+9' : unreadCount}
           </span>
         )}
       </button>
 
-      {/* Dropdown Panel - Always opening towards the inside (left-0 in RTL) */}
+      {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute left-0 right-auto mt-2.5 w-[330px] sm:w-[400px] max-w-[calc(100vw-24px)] bg-[var(--surface)] rounded-[20px] shadow-2xl border border-[var(--line)] z-50 overflow-hidden text-right font-body animate-fade-in">
+        <div className="absolute end-0 mt-2.5 w-[330px] sm:w-[400px] max-w-[calc(100vw-24px)] bg-[var(--surface)] rounded-[20px] shadow-2xl border border-[var(--line)] z-50 overflow-hidden text-start font-body animate-fade-in">
           {/* Header */}
           <div className="p-4 border-b border-[var(--line)] bg-[var(--bg-alt)]/50">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center text-xs">
-                  <Bell className="w-3.5 h-3.5" />
+                  <Bell className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
                 <h3 className="text-sm font-heading font-bold text-[var(--ink)]">
                   الإشعارات والتنبيهات
                 </h3>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/20 font-mono">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/20 font-mono">
                     {unreadCount} جديد
                   </span>
                 )}
@@ -217,7 +218,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                       <h4 className="text-xs font-heading font-bold text-[var(--ink)] truncate group-hover:text-[var(--primary)] transition-colors">
                         {item.title}
                       </h4>
-                      <span className="text-[10px] text-[var(--ink-muted)] font-mono shrink-0">
+                      <span className="text-xs text-[var(--ink-muted)] font-mono shrink-0">
                         {item.time}
                       </span>
                     </div>

@@ -53,7 +53,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
       </div>
 
       {/* Grade Cards Grid (2 Columns) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-right max-w-4xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-start max-w-4xl mx-auto">
         {mockGrades.map((grade) => {
           const isCurrentSelected = (user?.gradeId || progress.selectedGradeId) === grade.id;
           const isGrade1 = grade.id === 'grade-1';
@@ -149,7 +149,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                         <span>مقسم بالوحدات فقط: 4 وحدات دراسية متصلة على مدار العام</span>
                       </div>
                       <div className="flex items-center gap-2 font-semibold text-[var(--ink)]">
-                        <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[var(--gold-ink)]" />
                         <span>الامتحانات التراكمية: تقييم شامل بعد الوحدات واختبارات نهائية</span>
                       </div>
                     </>

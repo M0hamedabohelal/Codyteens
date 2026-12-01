@@ -17,7 +17,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   const variantClasses = {
     text: 'h-4 rounded-md',
     circular: 'rounded-full',
-    rectangular: 'rounded-[12px]',
+    rectangular: 'rounded-xl',
   };
 
   return (

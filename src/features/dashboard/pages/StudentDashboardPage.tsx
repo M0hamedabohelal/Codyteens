@@ -80,7 +80,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
               <button
                 type="button"
                 onClick={() => onNavigate('/pricing')}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/12 text-[var(--gold)] border border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/12 text-[var(--gold-ink)] border border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
               >
                 <Crown className="w-3 h-3" />
                 <span>حساب مجاني • ترقية الباقة</span>
@@ -96,7 +96,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         <div className="flex items-center gap-4 bg-[var(--bg-alt)] p-4 rounded-xl border border-[var(--line)] shrink-0">
           <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex flex-col items-center justify-center font-black shadow-md shadow-[var(--primary)]/20">
             <span className="text-lg leading-none">{overallPercent}%</span>
-            <span className="text-[9px] font-normal opacity-90 mt-0.5">الإنجاز</span>
+            <span className="text-[11px] font-normal opacity-90 mt-0.5">الإنجاز</span>
           </div>
           <div>
             <span className="text-xs font-bold text-[var(--ink)] block">المستوى العام</span>
@@ -112,7 +112,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center shadow-lg shadow-[var(--primary)]/25 shrink-0">
-              <Play className="w-7 h-7 fill-current ml-0.5" />
+              <Play className="w-7 h-7 fill-current ms-0.5" aria-hidden="true" />
             </div>
 
             <div className="space-y-1">
@@ -120,7 +120,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                 <span className="text-xs font-bold text-[var(--primary)]">
                   {progress.lastActiveItem ? 'آخر درس وصلت له' : 'نقطة الانطلاق'}
                 </span>
-                <span className="text-[10px] bg-brand-primary/10 text-brand-primary px-2 py-0.5 rounded-md font-bold">
+                <span className="text-xs bg-[var(--primary-soft)] text-[var(--primary)] px-2 py-0.5 rounded-md font-bold">
                   {progress.lastActiveItem ? 'جاهز للمتابعة' : 'ابدأ الآن'}
                 </span>
               </div>

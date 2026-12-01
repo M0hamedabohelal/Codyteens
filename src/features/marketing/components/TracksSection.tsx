@@ -20,7 +20,7 @@ export function TracksSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Track 1: Theoretical Curriculum */}
-          <div className="bg-surface rounded-card p-8 sm:p-10 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-right">
+          <div className="bg-surface rounded-card p-5 sm:p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-start">
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-field bg-primary-soft text-primary flex items-center justify-center font-bold">
@@ -67,7 +67,7 @@ export function TracksSection() {
           </div>
 
           {/* Track 2: Practical Programming */}
-          <div className="bg-surface rounded-card p-8 sm:p-10 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-right">
+          <div className="bg-surface rounded-card p-5 sm:p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-start">
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-field bg-accent-soft text-accent flex items-center justify-center font-bold">

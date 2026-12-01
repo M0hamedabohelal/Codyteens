@@ -214,13 +214,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                 البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute right-4 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute start-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="settings-email"
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-4 py-2.5 pr-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
+                  className="w-full px-4 py-2.5 ps-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
                 />
               </div>
               <p className="text-[11px] text-textMuted">

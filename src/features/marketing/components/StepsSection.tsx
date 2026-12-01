@@ -51,7 +51,7 @@ export function StepsSection() {
             return (
               <div
                 key={step.num}
-                className="relative z-10 bg-surface rounded-card p-8 border border-line shadow-nile-1 hover:shadow-nile-2 transition-all space-y-4 text-right"
+                className="relative z-10 bg-surface rounded-card p-8 border border-line shadow-nile-1 hover:shadow-nile-2 transition-all space-y-4 text-start"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-3xl font-title font-bold text-accent font-mono">

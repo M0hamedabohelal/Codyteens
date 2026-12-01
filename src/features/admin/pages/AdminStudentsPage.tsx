@@ -89,7 +89,7 @@ export const AdminStudentsPage: React.FC = () => {
       render: s => (
         <div className="space-y-0.5">
           <span className="text-[11px] text-textMuted font-mono block" dir="ltr">
-            <Phone className="w-3 h-3 inline ml-1" />
+            <Phone className="w-3 h-3 inline me-1" aria-hidden="true" />
             {s.studentPhone || '—'}
           </span>
           <span className="text-[11px] text-textMuted font-mono block" dir="ltr">

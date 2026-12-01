@@ -95,7 +95,7 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>{grade.name}</span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-slate-100 text-slate-600'}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-[var(--bg-alt)] text-[var(--ink-2)]'}`}>
                   {isG1 ? 'ترمين' : 'بالوحدات'}
                 </span>
               </button>

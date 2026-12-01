@@ -78,7 +78,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                 ? 'الباقة البرمجية الشاملة'
                 : 'باقة العام كاملاً'}
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-[var(--primary)] text-white">
+            <span className="px-1.5 py-0.5 rounded text-xs font-black bg-[var(--primary)] text-white">
               {gradePricing.fullTermPlan.discountPercentage
                 ? `وفر ${gradePricing.fullTermPlan.discountPercentage}`
                 : 'الأوفر'}
@@ -86,7 +86,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-black text-[var(--primary)]">{planInfoPrice}</span>
-            <span className="text-[11px] font-bold text-[var(--ink-muted)]">
+            <span className="text-xs font-bold text-[var(--ink-muted)]">
               {!gradePricing.hasTerms
                 ? 'ج.م / المنهج كاملاً'
                 : initialPlan === 'term-1'
@@ -101,7 +101,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
         <button
           type="button"
           onClick={() => onSelectPlan('unit')}
-          className={`p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+          className={`p-3 rounded-xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
             selectedPlan === 'unit'
               ? 'border-[var(--primary)] bg-[var(--primary-soft)]/50 text-[var(--ink)] ring-2 ring-[var(--primary)]/20'
               : 'border-[var(--line)] hover:border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--ink-muted)]'
@@ -117,7 +117,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
             <span className="text-lg font-black text-[var(--ink)]">
               {selectedItems.length > 1 ? unitTotal : selectedItems[0]?.price}
             </span>
-            <span className="text-[11px] font-bold text-[var(--ink-muted)]">
+            <span className="text-xs font-bold text-[var(--ink-muted)]">
               ج.م ({selectedItems.length > 1 ? `${selectedItems.length} عناصر مختارة` : selectedItems[0]?.shortName.split(':')[0]})
             </span>
           </div>
@@ -131,13 +131,13 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           <label className="block text-xs font-bold text-[var(--ink)]">
             اختر ما تريد تفعيله — يمكنك تحديد أكثر من عنصر:
           </label>
-          <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[var(--primary)] text-white">
+          <span className="px-2 py-0.5 rounded text-xs font-black bg-[var(--primary)] text-white">
             {unitTotal} ج.م
           </span>
         </div>
 
-        <div className="space-y-1.5 max-h-56 overflow-y-auto pl-1">
-          <p className="text-[10px] font-bold text-[var(--ink-muted)] pt-1">
+        <div className="space-y-1.5 max-h-56 overflow-y-auto pe-1">
+          <p className="text-xs font-bold text-[var(--ink-muted)] pt-1">
             الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
           </p>
           {gradePricing.individualItems
@@ -160,7 +160,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                   onClick={() => {
                     if (!disabled) onToggleUnit(u.id);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-start transition-all ${
                     disabled
                       ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                       : checked
@@ -177,11 +177,11 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                   )}
                   <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                   {adminLocked ? (
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
                   ) : termLocked ? (
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
                   ) : freePreview ? (
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">مفتوح مجاناً</span>
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">مفتوح مجاناً</span>
                   ) : (
                     <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                   )}
@@ -189,7 +189,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
               );
             })}
 
-          <p className="text-[10px] font-bold text-[var(--ink-muted)] pt-2">
+          <p className="text-xs font-bold text-[var(--ink-muted)] pt-2">
             مسارات لغات البرمجة (مستقلة):
           </p>
           {PROGRAMMING_PRICING_ITEMS.map(u => {
@@ -214,7 +214,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                 onClick={() => {
                   if (!disabled) onToggleUnit(u.id);
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-right transition-all ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border text-start transition-all ${
                   disabled
                     ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                     : checked
@@ -231,11 +231,11 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                 )}
                 <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                 {adminLocked ? (
-                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
                 ) : !trackReady ? (
-                  <span className="text-[10px] font-bold text-[var(--gold)] shrink-0">قريباً</span>
+                  <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">قريباً</span>
                 ) : freePreview ? (
-                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">مفتوح مجاناً</span>
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">مفتوح مجاناً</span>
                 ) : (
                   <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
                 )}

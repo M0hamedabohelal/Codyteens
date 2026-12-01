@@ -23,6 +23,7 @@ export default {
           soft: 'var(--accent-soft)',
         },
         gold: 'var(--gold)',
+        'gold-ink': 'var(--gold-ink)',
         danger: 'var(--danger)',
         success: 'var(--success)',
         brand: {
@@ -54,6 +55,10 @@ export default {
         'field': '10px',
         'btn': '14px',
         'card': '24px',
+        'panel': '20px',
+        'hero': '28px',
+        'media': '22px',
+        'ambient': '36px',
       },
       boxShadow: {
         '2xs': '0 1px 1px rgba(23,33,29,.03)',

@@ -43,7 +43,7 @@ export function BenefitsSection() {
             return (
               <div
                 key={b.title}
-                className="bg-surface rounded-card p-6 border border-line shadow-nile-1 space-y-3.5 text-right"
+                className="bg-surface rounded-card p-6 border border-line shadow-nile-1 space-y-3.5 text-start"
               >
                 <div className="w-10 h-10 rounded-field bg-bg-alt text-primary flex items-center justify-center">
                   <Icon className="w-5 h-5" />

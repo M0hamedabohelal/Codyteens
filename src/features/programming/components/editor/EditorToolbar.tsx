@@ -155,7 +155,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             <>
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>تشغيل</span>
-              <span className="hidden md:inline font-mono text-[10px] bg-emerald-700/60 px-1.5 py-0.5 rounded text-emerald-100">
+              <span className="hidden md:inline font-mono text-xs bg-emerald-700/60 px-1.5 py-0.5 rounded text-emerald-100">
                 Ctrl+↵
               </span>
             </>

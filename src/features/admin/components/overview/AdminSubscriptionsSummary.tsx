@@ -131,15 +131,15 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span
-                        className={`text-[10px] font-black px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-xs font-black px-1.5 py-0.5 rounded shrink-0 ${
                           isTheoretical
-                            ? 'bg-brand-primary/10 text-brand-primary'
-                            : 'bg-purple-100 text-brand-purple'
+                            ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
+                            : 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
                         }`}
                       >
                         {isTheoretical ? 'وحدة' : 'لغة'}
                       </span>
-                      <span className="text-[11px] font-bold text-brand-navy dark:text-white truncate">
+                      <span className="text-xs font-bold text-[var(--ink)] truncate">
                         {item.shortName}
                       </span>
                     </span>

@@ -115,13 +115,13 @@ export const QuizHeaderCard: React.FC<QuizHeaderCardProps> = ({
             >
               {idx + 1}
               {isFlagged && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500" />
+                <span className="absolute -top-1 -end-1 w-2 h-2 rounded-full bg-amber-500" />
               )}
             </button>
           );
         })}
         {flaggedCount > 0 && (
-          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mr-auto shrink-0 flex items-center gap-1">
+          <span className="text-xs text-amber-700 dark:text-amber-300 font-semibold ms-auto shrink-0 flex items-center gap-1">
             <Flag className="w-3 h-3 fill-current" />
             <span>{flaggedCount} للمراجعة</span>
           </span>

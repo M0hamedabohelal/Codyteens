@@ -39,7 +39,7 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
       </div>
 
       <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] overflow-x-auto shadow-xs">
-        <table className="w-full text-right text-xs sm:text-sm">
+        <table className="w-full text-start text-xs sm:text-sm">
           <thead>
             <tr className="bg-[var(--bg-alt)] border-b border-[var(--line)]">
               <th className="py-3.5 sm:py-4 px-3.5 sm:px-6 font-semibold text-[var(--ink)]">الميزة التعليمية</th>
@@ -92,8 +92,9 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
             >
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => onToggleFaq(isOpen ? null : idx)}
-                className="w-full py-4 px-6 text-right flex items-center justify-between gap-4 font-semibold text-[var(--ink)] text-sm focus:outline-none cursor-pointer"
+                className="w-full py-4 px-6 text-start flex items-center justify-between gap-4 font-semibold text-[var(--ink)] text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]/40 cursor-pointer"
               >
                 <span>{faq.q}</span>
                 <ChevronDown

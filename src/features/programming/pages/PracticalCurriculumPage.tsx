@@ -94,7 +94,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>{g.name}</span>
                 {isEnrolled && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
                     صفك المسجل
                   </span>
                 )}

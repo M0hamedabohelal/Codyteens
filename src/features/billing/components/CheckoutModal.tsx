@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { CreditCard, ShieldCheck, X } from 'lucide-react';
 import { useCheckoutModal } from '@/features/billing/model/useCheckoutModal';
 import { CheckoutSuccessView } from '@/features/billing/components/checkout/CheckoutSuccessView';
@@ -43,30 +43,58 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     onSuccess,
   });
 
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
+        aria-hidden="true"
         className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6 text-center">
         <div
-          className="w-full max-w-xl transform overflow-hidden rounded-[24px] bg-[var(--surface)] text-right align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]"
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          className="w-full max-w-xl transform overflow-hidden rounded-[24px] bg-[var(--surface)] text-start align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]"
           onClick={e => e.stopPropagation()}
         >
           <div className="flex items-center justify-between p-5 border-b border-[var(--line)] bg-[var(--bg-alt)]/60">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center font-bold">
-                <CreditCard className="w-5 h-5" />
+                <CreditCard className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold font-heading text-[var(--ink)] leading-tight">
+                <h2 id={titleId} className="text-base sm:text-lg font-bold font-heading text-[var(--ink)] leading-tight">
                   إتمام الاشتراك وتأكيد الدفع
-                </h3>
-                <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+                </h2>
+                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                   طرق دفع سهلة مع تفعيل الحساب بعد مراجعة المشرف أو عبر كود السنتر
                 </p>
               </div>
@@ -75,10 +103,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
               aria-label="إغلاق"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -121,7 +149,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   onRedeemVoucher={checkout.handleVoucherRedeem}
                 />
 
-                <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)] pt-1">
+                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] pt-1">
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
                     ضمان استرداد كامل خلال 48 ساعة في حال عدم الرضا

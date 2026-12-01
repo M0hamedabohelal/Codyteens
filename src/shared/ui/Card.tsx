@@ -19,8 +19,8 @@ export const Card: React.FC<CardProps> = ({
   const paddingClasses = {
     none: 'p-0',
     sm: 'p-4',
-    md: 'p-6',
-    lg: 'p-8',
+    md: 'p-5 sm:p-6',
+    lg: 'p-5 sm:p-8',
   };
 
   const borderClass = border
@@ -29,14 +29,29 @@ export const Card: React.FC<CardProps> = ({
       : 'border border-[var(--line)]'
     : '';
 
+  const { onClick, onKeyDown, role, tabIndex, ...divProps } = props;
+  const isInteractive = hoverable && typeof onClick === 'function';
   const hoverClass = hoverable
-    ? 'transition-all duration-180 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
+    ? 'transition-all duration-200 hover:shadow-md hover:-translate-y-0.5'
     : 'shadow-xs';
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = event => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || !isInteractive || event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
+  };
 
   return (
     <div
-      className={`bg-[var(--surface)] text-[var(--ink)] rounded-[24px] ${borderClass} ${paddingClasses[padding]} ${hoverClass} ${className}`}
-      {...props}
+      className={`bg-[var(--surface)] text-[var(--ink)] rounded-card ${borderClass} ${paddingClasses[padding]} ${hoverClass} ${isInteractive ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]' : ''} ${className}`}
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role={isInteractive ? (role || 'button') : role}
+      tabIndex={isInteractive ? (tabIndex ?? 0) : tabIndex}
+      {...divProps}
     >
       {children}
     </div>

@@ -113,16 +113,16 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20">
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20">
                   {track.badge}
                 </span>
                 {isOwned ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--success)]/12 text-[var(--success)]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--success)]/12 text-[var(--success)]">
                     <Check className="w-3 h-3" />
                     مُفعّل
                   </span>
                 ) : !hasReadyTopics ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/12 text-[var(--gold)]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/12 text-[var(--gold-ink)]">
                     قريباً
                   </span>
                 ) : null}
@@ -135,7 +135,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
               </p>
               <div className="pt-2">
                 <span className="text-2xl font-black text-[var(--accent)]">{track.price}</span>
-                <span className="text-xs text-[var(--ink-muted)] mr-1">ج.م / للمسار كاملاً</span>
+                <span className="text-xs text-[var(--ink-muted)] ms-1">ج.م / للمسار كاملاً</span>
               </div>
             </div>
 

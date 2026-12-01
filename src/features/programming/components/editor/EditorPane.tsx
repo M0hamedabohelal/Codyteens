@@ -82,7 +82,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         </div>
         <div className="flex items-center gap-2.5">
           {savedNotice && currentCode.length > 0 && (
-            <span className="text-[10px] font-body text-emerald-400/80" dir="rtl">
+            <span className="text-xs font-body text-emerald-400/90" dir="rtl">
               محفوظ تلقائياً
             </span>
           )}

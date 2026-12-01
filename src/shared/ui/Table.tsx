@@ -27,9 +27,9 @@ export function Table<T extends { id?: string | number }>({
   className = '',
 }: TableProps<T>) {
   return (
-    <div className={`w-full overflow-hidden rounded-[20px] bg-[var(--surface)] border border-[var(--line)] shadow-xs ${className}`}>
+    <div className={`w-full overflow-hidden rounded-panel bg-[var(--surface)] border border-[var(--line)] shadow-xs ${className}`}>
       <div className="overflow-x-auto">
-        <table className="w-full text-right text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="bg-[var(--bg-alt)] border-b border-[var(--line)] text-xs text-[var(--ink-muted)] font-semibold uppercase tracking-wider">
             <tr>
               {columns.map(col => (
@@ -37,7 +37,7 @@ export function Table<T extends { id?: string | number }>({
                   key={col.key}
                   style={{ width: col.width }}
                   className={`py-3.5 px-6 ${
-                    col.align === 'center' ? 'text-center' : col.align === 'left' ? 'text-left' : 'text-right'
+                    col.align === 'center' ? 'text-center' : col.align === 'left' ? 'text-end' : 'text-start'
                   }`}
                 >
                   {col.header}
@@ -74,7 +74,7 @@ export function Table<T extends { id?: string | number }>({
                       <td
                         key={col.key}
                         className={`py-3.5 px-6 text-[var(--ink)] ${
-                          col.align === 'center' ? 'text-center' : col.align === 'left' ? 'text-left' : 'text-right'
+                          col.align === 'center' ? 'text-center' : col.align === 'left' ? 'text-end' : 'text-start'
                         }`}
                       >
                         {col.render ? col.render(row) : (row as Record<string, unknown>)[col.key] as React.ReactNode}

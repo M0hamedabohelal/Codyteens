@@ -95,7 +95,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                 {student.subscribedUnitIds.map(id => (
                   <span
                     key={id}
-                    className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-primary/10 text-brand-primary"
+                    className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]"
                   >
                     {itemLabel(id)}
                   </span>

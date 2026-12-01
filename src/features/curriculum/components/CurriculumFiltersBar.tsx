@@ -55,7 +55,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
             <GraduationCap className="w-3.5 h-3.5" />
             <span>{g.name}</span>
             {isEnrolled && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
                 صفك المسجل
               </span>
             )}
@@ -123,7 +123,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
               {isTerm2Locked && <Lock className="w-3.5 h-3.5" />}
               <span>الترم الثاني (الوحدتان 3 و 4)</span>
               {isTerm2Locked && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[var(--gold)] font-bold">
+                <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[var(--gold-ink)] font-bold">
                   مغلق
                 </span>
               )}
@@ -146,7 +146,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
 
         {isTerm2Locked && (
           <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-[var(--ink)] font-bold">
-            <Lock className="w-4 h-4 text-[var(--gold)] shrink-0" />
+            <Lock className="w-4 h-4 text-[var(--gold-ink)] shrink-0" />
             <span>
               نحن الآن في الفصل الدراسي الأول — محتوى واختبارات الترم الثاني مقفولة بالكامل حتى بداية الترم الثاني.
             </span>
@@ -162,23 +162,23 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
 
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs">
       <div className="relative flex-1">
-        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
         <input
           type="search"
           value={searchQuery}
           onChange={e => onChangeSearch(e.target.value)}
           placeholder="ابحث عن درس، مفهوم، أو وحدة..."
           aria-label="البحث في المنهج النظري"
-          className="w-full h-10 pr-10 pl-9 rounded-xl bg-[var(--bg-alt)]/70 border border-[var(--line)] text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
+          className="w-full h-10 ps-10 pe-9 rounded-xl bg-[var(--bg-alt)]/70 border border-[var(--line)] text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition-colors"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onChangeSearch('')}
             aria-label="مسح البحث"
-            className="p-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] absolute left-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+            className="p-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>

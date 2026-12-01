@@ -10,24 +10,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Check,
-  X,
-  ChevronDown,
-  Layers,
-  Sparkles,
-  CreditCard,
-  ArrowLeft,
-  GraduationCap,
-  Crown,
-  Calendar,
-  Code2,
-  Terminal,
-  BookOpen,
-  Lock,
-} from 'lucide-react';
-import { MarketingNavbar } from '@/features/marketing/components/MarketingNavbar';
-import { MarketingFooter } from '@/features/marketing/components/MarketingFooter';
+import { ArrowLeft } from 'lucide-react';
+import { Navbar } from '@/shell/layouts/Navbar';
+import { Footer } from '@/shell/layouts/Footer';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControl';
 
@@ -178,8 +163,8 @@ export function PricingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col selection:bg-[var(--primary)] selection:text-white relative">
-      <MarketingNavbar />
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col relative">
+      <Navbar variant="marketing" />
 
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -256,7 +241,7 @@ export function PricingPage() {
         </div>
       </main>
 
-      <MarketingFooter />
+      <Footer variant="marketing" />
 
       {/* Checkout Modal (lazy-loaded on demand) */}
       {checkoutOpen && (

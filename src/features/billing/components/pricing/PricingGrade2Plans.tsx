@@ -34,7 +34,7 @@ export const PricingGrade2Plans: React.FC<PricingGrade2PlansProps> = ({
     {/* Full Continuous Course Plan */}
     <div className="p-8 rounded-[24px] bg-[var(--surface)] border-2 border-[var(--primary)] ring-2 ring-[var(--primary)]/20 shadow-lg flex flex-col justify-between relative">
       <div className="absolute -top-3.5 left-8 bg-gradient-to-l from-[var(--danger)] to-orange-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-        <Crown className="w-3.5 h-3.5 text-[var(--gold)]" />
+        <Crown className="w-3.5 h-3.5 text-[var(--gold-ink)]" />
         <span>{gradePricing.fullTermPlan.badge}</span>
       </div>
 
@@ -143,18 +143,18 @@ export const PricingGrade2Plans: React.FC<PricingGrade2PlansProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {adminLocked ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300">
                       مغلقة من الإدارة
                     </span>
                   ) : (
                     <>
                       {freePreview && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
                           متاحة مجاناً
                         </span>
                       )}
                       {isOwned && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--success)]/12 text-[var(--success)]">
                           مُفعّلة
                         </span>
                       )}

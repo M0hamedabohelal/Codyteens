@@ -37,7 +37,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
           الترم الثاني
         </div>
         {isTerm2Locked && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
             <Lock className="w-3 h-3" />
             مغلق حالياً
           </span>

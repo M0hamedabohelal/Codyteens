@@ -8,6 +8,7 @@ export interface EmptyStateProps {
   description: string;
   actionLabel?: string;
   onAction?: () => void;
+  headingLevel?: 'h2' | 'h3' | 'h4';
   className?: string;
 }
 
@@ -17,17 +18,20 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   description,
   actionLabel,
   onAction,
-  className = ''
+  headingLevel = 'h2',
+  className = '',
 }) => {
+  const Heading = headingLevel;
+
   return (
     <div
-      className={`flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border-2 border-dashed border-brand-border bg-white/50 ${className}`}
+      className={`flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--surface)]/70 ${className}`}
     >
-      <div className="w-14 h-14 rounded-2xl bg-brand-secondaryBg text-brand-primary flex items-center justify-center mb-4">
-        {icon || <Inbox className="w-7 h-7" />}
+      <div className="w-14 h-14 rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center mb-4">
+        {icon || <Inbox className="w-7 h-7" aria-hidden="true" />}
       </div>
-      <h4 className="text-base font-bold text-brand-navy mb-1">{title}</h4>
-      <p className="text-sm text-textMuted max-w-sm mb-6 leading-relaxed">{description}</p>
+      <Heading className="text-base font-bold text-[var(--ink)] font-title mb-1">{title}</Heading>
+      <p className="text-sm text-[var(--ink-muted)] max-w-sm mb-6 leading-relaxed">{description}</p>
       {actionLabel && onAction && (
         <Button variant="primary" size="sm" onClick={onAction}>
           {actionLabel}

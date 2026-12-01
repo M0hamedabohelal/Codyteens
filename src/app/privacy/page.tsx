@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         </Link>
 
         {/* Header */}
-        <div className="border-b border-[var(--line)] pb-6 space-y-3 text-right">
+        <div className="border-b border-[var(--line)] pb-6 space-y-3 text-start">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-semibold">
             <Shield className="w-4 h-4" />
             <span>الامتثال لقانون حماية البيانات الشخصية رقم 151 لسنة 2020</span>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Body Content */}
-        <div className="space-y-8 text-right leading-relaxed text-sm sm:text-base">
+        <div className="space-y-8 text-start leading-relaxed text-sm sm:text-base">
           <section className="space-y-3">
             <h2 className="text-xl font-heading font-bold text-[var(--ink)] flex items-center justify-end gap-2">
               <span>١. البيانات التي نجمعها</span>
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
             <p className="text-[var(--ink-muted)]">
               تجمع منصة CodyTeens البيانات الضرورية فقط لتقديم الخدمة التعليمية المعتمدة ومتابعة التحصيل الدراسي:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li><strong>بيانات الطالب الأساسية:</strong> الاسم ثلاثي/رباعي، البريد الإلكتروني، والصف الدراسي (الأول أو الثاني الثانوي).</li>
               <li><strong>بيانات التواصل والمتابعة:</strong> رقم هاتف الطالب ورقم هاتف ولي الأمر (لإرسال تقارير الحضور والتقدم والتقييم الدوري).</li>
               <li><strong>البيانات الأكاديمية:</strong> نتائج الاختبارات القبلية والبعدية، تقدم الدروس، والمحاولات التدريبية في معمل الأكواد.</li>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
             <p className="text-[var(--ink-muted)]">
               نستخدم البيانات المسجلة لتحقيق الأغراض التعليمية المصرح بها حصراً:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>إدارة الحساب المدرسي وتخصيص تجربة التعلم المناسبة لصف الطالب الدراسي.</li>
               <li>تأمين الوصول للمحتوى المدفوع والتحقق من صلاحية أكواد الشحن والاشتراكات.</li>
               <li>إرسال تنبيهات الأداء والشهادات وتقارير المتابعة لولي الأمر.</li>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             <p className="text-[var(--ink-muted)]">
               تطبق المنصة معايير أمان مصرفية مشددة:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>تُحفظ كلمات المرور بتشفير غير قابل للعكس عبر خوارزمية <code>scrypt</code> المشددة مع أملاح عشوائية (Salted Hashes).</li>
               <li>تُحمى الجلسات برموز مصادقة مشفرة بتوقيع HMAC-SHA256 عبر ملفات تعريف ارتباط آمنة (HttpOnly, Secure, SameSite=Lax) لا يمكن قراءتها من متصفح العميل أو اختراقها عبر نصوص XSS.</li>
               <li>تطبيق تدابير الحماية من هجمات التخمين الآلي عبر تقييد معدل الطلبات (Rate Limiting) وتأمين نقاط النهاية ضد هجمات تزوير الطلبات عبر المواقع (CSRF).</li>
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
             <p className="text-[var(--ink-muted)]">
               وفقاً للقوانين المصرية ذات الصلة، يحق للطالب أو ولي أمره في أي وقت:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>الاطلاع على كافة البيانات الشخصية وسجلات الأداء المسجلة في حسابه.</li>
               <li>طلب تصحيح أو تحديث أي بيانات اتصال خاطئة أو قديمة.</li>
               <li>طلب حذف الحساب وجميع البيانات الشخصية المرتبطة به بصورة نهائية من خوادم المنصة.</li>
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
             <p className="text-[var(--ink-muted)] text-xs sm:text-sm">
               لأي استفسار بشأن سياسة الخصوصية أو لطلب حذف أو تصحيح بيانات الحساب، يمكنك التواصل مباشرة مع مسؤول حماية البيانات عبر البريد الإلكتروني:
             </p>
-            <div className="pt-2 text-left font-mono text-xs text-[var(--primary)] font-bold">
+            <div className="pt-2 text-end font-mono text-xs text-[var(--primary)] font-bold">
               privacy@codyteens.edu.eg
             </div>
           </section>

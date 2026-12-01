@@ -158,12 +158,12 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                 {topic.cumulativeQuestions && topic.cumulativeQuestions.length > 0 && (
                   <Card
                     padding="md"
-                    className={`border-r-4 transition-all duration-300 ${
+                    className={`border-s-4 transition-all duration-300 ${
                       cumCompleted
-                        ? 'border-r-[var(--success)] border-y border-l border-[var(--line)] bg-[var(--surface)]'
+                        ? 'border-s-[var(--success)] border-y border-e border-[var(--line)] bg-[var(--surface)]'
                         : cumLocked
-                        ? 'border-r-[var(--line)] border-y border-l border-[var(--line)] bg-[var(--bg-alt)]/75'
-                        : 'border-r-[var(--accent)] border-y border-l border-[var(--accent)]/30 bg-[var(--surface)] hover:border-[var(--accent)]/60 hover:shadow-md cursor-pointer'
+                        ? 'border-s-[var(--line)] border-y border-e border-[var(--line)] bg-[var(--bg-alt)]/75'
+                        : 'border-s-[var(--accent)] border-y border-e border-[var(--accent)]/30 bg-[var(--surface)] hover:border-[var(--accent)]/60 hover:shadow-md cursor-pointer'
                     }`}
                     onClick={!cumLocked ? () => onSelectCumulative(topic.id) : undefined}
                   >

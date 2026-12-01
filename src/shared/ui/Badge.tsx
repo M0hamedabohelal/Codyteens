@@ -37,8 +37,8 @@ export const Badge: React.FC<BadgeProps> = ({
     cyan: 'bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/20',
     accent: 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20',
     purple: 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20',
-    gold: 'bg-amber-500/10 text-[var(--gold)] border border-[var(--gold)]/20',
-    warning: 'bg-amber-500/10 text-[var(--gold)] border border-[var(--gold)]/20',
+    gold: 'bg-amber-500/10 text-[var(--gold-ink)] border border-[var(--gold)]/20',
+    warning: 'bg-amber-500/10 text-[var(--gold-ink)] border border-[var(--gold)]/20',
     success: 'bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)]/20',
     danger: 'bg-[var(--danger)]/10 text-[var(--danger)] border border-[var(--danger)]/20',
   };

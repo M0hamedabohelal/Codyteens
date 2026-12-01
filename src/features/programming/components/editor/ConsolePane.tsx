@@ -65,14 +65,14 @@ export const ConsolePane: React.FC<ConsolePaneProps> = ({
 
         <div className="flex items-center gap-2">
           {execTimeMs !== null && (
-            <span className="text-[10px] font-mono text-slate-400 px-2 py-0.5 rounded bg-slate-800/60 border border-slate-700/50">
+            <span className="text-xs font-mono text-slate-300 px-2 py-0.5 rounded bg-slate-800/60 border border-slate-700/50">
               {execTimeMs}ms
             </span>
           )}
 
           {isSuccess !== null && (
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+              className={`text-xs font-bold px-2 py-0.5 rounded ${
                 isSuccess
                   ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                   : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
@@ -120,7 +120,7 @@ export const ConsolePane: React.FC<ConsolePaneProps> = ({
             </div>
             <p className="text-xs text-slate-400 font-body">
               اضغط على زر <strong className="text-emerald-400 font-bold">تشغيل</strong> أو اختصار{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300">
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300">
                 Ctrl + Enter
               </kbd>{' '}
               لعرض المخرجات هنا

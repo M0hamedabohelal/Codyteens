@@ -161,7 +161,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] flex items-center justify-between text-xs">
             <div className="truncate">
               <p className="font-bold text-[var(--ink)] truncate">{user?.name || 'المشرف العام'}</p>
-              <p className="text-[10px] text-[var(--ink-muted)]">صلاحيات إدارة كاملة</p>
+              <p className="text-xs text-[var(--ink-muted)]">صلاحيات إدارة كاملة</p>
             </div>
             <button
               onClick={handleAdminLogout}

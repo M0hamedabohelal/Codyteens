@@ -171,7 +171,7 @@ export const AdminExamsPage: React.FC = () => {
                       >
                         <span>{opt}</span>
                         {isRight && (
-                          <span className="text-[10px] text-brand-green">✓ الإجابة الصحيحة</span>
+                          <span className="text-xs text-[var(--success)] font-bold">✓ الإجابة الصحيحة</span>
                         )}
                       </div>
                     );
@@ -179,7 +179,7 @@ export const AdminExamsPage: React.FC = () => {
                 </div>
 
                 {q.explanation && (
-                  <p className="text-[11px] text-textMuted pt-1">
+                  <p className="text-xs text-[var(--ink-muted)] pt-1">
                     <strong>التفسير:</strong> {q.explanation}
                   </p>
                 )}

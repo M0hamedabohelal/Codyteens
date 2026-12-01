@@ -41,7 +41,14 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           <span className="font-bold text-[var(--ink)]">{clampedValue}%</span>
         </div>
       )}
-      <div className={`w-full bg-[var(--bg-alt)] border border-[var(--line)]/50 rounded-full overflow-hidden ${sizeClasses[size]}`}>
+      <div
+        role="progressbar"
+        aria-valuenow={clampedValue}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={label || 'التقدم المُحرز'}
+        className={`w-full bg-[var(--bg-alt)] border border-[var(--line)]/50 rounded-full overflow-hidden ${sizeClasses[size]}`}
+      >
         <div
           className={`${sizeClasses[size]} ${colorClasses[color]} rounded-full transition-all duration-500 ease-out`}
           style={{ width: `${clampedValue}%` }}

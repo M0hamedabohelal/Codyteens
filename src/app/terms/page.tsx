@@ -24,7 +24,7 @@ export default function TermsPage() {
         </Link>
 
         {/* Header */}
-        <div className="border-b border-[var(--line)] pb-6 space-y-3 text-right">
+        <div className="border-b border-[var(--line)] pb-6 space-y-3 text-start">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-semibold">
             <Scale className="w-4 h-4" />
             <span>اتفاقية الاستخدام والاشتراك الأكاديمي</span>
@@ -38,7 +38,7 @@ export default function TermsPage() {
         </div>
 
         {/* Body Content */}
-        <div className="space-y-8 text-right leading-relaxed text-sm sm:text-base">
+        <div className="space-y-8 text-start leading-relaxed text-sm sm:text-base">
           <section className="space-y-3">
             <h2 className="text-xl font-heading font-bold text-[var(--ink)] flex items-center justify-end gap-2">
               <span>١. قبول الشروط وإنشاء الحساب</span>
@@ -57,7 +57,7 @@ export default function TermsPage() {
             <p className="text-[var(--ink-muted)]">
               جميع المواد التعليمية، المحاور النظرية، بنك الأسئلة، الاختبارات، والأكواد البرمجية المتوفرة على المنصة هي ملكية فكرية حصرية لمنصة CodyTeens ومحمية بموجب قوانين حماية الملكية الفكرية المصرية والدولية:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>يُحظر تماماً تسجيل، نسخ، إعادة نشر، بيع، أو مشاركة أي جزء من المحتوى خارج المنصة.</li>
               <li>الحساب والاشتراك شخصي وخاص بالطالب المسجل، ولا يجوز مشاركة بيانات الدخول مع أطراف أخرى.</li>
             </ul>
@@ -71,7 +71,7 @@ export default function TermsPage() {
             <p className="text-[var(--ink-muted)]">
               تتيح المنصة اشتراكات فصلية (ترم كامل) واشتراكات بالوحدة الدراسية:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>أكواد الشحن الرسمية مخصصة للاستخدام الفردي لمرة واحدة وتُرتبط بالحساب المفعل فور استردادها.</li>
               <li>اشتراك الترم يمنح الطالب صلاحية الوصول لكافة وحدات واختبارات الصف الدراسي المحدد طوال الفصل الدراسي.</li>
               <li>اشتراك الوحدة يمنح الطالب صلاحية الوصول لدروس واختبارات تلك الوحدة المحددة.</li>
@@ -86,7 +86,7 @@ export default function TermsPage() {
             <p className="text-[var(--ink-muted)]">
               يُوفر معمل الأكواد (Code Playground) لتدريب الطلاب على البرمجة وحل المسائل العملية:
             </p>
-            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] pr-4">
+            <ul className="list-disc list-inside space-y-1.5 text-[var(--ink-muted)] ps-4">
               <li>يُحظر كتابة أو تنفيذ أي برمجيات خبيثة، أو محاولة استغلال ثغرات أو التحايل على حدود بيئة التشغيل.</li>
               <li>تحتفظ المنصة بالحق في تعليق أو إنهاء أي حساب يثبت قيامه بمحاولات اختراق أو سلوك يضر بسلامة النظام.</li>
             </ul>

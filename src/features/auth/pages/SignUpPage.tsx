@@ -70,10 +70,10 @@ function SignUpFormContent() {
                     value={form.name}
                     onChange={e => form.setName(e.target.value)}
                     placeholder="مثال: يوسف أحمد محمود"
-                    className="w-full h-11 px-4 pr-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors"
+                    className="w-full h-11 px-4 ps-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors"
                     required
                   />
-                  <UserIcon className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
+                  <UserIcon className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
                 </div>
               </div>
 
@@ -115,7 +115,7 @@ function SignUpFormContent() {
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
                   </div>
-                  <span className="text-[10px] text-[var(--ink-muted)] mt-1 block">رقم فودافون / أورانج / اتصالات / وي</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">رقم فودافون / أورانج / اتصالات / وي</span>
                 </div>
 
                 <div>
@@ -136,7 +136,7 @@ function SignUpFormContent() {
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
                   </div>
-                  <span className="text-[10px] text-[var(--ink-muted)] mt-1 block">لمتابعة درجات التابلت ونسب الإنجاز</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">لمتابعة درجات التابلت ونسب الإنجاز</span>
                 </div>
               </div>
 

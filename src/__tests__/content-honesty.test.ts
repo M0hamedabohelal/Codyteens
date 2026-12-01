@@ -71,7 +71,7 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
       'src/features/marketing/components/TracksSection.tsx',
       'src/features/marketing/components/hero/HeroSection.tsx',
       'src/features/marketing/components/FaqSection.tsx',
-      'src/features/marketing/components/MarketingFooter.tsx',
+      'src/shell/layouts/Footer.tsx',
     ];
 
     for (const relPath of storefrontFiles) {

@@ -55,7 +55,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               الترم الأول
             </div>
             {ownsTerm1 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
                 <Check className="w-3 h-3" />
                 مُفعّل بحسابك
               </span>
@@ -123,7 +123,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
       {/* Full Year Featured Plan */}
       <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
-        <div className="absolute -top-3 left-6 bg-brand-purple text-white text-[10px] font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+        <div className="absolute -top-3 end-6 bg-brand-purple text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <Crown className="w-3 h-3 text-amber-300" />
           <span>الأكثر توفيراً للعام كاملاً</span>
         </div>
@@ -135,7 +135,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               الترمين معاً
             </div>
             {ownsFullYear && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25">
                 <Check className="w-3 h-3" />
                 مُفعّل بحسابك
               </span>
@@ -161,7 +161,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               <span className="text-xs text-[var(--ink-muted)] line-through">
                 {gradePricing.fullTermPlan.originalPrice} ج.م
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-[var(--success)] bg-[var(--success)]/12 px-2 py-0.5 rounded-full">
                 وفر {gradePricing.fullTermPlan.discountPercentage}
               </span>
             </div>

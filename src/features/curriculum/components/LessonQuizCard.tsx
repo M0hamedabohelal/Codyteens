@@ -26,9 +26,9 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
   const isCurrent = !isCompleted && !isLocked;
 
   return (
-    <div className="relative sm:mr-6 transition-all duration-200">
+    <div className="relative sm:ms-6 transition-all duration-200">
       {/* Decorative vertical branch line for visual hierarchy */}
-      <div className="hidden sm:block absolute -top-3 right-6 w-0.5 h-3 bg-brand-border dark:bg-slate-800" />
+      <div className="hidden sm:block absolute -top-3 start-6 w-0.5 h-3 bg-[var(--line)]" />
 
       <Card
         padding="sm"

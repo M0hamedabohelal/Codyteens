@@ -42,13 +42,13 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
   <Card padding="lg">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div className="relative flex-1 max-w-xs">
-        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute right-3 top-2.5" />
+        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute start-3 top-2.5" aria-hidden="true" />
         <input
           type="text"
           placeholder="بحث بالكود..."
           value={search}
           onChange={e => onChangeSearch(e.target.value)}
-          className="w-full pr-9 pl-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs font-bold"
+          className="w-full ps-9 pe-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs font-bold"
         />
       </div>
 
@@ -88,7 +88,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
     </div>
 
     <div className="overflow-x-auto">
-      <table className="w-full text-right text-xs border-collapse">
+      <table className="w-full text-start text-xs border-collapse">
         <thead>
           <tr className="border-b border-[var(--line)] text-[var(--ink-muted)]">
             <th className="py-2.5 px-3 font-bold">الكود</th>
@@ -144,7 +144,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                       {v.unitIds.map(id => (
                         <span
                           key={id}
-                          className="px-1.5 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] text-[10px] font-bold"
+                          className="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold"
                         >
                           {ITEM_NAMES[id] || id}
                         </span>

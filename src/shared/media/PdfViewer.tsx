@@ -83,11 +83,11 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-heading font-semibold text-[var(--accent)]">ملخص دراسي</span>
-              <span className="text-[10px] bg-[var(--bg-alt)] text-[var(--ink-muted)] px-2 py-0.5 rounded-full font-heading font-medium">معاينة تفاعلية</span>
+              <span className="text-xs bg-[var(--bg-alt)] text-[var(--ink-muted)] px-2 py-0.5 rounded-full font-heading font-medium">معاينة تفاعلية</span>
             </div>
-            <h4 className="text-sm sm:text-base font-heading font-bold text-[var(--ink)] truncate max-w-md">
+            <h3 className="text-sm sm:text-base font-heading font-bold text-[var(--ink)] truncate max-w-md">
               {title}
-            </h4>
+            </h3>
           </div>
         </div>
 
@@ -157,7 +157,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             </div>
 
             {/* Zoom Controls */}
-            <div className="flex items-center gap-2 border-r border-[var(--line)] pr-3">
+            <div className="flex items-center gap-2 border-s border-[var(--line)] ps-3">
               <button
                 onClick={() => setZoomLevel(z => Math.max(80, z - 10))}
                 className="p-1 rounded-md hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
@@ -165,7 +165,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="font-mono text-[11px] font-bold text-[var(--ink)]">{zoomLevel}%</span>
+              <span className="font-mono text-xs font-bold text-[var(--ink)]">{zoomLevel}%</span>
               <button
                 onClick={() => setZoomLevel(z => Math.min(150, z + 10))}
                 className="p-1 rounded-md hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
@@ -176,7 +176,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             </div>
 
             {/* Night Reading & Fullscreen & Print */}
-            <div className="flex items-center gap-1.5 border-r border-[var(--line)] pr-3">
+            <div className="flex items-center gap-1.5 border-s border-[var(--line)] ps-3">
               <button
                 type="button"
                 onClick={() => setNightReading(v => !v)}
@@ -215,7 +215,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           {/* Academic Document Sheet Simulation */}
           <div
             style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-            className={`w-full max-w-2xl shadow-lg rounded-[20px] border p-8 sm:p-12 min-h-[550px] transition-all duration-200 select-none text-right font-body ${
+            className={`w-full max-w-2xl shadow-lg rounded-[20px] border p-8 sm:p-12 min-h-[550px] transition-all duration-200 select-none text-start font-body ${
               nightReading
                 ? 'bg-[#0E1713] text-[#EAE4D7] border-[#24352D]'
                 : 'bg-[var(--surface)] border-[var(--line)]'
@@ -224,7 +224,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             {/* Sheet Header */}
             <div className="border-b-2 border-[var(--primary)]/20 pb-4 mb-6 flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-heading font-semibold text-[var(--primary)] tracking-wide">
+                <span className="text-xs font-heading font-semibold text-[var(--primary)] tracking-wide">
                   جمهورية مصر العربية • وزارة التربية والتعليم
                 </span>
                 <h3 className="text-base font-heading font-bold text-[var(--ink)] mt-0.5">{title}</h3>
@@ -236,7 +236,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
             {/* Document Content Simulation based on page */}
             <div className="space-y-4 text-xs sm:text-sm text-[var(--ink)] leading-relaxed">
-              <div className="p-3.5 bg-[var(--primary-soft)]/50 rounded-xl border-r-4 border-[var(--primary)] flex items-start gap-2.5">
+              <div className="p-3.5 bg-[var(--primary-soft)]/50 rounded-xl border-s-4 border-[var(--primary)] flex items-start gap-2.5">
                 <BookMarked className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
                 <p className="font-heading font-bold text-[var(--primary)] text-xs sm:text-sm">
                   المفاهيم الجوهرية للدرس (القسم {currentPage} من المنهج المقرّر)

@@ -51,7 +51,7 @@ export const AccessSemesterCard: React.FC<AccessSemesterCardProps> = ({
     </div>
 
     <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center gap-2">
-      <span className="text-xs font-bold text-[var(--ink-muted)] ml-1">إجراءات سريعة:</span>
+      <span className="text-xs font-bold text-[var(--ink-muted)] me-1">إجراءات سريعة:</span>
       <button
         type="button"
         onClick={() => onApplyPreset('open_term1_free')}

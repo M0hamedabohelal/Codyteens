@@ -15,7 +15,8 @@
     --primary-soft: #DDECE5;
     --accent: #A84A2C;
     --accent-soft: #F7E3D9;
-    --gold: #C98F2B;
+    --gold: #966208;
+    --gold-ink: #76500A;
     --danger: #B4443A;
     --success: #2F7D5C;
   }
@@ -32,7 +33,8 @@
     --primary-soft: #12352B;
     --accent: #E08A6A;
     --accent-soft: #2D1B15;
-    --gold: #D89F3C;
+    --gold: #E5AF4A;
+    --gold-ink: #E5AF4A;
     --danger: #D25C51;
     --success: #3E9B73;
   }
@@ -222,4 +224,13 @@
 
 .animate-fade-in {
   animation: fadeIn 0.25s ease-out both;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
