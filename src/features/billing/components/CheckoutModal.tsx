@@ -82,8 +82,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="w-full max-w-xl transform overflow-hidden rounded-[24px] bg-[var(--surface)] text-start align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]"
-          onClick={e => e.stopPropagation()}
+          className="w-full max-w-xl transform overflow-hidden rounded-card bg-[var(--surface)] text-start align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]"
+          onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between p-5 border-b border-[var(--line)] bg-[var(--bg-alt)]/60">
             <div className="flex items-center gap-2.5">
@@ -91,7 +91,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <CreditCard className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 id={titleId} className="text-base sm:text-lg font-bold font-heading text-[var(--ink)] leading-tight">
+                <h2
+                  id={titleId}
+                  className="text-base sm:text-lg font-bold font-heading text-[var(--ink)] leading-tight"
+                >
                   إتمام الاشتراك وتأكيد الدفع
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)] mt-0.5">
@@ -147,6 +150,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   voucherLoading={checkout.voucherLoading}
                   voucherError={checkout.voucherError}
                   onRedeemVoucher={checkout.handleVoucherRedeem}
+                  onlineOrder={checkout.onlineOrder}
+                  onCreateOnlineOrder={checkout.handleCreateOnlineOrder}
+                  onRefreshSubscription={checkout.handleRefreshAfterOrder}
                 />
 
                 <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] pt-1">

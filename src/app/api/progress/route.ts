@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   if (!auth) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول لعرض سجل التقدم.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
           subscribedUnitIds: [],
         },
       },
-      { headers: { 'Cache-Control': 'no-store' } }
+      { headers: { 'Cache-Control': 'no-store' } },
     );
   }
 
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
   if (!progress) {
     return NextResponse.json(
       { error: 'not_found', message: 'تعذر تحميل بيانات الطالب.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 

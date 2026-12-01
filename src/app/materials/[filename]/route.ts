@@ -16,13 +16,10 @@ import type { UserAuthContext } from '@/lib/server/quizCatalog';
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ filename: string }> }
+  { params }: { params: Promise<{ filename: string }> },
 ) {
   if (!validateOrigin(request)) {
-    return NextResponse.json(
-      { error: 'forbidden', message: 'طلب غير مصرح به.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
   const { filename } = await params;
@@ -62,7 +59,7 @@ export async function GET(
   if (!auth.allowed) {
     return NextResponse.json(
       { error: auth.error || 'forbidden', message: auth.message },
-      { status: auth.status }
+      { status: auth.status },
     );
   }
 
@@ -76,7 +73,7 @@ export async function GET(
   if (!fs.existsSync(filePath)) {
     return NextResponse.json(
       { error: 'not_found', message: 'الملف المطلوب غير موجود.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -84,7 +81,7 @@ export async function GET(
   if (!stat.isFile() || stat.size < 1024) {
     return NextResponse.json(
       { error: 'not_found', message: 'الملف المطلوب غير متوفر حالياً.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 

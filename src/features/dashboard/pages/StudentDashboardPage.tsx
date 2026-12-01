@@ -6,14 +6,7 @@ import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
-import {
-  Play,
-  BookOpen,
-  Code2,
-  ArrowLeft,
-  ChevronLeft,
-  Crown
-} from 'lucide-react';
+import { Play, BookOpen, Code2, ArrowLeft, ChevronLeft, Crown } from 'lucide-react';
 
 export interface StudentDashboardPageProps {
   onNavigate: (path: string, param?: string) => void;
@@ -27,7 +20,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
     getTheoreticalProgress,
     getPracticalProgress,
     getOverallProgress,
-    recentResults
+    recentResults,
   } = useProgress();
   const { units, programmingLanguages } = useCurriculum();
 
@@ -37,13 +30,13 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
 
   const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
   const isGrade1 = activeGradeId === 'grade-1';
-  const gradeObj = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
+  const gradeObj = mockGrades.find((g) => g.id === activeGradeId) || mockGrades[0];
   const gradeName = gradeObj.name;
 
-  const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
+  const gradeUnits = units.filter((u) => u.gradeId === activeGradeId);
   const gradeLessonsCount = gradeUnits.reduce((acc, u) => acc + u.lessons.length, 0);
-  const gradeLanguages = programmingLanguages.filter(l => l.gradeId === activeGradeId);
-  const readyTrackNames = gradeLanguages.filter(l => l.topics.length > 0).map(l => l.nameAr);
+  const gradeLanguages = programmingLanguages.filter((l) => l.gradeId === activeGradeId);
+  const readyTrackNames = gradeLanguages.filter((l) => l.topics.length > 0).map((l) => l.nameAr);
   const subType = user?.subscriptionType || progress.subscriptionType || 'none';
   const subCount = (user?.subscribedUnitIds || progress.subscribedUnitIds || []).length;
 
@@ -57,9 +50,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 animate-fade-in">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 animate-fade-in">
       {/* 1. Welcome & Greeting Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-[var(--primary)]">
@@ -67,7 +60,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                 ? `${activeSemester === 'sem-1' ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'} • العام الحالي`
                 : 'منهج العام كاملاً • العام الحالي'}
             </span>
-            <Badge variant="purple" size="sm">{gradeName}</Badge>
+            <Badge variant="purple" size="sm">
+              {gradeName}
+            </Badge>
             {subType === 'term' ? (
               <Badge variant="success" size="sm" icon={<Crown className="w-3 h-3" />}>
                 اشتراك شامل مُفعّل
@@ -128,7 +123,8 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                 {progress.lastActiveItem?.title || 'ابدأ مسارك التعليمي'}
               </h2>
               <p className="text-xs text-[var(--ink-muted)]">
-                {progress.lastActiveItem?.subtitle || `${gradeUnits[0]?.title || 'الوحدة الأولى'} • الدرس الأول`}
+                {progress.lastActiveItem?.subtitle ||
+                  `${gradeUnits[0]?.title || 'الوحدة الأولى'} • الدرس الأول`}
               </p>
             </div>
           </div>
@@ -175,7 +171,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     </p>
                   </div>
                 </div>
-                <Badge variant="primary" size="sm">المنهج الوزاري</Badge>
+                <Badge variant="primary" size="sm">
+                  المنهج الوزاري
+                </Badge>
               </div>
 
               <div className="space-y-2">
@@ -220,7 +218,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                     </p>
                   </div>
                 </div>
-                <Badge variant="purple" size="sm">تطبيق عملي</Badge>
+                <Badge variant="purple" size="sm">
+                  تطبيق عملي
+                </Badge>
               </div>
 
               <div className="space-y-2">
@@ -257,7 +257,10 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
         </div>
 
         {recentResults.length === 0 ? (
-          <Card padding="md" className="border border-[var(--line)] bg-[var(--surface)] text-center text-xs text-[var(--ink-muted)] py-8">
+          <Card
+            padding="md"
+            className="border border-[var(--line)] bg-[var(--surface)] text-center text-xs text-[var(--ink-muted)] py-8"
+          >
             لم تسجل نتائج اختبارات بعد. ابدأ حل أسئلة نهاية الدروس لتظهر هنا!
           </Card>
         ) : (
@@ -288,4 +291,3 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
     </div>
   );
 };
-

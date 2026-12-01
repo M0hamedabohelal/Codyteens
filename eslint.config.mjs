@@ -2,15 +2,22 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: [
-      '.next/**',
-      'dist/**',
-      'build/**',
-      'node_modules/**',
-      '*.config.*',
-    ],
+    ignores: ['.next/**', 'dist/**', 'build/**', 'node_modules/**'],
   },
   ...tseslint.configs.recommended,
+  {
+    files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts', 'scripts/**/*.mjs', '*.config.*'],
+    ignores: ['src/**/data/**', 'src/**/__tests__/**', 'src/lib/server/masterQuizBank.ts'],
+    rules: {
+      'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
   {
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',
@@ -21,12 +28,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'src/features/**/*',
-      'src/shell/**/*',
-      'src/shared/**/*',
-      'src/components/**/*',
-    ],
+    files: ['src/features/**/*', 'src/shell/**/*', 'src/shared/**/*', 'src/components/**/*'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -40,5 +42,5 @@ export default tseslint.config(
         },
       ],
     },
-  }
+  },
 );

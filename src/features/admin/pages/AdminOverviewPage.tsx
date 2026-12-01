@@ -4,15 +4,7 @@ import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { AdminTab } from '@/features/admin/components/AdminLayout';
-import {
-  ArrowLeft,
-  Banknote,
-  BookOpen,
-  Code2,
-  FileCheck2,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, Banknote, BookOpen, Code2, FileCheck2, ShieldCheck, Users } from 'lucide-react';
 import {
   AdminStats,
   AdminSubscriptionsSummary,
@@ -33,7 +25,10 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/api/admin/data', { credentials: 'same-origin', cache: 'no-store' });
+        const res = await fetch('/api/admin/data', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
         if (!res.ok) return;
         const data = await res.json();
         if (cancelled) return;
@@ -103,7 +98,9 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
     <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-white border border-brand-border shadow-soft">
         <div className="space-y-1">
-          <Badge variant="purple" size="sm">لوحة التحكم الإدارية</Badge>
+          <Badge variant="purple" size="sm">
+            لوحة التحكم الإدارية
+          </Badge>
           <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
             نظرة عامة على النظام والمناهج
           </h1>

@@ -34,7 +34,7 @@ export const Modal: React.FC<ModalProps> = ({
       const dialog = dialogRef.current;
       if (!dialog) return;
       const focusable = dialog.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
       if (focusable.length > 0) {
         focusable[0].focus();
@@ -51,8 +51,8 @@ export const Modal: React.FC<ModalProps> = ({
       if (e.key !== 'Tab' || !dialogRef.current) return;
       const focusable = Array.from(
         dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -103,12 +103,14 @@ export const Modal: React.FC<ModalProps> = ({
           aria-labelledby={titleId}
           tabIndex={-1}
           className={`w-full ${maxWidthClasses[maxWidth]} transform overflow-hidden rounded-2xl bg-[var(--surface)] p-6 text-start align-middle shadow-2xl transition-all border border-[var(--line)] animate-fade-in relative text-[var(--ink)]`}
-          onClick={e => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-start justify-between pb-4 border-b border-[var(--line)] mb-4">
             <div>
-              <h2 id={titleId} className="text-lg font-bold text-[var(--ink)] font-title">{title}</h2>
+              <h2 id={titleId} className="text-lg font-bold text-[var(--ink)] font-title">
+                {title}
+              </h2>
               {subtitle && <p className="text-xs text-[var(--ink-muted)] mt-0.5">{subtitle}</p>}
             </div>
             <button

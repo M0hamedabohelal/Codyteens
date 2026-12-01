@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, BookOpen, Code2, CheckCircle2 } from 'lucide-react';
@@ -22,7 +21,6 @@ export function HeroSection() {
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
           {/* Right Column: Hero Copy & Actions (6 columns) */}
           <div className="lg:col-span-6 space-y-6 text-start order-2 lg:order-1">
             {/* Eyebrow Label */}
@@ -41,21 +39,28 @@ export function HeroSection() {
 
             {/* Subtitle - Simple & Punchy (No wordy clutter) */}
             <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-[1.7] max-w-[48ch] font-body">
-              كل اللي محتاجه في مادة الحاسب الآلي: شرح مبسط لكل درس، كتابة كود عملي، وامتحانات تابلت بتصحيح فوري.
+              كل اللي محتاجه في مادة الحاسب الآلي: شرح مبسط لكل درس، كتابة كود عملي، وامتحانات تابلت
+              بتصحيح فوري.
             </p>
 
             {/* 3 Quick Visual Summary Chips */}
             <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 pt-1 max-w-md">
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-start transition-transform hover:scale-[1.02]">
-                <span className="text-xs font-bold text-[var(--ink)] block font-heading">نواتج التعلم</span>
+                <span className="text-xs font-bold text-[var(--ink)] block font-heading">
+                  نواتج التعلم
+                </span>
                 <span className="text-xs text-[var(--ink-muted)]">دروس منظمة ومركّزة</span>
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-start transition-transform hover:scale-[1.02]">
-                <span className="text-xs font-bold text-[var(--ink)] block font-heading">محرر كود</span>
+                <span className="text-xs font-bold text-[var(--ink)] block font-heading">
+                  محرر كود
+                </span>
                 <span className="text-xs text-[var(--ink-muted)]">تطبيق Python</span>
               </div>
               <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-start transition-transform hover:scale-[1.02]">
-                <span className="text-xs font-bold text-[var(--ink)] block font-heading">امتحان تابلت</span>
+                <span className="text-xs font-bold text-[var(--ink)] block font-heading">
+                  امتحان تابلت
+                </span>
                 <span className="text-xs text-[var(--ink-muted)]">محاكاة حقيقية</span>
               </div>
             </div>
@@ -101,7 +106,6 @@ export function HeroSection() {
 
           {/* Left Column: Visual Scene (6 columns) */}
           <div className="lg:col-span-6 relative flex items-center justify-center order-1 lg:order-2">
-
             {/* Soft Ambient Radial Behind the Card */}
             <div className="absolute -inset-4 bg-gradient-to-tr from-[var(--primary)]/15 via-transparent to-[var(--gold)]/10 rounded-ambient blur-2xl pointer-events-none -z-10" />
 
@@ -120,7 +124,6 @@ export function HeroSection() {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>

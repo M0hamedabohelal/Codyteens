@@ -89,7 +89,9 @@ export function parseExamResultsMap(raw: string | null | undefined): Record<stri
   }
 }
 
-export function parseLastActiveItem(raw: string | null | undefined): StudentProgress['lastActiveItem'] {
+export function parseLastActiveItem(
+  raw: string | null | undefined,
+): StudentProgress['lastActiveItem'] {
   if (!raw) return undefined;
   try {
     const parsed = JSON.parse(raw);

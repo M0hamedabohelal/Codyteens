@@ -1,13 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  AlertCircle,
-  Check,
-  CheckCircle2,
-  GraduationCap,
-  Loader2,
-} from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, GraduationCap, Loader2 } from 'lucide-react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { GRADE_PRICING, PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
@@ -71,7 +65,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
         <div className="space-y-2">
           <label className="block text-xs font-bold text-[var(--ink)]">الصف الدراسي المسجل</label>
           <div className="grid grid-cols-2 gap-2.5">
-            {(['grade-1', 'grade-2'] as const).map(gId => {
+            {(['grade-1', 'grade-2'] as const).map((gId) => {
               const active = editGradeId === gId;
               return (
                 <button
@@ -95,7 +89,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
         <div className="space-y-2">
           <label className="block text-xs font-bold text-[var(--ink)]">نوع الاشتراك</label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {PLAN_OPTIONS.map(plan => {
+            {PLAN_OPTIONS.map((plan) => {
               const active = editSubType === plan.id;
               return (
                 <button
@@ -108,7 +102,9 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                       : 'bg-[var(--bg-alt)] border-[var(--line)] hover:border-[var(--primary)]/40'
                   }`}
                 >
-                  <div className={`text-xs font-bold ${active ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}>
+                  <div
+                    className={`text-xs font-bold ${active ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}
+                  >
                     {plan.label}
                   </div>
                   <div className="text-[11px] text-[var(--ink-muted)]">{plan.desc}</div>
@@ -128,7 +124,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    onAddUnitIds(prev => Array.from(new Set([...prev, 'g1-unit-1', 'g1-unit-2'])))
+                    onAddUnitIds((prev) => Array.from(new Set([...prev, 'g1-unit-1', 'g1-unit-2'])))
                   }
                   className="text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
                 >
@@ -142,7 +138,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                 وحدات {GRADE_NAMES[editGradeId]}:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(GRADE_PRICING[editGradeId]?.individualItems || []).map(item => {
+                {(GRADE_PRICING[editGradeId]?.individualItems || []).map((item) => {
                   const checked = editUnitIds.includes(item.id);
                   return (
                     <button
@@ -176,7 +172,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                 المسارات العملية البرمجية:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {PROGRAMMING_PRICING.tracks.map(track => {
+                {PROGRAMMING_PRICING.tracks.map((track) => {
                   const checked = editUnitIds.includes(track.id);
                   return (
                     <button
@@ -216,7 +212,13 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
             size="sm"
             onClick={onSave}
             disabled={editSaving}
-            icon={editSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            icon={
+              editSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )
+            }
           >
             {editSaving ? 'جاري التفعيل...' : 'حفظ التغييرات وتفعيل الطالب'}
           </Button>

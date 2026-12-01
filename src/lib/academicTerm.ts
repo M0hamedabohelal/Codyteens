@@ -19,7 +19,7 @@ export function isGradeWithTerms(gradeId?: string): boolean {
 export function isTermLockedForGrade(
   gradeId: string | undefined,
   termOrSemesterId: string | undefined,
-  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER
+  activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
 ): boolean {
   if (gradeId !== 'grade-1') return false;
   if (activeSemester !== 'sem-1') return false;

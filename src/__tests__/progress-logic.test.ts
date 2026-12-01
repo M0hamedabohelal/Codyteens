@@ -3,17 +3,14 @@ import { mockUnits, mockCumulativeExams } from '@/features/curriculum';
 import { mockProgrammingLanguages } from '@/features/programming';
 import { StudentProgress, ExamResult } from '@/shared/types';
 import {
-  isLessonCompleted,
   isLessonLocked as checkLessonLocked,
   isUnitExamLocked as checkUnitExamLocked,
   isCumulativeExamLocked as checkCumulativeExamLocked,
-  isTopicCompleted,
   isTopicLocked as checkTopicLocked,
   isTopicCumulativeLocked,
   getTheoreticalProgress as calcTheoreticalProgress,
   getPracticalProgress as calcPracticalProgress,
   recordExamResult,
-  emptyProgress,
 } from '@/features/progress';
 
 // Bind pure production rules to mock fixtures for testing
@@ -38,7 +35,7 @@ const getPracticalProgress = (progress: StudentProgress) =>
 describe('Locking & Progress Logic Tests (T2-07)', () => {
   const createEmptyProgress = (
     subscriptionType: 'none' | 'unit' | 'term' = 'unit',
-    subscribedUnitIds: string[] = ['unit-1', 'unit-2']
+    subscribedUnitIds: string[] = ['unit-1', 'unit-2'],
   ): StudentProgress => ({
     selectedGradeId: 'grade-2',
     completedLessons: [],
@@ -80,7 +77,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
       percentage: 20,
       passed: false,
       date: new Date().toISOString(),
-      answers: { 'q1': 0 }
+      answers: { q1: 0 },
     };
     progress = recordExamResult(progress, failedResult);
     expect(progress.completedLessons.includes('u1-l1')).toBe(false);
@@ -146,9 +143,13 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
 
   it('12. Topic cumulative questions are locked until topic itself is completed for term subscriber', () => {
     const progress = createEmptyProgress('term', []);
-    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(true);
+    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(
+      true,
+    );
     progress.completedTopics.push('py-top-1');
-    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(false);
+    expect(isTopicCumulativeLocked(progress, 'py-top-1', 'python', mockProgrammingLanguages)).toBe(
+      false,
+    );
   });
 
   it('13. Theoretical progress calculates accurately and starts at 0%', () => {
@@ -167,7 +168,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     expect(getPracticalProgress(progress)).toBe(0);
 
     // Complete all Python topics (5) and all JS topics (3) + their cumulatives
-    const allTopicIds = mockProgrammingLanguages.flatMap(l => l.topics.map(t => t.id));
+    const allTopicIds = mockProgrammingLanguages.flatMap((l) => l.topics.map((t) => t.id));
     progress.completedTopics.push(...allTopicIds);
     progress.completedTopicCumulative.push(...allTopicIds);
 
@@ -194,7 +195,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
       percentage: 100,
       passed: true,
       date: '2026-11-18T10:00:00.000Z',
-      answers: { 'q1': 0 }
+      answers: { q1: 0 },
     };
     const cumQuizRes: ExamResult = {
       quizId: 'cum-py-top-1',
@@ -205,7 +206,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
       percentage: 80,
       passed: true,
       date: '2026-11-18T11:00:00.000Z',
-      answers: { 'cq1': 1 }
+      answers: { cq1: 1 },
     };
 
     progress = recordExamResult(progress, topicQuizRes);
@@ -230,7 +231,7 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
       percentage: 100,
       passed: true,
       date: '2026-11-18T12:00:00.000Z',
-      answers: { 'cq2': 0 }
+      answers: { cq2: 0 },
     };
     progress = recordExamResult(progress, cumQuizRes);
     expect(progress.completedTopicCumulative).toContain('py-top-2');

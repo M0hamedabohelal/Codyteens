@@ -6,27 +6,19 @@ import { PricingGrade2Plans } from '@/features/billing/components/pricing/Pricin
 import { PricingProgrammingSection } from '@/features/billing/components/pricing/PricingProgrammingSection';
 import { PricingComparisonFaq } from '@/features/billing/components/pricing/PricingComparisonFaq';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '@/shell/layouts/Navbar';
 import { Footer } from '@/shell/layouts/Footer';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControl';
 
 const CheckoutModal = dynamic(
-  () => import('@/features/billing/components/CheckoutModal').then(m => m.CheckoutModal),
-  { ssr: false }
+  () => import('@/features/billing/components/CheckoutModal').then((m) => m.CheckoutModal),
+  { ssr: false },
 );
-import {
-  PROGRAMMING_PRICING,
-  PROGRAMMING_PRICING_ITEMS,
-  type PricingItem,
-} from '@/features/billing/data/pricingPlans';
 import { mockGrades } from '@/features/curriculum/grades';
-import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { useAuth } from '@/features/auth';
 
 const COMPARISON_ROWS = [
@@ -75,12 +67,12 @@ export function PricingPage() {
 
   // Secondary Curriculum Settings
   const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-1');
-  const [billingCycle, setBillingCycle] = useState<'term' | 'unit'>('term');
+  const [] = useState<'term' | 'unit'>('term');
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
     const first = gradePricingFor(user?.gradeId || 'grade-1').individualItems[0];
     return first ? [first.id] : [];
   });
-  const [itemsOpen, setItemsOpen] = useState(false);
+  const [, setItemsOpen] = useState(false);
 
   // Modal checkout state
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -109,41 +101,39 @@ export function PricingPage() {
   }, [selectedGradeId, gradePricingFor]);
 
   const gradePricing = gradePricingFor(selectedGradeId);
-  const activeGradeObj = mockGrades.find(g => g.id === selectedGradeId) || mockGrades[0];
   const isGrade1 = selectedGradeId === 'grade-1';
 
   const ownedUnits = new Set(user?.subscribedUnitIds || []);
   const ownsFullYear = user?.subscriptionType === 'term';
-  const ownsTerm1 =
-    ownsFullYear || (ownedUnits.has('g1-unit-1') && ownedUnits.has('g1-unit-2'));
-  const ownsTerm2 =
-    ownsFullYear || (ownedUnits.has('g1-unit-3') && ownedUnits.has('g1-unit-4'));
+  const ownsTerm1 = ownsFullYear || (ownedUnits.has('g1-unit-1') && ownedUnits.has('g1-unit-2'));
 
   const toggleItem = (id: string) => {
-    setSelectedIds(prev => (prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]));
+    setSelectedIds((prev) =>
+      prev.includes(id) ? (prev.length > 1 ? prev.filter((x) => x !== id) : prev) : [...prev, id],
+    );
   };
 
   const effectiveIds = useMemo(() => {
     const unlockedItems = gradePricing.individualItems.filter(
-      i => accessPolicy.units?.[i.id]?.mode !== 'locked'
+      (i) => accessPolicy.units?.[i.id]?.mode !== 'locked',
     );
     const selectableSelectedIds = selectedIds.filter(
-      id => accessPolicy.units?.[id]?.mode !== 'locked'
+      (id) => accessPolicy.units?.[id]?.mode !== 'locked',
     );
     return selectableSelectedIds.length
       ? selectableSelectedIds
       : unlockedItems[0]
-      ? [unlockedItems[0].id]
-      : [];
+        ? [unlockedItems[0].id]
+        : [];
   }, [gradePricing.individualItems, accessPolicy.units, selectedIds]);
-  const pickedItems = gradePricing.individualItems.filter(i => effectiveIds.includes(i.id));
+  const pickedItems = gradePricing.individualItems.filter((i) => effectiveIds.includes(i.id));
   const selectedTotal = pickedItems.reduce((sum, i) => sum + i.price, 0);
   const countLabel =
     pickedItems.length === 1
       ? 'وحدة واحدة'
       : pickedItems.length === 2
-      ? 'وحدتين'
-      : `${pickedItems.length} وحدات`;
+        ? 'وحدتين'
+        : `${pickedItems.length} وحدات`;
 
   const handleOpenCheckout = (config: {
     initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
@@ -168,7 +158,6 @@ export function PricingPage() {
 
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          
           <PricingHeroTabs
             activeCategory={activeCategory}
             onSelectCategory={setActiveCategory}
@@ -212,7 +201,9 @@ export function PricingPage() {
 
               {/* Secondary Curriculum Independent Notice */}
               <div className="max-w-3xl mx-auto p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs leading-relaxed text-center font-semibold">
-                🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لدروس المناهج الدراسية الوزارية وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
+                🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لدروس المناهج الدراسية
+                الوزارية وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات
+                تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
               </div>
             </div>
           )}
@@ -253,7 +244,7 @@ export function PricingPage() {
           gradeId={modalConfig.gradeId || selectedGradeId}
           customTitle={modalConfig.customTitle}
           customPrice={modalConfig.customPrice}
-          onNavigate={path => router.push(path)}
+          onNavigate={(path) => router.push(path)}
         />
       )}
     </div>

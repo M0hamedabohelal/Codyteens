@@ -31,15 +31,16 @@ function cookieOptions() {
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
-    return NextResponse.json(
-      { error: 'forbidden', message: 'طلب غير مصرح به.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
   const auth = await resolveAuthenticatedSession(request);
   if (!auth) {
-    return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
+    return NextResponse.json({
+      authenticated: false,
+      subscriptionType: 'none',
+      subscribedUnitIds: [],
+    });
   }
 
   if (auth.kind === 'student') {
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
   if (!validateOrigin(request)) {
     return NextResponse.json(
       { error: 'forbidden', message: 'طلب غير مصرح به (فشل التحقق من أصل الطلب).' },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -81,14 +82,14 @@ export async function POST(request: NextRequest) {
   if (!auth) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول أولاً لتفعيل الاشتراك.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
   if (auth.kind !== 'student') {
     return NextResponse.json(
       { error: 'forbidden', message: 'تفعيل أكواد الشحن مخصص لحسابات الطلاب فقط.' },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -109,13 +110,13 @@ export async function POST(request: NextRequest) {
       {
         error: 'rate_limited',
         message: `تم تجاوز الحد المسموح من محاولات إدخال الأكواد (5 محاولات). يرجى الانتظار ${Math.ceil(
-          retryAfter / 60
+          retryAfter / 60,
         )} دقيقة قبل المحاولة مرة أخرى.`,
       },
       {
         status: 429,
         headers: { 'Retry-After': String(retryAfter) },
-      }
+      },
     );
   }
 
@@ -140,7 +141,7 @@ export async function POST(request: NextRequest) {
     if (!cleanCode || cleanCode.length < 5) {
       return NextResponse.json(
         { error: 'invalid_code', message: 'كود الشحن المدخل غير صالح أو غير مكتمل.' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -158,7 +159,7 @@ export async function POST(request: NextRequest) {
       cleanCode,
       dbUser.id,
       dbUser.grade_id || 'grade-1',
-      sanitizedUnitId
+      sanitizedUnitId,
     );
 
     if (!result.success) {
@@ -166,7 +167,7 @@ export async function POST(request: NextRequest) {
       recordFailedAttempt(ipRateLimitKey, 15 * 60);
       return NextResponse.json(
         { error: result.error || 'invalid_code', message: result.message },
-        { status: result.status || 400 }
+        { status: result.status || 400 },
       );
     }
 

@@ -20,7 +20,7 @@ export const UnitsIcon: React.FC<UnitsIconProps> = ({ className }) => {
       className={className}
       aria-hidden="true"
     >
-      {rows.map(y => (
+      {rows.map((y) => (
         <g key={y}>
           <rect x="3" y={y} width="58" height="14.5" rx="3" stroke="currentColor" strokeWidth="3" />
           {/* Play button */}
@@ -31,8 +31,18 @@ export const UnitsIcon: React.FC<UnitsIconProps> = ({ className }) => {
             strokeLinejoin="round"
           />
           {/* Content lines */}
-          <path d={`M 21 ${y + 5} L 46 ${y + 5}`} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          <path d={`M 21 ${y + 9.75} L 36 ${y + 9.75}`} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          <path
+            d={`M 21 ${y + 5} L 46 ${y + 5}`}
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <path
+            d={`M 21 ${y + 9.75} L 36 ${y + 9.75}`}
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
         </g>
       ))}
     </svg>

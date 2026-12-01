@@ -11,7 +11,7 @@ interface LessonContentSectionsProps {
 
 export const LessonContentSections: React.FC<LessonContentSectionsProps> = ({ lesson }) => (
   <>
-    <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-nile-1 space-y-4">
+    <section className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-nile-1 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h2 className="text-lg sm:text-xl font-heading font-bold text-[var(--ink)] flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-[var(--primary)]" />
@@ -21,7 +21,9 @@ export const LessonContentSections: React.FC<LessonContentSectionsProps> = ({ le
           {lesson.questions.length} أسئلة تقييم تفاعلية
         </span>
       </div>
-      <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">{lesson.description}</p>
+      <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
+        {lesson.description}
+      </p>
     </section>
 
     {lesson.videoUrl ? (
@@ -39,7 +41,11 @@ export const LessonContentSections: React.FC<LessonContentSectionsProps> = ({ le
           </div>
         </div>
 
-        <VideoPlayer title={lesson.title} duration={lesson.videoDuration} videoUrl={lesson.videoUrl} />
+        <VideoPlayer
+          title={lesson.title}
+          duration={lesson.videoDuration}
+          videoUrl={lesson.videoUrl}
+        />
       </section>
     ) : null}
 

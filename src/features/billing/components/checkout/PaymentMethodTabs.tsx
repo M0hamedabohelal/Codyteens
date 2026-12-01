@@ -12,6 +12,9 @@ import {
   Ticket,
 } from 'lucide-react';
 
+import { OnlinePaymentPanel } from '@/features/billing/components/checkout/OnlinePaymentPanel';
+import type { useOnlineOrder } from '@/features/billing/model/useOnlineOrder';
+
 export type PaymentTab = 'wallets' | 'instapay' | 'code' | 'fawry';
 
 interface PaymentMethodTabsProps {
@@ -26,6 +29,9 @@ interface PaymentMethodTabsProps {
   voucherLoading: boolean;
   voucherError: string | null;
   onRedeemVoucher: (e: React.FormEvent) => void;
+  onlineOrder: ReturnType<typeof useOnlineOrder>;
+  onCreateOnlineOrder: () => void;
+  onRefreshSubscription: () => void;
 }
 
 export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
@@ -40,13 +46,14 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
   voucherLoading,
   voucherError,
   onRedeemVoucher,
+  onlineOrder,
+  onCreateOnlineOrder,
+  onRefreshSubscription,
 }) => (
   <>
     <div className="space-y-2 pt-1">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-bold text-[var(--ink-muted)]">
-          اختر وسيلة الدفع:
-        </label>
+        <label className="block text-xs font-bold text-[var(--ink-muted)]">اختر وسيلة الدفع:</label>
         <span className="text-xs font-bold text-[var(--primary)]">
           المبلغ المطلوب: <strong>{currentPrice} ج.م</strong>
         </span>
@@ -103,7 +110,11 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
         >
           <CreditCard className="w-3.5 h-3.5 shrink-0" />
           <span>فوري / فيزا</span>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">قريباً</span>
+          {!onlineOrder.gatewayReadiness?.anyOnlineGatewayEnabled && (
+            <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">
+              قريباً
+            </span>
+          )}
         </button>
       </div>
     </div>
@@ -144,7 +155,10 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
               <span className="w-5 h-5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
-              <span>حوّل مبلغ <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong> إلى رقم المحفظة عبر خدمة تحويل الأموال.</span>
+              <span>
+                حوّل مبلغ <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong> إلى رقم
+                المحفظة عبر خدمة تحويل الأموال.
+              </span>
             </p>
             <p className="flex items-start gap-1.5">
               <span className="w-5 h-5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
@@ -156,7 +170,9 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
               <span className="w-5 h-5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
-              <span>اضغط على الزر بالأسفل لإرسال الإيصال على واتساب لتفعيل حسابك خلال 5 دقائق.</span>
+              <span>
+                اضغط على الزر بالأسفل لإرسال الإيصال على واتساب لتفعيل حسابك خلال 5 دقائق.
+              </span>
             </p>
           </div>
 
@@ -178,7 +194,7 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
               <p className="text-[11px] text-[var(--ink-muted)]">
                 عنوان الدفع اللحظي (InstaPay IPA):
               </p>
-              <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-right mt-0.5">
+              <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-start mt-0.5">
                 codyteens@instapay
               </p>
             </div>
@@ -201,9 +217,10 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
             </button>
           </div>
 
-          <p className="text-xs text-[var(--ink-muted)] leading-relaxed pr-1">
+          <p className="text-xs text-[var(--ink-muted)] leading-relaxed pe-1">
             افتح تطبيق إنستاباي، اختر إرسال نقود بواسطة عنوان الدفع اللحظي، حوّل مبلغ{' '}
-            <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong>، ثم أرسل الإشعار عبر واتساب للتفعيل المباشر.
+            <strong className="text-[var(--ink)]">{currentPrice} ج.م</strong>، ثم أرسل الإشعار عبر
+            واتساب للتفعيل المباشر.
           </p>
 
           <button
@@ -227,13 +244,14 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
               <input
                 type="text"
                 value={voucherCode}
-                onChange={e => onChangeVoucherCode(e.target.value)}
+                onChange={(e) => onChangeVoucherCode(e.target.value)}
                 placeholder="مثال: CW-2026-XXXX أو STUDENT2026"
                 className="w-full p-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-sm font-mono uppercase text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:border-[var(--primary)] tracking-wider"
               />
             </div>
             <p className="text-[11px] text-[var(--ink-muted)]">
-              * يمكنك الحصول على كروت الشحن والأكواد الأكاديمية من السناتر والمكتبات المعتمدة، أو التواصل عبر واتساب لتأكيد تفعيل الاشتراك.
+              * يمكنك الحصول على كروت الشحن والأكواد الأكاديمية من السناتر والمكتبات المعتمدة، أو
+              التواصل عبر واتساب لتأكيد تفعيل الاشتراك.
             </p>
           </div>
 
@@ -265,33 +283,19 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
       )}
 
       {activeTab === 'fawry' && (
-        <div className="space-y-3 animate-fade-in text-center p-5 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
-          <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
-            <CreditCard className="w-5 h-5" />
-          </div>
-          <h4 className="text-sm font-bold text-[var(--ink)]">
-            بوابات الدفع الإلكتروني (قيد الربط والتجهيز)
-          </h4>
-          <p className="text-xs text-[var(--ink-muted)] leading-relaxed max-w-md mx-auto">
-            يجري حالياً إنهاء الربط المصرفي الرسمي للبوابات الإلكترونية وماكينات فوري وبطاقات ميزة وفيزا. في هذه الأثناء، يمكنك تفعيل حسابك فوراً عبر:
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1 text-xs">
-            <button
-              type="button"
-              onClick={() => onSelectTab('instapay')}
-              className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] font-bold hover:opacity-90 transition-colors cursor-pointer"
-            >
-              تحويل إنستاباي / محفظة
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectTab('code')}
-              className="px-3 py-1.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] font-bold hover:opacity-90 transition-colors cursor-pointer"
-            >
-              كود شحن السنتر
-            </button>
-          </div>
-        </div>
+        <OnlinePaymentPanel
+          gatewayReadiness={onlineOrder.gatewayReadiness}
+          provider={onlineOrder.provider}
+          onSelectProvider={onlineOrder.setProvider}
+          orderLoading={onlineOrder.orderLoading}
+          orderError={onlineOrder.orderError}
+          createdOrder={onlineOrder.createdOrder}
+          currentPrice={currentPrice}
+          onCreateOrder={onCreateOnlineOrder}
+          onResetOrder={onlineOrder.resetOrderState}
+          onRefreshSubscription={onRefreshSubscription}
+          onSwitchToTab={onSelectTab}
+        />
       )}
     </div>
   </>

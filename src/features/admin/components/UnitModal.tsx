@@ -6,7 +6,13 @@ import { Button } from '@/shared/ui/Button';
 export interface UnitModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (unitData: { title: string; description: string; gradeId: string; semesterId: string; unitNumber: number }) => void;
+  onSave: (unitData: {
+    title: string;
+    description: string;
+    gradeId: string;
+    semesterId: string;
+    unitNumber: number;
+  }) => void;
   initialUnit?: Unit | null;
   defaultGradeId?: string;
 }
@@ -30,7 +36,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
       setDescription(initialUnit.description);
       setUnitNumber(initialUnit.unitNumber);
       setGradeId(initialUnit.gradeId);
-      setSemesterId(initialUnit.gradeId === 'grade-2' ? 'all' : (initialUnit.semesterId || 'sem-1'));
+      setSemesterId(initialUnit.gradeId === 'grade-2' ? 'all' : initialUnit.semesterId || 'sem-1');
     } else {
       setTitle('');
       setDescription('');
@@ -56,8 +62,8 @@ export const UnitModal: React.FC<UnitModalProps> = ({
       title: title.trim(),
       description: description.trim(),
       gradeId,
-      semesterId: gradeId === 'grade-2' ? 'all' : (semesterId === 'sem-2' ? 'sem-2' : 'sem-1'),
-      unitNumber
+      semesterId: gradeId === 'grade-2' ? 'all' : semesterId === 'sem-2' ? 'sem-2' : 'sem-1',
+      unitNumber,
     });
     onClose();
   };
@@ -78,7 +84,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
             type="text"
             required
             value={title}
-            onChange={e => setTitle(e.target.value)}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: الخوارزميات وتراكيب البيانات"
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy"
           />
@@ -92,7 +98,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
               min="1"
               max="20"
               value={unitNumber}
-              onChange={e => setUnitNumber(Number(e.target.value))}
+              onChange={(e) => setUnitNumber(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
             />
           </div>
@@ -101,7 +107,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
             <label className="block text-xs font-bold text-brand-navy mb-1.5">الصف الدراسي</label>
             <select
               value={gradeId}
-              onChange={e => handleGradeSelect(e.target.value)}
+              onChange={(e) => handleGradeSelect(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy bg-white"
             >
               <option value="grade-1">الصف الأول الثانوي</option>
@@ -114,7 +120,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
             {gradeId === 'grade-1' ? (
               <select
                 value={semesterId}
-                onChange={e => setSemesterId(e.target.value)}
+                onChange={(e) => setSemesterId(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy bg-white"
               >
                 <option value="sem-1">الترم الأول</option>
@@ -135,7 +141,7 @@ export const UnitModal: React.FC<UnitModalProps> = ({
           <textarea
             rows={3}
             value={description}
-            onChange={e => setDescription(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="وصف مختصر لموضوعات الوحدة وأهدافها..."
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy resize-none"
           />
@@ -153,4 +159,3 @@ export const UnitModal: React.FC<UnitModalProps> = ({
     </Modal>
   );
 };
-

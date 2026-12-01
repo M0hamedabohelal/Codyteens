@@ -24,7 +24,7 @@ export const Accordion: React.FC<AccordionProps> = ({ items, defaultOpenId, clas
 
   return (
     <div className={`space-y-3 font-body ${className}`}>
-      {items.map(item => {
+      {items.map((item) => {
         const isOpen = openId === item.id;
         const triggerId = `accordion-trigger-${item.id}`;
         const panelId = `accordion-panel-${item.id}`;
@@ -43,7 +43,11 @@ export const Accordion: React.FC<AccordionProps> = ({ items, defaultOpenId, clas
             >
               <div className="flex items-center gap-3">
                 <span>{item.title}</span>
-                {item.subtitle && <span className="text-xs text-[var(--ink-muted)] font-normal">{item.subtitle}</span>}
+                {item.subtitle && (
+                  <span className="text-xs text-[var(--ink-muted)] font-normal">
+                    {item.subtitle}
+                  </span>
+                )}
                 {item.badge}
               </div>
               <ChevronDown

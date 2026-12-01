@@ -16,13 +16,9 @@ interface AccessUnitsSectionProps {
   onChangeMode: (
     section: 'units' | 'tracks' | 'exams',
     id: string,
-    mode: AccessOverrideMode
+    mode: AccessOverrideMode,
   ) => void;
-  onChangeReason: (
-    section: 'units' | 'tracks' | 'exams',
-    id: string,
-    reason: string
-  ) => void;
+  onChangeReason: (section: 'units' | 'tracks' | 'exams', id: string, reason: string) => void;
 }
 
 export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
@@ -37,16 +33,18 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
       <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-[var(--primary)]" />
         <span>الوحدات الدراسية (المنهج النظري)</span>
-        <Badge variant="muted" size="sm">{units.length}</Badge>
+        <Badge variant="muted" size="sm">
+          {units.length}
+        </Badge>
       </h2>
     </div>
 
     <div className="space-y-3">
-      {units.map(unit => {
+      {units.map((unit) => {
         const entry = policy.units[unit.id];
         const mode: AccessOverrideMode = entry?.mode || 'default';
         const autoTermLocked = isTermLockedForGrade(unit.gradeId, unit.semesterId, activeSemester);
-        const gradeLabel = mockGrades.find(g => g.id === unit.gradeId)?.badge || unit.gradeId;
+        const gradeLabel = mockGrades.find((g) => g.id === unit.gradeId)?.badge || unit.gradeId;
 
         return (
           <div
@@ -56,8 +54,12 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="primary" size="sm">الوحدة {unit.unitNumber}</Badge>
-                  <Badge variant="purple" size="sm">{gradeLabel}</Badge>
+                  <Badge variant="primary" size="sm">
+                    الوحدة {unit.unitNumber}
+                  </Badge>
+                  <Badge variant="purple" size="sm">
+                    {gradeLabel}
+                  </Badge>
                   {unit.gradeId === 'grade-1' && (
                     <Badge variant="muted" size="sm">
                       {unit.semesterId === 'sem-2' ? 'الترم الثاني' : 'الترم الأول'}
@@ -76,13 +78,17 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
                       مغلقة تلقائياً (الترم الثاني)
                     </Badge>
                   ) : (
-                    <Badge variant="muted" size="sm">حسب اشتراك الطالب</Badge>
+                    <Badge variant="muted" size="sm">
+                      حسب اشتراك الطالب
+                    </Badge>
                   )}
                 </div>
                 <h3 className="text-sm sm:text-base font-bold text-[var(--ink)]">{unit.title}</h3>
                 <p className="text-xs text-[var(--ink-muted)]">
                   {unit.lessons.length} دروس + اختبار وحدة • المعرف:{' '}
-                  <code dir="ltr" className="font-mono">{unit.id}</code>
+                  <code dir="ltr" className="font-mono">
+                    {unit.id}
+                  </code>
                 </p>
               </div>
 
@@ -102,7 +108,7 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
                 <input
                   type="text"
                   value={entry?.reason || ''}
-                  onChange={e => onChangeReason('units', unit.id, e.target.value)}
+                  onChange={(e) => onChangeReason('units', unit.id, e.target.value)}
                   maxLength={240}
                   placeholder="مثال: هذه الوحدة مغلقة مؤقتاً لحين مراجعة الدروس الأسبوع القادم."
                   className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"

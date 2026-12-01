@@ -92,7 +92,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
             <span className="text-textMuted block text-xs">الوحدات المشترك بها</span>
             {student.subscribedUnitIds?.length ? (
               <div className="flex flex-wrap gap-1 mt-1">
-                {student.subscribedUnitIds.map(id => (
+                {student.subscribedUnitIds.map((id) => (
                   <span
                     key={id}
                     className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]"
@@ -167,7 +167,8 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
         <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 text-[11px] font-semibold flex items-start gap-2">
           <BadgeCheck className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            يمكنك تفعيل اشتراك الطالب يدوياً (فودافون كاش / إنستاباي) أو تعديل صفه الدراسي مباشرة بالضغط على زر «تعديل الاشتراك والصف» أدناه، ويتم التحديث فوراً على حساب الطالب.
+            يمكنك تفعيل اشتراك الطالب يدوياً (فودافون كاش / إنستاباي) أو تعديل صفه الدراسي مباشرة
+            بالضغط على زر «تعديل الاشتراك والصف» أدناه، ويتم التحديث فوراً على حساب الطالب.
           </span>
         </div>
 

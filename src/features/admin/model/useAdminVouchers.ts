@@ -38,7 +38,9 @@ export function useAdminVouchers() {
   const [maxUses, setMaxUses] = useState('1');
   const [recentCodes, setRecentCodes] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'disabled' | 'exhausted'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'disabled' | 'exhausted'>(
+    'all',
+  );
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -67,13 +69,13 @@ export function useAdminVouchers() {
 
   const gradeItems = useMemo(() => {
     if (gradeId === 'all') {
-      return Object.values(GRADE_PRICING).flatMap(g => g.individualItems);
+      return Object.values(GRADE_PRICING).flatMap((g) => g.individualItems);
     }
     return GRADE_PRICING[gradeId]?.individualItems || [];
   }, [gradeId]);
 
   const toggleSelectedUnit = (id: string) => {
-    setSelectedUnits(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    setSelectedUnits((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const handleCreateBatch = async (e: React.FormEvent) => {
@@ -103,8 +105,8 @@ export function useAdminVouchers() {
       }
 
       const created: VoucherItem[] = data.vouchers || [];
-      setRecentCodes(created.map(v => v.code));
-      setVouchers(prev => [...created, ...prev]);
+      setRecentCodes(created.map((v) => v.code));
+      setVouchers((prev) => [...created, ...prev]);
       setNotice(`تم توليد ${created.length} كود شحن عشوائي بنجاح.`);
     } catch {
       setError('حدث خطأ أثناء الاتصال بالخادم لتوليد الأكواد.');
@@ -128,7 +130,7 @@ export function useAdminVouchers() {
         setError(data.message || 'تعذر تحديث حالة الكود.');
         return;
       }
-      setVouchers(prev => prev.map(v => (v.code === voucher.code ? data.voucher : v)));
+      setVouchers((prev) => prev.map((v) => (v.code === voucher.code ? data.voucher : v)));
     } catch {
       setError('تعذر الاتصال بالخادم لتعديل حالة الكود.');
     } finally {
@@ -144,7 +146,7 @@ export function useAdminVouchers() {
 
   const filteredVouchers = useMemo(() => {
     const q = search.trim().toUpperCase();
-    return vouchers.filter(v => {
+    return vouchers.filter((v) => {
       if (q && !v.code.includes(q)) return false;
       if (statusFilter === 'active') return v.isActive && v.usedCount < v.maxUses;
       if (statusFilter === 'disabled') return !v.isActive;

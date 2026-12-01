@@ -5,15 +5,7 @@ import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import {
-  GraduationCap,
-  ArrowLeft,
-  BookOpen,
-  Calendar,
-  Layers,
-  CheckCircle2,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, Layers, CheckCircle2, Sparkles } from 'lucide-react';
 
 export interface GradeSelectionPageProps {
   onNavigate: (path: string) => void;
@@ -44,11 +36,10 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
         <Badge variant="primary" size="md">
           تخصيص المنهج الدراسي
         </Badge>
-        <h1 className="text-3xl sm:text-4xl font-black text-[var(--ink)]">
-          اختار صفك الدراسي
-        </h1>
+        <h1 className="text-3xl sm:text-4xl font-black text-[var(--ink)]">اختار صفك الدراسي</h1>
         <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-xl mx-auto">
-          اختر مرحلتك الدراسية للوصول الفوري إلى المنهج المخصص لك — الصف الأول بنظام الفصلين الدراسيين، أو الصف الثاني بمقرر العام الشامل بالوحدات.
+          اختر مرحلتك الدراسية للوصول الفوري إلى المنهج المخصص لك — الصف الأول بنظام الفصلين
+          الدراسيين، أو الصف الثاني بمقرر العام الشامل بالوحدات.
         </p>
       </div>
 
@@ -71,7 +62,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
               }`}
             >
               {isCurrentSelected && (
-                <div className="absolute top-4 left-4">
+                <div className="absolute top-4 end-4">
                   <Badge variant="success" size="sm" icon={<CheckCircle2 className="w-3 h-3" />}>
                     الصف المحدد حالياً
                   </Badge>
@@ -82,9 +73,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                 <div className="flex items-center gap-3.5">
                   <div
                     className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shrink-0 shadow-sm ${
-                      isGrade1
-                        ? 'bg-[var(--primary)] text-white'
-                        : 'bg-[var(--accent)] text-white'
+                      isGrade1 ? 'bg-[var(--primary)] text-white' : 'bg-[var(--accent)] text-white'
                     }`}
                   >
                     {isGrade1 ? '1' : '2'}
@@ -94,9 +83,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                     <span className="text-xs font-bold text-[var(--ink-muted)] block">
                       المرحلة الثانوية العامة
                     </span>
-                    <h2 className="text-xl font-black text-[var(--ink)] mt-0.5">
-                      {grade.name}
-                    </h2>
+                    <h2 className="text-xl font-black text-[var(--ink)] mt-0.5">{grade.name}</h2>
                   </div>
                 </div>
 
@@ -164,7 +151,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                   fullWidth
                   icon={<ArrowLeft className="w-4 h-4 rtl:rotate-0" />}
                   iconPosition="end"
-                  onClick={e => {
+                  onClick={(e) => {
                     e.stopPropagation();
                     handleSelectGrade(grade.id);
                   }}
@@ -178,7 +165,9 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
       </div>
 
       <div className="text-xs text-[var(--ink-muted)] pt-4">
-        <span>يمكنك التبديل بين الصفين الدراسيين في أي وقت من القائمة العلوية أو من داخل صفحة المنهج.</span>
+        <span>
+          يمكنك التبديل بين الصفين الدراسيين في أي وقت من القائمة العلوية أو من داخل صفحة المنهج.
+        </span>
       </div>
     </div>
   );

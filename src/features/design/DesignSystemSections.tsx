@@ -1,15 +1,5 @@
 import React from 'react';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Input,
-  Select,
-  Skeleton,
-  Switch,
-  Table,
-} from '@/shared/ui';
+import { Avatar, Badge, Button, Card, Input, Select, Skeleton, Switch, Table } from '@/shared/ui';
 import { BookOpen, Check, Code2, Sparkles, Trophy } from 'lucide-react';
 
 const TABLE_COLUMNS = [
@@ -26,7 +16,13 @@ const TABLE_COLUMNS = [
 const TABLE_DATA = [
   { id: '1', name: 'أساسيات البرمجة والهياكل', code: 'Python', status: 'مكتمل', progress: '100%' },
   { id: '2', name: 'الجمل الشرطية والمنطقية', code: 'Python', status: 'مكتمل', progress: '100%' },
-  { id: '3', name: 'حلقات التكرار (For / While)', code: 'Python', status: 'قيد التعلم', progress: '65%' },
+  {
+    id: '3',
+    name: 'حلقات التكرار (For / While)',
+    code: 'Python',
+    status: 'قيد التعلم',
+    progress: '65%',
+  },
 ];
 
 interface DesignSystemSectionsProps {
@@ -63,8 +59,12 @@ export const DesignSystemSections: React.FC<DesignSystemSectionsProps> = ({
             <Button variant="danger">تنبيه / خطأ (Danger)</Button>
             <Button variant="accent">طيني (Accent)</Button>
             <Button variant="success">نجاح (Success)</Button>
-            <Button variant="primary" loading>جاري التحميل...</Button>
-            <Button variant="primary" disabled>معطّل (Disabled)</Button>
+            <Button variant="primary" loading>
+              جاري التحميل...
+            </Button>
+            <Button variant="primary" disabled>
+              معطّل (Disabled)
+            </Button>
           </div>
         </Card>
 
@@ -94,7 +94,7 @@ export const DesignSystemSections: React.FC<DesignSystemSectionsProps> = ({
               label="الاسم الكامل"
               placeholder="أحمد مصطفى"
               value={inputText}
-              onChange={e => onInputTextChange(e.target.value)}
+              onChange={(e) => onInputTextChange(e.target.value)}
               helperText="الاسم كما يظهر في شهادات التقدير"
             />
 
@@ -113,7 +113,7 @@ export const DesignSystemSections: React.FC<DesignSystemSectionsProps> = ({
                 { value: 'html', label: 'تصميم الويب (HTML & CSS)' },
               ]}
               value={selectValue}
-              onChange={e => onSelectValueChange(e.target.value)}
+              onChange={(e) => onSelectValueChange(e.target.value)}
               helperText="يمكنك تغيير المسار في أي وقت من لوحة التحكم"
             />
           </div>
@@ -163,9 +163,13 @@ export const DesignSystemSections: React.FC<DesignSystemSectionsProps> = ({
           </h3>
           <div className="flex flex-wrap gap-2.5 items-center">
             <Badge variant="neutral">وسم محايد</Badge>
-            <Badge variant="primary" icon={<Check className="w-3 h-3" />}>معتمد وزارياً</Badge>
+            <Badge variant="primary" icon={<Check className="w-3 h-3" />}>
+              معتمد وزارياً
+            </Badge>
             <Badge variant="accent">محتوى حصري</Badge>
-            <Badge variant="gold" icon={<Sparkles className="w-3 h-3" />}>VIP</Badge>
+            <Badge variant="gold" icon={<Sparkles className="w-3 h-3" />}>
+              VIP
+            </Badge>
             <Badge variant="success">تم الإكمال بنجاح</Badge>
             <Badge variant="danger">انتهت الصلاحية</Badge>
           </div>
@@ -208,12 +212,7 @@ export const DesignSystemSections: React.FC<DesignSystemSectionsProps> = ({
             onChange={onSwitchCheckedChange}
             label="تفعيل الإشعارات الصوتية للاختبارات"
           />
-          <Switch
-            checked={false}
-            onChange={() => {}}
-            disabled
-            label="مفتاح معطل (Disabled)"
-          />
+          <Switch checked={false} onChange={() => {}} disabled label="مفتاح معطل (Disabled)" />
         </div>
       </Card>
 

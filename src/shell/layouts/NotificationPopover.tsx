@@ -12,7 +12,6 @@ import {
   Check,
   X,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 
 export interface NotificationPopoverProps {
@@ -20,7 +19,8 @@ export interface NotificationPopoverProps {
 }
 
 export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavigate }) => {
-  const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
+  const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification } =
+    useNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -89,9 +89,8 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
     }
   };
 
-  const bellLabel = unreadCount > 0
-    ? `الإشعارات والتنبيهات، ${unreadCount} غير مقروءة`
-    : 'الإشعارات والتنبيهات';
+  const bellLabel =
+    unreadCount > 0 ? `الإشعارات والتنبيهات، ${unreadCount} غير مقروءة` : 'الإشعارات والتنبيهات';
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -117,7 +116,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute end-0 mt-2.5 w-[330px] sm:w-[400px] max-w-[calc(100vw-24px)] bg-[var(--surface)] rounded-[20px] shadow-2xl border border-[var(--line)] z-50 overflow-hidden text-start font-body animate-fade-in">
+        <div className="absolute end-0 mt-2.5 w-[330px] sm:w-[400px] max-w-[calc(100vw-24px)] bg-[var(--surface)] rounded-panel shadow-2xl border border-[var(--line)] z-50 overflow-hidden text-start font-body animate-fade-in">
           {/* Header */}
           <div className="p-4 border-b border-[var(--line)] bg-[var(--bg-alt)]/50">
             <div className="flex items-center justify-between gap-2 mb-3">

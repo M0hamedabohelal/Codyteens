@@ -18,7 +18,9 @@ const FORBIDDEN_CLIENT_PROGRESS_FIELDS = [
   'subscribedUnitIds',
 ] as const;
 
-function sanitizeLastActiveItem(raw: unknown): StudentProgress['lastActiveItem'] | null | undefined {
+function sanitizeLastActiveItem(
+  raw: unknown,
+): StudentProgress['lastActiveItem'] | null | undefined {
   if (raw === undefined) return undefined;
   if (raw === null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) return undefined;
@@ -27,7 +29,8 @@ function sanitizeLastActiveItem(raw: unknown): StudentProgress['lastActiveItem']
   const type = candidate.type;
   const id = typeof candidate.id === 'string' ? candidate.id.trim().slice(0, 80) : '';
   const title = typeof candidate.title === 'string' ? candidate.title.trim().slice(0, 160) : '';
-  const subtitle = typeof candidate.subtitle === 'string' ? candidate.subtitle.trim().slice(0, 160) : '';
+  const subtitle =
+    typeof candidate.subtitle === 'string' ? candidate.subtitle.trim().slice(0, 160) : '';
   const link = typeof candidate.link === 'string' ? candidate.link.trim().slice(0, 200) : '';
 
   if (type !== 'lesson' && type !== 'topic') return undefined;
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
   if (!auth) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول لمزامنة التقدم.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -59,11 +62,17 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = await request.json();
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+        { status: 400 },
+      );
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
   for (const field of FORBIDDEN_CLIENT_PROGRESS_FIELDS) {
@@ -71,9 +80,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: 'server_verified_only',
-          message: 'لا يُسمح بتعديل التقدم أو النتائج أو الاشتراك من العميل؛ التحديث يتم حصراً عبر تقييم الخادم.',
+          message:
+            'لا يُسمح بتعديل التقدم أو النتائج أو الاشتراك من العميل؛ التحديث يتم حصراً عبر تقييم الخادم.',
         },
-        { status: 403 }
+        { status: 403 },
       );
     }
   }
@@ -86,17 +96,21 @@ export async function POST(request: NextRequest) {
           error: 'invalid_grade_id',
           message: 'الصف الدراسي غير صالح أو غير مدعوم. الخيارات المتاحة: grade-1 أو grade-2.',
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
     selectedGradeId = body.selectedGradeId;
   }
 
   const lastActiveItem = sanitizeLastActiveItem(body.lastActiveItem);
-  if ('lastActiveItem' in body && body.lastActiveItem !== undefined && lastActiveItem === undefined) {
+  if (
+    'lastActiveItem' in body &&
+    body.lastActiveItem !== undefined &&
+    lastActiveItem === undefined
+  ) {
     return NextResponse.json(
       { error: 'invalid_last_active', message: 'بيانات آخر نشاط غير صالحة.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -119,8 +133,14 @@ export async function POST(request: NextRequest) {
       : getUserProgress(auth.user.id);
 
   if (!updated) {
-    return NextResponse.json({ error: 'not_found', message: 'تعذر تحديث التقدم.' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'not_found', message: 'تعذر تحديث التقدم.' },
+      { status: 404 },
+    );
   }
 
-  return NextResponse.json({ ok: true, progress: updated }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(
+    { ok: true, progress: updated },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
 }

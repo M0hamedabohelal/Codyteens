@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GradesClient } from './GradesClient';
+import { GradesClient } from '@/features/onboarding/pages/GradesClient';
 
 export const metadata: Metadata = {
   title: 'اختيار الصف الدراسي | منصة CodyTeens',

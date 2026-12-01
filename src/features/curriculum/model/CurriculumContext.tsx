@@ -23,10 +23,16 @@ interface CurriculumContextType {
   addUnit: (unit: Omit<Unit, 'id' | 'lessons' | 'examQuestions' | 'order'>) => void;
   updateUnit: (unitId: string, updates: Partial<Unit>) => void;
   deleteUnit: (unitId: string) => void;
-  addLesson: (unitId: string, lesson: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>) => void;
+  addLesson: (
+    unitId: string,
+    lesson: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>,
+  ) => void;
   updateLesson: (lessonId: string, updates: Partial<Lesson>) => void;
   deleteLesson: (lessonId: string) => void;
-  addTopic: (languageId: string, topic: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>) => void;
+  addTopic: (
+    languageId: string,
+    topic: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>,
+  ) => void;
   updateTopic: (topicId: string, updates: Partial<Topic>) => void;
   deleteTopic: (topicId: string) => void;
   addQuestionToCumulativeExam: (examId: string, question: Omit<Question, 'id'>) => void;
@@ -68,30 +74,30 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [programmingLanguages]);
 
-  const getUnitById = (unitId: string) => units.find(u => u.id === unitId);
+  const getUnitById = (unitId: string) => units.find((u) => u.id === unitId);
 
   const getLessonById = (lessonId: string) => {
     for (const unit of units) {
-      const lesson = unit.lessons.find(l => l.id === lessonId);
+      const lesson = unit.lessons.find((l) => l.id === lessonId);
       if (lesson) return { lesson, unit };
     }
     return undefined;
   };
 
-  const getLanguageById = (langId: string) => programmingLanguages.find(l => l.id === langId);
+  const getLanguageById = (langId: string) => programmingLanguages.find((l) => l.id === langId);
 
   const getTopicById = (topicId: string) => {
     for (const language of programmingLanguages) {
-      const topic = language.topics.find(t => t.id === topicId);
+      const topic = language.topics.find((t) => t.id === topicId);
       if (topic) return { topic, language };
     }
     return undefined;
   };
 
-  const getCumulativeExamById = (examId: string) => cumulativeExams.find(e => e.id === examId);
+  const getCumulativeExamById = (examId: string) => cumulativeExams.find((e) => e.id === examId);
 
   const addUnit = (unitData: Omit<Unit, 'id' | 'lessons' | 'examQuestions' | 'order'>) => {
-    setUnits(prev => [
+    setUnits((prev) => [
       ...prev,
       {
         ...unitData,
@@ -104,16 +110,16 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const updateUnit = (unitId: string, updates: Partial<Unit>) =>
-    setUnits(prev => prev.map(u => (u.id === unitId ? { ...u, ...updates } : u)));
+    setUnits((prev) => prev.map((u) => (u.id === unitId ? { ...u, ...updates } : u)));
 
-  const deleteUnit = (unitId: string) => setUnits(prev => prev.filter(u => u.id !== unitId));
+  const deleteUnit = (unitId: string) => setUnits((prev) => prev.filter((u) => u.id !== unitId));
 
   const addLesson = (
     unitId: string,
-    lessonData: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>
+    lessonData: Omit<Lesson, 'id' | 'unitId' | 'questions' | 'order'>,
   ) => {
-    setUnits(prev =>
-      prev.map(u =>
+    setUnits((prev) =>
+      prev.map((u) =>
         u.id !== unitId
           ? u
           : {
@@ -128,35 +134,35 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                   questions: [],
                 },
               ],
-            }
-      )
+            },
+      ),
     );
   };
 
   const updateLesson = (lessonId: string, updates: Partial<Lesson>) => {
-    setUnits(prev =>
-      prev.map(u => ({
+    setUnits((prev) =>
+      prev.map((u) => ({
         ...u,
-        lessons: u.lessons.map(l => (l.id === lessonId ? { ...l, ...updates } : l)),
-      }))
+        lessons: u.lessons.map((l) => (l.id === lessonId ? { ...l, ...updates } : l)),
+      })),
     );
   };
 
   const deleteLesson = (lessonId: string) => {
-    setUnits(prev =>
-      prev.map(u => ({
+    setUnits((prev) =>
+      prev.map((u) => ({
         ...u,
-        lessons: u.lessons.filter(l => l.id !== lessonId),
-      }))
+        lessons: u.lessons.filter((l) => l.id !== lessonId),
+      })),
     );
   };
 
   const addTopic = (
     languageId: string,
-    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>
+    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>,
   ) => {
-    setProgrammingLanguages(prev =>
-      prev.map(lang =>
+    setProgrammingLanguages((prev) =>
+      prev.map((lang) =>
         lang.id !== languageId
           ? lang
           : {
@@ -172,41 +178,41 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                   cumulativeQuestions: [],
                 },
               ],
-            }
-      )
+            },
+      ),
     );
   };
 
   const updateTopic = (topicId: string, updates: Partial<Topic>) => {
-    setProgrammingLanguages(prev =>
-      prev.map(lang => ({
+    setProgrammingLanguages((prev) =>
+      prev.map((lang) => ({
         ...lang,
-        topics: lang.topics.map(t => (t.id === topicId ? { ...t, ...updates } : t)),
-      }))
+        topics: lang.topics.map((t) => (t.id === topicId ? { ...t, ...updates } : t)),
+      })),
     );
   };
 
   const deleteTopic = (topicId: string) => {
-    setProgrammingLanguages(prev =>
-      prev.map(lang => ({
+    setProgrammingLanguages((prev) =>
+      prev.map((lang) => ({
         ...lang,
-        topics: lang.topics.filter(t => t.id !== topicId),
-      }))
+        topics: lang.topics.filter((t) => t.id !== topicId),
+      })),
     );
   };
 
   const addQuestionToCumulativeExam = (examId: string, questionData: Omit<Question, 'id'>) => {
     const newQuestion: Question = { ...questionData, id: `cum-q-${Date.now()}` };
-    setCumulativeExams(prev =>
-      prev.map(e => (e.id === examId ? { ...e, questions: [...e.questions, newQuestion] } : e))
+    setCumulativeExams((prev) =>
+      prev.map((e) => (e.id === examId ? { ...e, questions: [...e.questions, newQuestion] } : e)),
     );
   };
 
   const deleteQuestionFromCumulativeExam = (examId: string, questionId: string) => {
-    setCumulativeExams(prev =>
-      prev.map(e =>
-        e.id === examId ? { ...e, questions: e.questions.filter(q => q.id !== questionId) } : e
-      )
+    setCumulativeExams((prev) =>
+      prev.map((e) =>
+        e.id === examId ? { ...e, questions: e.questions.filter((q) => q.id !== questionId) } : e,
+      ),
     );
   };
 
@@ -220,12 +226,25 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   return (
     <CurriculumContext.Provider
       value={{
-        units, cumulativeExams, programmingLanguages,
-        getUnitById, getLessonById, getLanguageById, getTopicById, getCumulativeExamById,
-        addUnit, updateUnit, deleteUnit,
-        addLesson, updateLesson, deleteLesson,
-        addTopic, updateTopic, deleteTopic,
-        addQuestionToCumulativeExam, deleteQuestionFromCumulativeExam,
+        units,
+        cumulativeExams,
+        programmingLanguages,
+        getUnitById,
+        getLessonById,
+        getLanguageById,
+        getTopicById,
+        getCumulativeExamById,
+        addUnit,
+        updateUnit,
+        deleteUnit,
+        addLesson,
+        updateLesson,
+        deleteLesson,
+        addTopic,
+        updateTopic,
+        deleteTopic,
+        addQuestionToCumulativeExam,
+        deleteQuestionFromCumulativeExam,
         resetCurriculumToDefaults,
       }}
     >

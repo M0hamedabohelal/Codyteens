@@ -30,8 +30,8 @@ export const LessonRow: React.FC<LessonRowProps> = ({
         isCurrent
           ? 'bg-[var(--primary-soft)]/45 border-[var(--primary)]/35 shadow-2xs'
           : completed
-          ? 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/35 shadow-2xs'
-          : 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
+            ? 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/35 shadow-2xs'
+            : 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -58,8 +58,8 @@ export const LessonRow: React.FC<LessonRowProps> = ({
             isCurrent
               ? 'text-[var(--primary)] font-extrabold'
               : completed
-              ? 'text-[var(--ink)]'
-              : 'text-[var(--ink-muted)]'
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--ink-muted)]'
           }`}
         >
           {lesson.title}
@@ -77,7 +77,9 @@ export const LessonRow: React.FC<LessonRowProps> = ({
           </button>
         ) : (
           <button
-            onClick={() => (onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson))}
+            onClick={() =>
+              onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson)
+            }
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
           >
             <span>حل الأسئلة</span>

@@ -75,17 +75,31 @@ describe('Quiz Catalog & Master Quiz Bank Consistency (P0-A)', () => {
     }
   });
 
-  it('marks only g1-u1-l1 and u1-l1 as free preview', () => {
+  it('marks only g1-u1-l1, u1-l1, and topic.order === 1 quizzes as free preview', () => {
     const quizzes = getAllQuizzes();
     const freeQuizzes = quizzes.filter((q) => q.isFreePreview);
-    expect(freeQuizzes.length).toBe(2);
-    expect(freeQuizzes.map((q) => q.id).sort()).toEqual(['g1-u1-l1', 'u1-l1'].sort());
+    expect(freeQuizzes.length).toBe(4);
+    expect(freeQuizzes.map((q) => q.id).sort()).toEqual(
+      ['g1-u1-l1', 'js-top-1', 'py-top-1', 'u1-l1'].sort(),
+    );
 
     const g1L1 = getQuizDefinition('g1-u1-l1');
     expect(g1L1?.isFreePreview).toBe(true);
 
     const u1L1 = getQuizDefinition('u1-l1');
     expect(u1L1?.isFreePreview).toBe(true);
+
+    const pyTop1 = getQuizDefinition('py-top-1');
+    expect(pyTop1?.isFreePreview).toBe(true);
+
+    const jsTop1 = getQuizDefinition('js-top-1');
+    expect(jsTop1?.isFreePreview).toBe(true);
+
+    const pyTop2 = getQuizDefinition('py-top-2');
+    expect(pyTop2?.isFreePreview).toBe(false);
+
+    const cumPyTop1 = getQuizDefinition('cum-py-top-1');
+    expect(cumPyTop1?.isFreePreview).toBe(false);
 
     const u1L2 = getQuizDefinition('u1-l2');
     expect(u1L2?.isFreePreview).toBe(false);

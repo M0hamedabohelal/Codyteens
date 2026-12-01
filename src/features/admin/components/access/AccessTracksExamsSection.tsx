@@ -18,13 +18,9 @@ interface AccessTracksExamsSectionProps {
   onChangeMode: (
     section: 'units' | 'tracks' | 'exams',
     id: string,
-    mode: AccessOverrideMode
+    mode: AccessOverrideMode,
   ) => void;
-  onChangeReason: (
-    section: 'units' | 'tracks' | 'exams',
-    id: string,
-    reason: string
-  ) => void;
+  onChangeReason: (section: 'units' | 'tracks' | 'exams', id: string, reason: string) => void;
 }
 
 export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> = ({
@@ -42,16 +38,18 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
         <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
           <Code2 className="w-5 h-5 text-[var(--accent)]" />
           <span>المسارات العملية ولغات البرمجة</span>
-          <Badge variant="muted" size="sm">{tracks.length}</Badge>
+          <Badge variant="muted" size="sm">
+            {tracks.length}
+          </Badge>
         </h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {tracks.map(lang => {
+        {tracks.map((lang) => {
           const entry = policy.tracks[lang.id];
           const mode: AccessOverrideMode = entry?.mode || 'default';
           const autoTermLocked = isTermLockedForGrade(lang.gradeId, lang.termId, activeSemester);
-          const gradeLabel = mockGrades.find(g => g.id === lang.gradeId)?.badge || lang.gradeId;
+          const gradeLabel = mockGrades.find((g) => g.id === lang.gradeId)?.badge || lang.gradeId;
 
           return (
             <div
@@ -61,18 +59,26 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="purple" size="sm">{gradeLabel}</Badge>
+                    <Badge variant="purple" size="sm">
+                      {gradeLabel}
+                    </Badge>
                     {lang.gradeId === 'grade-1' && (
                       <Badge variant="muted" size="sm">
                         {lang.termId === 'term-2' ? 'الترم الثاني' : 'الترم الأول'}
                       </Badge>
                     )}
                     {mode === 'locked' ? (
-                      <Badge variant="warning" size="sm">مغلق من الإدارة</Badge>
+                      <Badge variant="warning" size="sm">
+                        مغلق من الإدارة
+                      </Badge>
                     ) : mode === 'free_preview' ? (
-                      <Badge variant="success" size="sm">مجاني للجميع</Badge>
+                      <Badge variant="success" size="sm">
+                        مجاني للجميع
+                      </Badge>
                     ) : autoTermLocked ? (
-                      <Badge variant="muted" size="sm">مغلق للترم الثاني</Badge>
+                      <Badge variant="muted" size="sm">
+                        مغلق للترم الثاني
+                      </Badge>
                     ) : null}
                   </div>
                   {trackPriceMap[lang.id] && (
@@ -104,7 +110,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
                   <input
                     type="text"
                     value={entry?.reason || ''}
-                    onChange={e => onChangeReason('tracks', lang.id, e.target.value)}
+                    onChange={(e) => onChangeReason('tracks', lang.id, e.target.value)}
                     maxLength={240}
                     placeholder="سبب إغلاق المسار (اختياري)..."
                     className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"
@@ -122,16 +128,22 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
         <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
           <FileCheck2 className="w-5 h-5 text-[var(--primary)]" />
           <span>الامتحانات التراكمية</span>
-          <Badge variant="muted" size="sm">{exams.length}</Badge>
+          <Badge variant="muted" size="sm">
+            {exams.length}
+          </Badge>
         </h2>
       </div>
 
       <div className="space-y-3">
-        {exams.map(exam => {
+        {exams.map((exam) => {
           const entry = policy.exams[exam.id];
           const mode: AccessOverrideMode = entry?.mode || 'default';
-          const autoTermLocked = isTermLockedForGrade(exam.gradeId, exam.semesterId, activeSemester);
-          const gradeLabel = mockGrades.find(g => g.id === exam.gradeId)?.badge || exam.gradeId;
+          const autoTermLocked = isTermLockedForGrade(
+            exam.gradeId,
+            exam.semesterId,
+            activeSemester,
+          );
+          const gradeLabel = mockGrades.find((g) => g.id === exam.gradeId)?.badge || exam.gradeId;
 
           return (
             <div
@@ -141,26 +153,38 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="purple" size="sm">{gradeLabel}</Badge>
+                    <Badge variant="purple" size="sm">
+                      {gradeLabel}
+                    </Badge>
                     {exam.gradeId === 'grade-1' && (
                       <Badge variant="muted" size="sm">
                         {exam.semesterId === 'sem-2' ? 'الترم الثاني' : 'الترم الأول'}
                       </Badge>
                     )}
                     {mode === 'locked' ? (
-                      <Badge variant="warning" size="sm">مغلق من الإدارة</Badge>
+                      <Badge variant="warning" size="sm">
+                        مغلق من الإدارة
+                      </Badge>
                     ) : mode === 'free_preview' ? (
-                      <Badge variant="success" size="sm">مفتوح مجاناً للجميع</Badge>
+                      <Badge variant="success" size="sm">
+                        مفتوح مجاناً للجميع
+                      </Badge>
                     ) : autoTermLocked ? (
-                      <Badge variant="muted" size="sm">مغلق للترم الثاني</Badge>
+                      <Badge variant="muted" size="sm">
+                        مغلق للترم الثاني
+                      </Badge>
                     ) : (
-                      <Badge variant="muted" size="sm">حسب تسلسل الوحدات</Badge>
+                      <Badge variant="muted" size="sm">
+                        حسب تسلسل الوحدات
+                      </Badge>
                     )}
                   </div>
                   <h3 className="text-sm font-bold text-[var(--ink)]">{exam.title}</h3>
                   <p className="text-xs text-[var(--ink-muted)]">
                     يتطلب الوحدات: {exam.requiredUnitIds.join('، ')} • المعرف:{' '}
-                    <code dir="ltr" className="font-mono">{exam.id}</code>
+                    <code dir="ltr" className="font-mono">
+                      {exam.id}
+                    </code>
                   </p>
                 </div>
 
@@ -177,7 +201,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
                   <input
                     type="text"
                     value={entry?.reason || ''}
-                    onChange={e => onChangeReason('exams', exam.id, e.target.value)}
+                    onChange={(e) => onChangeReason('exams', exam.id, e.target.value)}
                     maxLength={240}
                     placeholder="سبب إغلاق الاختبار التراكمي (اختياري)..."
                     className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"

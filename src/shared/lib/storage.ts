@@ -78,7 +78,7 @@ export const storage = {
     } catch {
       // Ignore
     }
-  }
+  },
 };
 
 export default storage;

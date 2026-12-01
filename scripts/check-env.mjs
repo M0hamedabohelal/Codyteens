@@ -54,11 +54,13 @@ for (const [key, literalValue] of Object.entries(literalEnv)) {
   if (secretKeys.includes(key)) {
     console.error(
       `❌ ${key}: differs from .env.local after loading (written ${literalValue.length} chars, effective ${loadedValue.length} chars). ` +
-        'Cause: an unescaped "$" is expanded as an environment variable. Escape it as \\$ or move the secret to the host environment.'
+        'Cause: an unescaped "$" is expanded as an environment variable. Escape it as \\$ or move the secret to the host environment.',
     );
     errors++;
   } else {
-    console.warn(`⚠️  ${key}: value changed during env loading (written ${literalValue.length}, effective ${loadedValue.length} chars).`);
+    console.warn(
+      `⚠️  ${key}: value changed during env loading (written ${literalValue.length}, effective ${loadedValue.length} chars).`,
+    );
   }
 }
 
@@ -80,7 +82,10 @@ if (!adminEmails || adminEmails.trim().length === 0) {
   console.error('❌ ADMIN_EMAILS: Missing or empty!');
   errors++;
 } else {
-  const count = adminEmails.split(',').map((e) => e.trim()).filter(Boolean).length;
+  const count = adminEmails
+    .split(',')
+    .map((e) => e.trim())
+    .filter(Boolean).length;
   if (count === 0) {
     console.error('❌ ADMIN_EMAILS: No valid emails found in list!');
     errors++;
@@ -103,7 +108,9 @@ if (adminHash) {
   }
 } else if (adminPassword) {
   if (adminPassword.length >= 12) {
-    console.log(`✅ ADMIN_PASSWORD: Configured (${adminPassword.length} effective chars) [Tip: prefer ADMIN_PASSWORD_HASH]`);
+    console.log(
+      `✅ ADMIN_PASSWORD: Configured (${adminPassword.length} effective chars) [Tip: prefer ADMIN_PASSWORD_HASH]`,
+    );
   } else {
     console.error(`❌ ADMIN_PASSWORD: Too short (${adminPassword.length} chars, must be >= 12)!`);
     errors++;

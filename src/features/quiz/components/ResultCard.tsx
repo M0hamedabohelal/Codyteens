@@ -4,16 +4,7 @@ import { ExamResult, Question } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import {
-  CheckCircle2,
-  XCircle,
-  Award,
-  RotateCcw,
-  ArrowLeft,
-  Calendar,
-  Sparkles,
-  HelpCircle,
-} from 'lucide-react';
+import { XCircle, Award, RotateCcw, ArrowLeft, Calendar, Sparkles, HelpCircle } from 'lucide-react';
 import { QuestionReviewList } from './QuestionReviewList';
 
 export interface ResultCardProps {
@@ -31,7 +22,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
   onRetry,
   onContinue,
   continueLabel = 'متابعة التعلم',
-  onReviewLesson
+  onReviewLesson,
 }) => {
   const isExcellent = result.percentage >= 80;
   const isPassed = result.passed;
@@ -43,7 +34,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         confetti({
           particleCount: 80,
           spread: 70,
-          origin: { y: 0.6 }
+          origin: { y: 0.6 },
         });
       } catch (e) {
         // Safe fallback
@@ -68,9 +59,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         {/* Badge Icon */}
         <div
           className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-md ${
-            isPassed
-              ? 'bg-[var(--success)] text-white'
-              : 'bg-[var(--danger)] text-white'
+            isPassed ? 'bg-[var(--success)] text-white' : 'bg-[var(--danger)] text-white'
           }`}
         >
           {isPassed ? <Award className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
@@ -99,7 +88,9 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         {/* Score Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto mb-6">
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">النسبة المئوية</span>
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+              النسبة المئوية
+            </span>
             <span
               className={`text-2xl font-black ${
                 isPassed ? 'text-[var(--success)]' : 'text-[var(--danger)]'
@@ -110,19 +101,28 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">الدرجة المحققة</span>
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+              الدرجة المحققة
+            </span>
             <span className="text-2xl font-black text-[var(--ink)]">
-              {correctCount} <span className="text-xs text-[var(--ink-muted)] font-normal">/ {result.totalQuestions}</span>
+              {correctCount}{' '}
+              <span className="text-xs text-[var(--ink-muted)] font-normal">
+                / {result.totalQuestions}
+              </span>
             </span>
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات صحيحة</span>
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+              إجابات صحيحة
+            </span>
             <span className="text-2xl font-black text-[var(--success)]">{correctCount}</span>
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات خاطئة</span>
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+              إجابات خاطئة
+            </span>
             <span className="text-2xl font-black text-[var(--danger)]">{wrongCount}</span>
           </div>
         </div>
@@ -207,4 +207,3 @@ export const ResultCard: React.FC<ResultCardProps> = ({
     </div>
   );
 };
-

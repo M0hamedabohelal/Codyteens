@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useRouter } from 'next/navigation';
 import { AdminOverviewPage } from '@/features/admin/pages/AdminOverviewPage';
 import { ADMIN_TAB_ROUTES, AdminTab } from '@/features/admin/components/AdminLayout';

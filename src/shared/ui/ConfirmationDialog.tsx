@@ -22,7 +22,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   message,
   confirmLabel = 'تأكيد',
   cancelLabel = 'إلغاء',
-  isDestructive = false
+  isDestructive = false,
 }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="sm">
@@ -56,4 +56,3 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     </Modal>
   );
 };
-

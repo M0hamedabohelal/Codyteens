@@ -25,7 +25,12 @@ export interface SignUpData {
 interface AuthContextType {
   user: User | null;
   isReady: boolean;
-  login: (email: string, password?: string, role?: UserRole, gradeId?: string) => Promise<User | null>;
+  login: (
+    email: string,
+    password?: string,
+    role?: UserRole,
+    gradeId?: string,
+  ) => Promise<User | null>;
   signup: (data: SignUpData) => Promise<User | null>;
   logout: () => Promise<void>;
   setGrade: (gradeId: string) => void;
@@ -37,7 +42,11 @@ interface AuthContextType {
 
 const gradeKey = (email: string) => `egypt_edu_grade_${email.toLowerCase().trim()}`;
 
-function readStoredUserData(email: string | undefined): { gradeId?: string; studentPhone?: string; parentPhone?: string } {
+function readStoredUserData(email: string | undefined): {
+  gradeId?: string;
+  studentPhone?: string;
+  parentPhone?: string;
+} {
   if (!email || typeof window === 'undefined') return {};
   try {
     const emailLower = email.toLowerCase().trim();
@@ -102,7 +111,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = useCallback(
-    async (email: string, password?: string, _role: UserRole = 'student', gradeId?: string): Promise<User | null> => {
+    async (
+      email: string,
+      password?: string,
+      _role: UserRole = 'student',
+      gradeId?: string,
+    ): Promise<User | null> => {
       // The role argument is intentionally ignored - the server decides it based on ADMIN_EMAILS & password.
       try {
         const res = await fetch('/api/auth/session', {
@@ -132,59 +146,56 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
     },
-    []
+    [],
   );
 
-  const signup = useCallback(
-    async (data: SignUpData): Promise<User | null> => {
-      try {
-        const res = await fetch('/api/auth/session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({
-            action: 'signup',
-            name: data.name,
-            email: data.email,
-            password: data.password,
-            gradeId: data.gradeId,
-            studentPhone: data.studentPhone,
-            parentPhone: data.parentPhone,
-          }),
-        });
-        if (!res.ok) {
-          logger.error('Signup failed', res.status);
-          return null;
-        }
-        const resData = (await res.json()) as { user: User | null };
-        if (!resData.user) return null;
-
-        const emailLower = resData.user.email.toLowerCase().trim();
-        try {
-          localStorage.setItem(gradeKey(resData.user.email), data.gradeId);
-          localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
-          localStorage.setItem('egypt_edu_grade_selected', 'true');
-          localStorage.setItem(`egypt_edu_student_phone_${emailLower}`, data.studentPhone);
-          localStorage.setItem(`egypt_edu_parent_phone_${emailLower}`, data.parentPhone);
-        } catch {
-          // localStorage unavailable
-        }
-
-        const resolved: User = {
-          ...resData.user,
+  const signup = useCallback(async (data: SignUpData): Promise<User | null> => {
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          action: 'signup',
+          name: data.name,
+          email: data.email,
+          password: data.password,
           gradeId: data.gradeId,
           studentPhone: data.studentPhone,
           parentPhone: data.parentPhone,
-        };
-        setUser(resolved);
-        return resolved;
-      } catch (e) {
-        logger.error('Signup request failed', e);
+        }),
+      });
+      if (!res.ok) {
+        logger.error('Signup failed', res.status);
         return null;
       }
-    },
-    []
-  );
+      const resData = (await res.json()) as { user: User | null };
+      if (!resData.user) return null;
+
+      const emailLower = resData.user.email.toLowerCase().trim();
+      try {
+        localStorage.setItem(gradeKey(resData.user.email), data.gradeId);
+        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
+        localStorage.setItem('egypt_edu_grade_selected', 'true');
+        localStorage.setItem(`egypt_edu_student_phone_${emailLower}`, data.studentPhone);
+        localStorage.setItem(`egypt_edu_parent_phone_${emailLower}`, data.parentPhone);
+      } catch {
+        // localStorage unavailable
+      }
+
+      const resolved: User = {
+        ...resData.user,
+        gradeId: data.gradeId,
+        studentPhone: data.studentPhone,
+        parentPhone: data.parentPhone,
+      };
+      setUser(resolved);
+      return resolved;
+    } catch (e) {
+      logger.error('Signup request failed', e);
+      return null;
+    }
+  }, []);
 
   const logout = useCallback(async () => {
     try {

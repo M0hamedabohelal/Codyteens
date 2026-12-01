@@ -1,13 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Flag,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { ExamResult, Question, StudentProgress } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
@@ -39,6 +33,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   onCancel,
 }) => {
   const {
+    displayQuestions,
+    isPreparing,
+    preparationError,
     currentIndex,
     setCurrentIndex,
     answers,
@@ -67,15 +64,43 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     onComplete,
   });
 
-  if (!questions || questions.length === 0 || !currentQuestion) {
+  if (isPreparing) {
     return (
-      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-[var(--surface)] rounded-[24px] border border-[var(--line)] shadow-nile-1">
+      <div
+        className="w-full max-w-2xl mx-auto p-8 text-center text-sm text-[var(--ink-muted)]"
+        role="status"
+      >
+        جارٍ تجهيز الاختبار...
+      </div>
+    );
+  }
+
+  if (preparationError) {
+    return (
+      <div
+        className="w-full max-w-2xl mx-auto p-6 text-center space-y-4 bg-[var(--surface)] rounded-card border border-[var(--line)]"
+        role="alert"
+      >
+        <p className="text-sm text-[var(--danger)]">{preparationError}</p>
+        {onCancel && (
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            الرجوع للصفحة السابقة
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  if (!displayQuestions || displayQuestions.length === 0 || !currentQuestion) {
+    return (
+      <div className="w-full max-w-2xl mx-auto p-8 text-center space-y-4 bg-[var(--surface)] rounded-card border border-[var(--line)] shadow-nile-1">
         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center">
           <AlertCircle className="w-6 h-6" />
         </div>
         <h3 className="text-lg font-bold text-[var(--ink)]">لا توجد أسئلة متوفرة حالياً</h3>
         <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
-          لم يتم رصد أي أسئلة لهذا الاختبار في قاعدة المنهج حتى الآن، أو أن بنك الأسئلة قيد التحديث الأكاديمي.
+          لم يتم رصد أي أسئلة لهذا الاختبار في قاعدة المنهج حتى الآن، أو أن بنك الأسئلة قيد التحديث
+          الأكاديمي.
         </p>
         {onCancel && (
           <Button variant="outline" size="sm" onClick={onCancel}>
@@ -119,7 +144,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         answeredCount={answeredCount}
         flaggedCount={flaggedCount}
         progressPercent={progressPercent}
-        questions={questions}
+        questions={displayQuestions}
         answers={answers}
         flaggedIds={flaggedIds}
         onJumpToQuestion={setCurrentIndex}
@@ -149,7 +174,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               }`}
             >
               <Flag className={`w-3.5 h-3.5 ${isCurrentFlagged ? 'fill-current' : ''}`} />
-              <span className="hidden sm:inline">{isCurrentFlagged ? 'مُعلّم للمراجعة' : 'مراجعة لاحقاً'}</span>
+              <span className="hidden sm:inline">
+                {isCurrentFlagged ? 'مُعلّم للمراجعة' : 'مراجعة لاحقاً'}
+              </span>
             </button>
           </div>
 
@@ -168,7 +195,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   tabIndex={0}
-                  onKeyDown={e => {
+                  onKeyDown={(e) => {
                     if (e.key === ' ' || e.key === 'Enter') {
                       e.preventDefault();
                       handleSelectOption(optIdx);
@@ -182,7 +209,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 >
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                      isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--line)]'
+                      isSelected
+                        ? 'border-[var(--primary)] bg-[var(--primary)]'
+                        : 'border-[var(--line)]'
                     }`}
                   >
                     {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}

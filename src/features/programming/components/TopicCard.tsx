@@ -3,15 +3,7 @@ import { Topic, ProgrammingLanguage } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import {
-  Video,
-  FileText,
-  Lock,
-  Play,
-  Clock,
-  Code2,
-  BookOpen
-} from 'lucide-react';
+import { Video, FileText, Lock, Play, Clock, Code2, BookOpen } from 'lucide-react';
 import { LessonIcon } from '@/shared/icons/LessonIcon';
 import { isValidPdfUrl } from '@/shared/lib';
 
@@ -31,7 +23,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   isLocked,
   onSelectTopic,
   onQuiz,
-  onOpenPdf
+  onOpenPdf,
 }) => {
   const hasRealVideo = Boolean(topic.videoUrl);
   const hasRealPdf = isValidPdfUrl(topic.pdfUrl);
@@ -43,8 +35,8 @@ export const TopicCard: React.FC<TopicCardProps> = ({
         isCompleted
           ? 'border-[var(--success)]/40 bg-[var(--surface)]'
           : isLocked
-          ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
-          : 'border-[var(--primary)] ring-2 ring-[var(--primary)]/15 bg-[var(--surface)]'
+            ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
+            : 'border-[var(--primary)] ring-2 ring-[var(--primary)]/15 bg-[var(--surface)]'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -72,12 +64,18 @@ export const TopicCard: React.FC<TopicCardProps> = ({
               <span className="text-xs font-bold text-[var(--ink-muted)]">
                 الموضوع {topic.topicNumber}
               </span>
-              {!isCompleted && !isLocked && <Badge variant="primary" size="sm">متاح الآن</Badge>}
+              {!isCompleted && !isLocked && (
+                <Badge variant="primary" size="sm">
+                  متاح الآن
+                </Badge>
+              )}
             </div>
 
             <h3
               className={`text-sm sm:text-base font-bold transition-colors ${
-                isLocked ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)] hover:text-[var(--primary)]'
+                isLocked
+                  ? 'text-[var(--ink-muted)]'
+                  : 'text-[var(--ink)] hover:text-[var(--primary)]'
               }`}
             >
               {topic.titleAr}

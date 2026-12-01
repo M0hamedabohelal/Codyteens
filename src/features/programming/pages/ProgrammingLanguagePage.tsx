@@ -27,7 +27,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
   onSelectTopic,
   onSelectCumulative,
   onSelectTopicQuiz,
-  onOpenTopicPdf
+  onOpenTopicPdf,
 }) => {
   const { programmingLanguages } = useCurriculum();
   const {
@@ -38,11 +38,11 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
     isTopicLocked,
     isTopicCompleted,
     isTopicCumulativeLocked,
-    isTopicCumulativeCompleted
+    isTopicCumulativeCompleted,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
-  const language = programmingLanguages.find(l => l.id === languageId);
+  const language = programmingLanguages.find((l) => l.id === languageId);
 
   if (!language) {
     return (
@@ -65,7 +65,11 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
           variant="term"
-          title={trackAdminLocked ? `مسار ${language.nameAr} مغلق من الإدارة` : `مسار ${language.nameAr} مغلق حالياً`}
+          title={
+            trackAdminLocked
+              ? `مسار ${language.nameAr} مغلق من الإدارة`
+              : `مسار ${language.nameAr} مغلق حالياً`
+          }
           reason={
             trackAdminLocked
               ? resolveAdminLockReason(trackOverride)
@@ -78,8 +82,9 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
     );
   }
 
-  const completedCount = language.topics.filter(t => isTopicCompleted(t.id)).length;
-  const progressPercent = language.topics.length > 0 ? (completedCount / language.topics.length) * 100 : 0;
+  const completedCount = language.topics.filter((t) => isTopicCompleted(t.id)).length;
+  const progressPercent =
+    language.topics.length > 0 ? (completedCount / language.topics.length) * 100 : 0;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -88,14 +93,14 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
         <Breadcrumb
           items={[
             { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
-            { label: language.nameAr, active: true }
+            { label: language.nameAr, active: true },
           ]}
           onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
       </div>
 
       {/* Language Header */}
-      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
@@ -135,7 +140,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
         </div>
 
         <div className="space-y-6">
-          {language.topics.map(topic => {
+          {language.topics.map((topic) => {
             const completed = isTopicCompleted(topic.id);
             const locked = isTopicLocked(topic.id, language.id);
             const cumCompleted = isTopicCumulativeCompleted(topic.id);
@@ -149,9 +154,9 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                   language={language}
                   isCompleted={completed}
                   isLocked={locked}
-                  onSelectTopic={t => onSelectTopic(t.id)}
-                  onQuiz={t => onSelectTopicQuiz?.(t.id)}
-                  onOpenPdf={t => onOpenTopicPdf?.(t.id)}
+                  onSelectTopic={(t) => onSelectTopic(t.id)}
+                  onQuiz={(t) => onSelectTopicQuiz?.(t.id)}
+                  onOpenPdf={(t) => onOpenTopicPdf?.(t.id)}
                 />
 
                 {/* Cumulative Questions Card (separate from the lesson) */}
@@ -162,8 +167,8 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                       cumCompleted
                         ? 'border-s-[var(--success)] border-y border-e border-[var(--line)] bg-[var(--surface)]'
                         : cumLocked
-                        ? 'border-s-[var(--line)] border-y border-e border-[var(--line)] bg-[var(--bg-alt)]/75'
-                        : 'border-s-[var(--accent)] border-y border-e border-[var(--accent)]/30 bg-[var(--surface)] hover:border-[var(--accent)]/60 hover:shadow-md cursor-pointer'
+                          ? 'border-s-[var(--line)] border-y border-e border-[var(--line)] bg-[var(--bg-alt)]/75'
+                          : 'border-s-[var(--accent)] border-y border-e border-[var(--accent)]/30 bg-[var(--surface)] hover:border-[var(--accent)]/60 hover:shadow-md cursor-pointer'
                     }`}
                     onClick={!cumLocked ? () => onSelectCumulative(topic.id) : undefined}
                   >
@@ -174,8 +179,8 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                             cumCompleted
                               ? 'bg-[var(--success)]/12 text-[var(--success)]'
                               : cumLocked
-                              ? 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
-                              : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                                ? 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                                : 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           }`}
                         >
                           {cumLocked ? (
@@ -191,7 +196,9 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                               الأسئلة التراكمية للمواضيع (1–{topic.topicNumber})
                             </h3>
                             {!cumCompleted && !cumLocked && (
-                              <Badge variant="primary" size="sm">متاح الآن</Badge>
+                              <Badge variant="primary" size="sm">
+                                متاح الآن
+                              </Badge>
                             )}
                           </div>
                         </div>
@@ -202,13 +209,17 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                         size="sm"
                         disabled={cumLocked}
                         icon={cumLocked ? <Lock className="w-3.5 h-3.5" /> : undefined}
-                        onClick={e => {
+                        onClick={(e) => {
                           e.stopPropagation();
                           if (!cumLocked) onSelectCumulative(topic.id);
                         }}
                         className="shrink-0 w-full sm:w-auto"
                       >
-                        {cumCompleted ? 'مراجعة الأسئلة' : cumLocked ? 'أكمل الموضوع أولاً' : 'ابدأ الأسئلة'}
+                        {cumCompleted
+                          ? 'مراجعة الأسئلة'
+                          : cumLocked
+                            ? 'أكمل الموضوع أولاً'
+                            : 'ابدأ الأسئلة'}
                       </Button>
                     </div>
                   </Card>

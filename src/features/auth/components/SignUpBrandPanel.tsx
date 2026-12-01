@@ -6,16 +6,16 @@ import { ShieldCheck } from 'lucide-react';
 
 export const SignUpBrandPanel: React.FC = () => (
   <div className="hidden lg:flex w-6/12 xl:w-7/12 bg-gradient-to-br from-[#0B2E24] via-[#103D30] to-[#081F18] text-white p-10 lg:p-14 flex-col justify-between relative overflow-hidden">
-    <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
-    <div className="absolute top-1/4 -left-10 w-60 h-60 rounded-full border border-amber-400/10 pointer-events-none" />
-    <div className="absolute bottom-10 right-10 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
+    <div className="absolute top-1/4 -start-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
+    <div className="absolute top-1/4 -start-10 w-60 h-60 rounded-full border border-amber-400/10 pointer-events-none" />
+    <div className="absolute bottom-10 end-10 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
 
     <div className="relative z-10 flex items-center justify-between">
       <div className="flex items-center gap-3">
         <div className="relative w-11 h-11 rounded-full border-2 border-amber-400/80 shadow-md shadow-amber-500/20 overflow-hidden shrink-0 bg-white/10 flex items-center justify-center">
           <Image
             src="/logo-mascot-characters-v2.webp"
-            alt="CodyTeens Mascot"
+            alt="شعار CodyTeens"
             width={44}
             height={44}
             className="w-full h-full object-contain p-0.5 select-none"
@@ -53,7 +53,8 @@ export const SignUpBrandPanel: React.FC = () => (
         </span>
       </h2>
       <p className="text-white/80 text-sm leading-relaxed mb-5 max-w-md font-body">
-        بمجرد التسجيل، يفتح لك نظام التعلم الذكي المنهج المقرر لصفك الدراسي، مع شروحات نواتج التعلم وتدريب برمجي واقعي يحاكي امتحان التابلت.
+        بمجرد التسجيل، يفتح لك نظام التعلم الذكي المنهج المقرر لصفك الدراسي، مع شروحات نواتج التعلم
+        وتدريب برمجي واقعي يحاكي امتحان التابلت.
       </p>
 
       <div className="grid grid-cols-3 gap-2.5 w-full max-w-md pt-4 border-t border-white/10 text-xs">

@@ -32,7 +32,7 @@ export function normalizeEgyptWhatsAppPhone(phone?: string | null): string | nul
 /** Builds a concise Arabic follow-up summary message ready for WhatsApp or SMS to a parent. */
 export function buildParentFollowUpMessage(
   student: ParentReportStudent,
-  itemNames: Record<string, string> = {}
+  itemNames: Record<string, string> = {},
 ): string {
   const gradeLabel = GRADE_LABELS[student.gradeId || ''] || 'المرحلة الثانوية';
 
@@ -43,8 +43,9 @@ export function buildParentFollowUpMessage(
         ? 'اشتراك المنهج كاملاً (الصف الثاني الثانوي)'
         : 'اشتراك الترم الكامل';
   } else if (student.subscriptionType === 'unit') {
-    const unitNames = (student.subscribedUnitIds || []).map(id => itemNames[id] || id);
-    subLabel = unitNames.length > 0 ? `اشتراك وحدات: ${unitNames.join('، ')}` : 'اشتراك وحدات مختارة';
+    const unitNames = (student.subscribedUnitIds || []).map((id) => itemNames[id] || id);
+    subLabel =
+      unitNames.length > 0 ? `اشتراك وحدات: ${unitNames.join('، ')}` : 'اشتراك وحدات مختارة';
   }
 
   let regDate = '';
@@ -77,7 +78,7 @@ export function buildParentFollowUpMessage(
 /** Builds a safe wa.me link when the student has a valid Egyptian parent mobile number. */
 export function buildWhatsAppParentUrl(
   student: ParentReportStudent,
-  itemNames: Record<string, string> = {}
+  itemNames: Record<string, string> = {},
 ): string | null {
   const waPhone = normalizeEgyptWhatsAppPhone(student.parentPhone);
   if (!waPhone) return null;

@@ -27,20 +27,20 @@ export interface UserAuthContext {
 
 function authorizeSequentialPrerequisites(
   quiz: QuizDefinition,
-  serverProgress: StudentProgress | null | undefined
+  serverProgress: StudentProgress | null | undefined,
 ): { allowed: boolean; status: number; error?: string; message?: string } {
   const completedLessons = serverProgress?.completedLessons || [];
   const completedUnitExams = serverProgress?.completedUnitExams || [];
   const completedTopics = serverProgress?.completedTopics || [];
 
   if (quiz.kind === 'lesson') {
-    const unit = mockUnits.find(u => u.id === quiz.unitId);
-    const lesson = unit?.lessons.find(l => l.id === quiz.id);
+    const unit = mockUnits.find((u) => u.id === quiz.unitId);
+    const lesson = unit?.lessons.find((l) => l.id === quiz.id);
     if (!unit || !lesson) {
       return { allowed: false, status: 404, error: 'not_found', message: 'الدرس غير موجود.' };
     }
     if (lesson.order > 1) {
-      const prevLesson = unit.lessons.find(l => l.order === lesson.order - 1);
+      const prevLesson = unit.lessons.find((l) => l.order === lesson.order - 1);
       if (!prevLesson || !completedLessons.includes(prevLesson.id)) {
         return {
           allowed: false,
@@ -54,11 +54,11 @@ function authorizeSequentialPrerequisites(
   }
 
   if (quiz.kind === 'unit_exam') {
-    const unit = mockUnits.find(u => u.id === quiz.id);
+    const unit = mockUnits.find((u) => u.id === quiz.id);
     if (!unit) {
       return { allowed: false, status: 404, error: 'not_found', message: 'الوحدة غير موجودة.' };
     }
-    const allDone = unit.lessons.every(l => completedLessons.includes(l.id));
+    const allDone = unit.lessons.every((l) => completedLessons.includes(l.id));
     if (!allDone) {
       return {
         allowed: false,
@@ -71,12 +71,17 @@ function authorizeSequentialPrerequisites(
   }
 
   if (quiz.kind === 'cumulative_exam') {
-    const exam = mockCumulativeExams.find(e => e.id === quiz.id);
+    const exam = mockCumulativeExams.find((e) => e.id === quiz.id);
     if (!exam) {
-      return { allowed: false, status: 404, error: 'not_found', message: 'الامتحان التراكمي غير موجود.' };
+      return {
+        allowed: false,
+        status: 404,
+        error: 'not_found',
+        message: 'الامتحان التراكمي غير موجود.',
+      };
     }
-    const allRequiredUnitsPassed = exam.requiredUnitIds.every(uId =>
-      completedUnitExams.includes(uId)
+    const allRequiredUnitsPassed = exam.requiredUnitIds.every((uId) =>
+      completedUnitExams.includes(uId),
     );
     if (!allRequiredUnitsPassed) {
       return {
@@ -90,13 +95,18 @@ function authorizeSequentialPrerequisites(
   }
 
   if (quiz.kind === 'topic') {
-    const lang = mockProgrammingLanguages.find(l => l.id === quiz.languageId);
-    const topic = lang?.topics.find(t => t.id === quiz.id);
+    const lang = mockProgrammingLanguages.find((l) => l.id === quiz.languageId);
+    const topic = lang?.topics.find((t) => t.id === quiz.id);
     if (!lang || !topic) {
-      return { allowed: false, status: 404, error: 'not_found', message: 'الموضوع البرمجي غير موجود.' };
+      return {
+        allowed: false,
+        status: 404,
+        error: 'not_found',
+        message: 'الموضوع البرمجي غير موجود.',
+      };
     }
     if (topic.order > 1) {
-      const prevTopic = lang.topics.find(t => t.order === topic.order - 1);
+      const prevTopic = lang.topics.find((t) => t.order === topic.order - 1);
       if (!prevTopic || !completedTopics.includes(prevTopic.id)) {
         return {
           allowed: false,
@@ -130,7 +140,7 @@ export function authorizeQuiz(
   quiz: QuizDefinition | null | undefined,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
   accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
-  serverProgress?: StudentProgress | null
+  serverProgress?: StudentProgress | null,
 ): { allowed: boolean; status: number; error?: string; message?: string } {
   if (!quiz) {
     return { allowed: false, status: 404, error: 'not_found', message: 'الاختبار غير موجود.' };
@@ -164,10 +174,12 @@ export function authorizeQuiz(
   }
 
   if (quiz.kind === 'cumulative_exam') {
-    const exam = mockCumulativeExams.find(e => e.id === quiz.id);
+    const exam = mockCumulativeExams.find((e) => e.id === quiz.id);
     if (
       exam &&
-      exam.requiredUnitIds.some(uId => isEntryAdminLocked(getUnitAccessOverride(accessPolicy, uId)))
+      exam.requiredUnitIds.some((uId) =>
+        isEntryAdminLocked(getUnitAccessOverride(accessPolicy, uId)),
+      )
     ) {
       return {
         allowed: false,
@@ -178,7 +190,20 @@ export function authorizeQuiz(
     }
   }
 
-  if (quiz.isFreePreview) return { allowed: true, status: 200 };
+  if (quiz.isFreePreview) {
+    if (
+      primaryOverride?.mode !== 'free_preview' &&
+      isTermLockedForGrade(quiz.gradeId, quiz.semesterId, activeSemester)
+    ) {
+      return {
+        allowed: false,
+        status: 403,
+        error: 'term_locked',
+        message: 'محتوى واختبارات الترم الثاني مقفولة حالياً أثناء الفصل الدراسي الأول.',
+      };
+    }
+    return { allowed: true, status: 200 };
+  }
 
   if (!user) {
     return {

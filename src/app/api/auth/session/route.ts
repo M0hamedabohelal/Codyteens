@@ -2,12 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import {
-  SESSION_COOKIE,
-  getAdminEmails,
-  getSessionSecret,
-  toPublicUser,
-} from '@/lib/session';
+import { SESSION_COOKIE, getAdminEmails, getSessionSecret, toPublicUser } from '@/lib/session';
 import { checkRateLimit } from '@/lib/server/db';
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
@@ -24,10 +19,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
-    return NextResponse.json(
-      { error: 'forbidden', message: 'طلب غير مصرح به.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
   const secret = getSessionSecret();
@@ -55,7 +47,9 @@ export async function GET(request: NextRequest) {
   }
 
   if (resolved.kind === 'admin') {
-    const hasAdminAuth = Boolean(process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD);
+    const hasAdminAuth = Boolean(
+      process.env.ADMIN_PASSWORD_HASH?.trim() || process.env.ADMIN_PASSWORD,
+    );
     if (!hasAdminAuth) {
       const response = NextResponse.json({ user: null, configured: true });
       response.cookies.set(SESSION_COOKIE, '', { ...sessionCookieOptions(), maxAge: 0 });
@@ -82,7 +76,7 @@ export async function POST(request: NextRequest) {
   if (!validateOrigin(request)) {
     return NextResponse.json(
       { error: 'forbidden', message: 'طلب غير مصرح به (فشل التحقق من مصدر الطلب).' },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -93,7 +87,7 @@ export async function POST(request: NextRequest) {
         error: 'server_not_configured',
         message: 'SESSION_SECRET غير مضبوط على السيرفر (32 حرفاً على الأقل).',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -101,14 +95,17 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
   const email = (body.email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json(
       { error: 'invalid_email', message: 'صيغة البريد الإلكتروني غير صحيحة.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -116,7 +113,7 @@ export async function POST(request: NextRequest) {
   if (!password || password.length < 8) {
     return NextResponse.json(
       { error: 'invalid_password', message: 'كلمة المرور مطلوبة ويجب ألا تقل عن 8 أحرف.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -133,10 +130,10 @@ export async function POST(request: NextRequest) {
       {
         error: 'rate_limited',
         message: `تم تجاوز الحد المسموح من محاولات الدخول (5 محاولات). يرجى الانتظار ${Math.ceil(
-          retryAfter / 60
+          retryAfter / 60,
         )} دقيقة قبل المحاولة مرة أخرى.`,
       },
-      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
     );
   }
 

@@ -39,7 +39,7 @@ export function updateStudentAdminControls(
     gradeId?: 'grade-1' | 'grade-2';
     subscriptionType?: 'none' | 'unit' | 'term';
     subscribedUnitIds?: string[];
-  }
+  },
 ): {
   id: string;
   name: string;
@@ -66,7 +66,7 @@ export function updateStudentAdminControls(
     nextUnits = [];
   } else if (updates.subscribedUnitIds !== undefined) {
     nextUnits = Array.from(
-      new Set(updates.subscribedUnitIds.filter((id) => VALID_UNIT_OR_TRACK_RE.test(id)))
+      new Set(updates.subscribedUnitIds.filter((id) => VALID_UNIT_OR_TRACK_RE.test(id))),
     ).slice(0, 32);
   } else if (nextSubscriptionType === 'term') {
     nextUnits =
@@ -80,17 +80,21 @@ export function updateStudentAdminControls(
   const db = getDb();
   const now = Date.now();
   const unitsJson = JSON.stringify(nextUnits);
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE users
     SET grade_id = ?, subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE id = ?
-  `).run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
+  `,
+  ).run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
 
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE progress
     SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE user_id = ?
-  `).run(nextSubscriptionType, unitsJson, now, userId);
+  `,
+  ).run(nextSubscriptionType, unitsJson, now, userId);
 
   const updated = getUserById(userId);
   if (!updated) return null;

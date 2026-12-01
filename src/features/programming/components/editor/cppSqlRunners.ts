@@ -2,7 +2,7 @@ import { runJavaScriptInWorker } from '@/features/programming/lib/codeRunner';
 
 /** High school C++ educational simulator executed inside the isolated JS worker. */
 export async function executeCpp(
-  code: string
+  code: string,
 ): Promise<{ lines: string[]; ok: boolean; ms: number }> {
   const start = performance.now();
   try {
@@ -23,7 +23,8 @@ export async function executeCpp(
 
     for (const rawLine of code.split('\n')) {
       let t = rawLine.trim();
-      if (!t || t.startsWith('#') || t.startsWith('//') || t.startsWith('using namespace')) continue;
+      if (!t || t.startsWith('#') || t.startsWith('//') || t.startsWith('using namespace'))
+        continue;
 
       if (t.includes('int main')) {
         jsLines.push('function __main() {');
@@ -31,7 +32,10 @@ export async function executeCpp(
       }
 
       if (t.includes('cout')) {
-        const parts = t.replace(/^(std::)?cout\s*<</, '').replace(/;$/, '').split('<<');
+        const parts = t
+          .replace(/^(std::)?cout\s*<</, '')
+          .replace(/;$/, '')
+          .split('<<');
         for (const p of parts) {
           const item = p.trim();
           jsLines.push(item === 'endl' || item === 'std::endl' ? '__endl();' : `__cout(${item});`);
@@ -41,20 +45,26 @@ export async function executeCpp(
 
       t = t.replace(
         /\b(int|double|float|char|bool|string|auto|long)\s+(\w+)\s*\[\]\s*=\s*\{([^}]+)\}/g,
-        'let $2 = [$3]'
+        'let $2 = [$3]',
       );
       t = t.replace(/\b(int|double|float|char|bool|string|auto|long)\s+/g, 'let ');
       t = t.replace(/\(double\)|\(float\)|\(int\)/g, '');
       jsLines.push(t);
     }
 
-    jsLines.push('__main();', 'if (__buffer) __endl();', '__output.forEach(line => console.log(line));');
+    jsLines.push(
+      '__main();',
+      'if (__buffer) __endl();',
+      '__output.forEach(line => console.log(line));',
+    );
 
     const res = await runJavaScriptInWorker(jsLines.join('\n'));
     if (!res.ok) {
       return {
         lines:
-          res.lines.length > 0 ? res.lines : ['خطأ في تشغيل C++: تأكد من صحة بناء جمل C++ والقوسين'],
+          res.lines.length > 0
+            ? res.lines
+            : ['خطأ في تشغيل C++: تأكد من صحة بناء جمل C++ والقوسين'],
         ok: false,
         ms: res.ms,
       };
@@ -133,7 +143,10 @@ export function executeSql(code: string): { lines: string[]; ok: boolean; ms: nu
         }
         const values = insertMatch[2].split(',').map((v) => {
           const val = v.trim();
-          if ((val.startsWith("'") && val.endsWith("'")) || (val.startsWith('"') && val.endsWith('"'))) {
+          if (
+            (val.startsWith("'") && val.endsWith("'")) ||
+            (val.startsWith('"') && val.endsWith('"'))
+          ) {
             return val.slice(1, -1);
           }
           return isNaN(Number(val)) ? val : Number(val);
@@ -144,7 +157,7 @@ export function executeSql(code: string): { lines: string[]; ok: boolean; ms: nu
       }
 
       const selectMatch = clean.match(
-        /SELECT\s+(.+)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(.+?))?$/i
+        /SELECT\s+(.+)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(.+?))?$/i,
       );
       if (selectMatch) {
         const colSelection = selectMatch[1].trim();
@@ -184,7 +197,9 @@ export function executeSql(code: string): { lines: string[]; ok: boolean; ms: nu
             const colName = whereMatch[1].toLowerCase();
             const op = whereMatch[2];
             const rawTarget = whereMatch[3].trim().replace(/^['"]|['"]$/g, '');
-            const targetVal: string | number = isNaN(Number(rawTarget)) ? rawTarget : Number(rawTarget);
+            const targetVal: string | number = isNaN(Number(rawTarget))
+              ? rawTarget
+              : Number(rawTarget);
             const colIdx = table.columns.findIndex((c) => c.toLowerCase() === colName);
             if (colIdx !== -1) {
               filteredRows = filteredRows.filter((row) => {
@@ -237,7 +252,8 @@ export function executeSql(code: string): { lines: string[]; ok: boolean; ms: nu
       ms: Math.max(1, Math.round(performance.now() - start)),
     };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'تحقق من صحة صياغة الاستعلام وأسماء الحقول';
+    const message =
+      err instanceof Error ? err.message : 'تحقق من صحة صياغة الاستعلام وأسماء الحقول';
     return {
       lines: [`خطأ في استعلام SQL: ${message}`],
       ok: false,

@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (body.activeSemester !== 'sem-1' && body.activeSemester !== 'sem-2') {
     return NextResponse.json(
       { error: 'invalid_semester', message: 'الفصل الدراسي المحدد غير صالح.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 

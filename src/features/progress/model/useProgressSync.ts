@@ -93,7 +93,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
 
   useEffect(() => {
     if (user) {
-      setProgress(prev => ({
+      setProgress((prev) => ({
         ...prev,
         subscriptionType: user.subscriptionType || 'none',
         subscribedUnitIds: user.subscribedUnitIds || [],
@@ -132,12 +132,12 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
         logger.error('Failed to sync progress preferences', e);
       }
     },
-    [user, storageKey]
+    [user, storageKey],
   );
 
   const setSelectedGradeId = (gradeId: string) => {
     if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
-    setProgress(prev => ({ ...prev, selectedGradeId: gradeId }));
+    setProgress((prev) => ({ ...prev, selectedGradeId: gradeId }));
     void syncPreferencesToServer({ selectedGradeId: gradeId });
   };
 
@@ -151,12 +151,12 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
       }
       if (user) void refreshProgress();
     },
-    [user, storageKey, refreshProgress]
+    [user, storageKey, refreshProgress],
   );
 
   const setLastActive = useCallback(
     (item: StudentProgress['lastActiveItem']) => {
-      setProgress(prev => {
+      setProgress((prev) => {
         if (!item) return prev.lastActiveItem ? { ...prev, lastActiveItem: undefined } : prev;
         if (
           prev.lastActiveItem?.id === item.id &&
@@ -169,7 +169,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
       });
       if (item && user) void syncPreferencesToServer({ lastActiveItem: item });
     },
-    [user, syncPreferencesToServer]
+    [user, syncPreferencesToServer],
   );
 
   const resetProgress = () => {
@@ -185,7 +185,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
 
   const toggleDemoUnlockAll = () => {
     if (!isDevEnv) return;
-    setDemoUnlockAll(prev => {
+    setDemoUnlockAll((prev) => {
       const next = !prev;
       if (typeof window !== 'undefined') {
         try {

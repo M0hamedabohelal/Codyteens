@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { NextRequest } from 'next/server';
-import { POST, GET, DELETE } from '@/app/api/auth/session/route';
+import { POST } from '@/app/api/auth/session/route';
 import { SESSION_COOKIE } from '@/lib/session';
 
 describe('Auth Session & Security (P0-1, P0-2, P1-1, P1-3)', () => {

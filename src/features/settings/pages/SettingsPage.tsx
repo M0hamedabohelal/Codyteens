@@ -87,7 +87,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
 
   const handleAvatarReset = () => {
     updateUser({
-      avatar: ''
+      avatar: '',
     });
     flashSaved();
   };
@@ -101,11 +101,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       />
 
       {/* Page Header */}
-      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
-        <Badge variant="primary" size="sm">تخصيص حسابك</Badge>
-        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-2">
-          الإعدادات
-        </h1>
+      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+        <Badge variant="primary" size="sm">
+          تخصيص حسابك
+        </Badge>
+        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-2">الإعدادات</h1>
       </div>
 
       {/* Account Section */}
@@ -130,7 +130,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                 />
               ) : (
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-black ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
-                  {user?.role === 'admin' ? 'أ.د' : (user?.name ? user.name.slice(0, 2) : 'ط')}
+                  {user?.role === 'admin' ? 'أ.د' : user?.name ? user.name.slice(0, 2) : 'ط'}
                 </div>
               )}
 
@@ -174,14 +174,17 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
             {/* Name */}
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] sm:items-end gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[var(--ink)] block" htmlFor="settings-name">
+                <label
+                  className="text-xs font-bold text-[var(--ink)] block"
+                  htmlFor="settings-name"
+                >
                   الاسم الكامل
                 </label>
                 <input
                   id="settings-name"
                   type="text"
                   value={name}
-                  onChange={e => {
+                  onChange={(e) => {
                     setName(e.target.value);
                     if (nameError) setNameError(null);
                   }}
@@ -214,7 +217,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                 البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute start-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <Mail
+                  className="w-4 h-4 text-[var(--ink-muted)] absolute start-4 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
                 <input
                   id="settings-email"
                   type="email"

@@ -28,12 +28,13 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
         مسارات لغات البرمجة العملية (مستقلة تماماً)
       </h2>
       <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-        تعلم البرمجة الحقيقية بكتابة الكود وتشغيله فورياً داخل المتصفح مع تصحيح ذكي ومشاريع تطبيقية — غير مرتبطة باشتراك المنهج الثانوي.
+        تعلم البرمجة الحقيقية بكتابة الكود وتشغيله فورياً داخل المتصفح مع تصحيح ذكي ومشاريع تطبيقية —
+        غير مرتبطة باشتراك المنهج الثانوي.
       </p>
     </div>
 
-    <div className="max-w-4xl mx-auto p-8 rounded-[28px] bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden border-2 border-purple-400/40">
-      <div className="absolute top-4 left-6 bg-amber-400 text-slate-950 text-xs font-black px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
+    <div className="max-w-4xl mx-auto p-8 rounded-hero bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden border-2 border-purple-400/40">
+      <div className="absolute top-4 end-6 bg-amber-400 text-slate-950 text-xs font-black px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
         <Crown className="w-3.5 h-3.5" />
         <span>{PROGRAMMING_PRICING.bundlePlan.badge}</span>
       </div>
@@ -52,15 +53,23 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
           </p>
 
           <div className="flex flex-wrap gap-2 pt-2">
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Python تفاعلي</span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">JavaScript ويب</span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">HTML5 وتطوير المواقع</span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Scratch خوارزميات</span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">
+              Python تفاعلي
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">
+              JavaScript ويب
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">
+              HTML5 وتطوير المواقع
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">
+              Scratch خوارزميات
+            </span>
           </div>
         </div>
 
         <div className="shrink-0 flex flex-col items-center sm:items-end space-y-4">
-          <div className="text-center sm:text-left">
+          <div className="text-center sm:text-end">
             <div className="flex items-baseline gap-2">
               <span className="text-5xl font-black text-amber-300">
                 {PROGRAMMING_PRICING.bundlePlan.price}
@@ -97,15 +106,15 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
     </div>
 
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto items-stretch">
-      {PROGRAMMING_PRICING.tracks.map(track => {
-        const langData = mockProgrammingLanguages.find(l => l.id === track.languageId);
+      {PROGRAMMING_PRICING.tracks.map((track) => {
+        const langData = mockProgrammingLanguages.find((l) => l.id === track.languageId);
         const hasReadyTopics = (langData?.topics.length ?? 0) > 0;
         const isOwned = ownsFullYear || ownedUnits.has(track.id);
 
         return (
           <div
             key={track.id}
-            className={`p-6 rounded-[22px] bg-[var(--surface)] border shadow-xs transition-all flex flex-col justify-between ${
+            className={`p-6 rounded-media bg-[var(--surface)] border shadow-xs transition-all flex flex-col justify-between ${
               hasReadyTopics
                 ? 'border-[var(--line)] hover:border-[var(--accent)] hover:shadow-soft'
                 : 'border-dashed border-[var(--line)] opacity-80'

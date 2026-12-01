@@ -41,7 +41,8 @@ export const NavMobileDrawer: React.FC<NavMobileDrawerProps> = (props) => {
           {MARKETING_NAV_LINKS.map((item, idx) => {
             const active = isMarketingRouteActive(pathname, item.href, activeHash);
             const Icon = item.icon;
-            const isLastOdd = idx === MARKETING_NAV_LINKS.length - 1 && MARKETING_NAV_LINKS.length % 2 === 1;
+            const isLastOdd =
+              idx === MARKETING_NAV_LINKS.length - 1 && MARKETING_NAV_LINKS.length % 2 === 1;
             return (
               <Link
                 key={item.href}
@@ -115,15 +116,8 @@ export const NavMobileDrawer: React.FC<NavMobileDrawerProps> = (props) => {
     );
   }
 
-  const {
-    currentPath,
-    navItems,
-    showPublicNav,
-    isAdmin,
-    isAdminActive,
-    onNavigate,
-    onLogout,
-  } = props;
+  const { currentPath, navItems, showPublicNav, isAdmin, isAdminActive, onNavigate, onLogout } =
+    props;
 
   return (
     <div className="lg:hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 pt-3 pb-6 space-y-2 shadow-lg animate-fade-in">

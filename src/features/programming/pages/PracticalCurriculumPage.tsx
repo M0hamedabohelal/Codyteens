@@ -43,7 +43,7 @@ const DEFAULT_LANGUAGE_BADGE = {
 
 export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = ({
   onNavigate,
-  onSelectLanguage
+  onSelectLanguage,
 }) => {
   const { programmingLanguages } = useCurriculum();
   const {
@@ -60,7 +60,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 
   const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
   const isGrade1 = activeGradeId === 'grade-1';
-  const visibleLanguages = programmingLanguages.filter(l => l.gradeId === activeGradeId);
+  const visibleLanguages = programmingLanguages.filter((l) => l.gradeId === activeGradeId);
 
   const handleGradeChange = (newGradeId: string) => {
     setSelectedGradeId(newGradeId);
@@ -105,7 +105,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
       </div>
 
       {/* Playground Quick Launch Hero Card */}
-      <div className="p-6 sm:p-7 rounded-[26px] bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all">
+      <div className="p-6 sm:p-7 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-heading font-bold text-[var(--primary)] flex items-center gap-1.5">
@@ -117,7 +117,8 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
             تريد تجربة وكتابة كود حر دون التقيد بدرس معين؟
           </h1>
           <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-2xl leading-relaxed">
-            افتح محرر الأكواد الشامل واكتب وشغّل أشهر لغات البرمجة مباشرة داخل المتصفح مع كونسول ومخرجات فورية.
+            افتح محرر الأكواد الشامل واكتب وشغّل أشهر لغات البرمجة مباشرة داخل المتصفح مع كونسول
+            ومخرجات فورية.
           </p>
         </div>
 
@@ -128,7 +129,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
           onClick={() => onNavigate('/playground')}
           className="shrink-0 text-xs sm:text-sm font-bold whitespace-nowrap px-6 py-3 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         >
-          فتح محرر الأكواد 
+          فتح محرر الأكواد
         </Button>
       </div>
 
@@ -138,14 +139,17 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
           <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 font-bold">
             <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
-              الصف الأول الثانوي مقسم لترمين: مسار الترم الأول متاح الآن، بينما مسار الترم الثاني مغلق بالكامل حتى بداية الترم الثاني.
+              الصف الأول الثانوي مقسم لترمين: مسار الترم الأول متاح الآن، بينما مسار الترم الثاني
+              مغلق بالكامل حتى بداية الترم الثاني.
             </span>
           </div>
         )
       ) : (
         <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
           <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-          <span>المسار العملي للصف الثاني الثانوي متصل على بعضه طوال العام (Python و JavaScript).</span>
+          <span>
+            المسار العملي للصف الثاني الثانوي متصل على بعضه طوال العام (Python و JavaScript).
+          </span>
         </div>
       )}
 
@@ -156,7 +160,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {visibleLanguages.map(lang => {
+          {visibleLanguages.map((lang) => {
             const termLocked = isTrackTermLocked(lang.id);
             const adminLocked = isTrackAdminLocked(lang.id);
             const freePreview = isTrackFreePreview(lang.id);
@@ -164,7 +168,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
             const cardLocked = termLocked || adminLocked;
             const badge = LANGUAGE_BADGES[lang.id] ?? DEFAULT_LANGUAGE_BADGE;
             const totalTopics = lang.topics.length;
-            const completedTopics = lang.topics.filter(t => isTopicCompleted(t.id)).length;
+            const completedTopics = lang.topics.filter((t) => isTopicCompleted(t.id)).length;
             const progressPercent = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
 
             return (
@@ -195,8 +199,12 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className={`text-base sm:text-lg font-bold text-[var(--ink)] ${cardLocked ? '' : 'group-hover:text-[var(--primary)]'} transition-colors`}>
-                          <span dir="ltr" className="inline-block">{lang.name}</span>
+                        <h3
+                          className={`text-base sm:text-lg font-bold text-[var(--ink)] ${cardLocked ? '' : 'group-hover:text-[var(--primary)]'} transition-colors`}
+                        >
+                          <span dir="ltr" className="inline-block">
+                            {lang.name}
+                          </span>
                         </h3>
                         {isGrade1 && (
                           <Badge variant={lang.termId === 'term-1' ? 'primary' : 'muted'} size="sm">
@@ -232,7 +240,8 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                     </p>
                   ) : termLocked ? (
                     <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      مسار الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول — يفتح مع بداية الترم الثاني.
+                      مسار الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول — يفتح مع بداية الترم
+                      الثاني.
                     </p>
                   ) : (
                     <ProgressBar

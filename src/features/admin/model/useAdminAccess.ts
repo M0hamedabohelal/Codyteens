@@ -21,7 +21,7 @@ function policySignature(policy: AccessControlPolicy): string {
       units: policy.units,
       tracks: policy.tracks,
       exams: policy.exams,
-    })
+    }),
   );
 }
 
@@ -34,16 +34,18 @@ export function useAdminAccess() {
   } = usePricing();
 
   const [policy, setPolicy] = useState<AccessControlPolicy>(() =>
-    sanitizeAccessControlPolicy(publicPolicy)
+    sanitizeAccessControlPolicy(publicPolicy),
   );
   const [savedPolicy, setSavedPolicy] = useState<AccessControlPolicy>(() =>
-    sanitizeAccessControlPolicy(publicPolicy)
+    sanitizeAccessControlPolicy(publicPolicy),
   );
   const [activeSemester, setActiveSemester] = useState<AcademicSemesterId>(publicSemester);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [termSaving, setTermSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null,
+  );
   const [gradeFilter, setGradeFilter] = useState<'all' | 'grade-1' | 'grade-2'>('all');
   const [statusFilter, setStatusFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,7 +74,7 @@ export function useAdminAccess() {
 
   const isDirty = useMemo(
     () => policySignature(policy) !== policySignature(savedPolicy),
-    [policy, savedPolicy]
+    [policy, savedPolicy],
   );
 
   const overrideCounts = useMemo(() => {
@@ -83,8 +85,8 @@ export function useAdminAccess() {
     ];
     return {
       total: entries.length,
-      locked: entries.filter(e => e.mode === 'locked').length,
-      freePreview: entries.filter(e => e.mode === 'free_preview').length,
+      locked: entries.filter((e) => e.mode === 'locked').length,
+      freePreview: entries.filter((e) => e.mode === 'free_preview').length,
     };
   }, [policy]);
 
@@ -92,10 +94,10 @@ export function useAdminAccess() {
     section: 'units' | 'tracks' | 'exams',
     id: string,
     mode: AccessOverrideMode,
-    reason?: string
+    reason?: string,
   ) => {
     setFeedback(null);
-    setPolicy(prev => {
+    setPolicy((prev) => {
       const nextSection = { ...prev[section] };
       if (mode === 'default') {
         delete nextSection[id];
@@ -109,7 +111,7 @@ export function useAdminAccess() {
 
   const setSectionReason = (section: 'units' | 'tracks' | 'exams', id: string, reason: string) => {
     setFeedback(null);
-    setPolicy(prev => {
+    setPolicy((prev) => {
       const existing = prev[section][id];
       if (!existing || existing.mode === 'default') return prev;
       return {
@@ -177,19 +179,23 @@ export function useAdminAccess() {
 
   const applyQuickPreset = (preset: 'lock_g1_sem2' | 'open_term1_free' | 'open_python_free') => {
     setFeedback(null);
-    setPolicy(prev => {
+    setPolicy((prev) => {
       const nextUnits = { ...prev.units };
       const nextTracks = { ...prev.tracks };
 
       if (preset === 'lock_g1_sem2') {
-        for (const u of units.filter(item => item.gradeId === 'grade-1' && item.semesterId === 'sem-2')) {
+        for (const u of units.filter(
+          (item) => item.gradeId === 'grade-1' && item.semesterId === 'sem-2',
+        )) {
           nextUnits[u.id] = {
             mode: 'locked',
             reason: 'محتوى الترم الثاني مغلق حالياً من قِبل الإدارة حتى بداية الفصل الثاني.',
           };
         }
       } else if (preset === 'open_term1_free') {
-        for (const u of units.filter(item => item.gradeId === 'grade-1' && item.semesterId === 'sem-1')) {
+        for (const u of units.filter(
+          (item) => item.gradeId === 'grade-1' && item.semesterId === 'sem-1',
+        )) {
           nextUnits[u.id] = { mode: 'free_preview' };
         }
       } else if (preset === 'open_python_free') {
@@ -204,7 +210,7 @@ export function useAdminAccess() {
   const matchesFilters = (
     itemGradeId: string,
     title: string,
-    override: AccessControlEntry | undefined
+    override: AccessControlEntry | undefined,
   ): boolean => {
     if (gradeFilter !== 'all' && itemGradeId !== gradeFilter) return false;
     if (normalizedQuery && !title.toLowerCase().includes(normalizedQuery)) return false;
@@ -215,17 +221,17 @@ export function useAdminAccess() {
     return true;
   };
 
-  const filteredUnits = units.filter(u =>
-    matchesFilters(u.gradeId, `${u.title} ${u.id}`, policy.units[u.id])
+  const filteredUnits = units.filter((u) =>
+    matchesFilters(u.gradeId, `${u.title} ${u.id}`, policy.units[u.id]),
   );
-  const filteredTracks = programmingLanguages.filter(l =>
-    matchesFilters(l.gradeId, `${l.name} ${l.nameAr} ${l.id}`, policy.tracks[l.id])
+  const filteredTracks = programmingLanguages.filter((l) =>
+    matchesFilters(l.gradeId, `${l.name} ${l.nameAr} ${l.id}`, policy.tracks[l.id]),
   );
-  const filteredExams = cumulativeExams.filter(e =>
-    matchesFilters(e.gradeId, `${e.title} ${e.id}`, policy.exams[e.id])
+  const filteredExams = cumulativeExams.filter((e) =>
+    matchesFilters(e.gradeId, `${e.title} ${e.id}`, policy.exams[e.id]),
   );
   const trackPriceMap = Object.fromEntries(
-    PROGRAMMING_PRICING.tracks.map(t => [t.languageId, t.price])
+    PROGRAMMING_PRICING.tracks.map((t) => [t.languageId, t.price]),
   );
 
   return {

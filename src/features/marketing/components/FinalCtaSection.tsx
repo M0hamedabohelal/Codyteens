@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -12,7 +11,8 @@ export function FinalCtaSection() {
               ابدأ خطوتك الأولى نحو التفوّق الآن
             </h2>
             <p className="text-sm sm:text-base text-surface/85 leading-relaxed font-body">
-              انضم لطلاب المرحلة الثانوية وابدأ دراسة أول درس تفاعلي ومحاكاة امتحان التابلت مجاناً وبكل ثقة.
+              انضم لطلاب المرحلة الثانوية وابدأ دراسة أول درس تفاعلي ومحاكاة امتحان التابلت مجاناً
+              وبكل ثقة.
             </p>
           </div>
 

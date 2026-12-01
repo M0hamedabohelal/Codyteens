@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
 import { getDb, redeemVoucherTransaction, createUser } from '@/lib/server/db';
+import { seedVouchersFromScript } from './helpers/loadSeedDb';
 
 describe('Voucher Security & Production Seeding Prevention (P0-C)', () => {
   it('does not seed demo vouchers when NODE_ENV is production, even with SEED_DEMO_VOUCHERS=true', () => {
@@ -37,7 +38,9 @@ describe('Voucher Security & Production Seeding Prevention (P0-C)', () => {
       `);
 
       if (shouldSeedVouchers) {
-        db.exec("INSERT INTO vouchers (code, plan, max_uses, used_count, is_active, created_at) VALUES ('DUMMY', 'term', 10, 0, 1, 100)");
+        db.exec(
+          "INSERT INTO vouchers (code, plan, max_uses, used_count, is_active, created_at) VALUES ('DUMMY', 'term', 10, 0, 1, 100)",
+        );
       }
 
       const rows = db.prepare('SELECT * FROM vouchers').all();
@@ -56,8 +59,9 @@ describe('Voucher Security & Production Seeding Prevention (P0-C)', () => {
   });
 
   it('deactivated voucher (is_active = 0) cannot be redeemed', () => {
+    seedVouchersFromScript();
     const db = getDb();
-    db.prepare('UPDATE vouchers SET is_active = 0 WHERE code = ?').run('CODY-TERM-2026');
+    db.prepare('UPDATE vouchers SET is_active = 0 WHERE code = ?').run('SEED-TEST-TERM');
 
     const student = createUser({
       name: 'طالب فحص الكوبونات',
@@ -67,8 +71,8 @@ describe('Voucher Security & Production Seeding Prevention (P0-C)', () => {
       gradeId: 'grade-2',
     });
 
-    // Try redeeming a known deactivated voucher
-    const res = redeemVoucherTransaction('CODY-TERM-2026', student.id, 'grade-2');
+    // Try redeeming a deactivated seed voucher
+    const res = redeemVoucherTransaction('SEED-TEST-TERM', student.id, 'grade-2');
     expect(res.success).toBe(false);
     expect(res.error).toBe('invalid_code');
   });

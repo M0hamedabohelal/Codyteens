@@ -1,6 +1,6 @@
 'use client';
 
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { ThemeProvider, NotificationProvider } from '@/shared/context';
 import { AuthProvider } from '@/features/auth';
 import { PricingProvider } from '@/features/billing/model/PricingContext';

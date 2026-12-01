@@ -40,7 +40,7 @@ out
 next-env.d.ts
 
 # Local Database
-data/
+/data/
 *.db
 *.sqlite
 

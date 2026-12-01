@@ -75,7 +75,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
   const completed = isTopicCompleted(topic.id);
   const quizResult = progress.examResults[topic.id];
   const sortedTopics = [...language.topics].sort((a, b) => a.order - b.order);
-  const currentTopicIdx = sortedTopics.findIndex(t => t.id === topic.id);
+  const currentTopicIdx = sortedTopics.findIndex((t) => t.id === topic.id);
   const prevTopic = currentTopicIdx > 0 ? sortedTopics[currentTopicIdx - 1] : null;
   const nextTopic =
     currentTopicIdx !== -1 && currentTopicIdx < sortedTopics.length - 1
@@ -97,22 +97,26 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             adminLocked
               ? resolveAdminLockReason(trackOverride)
               : termLocked
-              ? 'هذا الموضوع ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
-              : 'يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع.'
+                ? 'هذا الموضوع ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+                : 'يجب استكمال الموضوع البرمجي السابق وحل أسئلة الفهم الخاصة به أولاً لفتح هذا الموضوع.'
           }
           recommendedAction={
             adminLocked
               ? 'العودة للمسار العملي'
               : prevTopic
-              ? `الانتقال للموضوع ${prevTopic.topicNumber}`
-              : 'العودة لمسار البرمجة'
+                ? `الانتقال للموضوع ${prevTopic.topicNumber}`
+                : 'العودة لمسار البرمجة'
           }
           onAction={() =>
-            onNavigate(!adminLocked && prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming')
+            onNavigate(
+              !adminLocked && prevTopic ? `/programming/topic/${prevTopic.id}` : '/programming',
+            )
           }
           secondaryActionLabel={!adminLocked && prevTopic ? 'العودة لمسار البرمجة' : undefined}
           onSecondaryAction={
-            !adminLocked && prevTopic ? () => onNavigate(`/programming/lang/${language.id}`) : undefined
+            !adminLocked && prevTopic
+              ? () => onNavigate(`/programming/lang/${language.id}`)
+              : undefined
           }
         />
       </div>
@@ -130,10 +134,12 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="purple" size="sm">{language.nameAr}</Badge>
+            <Badge variant="purple" size="sm">
+              {language.nameAr}
+            </Badge>
             <span className="text-xs text-[var(--ink-muted)]">• الموضوع {topic.topicNumber}</span>
             {completed && (
               <Badge variant="success" size="sm" icon={<CheckCircle2 className="w-3 h-3" />}>
@@ -141,7 +147,9 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               </Badge>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">{topic.titleAr}</h1>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">
+            {topic.titleAr}
+          </h1>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -173,7 +181,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           onIdeOpenChange={handleIdeOpenChange}
         />
 
-        <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
               <QuizIcon className="w-7 h-7" />

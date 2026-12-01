@@ -36,7 +36,12 @@ export const LessonIcon: React.FC<LessonIconProps> = ({ className }) => {
 
       {/* Speed dashes */}
       <path d="M 43.5 9.5 L 46 12" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M 48 14.5 L 51.5 16.5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      <path
+        d="M 48 14.5 L 51.5 16.5"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
 
       {/* Open book: outer cover */}
       <path
@@ -56,10 +61,20 @@ export const LessonIcon: React.FC<LessonIconProps> = ({ className }) => {
 
       {/* Page lines */}
       <path d="M 22.5 44 L 28.5 44.6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      <path d="M 22.5 48.2 L 28.5 48.8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M 22.5 48.2 L 28.5 48.8"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
       <path d="M 22.5 52.4 L 28.5 53" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       <path d="M 35.5 44.6 L 41.5 44" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      <path d="M 35.5 48.8 L 41.5 48.2" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M 35.5 48.8 L 41.5 48.2"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
       <path d="M 35.5 53 L 41.5 52.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );

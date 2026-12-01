@@ -54,14 +54,12 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
 }) => (
   <>
     <div className="space-y-2">
-      <label className="block text-xs font-bold text-[var(--ink-muted)]">
-        الخطة المختارة:
-      </label>
+      <label className="block text-xs font-bold text-[var(--ink-muted)]">الخطة المختارة:</label>
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => onSelectPlan('term')}
-          className={`relative p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+          className={`relative p-3 rounded-xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
             selectedPlan === 'term'
               ? 'border-[var(--primary)] bg-[var(--primary-soft)]/50 text-[var(--ink)] ring-2 ring-[var(--primary)]/20'
               : 'border-[var(--line)] hover:border-[var(--primary)]/40 bg-[var(--surface)] text-[var(--ink-muted)]'
@@ -73,10 +71,10 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
               {!gradePricing.hasTerms
                 ? 'باقة المنهج كاملاً'
                 : initialPlan === 'term-1'
-                ? 'باقة الترم الأول'
-                : initialPlan === 'bundle'
-                ? 'الباقة البرمجية الشاملة'
-                : 'باقة العام كاملاً'}
+                  ? 'باقة الترم الأول'
+                  : initialPlan === 'bundle'
+                    ? 'الباقة البرمجية الشاملة'
+                    : 'باقة العام كاملاً'}
             </span>
             <span className="px-1.5 py-0.5 rounded text-xs font-black bg-[var(--primary)] text-white">
               {gradePricing.fullTermPlan.discountPercentage
@@ -90,10 +88,10 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
               {!gradePricing.hasTerms
                 ? 'ج.م / المنهج كاملاً'
                 : initialPlan === 'term-1'
-                ? 'ج.م / الترم الأول'
-                : initialPlan === 'bundle'
-                ? 'ج.م / اشتراك شامل'
-                : 'ج.م / العام كاملاً'}
+                  ? 'ج.م / الترم الأول'
+                  : initialPlan === 'bundle'
+                    ? 'ج.م / اشتراك شامل'
+                    : 'ج.م / العام كاملاً'}
             </span>
           </div>
         </button>
@@ -118,7 +116,11 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
               {selectedItems.length > 1 ? unitTotal : selectedItems[0]?.price}
             </span>
             <span className="text-xs font-bold text-[var(--ink-muted)]">
-              ج.م ({selectedItems.length > 1 ? `${selectedItems.length} عناصر مختارة` : selectedItems[0]?.shortName.split(':')[0]})
+              ج.م (
+              {selectedItems.length > 1
+                ? `${selectedItems.length} عناصر مختارة`
+                : selectedItems[0]?.shortName.split(':')[0]}
+              )
             </span>
           </div>
         </button>
@@ -141,14 +143,14 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
             الوحدات الدراسية — {gradePricing.perUnitPrice} ج.م للوحدة:
           </p>
           {gradePricing.individualItems
-            .filter(u => u.category === 'theoretical')
-            .map(u => {
+            .filter((u) => u.category === 'theoretical')
+            .map((u) => {
               const adminLocked = getUnitAccessOverride(accessPolicy, u.id).mode === 'locked';
               const freePreview = getUnitAccessOverride(accessPolicy, u.id).mode === 'free_preview';
               const termLocked = isUnitEffectiveTermLocked(
                 { id: u.id, gradeId: activeGradeId, semesterId: u.semesterId },
                 activeSemester,
-                accessPolicy
+                accessPolicy,
               );
               const disabled = adminLocked || termLocked;
               const checked = !disabled && selectedUnits.includes(u.id);
@@ -164,26 +166,36 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                     disabled
                       ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                       : checked
-                      ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
-                      : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
+                        ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
+                        : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                   }`}
                 >
                   {disabled ? (
                     <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
                   ) : (
-                    <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
+                    <span
+                      className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}
+                    >
                       {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
                     </span>
                   )}
                   <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                   {adminLocked ? (
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                      مغلق من الإدارة
+                    </span>
                   ) : termLocked ? (
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق — الترم الثاني</span>
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                      مغلق — الترم الثاني
+                    </span>
                   ) : freePreview ? (
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">مفتوح مجاناً</span>
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                      مفتوح مجاناً
+                    </span>
                   ) : (
-                    <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
+                    <span className="text-xs font-bold text-[var(--primary)] shrink-0">
+                      {u.price} ج.م
+                    </span>
                   )}
                 </button>
               );
@@ -192,10 +204,10 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           <p className="text-xs font-bold text-[var(--ink-muted)] pt-2">
             مسارات لغات البرمجة (مستقلة):
           </p>
-          {PROGRAMMING_PRICING_ITEMS.map(u => {
-            const trackMeta = PROGRAMMING_PRICING.tracks.find(t => t.id === u.id);
+          {PROGRAMMING_PRICING_ITEMS.map((u) => {
+            const trackMeta = PROGRAMMING_PRICING.tracks.find((t) => t.id === u.id);
             const langData = trackMeta
-              ? mockProgrammingLanguages.find(l => l.id === trackMeta.languageId)
+              ? mockProgrammingLanguages.find((l) => l.id === trackMeta.languageId)
               : undefined;
             const trackReady = (langData?.topics.length ?? 0) > 0;
             const adminLocked = trackMeta
@@ -218,33 +230,41 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                   disabled
                     ? 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/40 opacity-65 cursor-not-allowed'
                     : checked
-                    ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
-                    : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
+                      ? 'border-[var(--primary)] bg-[var(--surface)] ring-1 ring-[var(--primary)]/20 cursor-pointer'
+                      : 'border-[var(--line)] bg-transparent hover:border-[var(--primary)]/40 cursor-pointer'
                 }`}
               >
                 {disabled ? (
                   <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
                 ) : (
-                  <span className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}>
+                  <span
+                    className={`w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-colors ${checked ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-[var(--line)] bg-transparent'}`}
+                  >
                     {checked && <Check className="w-3 h-3 text-white" strokeWidth={3.5} />}
                   </span>
                 )}
                 <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                 {adminLocked ? (
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">مغلق من الإدارة</span>
+                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                    مغلق من الإدارة
+                  </span>
                 ) : !trackReady ? (
                   <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">قريباً</span>
                 ) : freePreview ? (
-                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">مفتوح مجاناً</span>
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                    مفتوح مجاناً
+                  </span>
                 ) : (
-                  <span className="text-xs font-bold text-[var(--primary)] shrink-0">{u.price} ج.م</span>
+                  <span className="text-xs font-bold text-[var(--primary)] shrink-0">
+                    {u.price} ج.م
+                  </span>
                 )}
               </button>
             );
           })}
         </div>
 
-        <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed pr-1">
+        <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed ps-1">
           {selectedItems.length === 1
             ? selectedItems[0].description
             : `تم اختيار ${selectedItems.length} عناصر بإجمالي ${unitTotal} ج.م — سيتم تفعيلها جميعاً بعد تأكيد الدفع.`}

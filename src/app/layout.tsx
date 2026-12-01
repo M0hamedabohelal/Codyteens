@@ -33,13 +33,15 @@ export const metadata: Metadata = {
     default: 'منصة المتفوق | CodyTeens للثانوية العامة',
     template: '%s | CodyTeens',
   },
-  description: 'منصة تعليمية متكاملة لطلاب الصفين الأول والثاني الثانوي — شرح نواتج التعلم، محاكي كتابة الكود العملي، وبنك أسئلة مطابق لامتحانات التابلت.',
+  description:
+    'منصة تعليمية متكاملة لطلاب الصفين الأول والثاني الثانوي — شرح نواتج التعلم، محاكي كتابة الكود العملي، وبنك أسئلة مطابق لامتحانات التابلت.',
   alternates: {
     canonical: './',
   },
   openGraph: {
     title: 'منصة المتفوق | CodyTeens للثانوية العامة',
-    description: 'شرح معتمد لنواتج التعلم، محاكي الأكواد، وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
+    description:
+      'شرح معتمد لنواتج التعلم، محاكي الأكواد، وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
     url: 'https://codyteens.edu.eg',
     siteName: 'CodyTeens',
     locale: 'ar_EG',
@@ -48,20 +50,15 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'منصة المتفوق | CodyTeens للثانوية العامة',
-    description: 'شرح معتمد لنواتج التعلم وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
+    description:
+      'شرح معتمد لنواتج التعلم وبنك أسئلة مطابق لامتحانات التابلت لطلاب أولى وثانية ثانوي.',
   },
   icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="ar"
@@ -78,9 +75,7 @@ export default function RootLayout({
       </head>
       <body className="bg-bg text-ink min-h-screen antialiased selection:bg-primary-soft selection:text-primary relative overflow-x-clip">
         <RootProviders>
-          <div className="relative z-10 flex flex-col min-h-screen">
-            {children}
-          </div>
+          <div className="relative z-10 flex flex-col min-h-screen">{children}</div>
         </RootProviders>
       </body>
     </html>

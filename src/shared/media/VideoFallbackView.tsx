@@ -35,7 +35,9 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
         isFullscreen ? 'h-full grid-rows-[minmax(0,1fr)]' : ''
       }`}
     >
-      <div className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}>
+      <div
+        className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}
+      >
         <div
           className={`relative w-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-10 flex flex-col items-center justify-center text-center ${
             isFullscreen ? 'h-full' : 'aspect-video'
@@ -50,10 +52,14 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
             <span>فيديو الشرح المعتمد قيد الإعداد النهائي</span>
           </div>
 
-          <h3 className="text-base sm:text-xl font-heading font-bold text-white max-w-lg mb-2">{title}</h3>
+          <h3 className="text-base sm:text-xl font-heading font-bold text-white max-w-lg mb-2">
+            {title}
+          </h3>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed font-body">
-            يجري حالياً تجهيز ورفع تسجيلات الشرح الرقمي المعتمدة بدقة عالية وفق أحدث تعديلات وزارة التربية والتعليم. يمكنك الآن دراسة الشرح التفصيلي والملخص التفاعلي أدناه وخوض الاختبار التقييمي.
+            يجري حالياً تجهيز ورفع تسجيلات الشرح الرقمي المعتمدة بدقة عالية وفق أحدث تعديلات وزارة
+            التربية والتعليم. يمكنك الآن دراسة الشرح التفصيلي والملخص التفاعلي أدناه وخوض الاختبار
+            التقييمي.
           </p>
 
           <div className="mt-4 flex items-center gap-4 text-xs text-slate-400 font-body">
@@ -62,7 +68,9 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
               المدة المقدرة: {duration}
             </span>
             <span>•</span>
-            <span className="text-emerald-400 font-medium">الشرح النظري والأسئلة متاحة بالكامل</span>
+            <span className="text-emerald-400 font-medium">
+              الشرح النظري والأسئلة متاحة بالكامل
+            </span>
           </div>
 
           <button

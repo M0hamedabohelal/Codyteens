@@ -15,12 +15,16 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, options, error, helperText, className = '', id, ...props }, ref) => {
-    const selectId = id || (label ? `select-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
+    const selectId =
+      id || (label ? `select-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
 
     return (
       <div className="w-full text-start font-body">
         {label && (
-          <label htmlFor={selectId} className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+          <label
+            htmlFor={selectId}
+            className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+          >
             {label}
           </label>
         )}
@@ -35,7 +39,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             } ${className}`}
             {...props}
           >
-            {options.map(opt => (
+            {options.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -52,7 +56,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ) : null}
       </div>
     );
-  }
+  },
 );
 
 Select.displayName = 'Select';

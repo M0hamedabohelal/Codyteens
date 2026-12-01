@@ -48,11 +48,11 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         email: `race_${idx}_${Date.now()}@example.com`,
         password: 'ValidPassword123!',
         gradeId: 'grade-2',
-      })
+      }),
     );
 
     const results = await Promise.all(
-      students.map((s) => Promise.resolve(redeemVoucherTransaction(voucher.code, s.id, 'grade-2')))
+      students.map((s) => Promise.resolve(redeemVoucherTransaction(voucher.code, s.id, 'grade-2'))),
     );
 
     const successes = results.filter((r) => r.success);
@@ -113,7 +113,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ obj: first.obj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(res1.status).toBe(200);
     expect((await res1.json()).idempotent).toBe(false);
@@ -128,7 +128,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ obj: second.obj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(res2.status).toBe(200);
     expect((await res2.json()).idempotent).toBe(true);
@@ -187,7 +187,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
           method: 'POST',
           body: JSON.stringify({ obj: candidate }),
         }),
-        { params: Promise.resolve({ provider: 'paymob' }) }
+        { params: Promise.resolve({ provider: 'paymob' }) },
       );
       expect(res.status).toBe(400);
     }
@@ -221,7 +221,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ ...fawryBadCurrency, messageSignature: sig }),
       }),
-      { params: Promise.resolve({ provider: 'fawry' }) }
+      { params: Promise.resolve({ provider: 'fawry' }) },
     );
     expect(fawryRes.status).toBe(400);
   });
@@ -270,7 +270,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
           method: 'POST',
           body: JSON.stringify({ obj }),
         }),
-        { params: Promise.resolve({ provider: 'paymob' }) }
+        { params: Promise.resolve({ provider: 'paymob' }) },
       );
       expect(okRes.status).toBe(200);
     }
@@ -282,7 +282,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
           method: 'POST',
           body: JSON.stringify({ obj: { id: i } }),
         }),
-        { params: Promise.resolve({ provider: 'paymob' }) }
+        { params: Promise.resolve({ provider: 'paymob' }) },
       );
       expect(badRes.status).toBe(401);
     }
@@ -292,7 +292,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ obj: { id: 99 } }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
@@ -315,7 +315,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         sessionVersion: student.session_version,
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const hijackRes = await postPaymentOrder(
@@ -332,7 +332,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
           plan: 'term',
           merchant_order_id: 'ord_forged_victim_id',
         }),
-      })
+      }),
     );
     expect(hijackRes.status).toBe(400);
     expect((await hijackRes.json()).error).toBe('forbidden_order_override');
@@ -364,7 +364,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         method: 'POST',
         body: JSON.stringify({ obj: objNoMerchantId }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(whRes.status).toBe(400);
     expect((await whRes.json()).error).toBe('invalid_webhook_fields');

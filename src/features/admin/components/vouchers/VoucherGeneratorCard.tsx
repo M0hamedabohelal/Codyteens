@@ -73,13 +73,15 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
 
     <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
       <div>
-        <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">عدد الأكواد (1–100)</label>
+        <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">
+          عدد الأكواد (1–100)
+        </label>
         <input
           type="number"
           min={1}
           max={100}
           value={count}
-          onChange={e => onChangeCount(e.target.value)}
+          onChange={(e) => onChangeCount(e.target.value)}
           className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-bold"
           required
         />
@@ -91,7 +93,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
           type="text"
           maxLength={8}
           value={prefix}
-          onChange={e => onChangePrefix(e.target.value)}
+          onChange={(e) => onChangePrefix(e.target.value)}
           dir="ltr"
           className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-mono uppercase"
         />
@@ -101,7 +103,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
         <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">الخطة</label>
         <select
           value={plan}
-          onChange={e => onChangePlan(e.target.value === 'unit' ? 'unit' : 'term')}
+          onChange={(e) => onChangePlan(e.target.value === 'unit' ? 'unit' : 'term')}
           className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-bold"
         >
           <option value="term">ترم كامل</option>
@@ -113,7 +115,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
         <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">الصف الدراسي</label>
         <select
           value={gradeId}
-          onChange={e => onChangeGradeId(e.target.value as 'all' | 'grade-1' | 'grade-2')}
+          onChange={(e) => onChangeGradeId(e.target.value as 'all' | 'grade-1' | 'grade-2')}
           className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-bold"
         >
           <option value="all">عام (أي صف)</option>
@@ -123,13 +125,15 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">أقصى استخدامات للكود</label>
+        <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">
+          أقصى استخدامات للكود
+        </label>
         <input
           type="number"
           min={1}
           max={10000}
           value={maxUses}
-          onChange={e => onChangeMaxUses(e.target.value)}
+          onChange={(e) => onChangeMaxUses(e.target.value)}
           className="w-full px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-bold"
           required
         />
@@ -138,10 +142,11 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
       {plan === 'unit' && (
         <div className="sm:col-span-2 lg:col-span-5 pt-1">
           <span className="block text-xs font-bold text-[var(--ink-muted)] mb-2">
-            حدد الوحدات أو المسارات المقفولة على الكود (تركها فارغة يتيح للطالب اختيار وحدته عند الشحن):
+            حدد الوحدات أو المسارات المقفولة على الكود (تركها فارغة يتيح للطالب اختيار وحدته عند
+            الشحن):
           </span>
           <div className="flex flex-wrap gap-2">
-            {gradeItems.map(item => {
+            {gradeItems.map((item) => {
               const active = selectedUnits.includes(item.id);
               return (
                 <button
@@ -168,7 +173,9 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
           variant="primary"
           size="sm"
           disabled={submitting}
-          icon={submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+          icon={
+            submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />
+          }
         >
           توليد الأكواد الآن
         </Button>
@@ -200,8 +207,11 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
         </div>
         {recentCodes.length > 0 && (
           <div className="flex flex-wrap gap-1.5 font-mono text-[11px]" dir="ltr">
-            {recentCodes.map(c => (
-              <span key={c} className="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-emerald-300">
+            {recentCodes.map((c) => (
+              <span
+                key={c}
+                className="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-emerald-300"
+              >
                 {c}
               </span>
             ))}

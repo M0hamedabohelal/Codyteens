@@ -18,7 +18,9 @@ export const Switch: React.FC<SwitchProps> = ({
   const id = useId();
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}>
+    <div
+      className={`inline-flex items-center gap-3 select-none ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+    >
       <button
         id={id}
         type="button"
@@ -37,7 +39,10 @@ export const Switch: React.FC<SwitchProps> = ({
         />
       </button>
       {label && (
-        <label htmlFor={id} className={`text-sm font-medium text-[var(--ink)] ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+        <label
+          htmlFor={id}
+          className={`text-sm font-medium text-[var(--ink)] ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+        >
           {label}
         </label>
       )}

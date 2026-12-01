@@ -26,9 +26,7 @@ function createPythonWorker(): Worker {
       }
     };
   `;
-  const blobUrl = URL.createObjectURL(
-    new Blob([workerSource], { type: 'application/javascript' })
-  );
+  const blobUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
   const worker = new Worker(blobUrl);
   URL.revokeObjectURL(blobUrl);
   return worker;
@@ -47,7 +45,7 @@ function resetSharedPythonWorker() {
 }
 
 export function runPythonWorkerFallback(code: string, timeoutMs: number): Promise<RunResult> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     if (typeof Worker === 'undefined') {
       resolve({
         lines: ['بيئة تشغيل المتصفح لا تدعم Web Workers.'],
@@ -115,7 +113,7 @@ export function runPythonWorkerFallback(code: string, timeoutMs: number): Promis
 }
 
 export function runJavaScriptWorkerFallback(code: string, timeoutMs: number): Promise<RunResult> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     if (typeof Worker === 'undefined') {
       resolve({
         lines: ['بيئة تشغيل المتصفح لا تدعم Web Workers.'],
@@ -148,7 +146,7 @@ export function runJavaScriptWorkerFallback(code: string, timeoutMs: number): Pr
     `;
 
     const blobUrl = URL.createObjectURL(
-      new Blob([workerSource], { type: 'application/javascript' })
+      new Blob([workerSource], { type: 'application/javascript' }),
     );
     const worker = new Worker(blobUrl);
     URL.revokeObjectURL(blobUrl);
@@ -168,7 +166,7 @@ export function runJavaScriptWorkerFallback(code: string, timeoutMs: number): Pr
       });
     }, timeoutMs);
 
-    worker.onmessage = e => {
+    worker.onmessage = (e) => {
       if (Array.isArray(e.data?.logs)) logs.push(...e.data.logs);
       if (e.data?.done) {
         clearTimeout(timeout);
@@ -181,7 +179,7 @@ export function runJavaScriptWorkerFallback(code: string, timeoutMs: number): Pr
       }
     };
 
-    worker.onerror = err => {
+    worker.onerror = (err) => {
       clearTimeout(timeout);
       worker.terminate();
       resolve({

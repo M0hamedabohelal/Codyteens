@@ -35,7 +35,13 @@ const SANDBOX_IFRAME_CSP = buildCsp({ allowRunner: true, allowSameOriginFrame: t
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingExcludes: {
-    '/*': ['./data/**/*', './.data/**/*', './e2e/**/*', './playwright-report/**/*', './test-results/**/*'],
+    '/*': [
+      './data/**/*',
+      './.data/**/*',
+      './e2e/**/*',
+      './playwright-report/**/*',
+      './test-results/**/*',
+    ],
   },
   reactStrictMode: true,
   poweredByHeader: false,
@@ -60,7 +66,10 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload',
+          },
           { key: 'Content-Security-Policy', value: STRICT_CSP },
         ],
       },

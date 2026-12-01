@@ -116,7 +116,7 @@ export function authorizeMaterialAccess(
   user: UserAuthContext | null | undefined,
   filename: string,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
-  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
 ): MaterialAuthResult {
   const descriptor = resolveMaterialDescriptor(filename);
 

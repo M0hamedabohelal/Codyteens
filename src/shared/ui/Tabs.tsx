@@ -17,7 +17,9 @@ export interface TabsProps {
 
 export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className = '' }) => {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const enabledIndices = tabs.map((tab, idx) => (!tab.disabled ? idx : -1)).filter(idx => idx !== -1);
+  const enabledIndices = tabs
+    .map((tab, idx) => (!tab.disabled ? idx : -1))
+    .filter((idx) => idx !== -1);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     if (enabledIndices.length === 0) return;
@@ -55,7 +57,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
         return (
           <button
             key={tab.id}
-            ref={el => {
+            ref={(el) => {
               tabRefs.current[index] = el;
             }}
             type="button"
@@ -64,11 +66,9 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
             tabIndex={isActive ? 0 : -1}
             disabled={tab.disabled}
             onClick={() => onChange(tab.id)}
-            onKeyDown={e => handleKeyDown(e, index)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
             className={`flex items-center gap-2 pb-3.5 pt-1 text-sm font-semibold transition-colors relative whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 rounded-t-md ${
-              isActive
-                ? 'text-[var(--primary)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              isActive ? 'text-[var(--primary)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}

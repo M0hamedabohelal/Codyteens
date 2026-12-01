@@ -7,6 +7,21 @@ import { useRouter } from 'next/navigation';
 import { BookOpen, Code2, ShieldCheck } from 'lucide-react';
 import { COPYRIGHT_YEAR } from './navConfig';
 
+const footerLinkFocus =
+  'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]';
+
+const MARKETING_CURRICULUM_LINKS = [
+  { href: '/curriculum', label: 'المنهج النظري' },
+  { href: '/programming', label: 'مسار Python العملي' },
+  { href: '/playground', label: 'محرر الأكواد التفاعلي' },
+];
+
+const MARKETING_PLATFORM_LINKS = [
+  { href: '/pricing', label: 'باقات الاشتراك' },
+  { href: '/#faq', label: 'الأسئلة الشائعة' },
+  { href: '/login', label: 'تسجيل الدخول' },
+];
+
 export interface FooterProps {
   variant?: 'app' | 'marketing';
   onNavigate?: (path: string) => void;
@@ -22,7 +37,10 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-line/60 text-start">
             <div className="space-y-3 md:col-span-1">
-              <Link href="/" className="flex items-center gap-2.5 group w-fit focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 rounded-lg">
+              <Link
+                href="/"
+                className="flex items-center gap-2.5 group w-fit focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 rounded-lg"
+              >
                 <div className="relative w-9 h-9 rounded-full border-2 border-amber-400/80 shadow-xs flex items-center justify-center overflow-hidden shrink-0 bg-white/10 dark:bg-[var(--bg-alt)]">
                   <Image
                     src="/logo-mascot-characters-v2.webp"
@@ -37,56 +55,50 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 </span>
               </Link>
               <p className="text-xs text-ink-muted leading-relaxed font-body">
-                المنصة الأكاديمية المتخصصة لطلاب الصفين الأول والثاني الثانوي لتدريس الحاسب والبرمجة والتفكير الحوسبي.
+                المنصة الأكاديمية المتخصصة لطلاب الصفين الأول والثاني الثانوي لتدريس الحاسب والبرمجة
+                والتفكير الحوسبي.
               </p>
             </div>
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-ink text-sm">المنهج الدراسي</h2>
               <ul className="space-y-2">
-                <li>
-                  <Link href="/curriculum" prefetch={false} className="hover:text-primary transition-colors">
-                    المنهج النظري
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/programming" prefetch={false} className="hover:text-primary transition-colors">
-                    مسار Python العملي
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/playground" prefetch={false} className="hover:text-primary transition-colors">
-                    محرر الأكواد التفاعلي
-                  </Link>
-                </li>
+                {MARKETING_CURRICULUM_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      className={`hover:text-primary transition-colors ${footerLinkFocus}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-ink text-sm">المنصة والاشتراك</h2>
               <ul className="space-y-2">
-                <li>
-                  <Link href="/pricing" prefetch={false} className="hover:text-primary transition-colors">
-                    باقات الاشتراك
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#faq" prefetch={false} className="hover:text-primary transition-colors">
-                    الأسئلة الشائعة
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" prefetch={false} className="hover:text-primary transition-colors">
-                    تسجيل الدخول
-                  </Link>
-                </li>
+                {MARKETING_PLATFORM_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      className={`hover:text-primary transition-colors ${footerLinkFocus}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-ink text-sm">الدعم الأكاديمي</h2>
               <p className="text-xs leading-relaxed font-body">
-                فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام الدراسي.
+                فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام
+                الدراسي.
               </p>
               <span className="inline-block px-2.5 py-1 rounded-field bg-bg-alt text-ink font-mono text-xs">
                 support@codyteens.com
@@ -97,11 +109,19 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
             <p>© {COPYRIGHT_YEAR} منصة CodyTeens التعليمية. جميع الحقوق محفوظة.</p>
             <div className="flex items-center gap-4">
-              <Link href="/privacy" prefetch={false} className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+              <Link
+                href="/privacy"
+                prefetch={false}
+                className="hover:text-primary transition-colors underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              >
                 سياسة الخصوصية
               </Link>
               <span>•</span>
-              <Link href="/terms" prefetch={false} className="hover:text-primary transition-colors underline-offset-4 hover:underline">
+              <Link
+                href="/terms"
+                prefetch={false}
+                className="hover:text-primary transition-colors underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              >
                 الشروط والأحكام
               </Link>
             </div>
@@ -142,7 +162,9 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
             </button>
 
             <p className="text-sm text-[var(--ink-muted)] max-w-md leading-relaxed">
-              منصة تعليمية متكاملة لطلاب المرحلة الثانوية في جمهورية مصر العربية، تجمع بين الفهم الأكاديمي لمناهج تكنولوجيا المعلومات، التطبيق البرمجي العملي بالكود، واجتياز الامتحانات بتفوق.
+              منصة تعليمية متكاملة لطلاب المرحلة الثانوية في جمهورية مصر العربية، تجمع بين الفهم
+              الأكاديمي لمناهج تكنولوجيا المعلومات، التطبيق البرمجي العملي بالكود، واجتياز
+              الامتحانات بتفوق.
             </p>
 
             <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)] pt-2">
@@ -160,7 +182,7 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 <button
                   type="button"
                   onClick={() => handleNav('/curriculum')}
-                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" aria-hidden="true" />
                   <span>المنهج النظري (4 وحدات)</span>
@@ -170,7 +192,7 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 <button
                   type="button"
                   onClick={() => handleNav('/programming')}
-                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" aria-hidden="true" />
                   <span>المسار البرمجي العملي</span>
@@ -180,7 +202,7 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 <button
                   type="button"
                   onClick={() => handleNav('/playground')}
-                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <Code2 className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
                   <span>محرر الأكواد أونلاين (IDE)</span>
@@ -190,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 <button
                   type="button"
                   onClick={() => handleNav('/progress')}
-                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <span>سجل الإنجاز والدرجات</span>
                 </button>
@@ -199,7 +221,7 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 <button
                   type="button"
                   onClick={() => handleNav('/grades')}
-                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="hover:text-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <span>تغيير الصف الدراسي</span>
                 </button>
@@ -212,53 +234,25 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
               الدعم والخدمات
             </h2>
             <ul className="space-y-2 text-xs text-[var(--ink-muted)]">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/pricing')}
-                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
-                >
-                  خطط الاشتراك والدفع
-                </button>
-              </li>
-              {process.env.NODE_ENV !== 'production' && (
-                <li>
+              {[
+                { href: '/pricing', label: 'خطط الاشتراك والدفع' },
+                ...(process.env.NODE_ENV !== 'production'
+                  ? [{ href: '/design', label: 'نظام التصميم (Design System)' }]
+                  : []),
+                { href: '/settings', label: 'إعدادات الحساب' },
+                { href: '/privacy', label: 'سياسة الخصوصية' },
+                { href: '/terms', label: 'الشروط والأحكام' },
+              ].map((item) => (
+                <li key={item.href}>
                   <button
                     type="button"
-                    onClick={() => handleNav('/design')}
-                    className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                    onClick={() => handleNav(item.href)}
+                    className={`hover:text-[var(--primary)] transition-colors cursor-pointer ${footerLinkFocus}`}
                   >
-                    نظام التصميم (Design System)
+                    {item.label}
                   </button>
                 </li>
-              )}
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/settings')}
-                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
-                >
-                  إعدادات الحساب
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/privacy')}
-                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
-                >
-                  سياسة الخصوصية
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/terms')}
-                  className="hover:text-[var(--primary)] transition-colors cursor-pointer"
-                >
-                  الشروط والأحكام
-                </button>
-              </li>
+              ))}
             </ul>
           </div>
         </div>

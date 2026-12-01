@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'CodyTeens — منصة الحاسب الآلي للمرحلة الثانوية',
     short_name: 'CodyTeens',
-    description: 'منصة تعليمية متكاملة لمنهج الحاسب وتكنولوجيا المعلومات للصفين الأول والثاني الثانوي',
+    description:
+      'منصة تعليمية متكاملة لمنهج الحاسب وتكنولوجيا المعلومات للصفين الأول والثاني الثانوي',
     start_url: '/',
     display: 'standalone',
     background_color: '#FAF6EF',

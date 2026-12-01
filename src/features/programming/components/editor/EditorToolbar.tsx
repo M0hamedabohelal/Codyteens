@@ -46,7 +46,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
   return (
     <div className="bg-[#101625] px-4 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-3 flex-wrap select-none">
       <div className="flex items-center gap-3 overflow-x-auto py-0.5 ide-dark-scroll">
-        <div className="hidden sm:flex items-center gap-1.5 shrink-0 pl-1">
+        <div className="hidden sm:flex items-center gap-1.5 shrink-0 pe-1">
           <div className="w-3 h-3 rounded-full bg-rose-500/80 border border-rose-600" />
           <div className="w-3 h-3 rounded-full bg-amber-500/80 border border-amber-600" />
           <div className="w-3 h-3 rounded-full bg-emerald-500/80 border border-emerald-600" />
@@ -90,7 +90,9 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             type="button"
             onClick={() => onChangeConsolePosition('bottom')}
             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-              consolePosition === 'bottom' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+              consolePosition === 'bottom'
+                ? 'bg-slate-700 text-white'
+                : 'text-slate-400 hover:text-white'
             }`}
             title="Console في الأسفل"
             aria-label="Console في الأسفل"
@@ -101,7 +103,9 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             type="button"
             onClick={() => onChangeConsolePosition('right')}
             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-              consolePosition === 'right' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+              consolePosition === 'right'
+                ? 'bg-slate-700 text-white'
+                : 'text-slate-400 hover:text-white'
             }`}
             title="Console على اليمين"
             aria-label="Console على اليمين"

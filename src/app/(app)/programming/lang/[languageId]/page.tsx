@@ -1,7 +1,6 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
-import { LanguageClient } from './LanguageClient';
+import { LanguageClient } from '@/features/programming/pages/LanguageClient';
 
 export default async function LanguagePage({
   params,

@@ -109,28 +109,80 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
     };
 
     // Locked Unit 1 blocks even free Lesson 1, term subscribers, and demoUnlockAll
-    expect(isLessonLocked(fullTermProgress, 'g1-u1-l1', 'g1-unit-1', mockUnits, true, 'sem-1', policy)).toBe(true);
-    expect(isUnitExamLocked(fullTermProgress, 'g1-unit-1', mockUnits, true, 'sem-1', policy)).toBe(true);
+    expect(
+      isLessonLocked(fullTermProgress, 'g1-u1-l1', 'g1-unit-1', mockUnits, true, 'sem-1', policy),
+    ).toBe(true);
+    expect(isUnitExamLocked(fullTermProgress, 'g1-unit-1', mockUnits, true, 'sem-1', policy)).toBe(
+      true,
+    );
 
     // Free preview on Grade 1 Unit 3 bypasses Term 2 lock (sem-1), subscription & sequence
-    const g1Unit3 = mockUnits.find(u => u.id === 'g1-unit-3');
+    const g1Unit3 = mockUnits.find((u) => u.id === 'g1-unit-3');
     expect(isUnitEffectiveTermLocked(g1Unit3, 'sem-1', policy)).toBe(false);
-    expect(isLessonLocked(freeProgress, 'g1-u3-l1', 'g1-unit-3', mockUnits, false, 'sem-1', policy)).toBe(false);
-    expect(isLessonLocked(freeProgress, 'g1-u3-l3', 'g1-unit-3', mockUnits, false, 'sem-1', policy)).toBe(false);
-    expect(isUnitExamLocked(freeProgress, 'g1-unit-3', mockUnits, false, 'sem-1', policy)).toBe(false);
+    expect(
+      isLessonLocked(freeProgress, 'g1-u3-l1', 'g1-unit-3', mockUnits, false, 'sem-1', policy),
+    ).toBe(false);
+    expect(
+      isLessonLocked(freeProgress, 'g1-u3-l3', 'g1-unit-3', mockUnits, false, 'sem-1', policy),
+    ).toBe(false);
+    expect(isUnitExamLocked(freeProgress, 'g1-unit-3', mockUnits, false, 'sem-1', policy)).toBe(
+      false,
+    );
 
     // Track overrides
-    expect(isTopicLocked(fullTermProgress, 'py-top-1', 'python', mockProgrammingLanguages, true, 'sem-1', policy)).toBe(true);
-    expect(isTopicCumulativeLocked(fullTermProgress, 'py-top-1', 'python', mockProgrammingLanguages, true, 'sem-1', policy)).toBe(true);
     expect(
-      mockProgrammingLanguages.find(l => l.id === 'html')
-        ? isUnitEffectiveTermLocked({ id: 'html', gradeId: 'grade-1', semesterId: 'sem-2' }, 'sem-1', undefined)
-        : false
+      isTopicLocked(
+        fullTermProgress,
+        'py-top-1',
+        'python',
+        mockProgrammingLanguages,
+        true,
+        'sem-1',
+        policy,
+      ),
+    ).toBe(true);
+    expect(
+      isTopicCumulativeLocked(
+        fullTermProgress,
+        'py-top-1',
+        'python',
+        mockProgrammingLanguages,
+        true,
+        'sem-1',
+        policy,
+      ),
+    ).toBe(true);
+    expect(
+      mockProgrammingLanguages.find((l) => l.id === 'html')
+        ? isUnitEffectiveTermLocked(
+            { id: 'html', gradeId: 'grade-1', semesterId: 'sem-2' },
+            'sem-1',
+            undefined,
+          )
+        : false,
     ).toBe(true);
 
     // Exam overrides
-    expect(isCumulativeExamLocked(fullTermProgress, 'cum-exam-g1-u1', mockCumulativeExams, true, 'sem-1', policy)).toBe(true);
-    expect(isCumulativeExamLocked(freeProgress, 'cum-exam-g1-u3', mockCumulativeExams, false, 'sem-1', policy)).toBe(false);
+    expect(
+      isCumulativeExamLocked(
+        fullTermProgress,
+        'cum-exam-g1-u1',
+        mockCumulativeExams,
+        true,
+        'sem-1',
+        policy,
+      ),
+    ).toBe(true);
+    expect(
+      isCumulativeExamLocked(
+        freeProgress,
+        'cum-exam-g1-u3',
+        mockCumulativeExams,
+        false,
+        'sem-1',
+        policy,
+      ),
+    ).toBe(false);
   });
 
   it('enforces admin lock/unlock overrides on quiz and materials server authorization', () => {
@@ -194,17 +246,21 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
     expect(authorizeQuiz(freeStudent, qPyTopic1, 'sem-1', policy).allowed).toBe(true);
 
     // Default fallback lock reason when custom reason omitted
-    const defaultLockRes = authorizeMaterialAccess(
-      termStudent,
-      'unit-2-summary.pdf',
-      'sem-1',
-      { units: { 'unit-2': { mode: 'locked' } }, tracks: {}, exams: {} }
-    );
+    const defaultLockRes = authorizeMaterialAccess(termStudent, 'unit-2-summary.pdf', 'sem-1', {
+      units: { 'unit-2': { mode: 'locked' } },
+      tracks: {},
+      exams: {},
+    });
     expect(defaultLockRes.allowed).toBe(false);
     expect(defaultLockRes.message).toBe(DEFAULT_ADMIN_LOCK_REASON);
 
     // Free preview unit PDF succeeds for logged-in free student even during sem-1
-    const freePdfRes = authorizeMaterialAccess(freeStudent, 'g1-unit-3-summary.pdf', 'sem-1', policy);
+    const freePdfRes = authorizeMaterialAccess(
+      freeStudent,
+      'g1-unit-3-summary.pdf',
+      'sem-1',
+      policy,
+    );
     expect(freePdfRes.allowed).toBe(true);
     expect(freePdfRes.isPublicCacheable).toBe(false);
   });
@@ -227,7 +283,7 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
         gradeId: 'grade-1',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
     const adminToken = await signSession(
       {
@@ -238,14 +294,14 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
         gradeId: 'grade-2',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     // Student cannot call access-control PUT or GET
     const deniedGet = await getAccessRoute(
       new NextRequest('http://localhost:3000/api/admin/access-control', {
         headers: { cookie: `${SESSION_COOKIE}=${studentToken}` },
-      })
+      }),
     );
     expect(deniedGet.status).toBe(403);
 
@@ -287,7 +343,7 @@ describe('Admin Access Control Policy, Authorization & Manual Student Updates', 
           cookie: `${SESSION_COOKIE}=${studentToken}`,
         },
         body: JSON.stringify({ studentId: student.id, subscriptionType: 'term' }),
-      })
+      }),
     );
     expect(deniedPatch.status).toBe(403);
 

@@ -1,11 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import {
-  BookOpen,
-  Code2,
-  CreditCard,
-  HelpCircle,
-  Terminal,
-} from 'lucide-react';
+import { BookOpen, Code2, CreditCard, HelpCircle, Terminal } from 'lucide-react';
 
 export const COPYRIGHT_YEAR = 2026;
 
@@ -21,7 +15,12 @@ export const PUBLIC_NAV_ITEMS: readonly NavItemConfig[] = [
   { href: '/', label: 'الرئيسية', exact: true },
   { href: '/curriculum', label: 'المنهج', mobileLabel: 'المنهج النظري' },
   { href: '/programming', label: 'المسار العملي' },
-  { href: '/playground', label: 'محرر الأكواد', mobileLabel: 'محرر الأكواد أونلاين', isPlayground: true },
+  {
+    href: '/playground',
+    label: 'محرر الأكواد',
+    mobileLabel: 'محرر الأكواد أونلاين',
+    isPlayground: true,
+  },
   { href: '/pricing', label: 'الأسعار' },
 ];
 
@@ -29,7 +28,12 @@ export const AUTH_NAV_ITEMS: readonly NavItemConfig[] = [
   { href: '/dashboard', label: 'نظرة عامة', mobileLabel: 'لوحة الطالب', exact: true },
   { href: '/curriculum', label: 'المنهج', mobileLabel: 'المنهج النظري' },
   { href: '/programming', label: 'المسار العملي' },
-  { href: '/playground', label: 'محرر الأكواد', mobileLabel: 'محرر الأكواد أونلاين', isPlayground: true },
+  {
+    href: '/playground',
+    label: 'محرر الأكواد',
+    mobileLabel: 'محرر الأكواد أونلاين',
+    isPlayground: true,
+  },
   { href: '/progress', label: 'الاختبارات', mobileLabel: 'التقدم والاختبارات' },
   { href: '/pricing', label: 'الاشتراك' },
 ];
@@ -98,7 +102,11 @@ export function isNavbarItemActive(currentPath: string, item: NavItemConfig): bo
   return currentPath === item.href || currentPath.startsWith(`${item.href}/`);
 }
 
-export function isMarketingRouteActive(pathname: string | null, href: string, activeHash: string): boolean {
+export function isMarketingRouteActive(
+  pathname: string | null,
+  href: string,
+  activeHash: string,
+): boolean {
   if (!pathname) return false;
   if (href === '/#faq') {
     return pathname === '/' && activeHash === '#faq';

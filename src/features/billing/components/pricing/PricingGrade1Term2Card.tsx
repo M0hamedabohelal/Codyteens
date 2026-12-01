@@ -18,7 +18,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
   onOpenCheckout,
 }) => (
   <div
-    className={`p-7 rounded-[24px] bg-[var(--surface)] border-2 flex flex-col justify-between relative transition-all ${
+    className={`p-7 rounded-card bg-[var(--surface)] border-2 flex flex-col justify-between relative transition-all ${
       isTerm2Locked
         ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75'
         : 'border-emerald-500/40 shadow-soft hover:border-emerald-500'
@@ -54,7 +54,9 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
 
       <div className="mb-6">
         <div className="flex items-baseline gap-2">
-          <span className={`text-4xl font-black ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}>
+          <span
+            className={`text-4xl font-black ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+          >
             {gradePricing.term2Plan?.price ?? 110}
           </span>
           <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الثاني</span>
@@ -66,15 +68,21 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
 
       <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
         <li className="flex items-center gap-2">
-          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
+          <Check
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+          />
           <span>الوحدة 3: تصميم صفحات الويب بلغة HTML</span>
         </li>
         <li className="flex items-center gap-2">
-          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
+          <Check
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+          />
           <span>الوحدة 4: الأمن الرقمي والأخلاقيات والـ AI</span>
         </li>
         <li className="flex items-center gap-2">
-          <Check className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`} />
+          <Check
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+          />
           <span>كويزات الدروس الفورية + اختبار تراكمي بعد كل وحدة</span>
         </li>
       </ul>

@@ -136,7 +136,10 @@ export function getClientIp(request: NextRequest): string {
   // 4. X-Forwarded-For: Take the entry at position (length - hops) from the right
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean);
+    const parts = forwarded
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
     const hops = getTrustedHops();
     const idx = parts.length - hops;
     if (idx >= 0 && IPV4_OR_IPV6_RE.test(parts[idx])) {

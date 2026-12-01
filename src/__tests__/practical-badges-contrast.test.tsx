@@ -1,4 +1,3 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -17,7 +16,8 @@ const progressState = {
 };
 
 vi.mock('@/features/curriculum', async () => {
-  const actual = await vi.importActual<typeof import('@/features/curriculum')>('@/features/curriculum');
+  const actual =
+    await vi.importActual<typeof import('@/features/curriculum')>('@/features/curriculum');
   return {
     ...actual,
     useCurriculum: () => ({
@@ -42,7 +42,7 @@ vi.mock('@/features/auth', () => ({
 import { PracticalCurriculumPage } from '@/features/programming/pages/PracticalCurriculumPage';
 
 function relativeLuminance(hex: string): number {
-  const channels = [1, 3, 5].map(idx => {
+  const channels = [1, 3, 5].map((idx) => {
     const val = parseInt(hex.slice(idx, idx + 2), 16) / 255;
     return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
   });
@@ -58,7 +58,7 @@ function contrastRatio(fgHex: string, bgHex: string): number {
 describe('PracticalCurriculumPage WCAG AA badge contrast (V6-04)', () => {
   it('renders accessible contrast colors for Python, Scratch, HTML, and JS badges', () => {
     const html = renderToStaticMarkup(
-      <PracticalCurriculumPage onNavigate={vi.fn()} onSelectLanguage={vi.fn()} />
+      <PracticalCurriculumPage onNavigate={vi.fn()} onSelectLanguage={vi.fn()} />,
     );
 
     expect(html).toContain('text-[#2B5F8A]');

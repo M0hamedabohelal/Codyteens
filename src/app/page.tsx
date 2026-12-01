@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Metadata } from 'next';
 import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
 import { Navbar } from '@/shell/layouts/Navbar';

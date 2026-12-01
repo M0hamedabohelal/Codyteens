@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Sparkles } from 'lucide-react';
 import { usePricing } from '@/features/billing/model/PricingContext';
@@ -21,7 +20,8 @@ export function PricingSection() {
             استثمار بسيط في تفوق دراسي مضمون
           </h2>
           <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-            اختر ما يناسبك: ادفع بالوحدة التي ترغب في مذاكرتها الآن، أو احصل على اشتراك المنهج كاملاً مع كامل المزايا.
+            اختر ما يناسبك: ادفع بالوحدة التي ترغب في مذاكرتها الآن، أو احصل على اشتراك المنهج كاملاً
+            مع كامل المزايا.
           </p>
         </div>
 
@@ -43,8 +43,12 @@ export function PricingSection() {
 
               <div className="pt-2 pb-1 border-y border-line">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-3xl font-title font-bold text-ink">{grade2Pricing.perUnitPrice}</span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للوحدة (تانية ثانوي)</span>
+                  <span className="text-3xl font-title font-bold text-ink">
+                    {grade2Pricing.perUnitPrice}
+                  </span>
+                  <span className="text-xs text-ink-muted font-title">
+                    جنيه مصري / للوحدة (تانية ثانوي)
+                  </span>
                 </div>
                 <p className="text-[11px] text-ink-muted mt-1">
                   وللصف الأول الثانوي: {grade1Pricing.perUnitPrice} ج.م للوحدة
@@ -102,8 +106,12 @@ export function PricingSection() {
                   <span className="text-3xl font-title font-bold text-primary">
                     {termPlan.price}
                   </span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للباقة كاملة</span>
-                  <span className="text-xs text-ink-muted line-through ms-auto">{termPlan.originalPrice} ج.م</span>
+                  <span className="text-xs text-ink-muted font-title">
+                    جنيه مصري / للباقة كاملة
+                  </span>
+                  <span className="text-xs text-ink-muted line-through ms-auto">
+                    {termPlan.originalPrice} ج.م
+                  </span>
                 </div>
               </div>
 

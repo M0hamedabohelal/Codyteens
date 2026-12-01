@@ -87,7 +87,7 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
             لا توجد دروس مضافة في هذه الوحدة بعد. انقر على &quot;إضافة درس&quot; لإضافة الدرس الأول.
           </p>
         ) : (
-          unit.lessons.map(lesson => (
+          unit.lessons.map((lesson) => (
             <div
               key={lesson.id}
               className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/80 px-3 rounded-xl transition-colors"

@@ -29,6 +29,6 @@ export async function requireAdmin(request: NextRequest): Promise<SessionPayload
 export function adminDenied() {
   return NextResponse.json(
     { error: 'forbidden', message: 'هذه الصفحة مخصصة للمشرفين فقط.' },
-    { status: 403 }
+    { status: 403 },
   );
 }

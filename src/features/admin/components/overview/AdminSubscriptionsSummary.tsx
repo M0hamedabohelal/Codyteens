@@ -63,7 +63,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-          {Object.values(GRADE_PRICING).map(grade => (
+          {Object.values(GRADE_PRICING).map((grade) => (
             <button
               key={grade.gradeId}
               onClick={() => onSelectGrade(grade.gradeId as 'grade-1' | 'grade-2')}
@@ -87,7 +87,9 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
               : 0}
             %) — ترم كامل: {gradeStats.term.toLocaleString('ar-EG')} — وحدات/لغات:{' '}
             {gradeStats.unit.toLocaleString('ar-EG')} — إيرادات الصف:{' '}
-            <span className="text-brand-green">{gradeStats.revenue.toLocaleString('ar-EG')} ج.م</span>
+            <span className="text-brand-green">
+              {gradeStats.revenue.toLocaleString('ar-EG')} ج.م
+            </span>
           </p>
         )}
       </div>
@@ -96,12 +98,21 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         {[
           { label: 'طلاب الصف', value: gradeStats?.students ?? 0, tone: 'text-brand-navy' },
           { label: 'اشتراك ترم كامل', value: gradeStats?.term ?? 0, tone: 'text-brand-green' },
-          { label: 'اشتراك وحدات/لغات محددة', value: gradeStats?.unit ?? 0, tone: 'text-brand-cyan' },
+          {
+            label: 'اشتراك وحدات/لغات محددة',
+            value: gradeStats?.unit ?? 0,
+            tone: 'text-brand-cyan',
+          },
           { label: 'بدون اشتراك', value: gradeStats?.free ?? 0, tone: 'text-textMuted' },
-        ].map(item => (
-          <div key={item.label} className="p-3.5 rounded-xl bg-slate-50 border border-brand-border text-center">
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="p-3.5 rounded-xl bg-slate-50 border border-brand-border text-center"
+          >
             <span className={`text-2xl font-black block ${item.tone}`}>{item.value}</span>
-            <span className="text-[11px] font-bold text-textSecondary mt-1 block">{item.label}</span>
+            <span className="text-[11px] font-bold text-textSecondary mt-1 block">
+              {item.label}
+            </span>
           </div>
         ))}
       </div>
@@ -121,7 +132,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {GRADE_PRICING[selectedGrade]?.individualItems.map(item => {
+              {GRADE_PRICING[selectedGrade]?.individualItems.map((item) => {
                 const count = stats.itemBreakdown?.[selectedGrade]?.[item.id] ?? 0;
                 const isTheoretical = item.category === 'theoretical';
                 return (
@@ -143,7 +154,9 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                         {item.shortName}
                       </span>
                     </span>
-                    <span className={`text-sm font-black shrink-0 ${count > 0 ? 'text-brand-green' : 'text-textMuted'}`}>
+                    <span
+                      className={`text-sm font-black shrink-0 ${count > 0 ? 'text-brand-green' : 'text-textMuted'}`}
+                    >
                       {count}
                     </span>
                   </div>
@@ -158,7 +171,8 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold text-textSecondary">
-              استخدام أكواد الشحن (فعلي — محفوظ على الخادم — كل الصفوف: {stats?.voucherRedemptions ?? 0} عملية شحن)
+              استخدام أكواد الشحن (فعلي — محفوظ على الخادم — كل الصفوف:{' '}
+              {stats?.voucherRedemptions ?? 0} عملية شحن)
             </h4>
             <Button variant="outline" size="sm" onClick={() => onTabChange('vouchers')}>
               إدارة وتوليد الأكواد
@@ -170,9 +184,13 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                 key={code}
                 className="p-3 rounded-xl bg-slate-50 border border-brand-border flex items-center justify-between text-xs"
               >
-                <span className="font-mono font-bold text-brand-navy" dir="ltr">{code}</span>
+                <span className="font-mono font-bold text-brand-navy" dir="ltr">
+                  {code}
+                </span>
                 <div className="flex items-center gap-2.5 text-textMuted">
-                  <span>{usage.usedCount} / {usage.maxUses} استخدام</span>
+                  <span>
+                    {usage.usedCount} / {usage.maxUses} استخدام
+                  </span>
                   <Badge variant={usage.plan === 'term' ? 'success' : 'purple'} size="sm">
                     {usage.plan === 'term' ? 'ترم' : 'وحدات'}
                   </Badge>
@@ -183,7 +201,9 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-brand-border text-xs">
-          <span className="font-semibold text-textMuted">لم تُنشأ أكواد شحن بعد في قاعدة البيانات.</span>
+          <span className="font-semibold text-textMuted">
+            لم تُنشأ أكواد شحن بعد في قاعدة البيانات.
+          </span>
           <Button variant="outline" size="sm" onClick={() => onTabChange('vouchers')}>
             إنشاء دفعة أكواد
           </Button>

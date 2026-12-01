@@ -60,7 +60,8 @@ export const AdminVouchersPage: React.FC = () => {
               </h2>
               <p className="text-xs text-[var(--ink-muted)] mt-1">
                 نقاط التحقق المشفّرة (<code dir="ltr">/api/webhooks/payments/paymob</code> و
-                <code dir="ltr">/api/webhooks/payments/fawry</code>) مفعّلة وتتحقق من HMAC-SHA512 / SHA-256 فور ضبط مفاتيح البيئة.
+                <code dir="ltr">/api/webhooks/payments/fawry</code>) مفعّلة وتتحقق من HMAC-SHA512 /
+                SHA-256 فور ضبط مفاتيح البيئة.
               </p>
             </div>
           </div>
@@ -84,7 +85,7 @@ export const AdminVouchersPage: React.FC = () => {
         plan={plan}
         onChangePlan={setPlan}
         gradeId={gradeId}
-        onChangeGradeId={val => {
+        onChangeGradeId={(val) => {
           setGradeId(val);
           setSelectedUnits([]);
         }}

@@ -64,7 +64,7 @@ export const AdminStudentsPage: React.FC = () => {
   const columns: Column<StudentUser>[] = [
     {
       header: 'اسم الطالب والبريد الإلكتروني',
-      render: s => (
+      render: (s) => (
         <div>
           <span className="font-bold text-brand-navy dark:text-white block">{s.name}</span>
           <span className="text-[11px] text-textMuted font-mono block mt-0.5" dir="ltr">
@@ -75,7 +75,7 @@ export const AdminStudentsPage: React.FC = () => {
     },
     {
       header: 'الصف الدراسي',
-      render: s => (
+      render: (s) => (
         <div className="flex items-center gap-1.5">
           <GraduationCap className="w-3.5 h-3.5 text-brand-primary" />
           <span className="font-semibold text-brand-navy dark:text-white">
@@ -86,7 +86,7 @@ export const AdminStudentsPage: React.FC = () => {
     },
     {
       header: 'أرقام الهاتف',
-      render: s => (
+      render: (s) => (
         <div className="space-y-0.5">
           <span className="text-[11px] text-textMuted font-mono block" dir="ltr">
             <Phone className="w-3 h-3 inline me-1" aria-hidden="true" />
@@ -100,11 +100,11 @@ export const AdminStudentsPage: React.FC = () => {
     },
     {
       header: 'حالة الاشتراك',
-      render: s => subscriptionBadge(s.subscriptionType, s.gradeId),
+      render: (s) => subscriptionBadge(s.subscriptionType, s.gradeId),
     },
     {
       header: 'تاريخ التسجيل',
-      render: s => (
+      render: (s) => (
         <span className="text-[11px] text-textMuted flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {formatDateTime(s.createdAt)}
@@ -113,7 +113,9 @@ export const AdminStudentsPage: React.FC = () => {
     },
     {
       header: 'آخر دخول',
-      render: s => <span className="text-[11px] text-textMuted">{formatDateTime(s.lastLoginAt)}</span>,
+      render: (s) => (
+        <span className="text-[11px] text-textMuted">{formatDateTime(s.lastLoginAt)}</span>
+      ),
     },
   ];
 
@@ -150,7 +152,7 @@ export const AdminStudentsPage: React.FC = () => {
         subtitle="الحسابات المسجلة على الخادم كما دخلتها الطلاب بأنفسهم (الاسم، الصف، الهواتف، الاشتراك)"
         data={students}
         columns={columns}
-        keyExtractor={s => s.email}
+        keyExtractor={(s) => s.email}
         searchPlaceholder="بحث بالاسم أو البريد الإلكتروني..."
         searchFilter={(s, q) =>
           s.name.includes(q) || s.email.toLowerCase().includes(q.toLowerCase())
@@ -162,7 +164,7 @@ export const AdminStudentsPage: React.FC = () => {
         ]}
         activeFilter={gradeFilter}
         onFilterChange={setGradeFilter}
-        actionsRender={s => {
+        actionsRender={(s) => {
           const waUrl = buildWhatsAppParentUrl(s, ITEM_NAMES);
           return (
             <div className="flex items-center gap-1">
@@ -210,15 +212,19 @@ export const AdminStudentsPage: React.FC = () => {
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-bold text-textSecondary flex items-center gap-1.5">
           <Users className="w-4 h-4 text-brand-primary" />
-          {loading
-            ? 'جاري تحميل السجل...'
-            : `${students.length} حساب طالب مسجل فعلياً على الخادم`}
+          {loading ? 'جاري تحميل السجل...' : `${students.length} حساب طالب مسجل فعلياً على الخادم`}
           {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-primary" />}
         </span>
         <Button
           variant="outline"
           size="sm"
-          icon={loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+          icon={
+            loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )
+          }
           onClick={loadStudents}
           disabled={loading}
         >

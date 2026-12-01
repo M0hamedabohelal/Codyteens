@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
 import { Button } from './Button';
 import { logger } from '@/shared/lib/logger';
@@ -15,7 +15,7 @@ interface State {
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
-    error: null
+    error: null,
   };
 
   public static getDerivedStateFromError(error: Error): State {
@@ -46,12 +46,16 @@ export class ErrorBoundary extends Component<Props, State> {
                 عذراً، حدث خطأ غير متوقع
               </h1>
               <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-                واجه النظام مشكلة مؤقتة أثناء معالجة الصفحة. لقد تم تسجيل تفاصيل الخطأ لضمان استقرار تجربتك التعليمية.
+                واجه النظام مشكلة مؤقتة أثناء معالجة الصفحة. لقد تم تسجيل تفاصيل الخطأ لضمان استقرار
+                تجربتك التعليمية.
               </p>
             </div>
 
             {this.state.error && (
-              <div className="p-3 bg-bg-alt rounded-xl text-left font-mono text-[11px] text-[var(--ink-muted)] overflow-x-auto" dir="ltr">
+              <div
+                className="p-3 bg-bg-alt rounded-xl text-left font-mono text-[11px] text-[var(--ink-muted)] overflow-x-auto"
+                dir="ltr"
+              >
                 {this.state.error.message}
               </div>
             )}

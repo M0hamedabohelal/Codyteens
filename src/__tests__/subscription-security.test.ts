@@ -9,6 +9,7 @@ import {
   resetTestDbForTesting,
   updateUserSubscription,
 } from '@/lib/server/db';
+import { seedVouchersFromScript } from './helpers/loadSeedDb';
 
 describe('R-04: Subscription Privilege Escalation Prevention', () => {
   const secret = 'test-secret-key-at-least-32-characters-long!';
@@ -16,12 +17,13 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
 
   beforeEach(() => {
     resetTestDbForTesting();
+    seedVouchersFromScript();
   });
 
   const createStudentSessionToken = async (
     existingSubscription: 'none' | 'unit' | 'term' = 'none',
     gradeId: 'grade-1' | 'grade-2' = 'grade-2',
-    email = `student_${Date.now()}_${Math.random()}@example.com`
+    email = `student_${Date.now()}_${Math.random()}@example.com`,
   ) => {
     const user = createUser({
       name: 'Test Student',
@@ -30,7 +32,11 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
       gradeId,
     });
     if (existingSubscription !== 'none') {
-      updateUserSubscription(user.id, existingSubscription, existingSubscription === 'unit' ? ['unit-1'] : []);
+      updateUserSubscription(
+        user.id,
+        existingSubscription,
+        existingSubscription === 'unit' ? ['unit-1'] : [],
+      );
     }
     const payload: SessionPayload = {
       id: user.id,
@@ -49,7 +55,7 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
   it('rejects unauthenticated requests with 401', async () => {
     const req = new NextRequest('http://localhost:3000/api/subscription', {
       method: 'POST',
-      body: JSON.stringify({ action: 'redeem', code: 'UNIT-ACCESS-2026', plan: 'term' }),
+      body: JSON.stringify({ action: 'redeem', code: 'SEED-TEST-UNIT', plan: 'term' }),
       headers: { 'Content-Type': 'application/json' },
     });
 
@@ -57,13 +63,13 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
     expect(res.status).toBe(401);
   });
 
-  it('prevents privilege escalation: UNIT-ACCESS-2026 + plan: "term" results in "unit" subscription', async () => {
+  it('prevents privilege escalation: SEED-TEST-UNIT + plan: "term" results in "unit" subscription', async () => {
     const token = await createStudentSessionToken('none');
     const req = new NextRequest('http://localhost:3000/api/subscription', {
       method: 'POST',
       body: JSON.stringify({
         action: 'redeem',
-        code: 'UNIT-ACCESS-2026',
+        code: 'SEED-TEST-UNIT',
         plan: 'term', // Attempted escalation!
         unitId: 'unit-2',
       }),
@@ -82,13 +88,13 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
     expect(body.user.subscribedUnitIds).toContain('unit-2');
   });
 
-  it('term voucher CODY-TERM-2026 grants term subscription with all units', async () => {
+  it('term voucher SEED-TEST-TERM grants term subscription with all units', async () => {
     const token = await createStudentSessionToken('none');
     const req = new NextRequest('http://localhost:3000/api/subscription', {
       method: 'POST',
       body: JSON.stringify({
         action: 'redeem',
-        code: 'CODY-TERM-2026',
+        code: 'SEED-TEST-TERM',
       }),
       headers: {
         'Content-Type': 'application/json',
@@ -145,7 +151,7 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
       method: 'POST',
       body: JSON.stringify({
         action: 'redeem',
-        code: 'UNIT-ACCESS-2026',
+        code: 'SEED-TEST-UNIT',
         unitId: 'g1-unit-3',
       }),
       headers: {
@@ -171,23 +177,23 @@ describe('R-04: Subscription Privilege Escalation Prevention', () => {
         gradeId: 'grade-2',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const res = await POST(
       new NextRequest('http://localhost:3000/api/subscription', {
         method: 'POST',
-        body: JSON.stringify({ action: 'redeem', code: 'CODY-TERM-2026' }),
+        body: JSON.stringify({ action: 'redeem', code: 'SEED-TEST-TERM' }),
         headers: {
           'Content-Type': 'application/json',
           cookie: `${SESSION_COOKIE}=${orphanToken}`,
         },
-      })
+      }),
     );
     expect(res.status).toBe(401);
     expect(getUserByEmail(orphanEmail)).toBeNull();
 
-    const directTx = redeemVoucherTransaction('CODY-TERM-2026', 'usr_non_existent', 'grade-2');
+    const directTx = redeemVoucherTransaction('SEED-TEST-TERM', 'usr_non_existent', 'grade-2');
     expect(directTx.success).toBe(false);
     expect(directTx.status).toBe(404);
     expect(directTx.error).toBe('user_not_found');

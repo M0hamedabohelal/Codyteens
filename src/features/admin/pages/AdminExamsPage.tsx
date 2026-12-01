@@ -1,30 +1,19 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
-import { CumulativeExam, Question } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { QuestionModal } from '@/features/admin/components/QuestionModal';
-import {
-  FileCheck2,
-  Plus,
-  HelpCircle,
-  Clock,
-  Sparkles,
-  Award,
-  CheckCircle2,
-  Layers,
-  Trash2
-} from 'lucide-react';
+import { Plus, HelpCircle, Clock, CheckCircle2, Trash2 } from 'lucide-react';
 
 export const AdminExamsPage: React.FC = () => {
-  const { cumulativeExams, units, addQuestionToCumulativeExam, deleteQuestionFromCumulativeExam } = useCurriculum();
+  const { cumulativeExams, addQuestionToCumulativeExam, deleteQuestionFromCumulativeExam } =
+    useCurriculum();
   const [selectedExamId, setSelectedExamId] = useState<string>(cumulativeExams[0]?.id || '');
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
   const [saveSuccessNotice, setSaveSuccessNotice] = useState<string | null>(null);
 
-  const activeExam =
-    cumulativeExams.find(e => e.id === selectedExamId) || cumulativeExams[0];
+  const activeExam = cumulativeExams.find((e) => e.id === selectedExamId) || cumulativeExams[0];
 
   const handleSaveQuestion = (qData: {
     text: string;
@@ -58,7 +47,9 @@ export const AdminExamsPage: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
-          <Badge variant="cyan" size="sm">بنك الأسئلة والتقييمات التراكمية</Badge>
+          <Badge variant="cyan" size="sm">
+            بنك الأسئلة والتقييمات التراكمية
+          </Badge>
           <h1 className="text-xl sm:text-2xl font-black text-brand-navy">
             إدارة الامتحانات التراكمية والشاملة
           </h1>
@@ -79,7 +70,7 @@ export const AdminExamsPage: React.FC = () => {
 
       {/* Cumulative Exams Selector Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {cumulativeExams.map(exam => {
+        {cumulativeExams.map((exam) => {
           const isSelected = selectedExamId === exam.id;
 
           return (
@@ -98,7 +89,11 @@ export const AdminExamsPage: React.FC = () => {
                 <Badge variant="purple" size="sm">
                   {exam.requiredUnitIds.length} وحدات مغطاة
                 </Badge>
-                {isSelected && <Badge variant="primary" size="sm">محدد</Badge>}
+                {isSelected && (
+                  <Badge variant="primary" size="sm">
+                    محدد
+                  </Badge>
+                )}
               </div>
 
               <h3 className="text-sm font-bold text-brand-navy line-clamp-1">{exam.title}</h3>
@@ -123,12 +118,13 @@ export const AdminExamsPage: React.FC = () => {
 
       {/* Active Exam Questions Review */}
       {activeExam && (
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+        <Card
+          padding="lg"
+          className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4"
+        >
           <div className="flex items-center justify-between pb-3 border-b border-brand-border">
             <div>
-              <h3 className="text-base font-bold text-brand-navy">
-                أسئلة: {activeExam.title}
-              </h3>
+              <h3 className="text-base font-bold text-brand-navy">أسئلة: {activeExam.title}</h3>
               <p className="text-xs text-textMuted">
                 نسبة النجاح المشروطة: {activeExam.passingScorePercentage}%
               </p>
@@ -171,7 +167,9 @@ export const AdminExamsPage: React.FC = () => {
                       >
                         <span>{opt}</span>
                         {isRight && (
-                          <span className="text-xs text-[var(--success)] font-bold">✓ الإجابة الصحيحة</span>
+                          <span className="text-xs text-[var(--success)] font-bold">
+                            ✓ الإجابة الصحيحة
+                          </span>
                         )}
                       </div>
                     );
@@ -199,4 +197,3 @@ export const AdminExamsPage: React.FC = () => {
     </div>
   );
 };
-

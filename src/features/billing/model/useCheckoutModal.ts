@@ -17,6 +17,7 @@ import {
   isUnitEffectiveTermLocked,
 } from '@/lib/accessControl';
 import { PaymentTab } from '@/features/billing/components/checkout/PaymentMethodTabs';
+import { useOnlineOrder } from '@/features/billing/model/useOnlineOrder';
 
 interface UseCheckoutModalArgs {
   isOpen: boolean;
@@ -60,7 +61,7 @@ export function useCheckoutModal({
     return isUnitEffectiveTermLocked(
       { id: item.id, gradeId: activeGradeId, semesterId: item.semesterId },
       activeSemester,
-      accessPolicy
+      accessPolicy,
     );
   };
 
@@ -68,13 +69,13 @@ export function useCheckoutModal({
     const wanted = initialUnitIds && initialUnitIds.length > 0 ? initialUnitIds : [initialUnitId];
     const valid = wanted.filter((id): id is string => {
       if (!id) return false;
-      const gradeItem = gradePricing.individualItems.find(i => i.id === id);
+      const gradeItem = gradePricing.individualItems.find((i) => i.id === id);
       if (gradeItem) {
         return !isCheckoutItemDisabled(gradeItem);
       }
-      return ALL_PRICING_ITEMS.some(i => i.id === id);
+      return ALL_PRICING_ITEMS.some((i) => i.id === id);
     });
-    const fallbackItem = gradePricing.individualItems.find(i => !isCheckoutItemDisabled(i));
+    const fallbackItem = gradePricing.individualItems.find((i) => !isCheckoutItemDisabled(i));
     return valid.length > 0
       ? Array.from(new Set(valid))
       : [fallbackItem?.id || initialUnitId || 'unit-1'];
@@ -95,6 +96,7 @@ export function useCheckoutModal({
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const onlineOrder = useOnlineOrder(isOpen);
 
   const initialUnitIdsKey = (initialUnitIds || []).join('|');
   const wasOpenRef = useRef(false);
@@ -115,18 +117,21 @@ export function useCheckoutModal({
   }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId]);
 
   const toggleUnit = (id: string) => {
-    setSelectedUnits(prev =>
-      prev.includes(id) ? (prev.length > 1 ? prev.filter(x => x !== id) : prev) : [...prev, id]
+    setSelectedUnits((prev) =>
+      prev.includes(id) ? (prev.length > 1 ? prev.filter((x) => x !== id) : prev) : [...prev, id],
     );
   };
 
   const selectedItems: PricingItem[] = (() => {
     const picks = selectedUnits
-      .map(id => itemById(id, activeGradeId) || ALL_PRICING_ITEMS.find(i => i.id === id))
+      .map((id) => itemById(id, activeGradeId) || ALL_PRICING_ITEMS.find((i) => i.id === id))
       .filter((i): i is PricingItem => !!i);
     return picks.length > 0
       ? picks
-      : ([itemById(gradePricing.individualItems[0]?.id, activeGradeId) || gradePricing.individualItems[0]].filter(Boolean) as PricingItem[]);
+      : ([
+          itemById(gradePricing.individualItems[0]?.id, activeGradeId) ||
+            gradePricing.individualItems[0],
+        ].filter(Boolean) as PricingItem[]);
   })();
   const unitTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
 
@@ -144,7 +149,10 @@ export function useCheckoutModal({
       return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
     }
     if (initialPlan === 'bundle') {
-      return { price: PROGRAMMING_PRICING.bundlePlan.price, title: PROGRAMMING_PRICING.bundlePlan.name };
+      return {
+        price: PROGRAMMING_PRICING.bundlePlan.price,
+        title: PROGRAMMING_PRICING.bundlePlan.name,
+      };
     }
     return { price: gradePricing.fullTermPlan.price, title: gradePricing.fullTermPlan.name };
   };
@@ -154,7 +162,7 @@ export function useCheckoutModal({
   const currentPlanTitle =
     selectedPlan === 'term'
       ? planInfo.title
-      : `${selectedItems.map(i => i.shortName).join(' + ')} (${unitTotal} ج.م)`;
+      : `${selectedItems.map((i) => i.shortName).join(' + ')} (${unitTotal} ج.م)`;
 
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
@@ -203,10 +211,12 @@ export function useCheckoutModal({
       }
 
       setSuccessMessage(
-        `تم التحقق بنجاح من الكود الأكاديمي (${cleanCode})! تم تفعيل "${currentPlanTitle}" لحسابك.`
+        `تم التحقق بنجاح من الكود الأكاديمي (${cleanCode})! تم تفعيل "${currentPlanTitle}" لحسابك.`,
       );
       setIsSuccess(true);
-      void refreshSession().then(() => refreshProgress?.()).catch(() => {});
+      void refreshSession()
+        .then(() => refreshProgress?.())
+        .catch(() => {});
 
       try {
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
@@ -231,15 +241,36 @@ export function useCheckoutModal({
   const handleWhatsAppConfirm = () => {
     addNotification({
       title: '⏳ تم تسجيل طلب التحويل',
-      message: 'تم إرسال بيانات التحويل بنجاح. سيتم مراجعة الإيصال وتفعيل الحساب بعد التحقق من المشرف.',
+      message:
+        'تم إرسال بيانات التحويل بنجاح. سيتم مراجعة الإيصال وتفعيل الحساب بعد التحقق من المشرف.',
       type: 'system',
     });
 
     const studentName = user?.name || 'طالب';
     const message = encodeURIComponent(
-      `السلام عليكم، أنا ${studentName}، قمت بتحويل مبلغ ${currentPrice} ج.م للاشتراك في "${currentPlanTitle}" عبر منصة CodyTeens التعليمية، وأرفق لكم إيصال التحويل لتفعيل حسابي.`
+      `السلام عليكم، أنا ${studentName}، قمت بتحويل مبلغ ${currentPrice} ج.م للاشتراك في "${currentPlanTitle}" عبر منصة CodyTeens التعليمية، وأرفق لكم إيصال التحويل لتفعيل حسابي.`,
     );
     window.open(`https://wa.me/201023456789?text=${message}`, '_blank');
+  };
+
+  const handleCreateOnlineOrder = async () => {
+    const order = await onlineOrder.createOrder({
+      plan: selectedPlan,
+      unitIds: selectedUnits,
+    });
+    if (order) {
+      addNotification({
+        title: 'تم إنشاء طلب الدفع الإلكتروني',
+        message: `مرجع الطلب ${order.id} بمبلغ ${order.amountPiasters / 100} ج.م بانتظار تأكيد البوابة.`,
+        type: 'system',
+      });
+    }
+  };
+
+  const handleRefreshAfterOrder = () => {
+    void refreshSession()
+      .then(() => refreshProgress?.())
+      .catch(() => {});
   };
 
   return {
@@ -267,5 +298,8 @@ export function useCheckoutModal({
     successMessage,
     handleVoucherRedeem,
     handleWhatsAppConfirm,
+    onlineOrder,
+    handleCreateOnlineOrder,
+    handleRefreshAfterOrder,
   };
 }

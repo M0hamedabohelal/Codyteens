@@ -64,11 +64,13 @@ export function createPaymentOrder(options: {
   const cleanGrade = options.gradeId;
   const cleanUnits = options.plan === 'unit' ? Array.from(new Set(options.unitIds)) : [];
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO payment_orders (
       id, user_id, provider, plan, grade_id, unit_ids, amount_piasters, status, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
-  `).run(
+  `,
+  ).run(
     id,
     options.userId,
     options.provider,
@@ -77,7 +79,7 @@ export function createPaymentOrder(options: {
     JSON.stringify(cleanUnits),
     Math.trunc(options.amountPiasters),
     now,
-    now
+    now,
   );
 
   return getPaymentOrderById(id)!;
@@ -85,9 +87,8 @@ export function createPaymentOrder(options: {
 
 export function getPaymentOrderById(orderId: string): PaymentOrderRecord | null {
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM payment_orders WHERE id = ?')
-    .get(orderId) as PaymentOrderRecord | undefined;
+  const row = db.prepare('SELECT * FROM payment_orders WHERE id = ?').get(orderId) as
+    PaymentOrderRecord | undefined;
   return row || null;
 }
 
@@ -195,11 +196,13 @@ export function fulfillPaymentWebhook(options: {
       return { ok: false, status: 400, error: resolved.error };
     }
 
-    const orderUpdate = db.prepare(
-      `UPDATE payment_orders
+    const orderUpdate = db
+      .prepare(
+        `UPDATE payment_orders
        SET status = 'paid', provider_ref = ?, raw_payload = ?, updated_at = ?
-       WHERE id = ? AND status = 'pending'`
-    ).run(options.providerRef, options.rawPayload.slice(0, 8000), now, freshOrder.id);
+       WHERE id = ? AND status = 'pending'`,
+      )
+      .run(options.providerRef, options.rawPayload.slice(0, 8000), now, freshOrder.id);
 
     if (orderUpdate.changes !== 1) {
       db.exec('ROLLBACK;');
@@ -207,20 +210,20 @@ export function fulfillPaymentWebhook(options: {
     }
 
     db.prepare(
-      'INSERT INTO payment_webhook_events (event_id, provider, order_id, received_at) VALUES (?, ?, ?, ?)'
+      'INSERT INTO payment_webhook_events (event_id, provider, order_id, received_at) VALUES (?, ?, ?, ?)',
     ).run(options.eventId, options.provider, freshOrder.id, now);
 
     const unitsJson = JSON.stringify(resolved.finalUnits);
     db.prepare(
       `UPDATE users
        SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
-       WHERE id = ?`
+       WHERE id = ?`,
     ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
     db.prepare(
       `UPDATE progress
        SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
-       WHERE user_id = ?`
+       WHERE user_id = ?`,
     ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
     db.exec('COMMIT;');

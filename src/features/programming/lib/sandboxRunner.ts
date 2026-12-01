@@ -30,7 +30,7 @@ function destroySandboxIframe() {
   }
   sandboxReady = false;
   const pending = sandboxReadyCallbacks.splice(0);
-  pending.forEach(cb => cb.reject(new Error('sandbox_disposed')));
+  pending.forEach((cb) => cb.reject(new Error('sandbox_disposed')));
 }
 
 function ensureSandboxIframe(): Promise<HTMLIFrameElement> {
@@ -66,7 +66,7 @@ function ensureSandboxIframe(): Promise<HTMLIFrameElement> {
           window.removeEventListener('message', onReadyMessage);
           sandboxReady = true;
           const cbs = sandboxReadyCallbacks.splice(0);
-          cbs.forEach(cb => cb.resolve(iframe));
+          cbs.forEach((cb) => cb.resolve(iframe));
         }
       };
 
@@ -76,7 +76,7 @@ function ensureSandboxIframe(): Promise<HTMLIFrameElement> {
           window.removeEventListener('message', onReadyMessage);
           destroySandboxIframe();
         },
-        { once: true }
+        { once: true },
       );
 
       window.addEventListener('message', onReadyMessage);
@@ -88,9 +88,9 @@ function ensureSandboxIframe(): Promise<HTMLIFrameElement> {
 export function runInSandboxedIframe(
   lang: 'python' | 'javascript',
   code: string,
-  timeoutMs: number
+  timeoutMs: number,
 ): Promise<RunResult> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const start = performance.now();
     const runId = allocateRunId();
     let settled = false;
@@ -112,8 +112,8 @@ export function runInSandboxedIframe(
         const timeoutMsg = isInitPhase
           ? 'تعذر الاتصال ببيئة تشغيل Python السحابية خلال المهلة المحددة.'
           : lang === 'python'
-          ? 'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود Python.'
-          : `خطأ: تجاوز الحد الزمني للتشغيل (${timeoutMs / 1000} ثوانٍ)، تحقق من وجود حلقة لا نهائية في الكود`;
+            ? 'خطأ: تجاوز الحد الأقصى لوقت التشغيل (6 ثوانٍ). تأكد من عدم وجود حلقة لا نهائية (مثل: while True) في كود Python.'
+            : `خطأ: تجاوز الحد الزمني للتشغيل (${timeoutMs / 1000} ثوانٍ)، تحقق من وجود حلقة لا نهائية في الكود`;
         finish({ lines: [timeoutMsg], ok: false, ms });
       }, ms);
     };
@@ -139,7 +139,7 @@ export function runInSandboxedIframe(
     armTimer(execStarted ? timeoutMs : PYODIDE_INIT_TIMEOUT_MS, !execStarted);
 
     ensureSandboxIframe()
-      .then(iframe => {
+      .then((iframe) => {
         if (settled) return;
         iframe.contentWindow?.postMessage({ type: 'run', id: runId, lang, code }, '*');
       })

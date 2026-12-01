@@ -1,7 +1,6 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import { mockUnits } from '@/features/curriculum/data/mockCurriculum';
-import { LessonDetailClient } from './LessonDetailClient';
+import { LessonDetailClient } from '@/features/curriculum/pages/LessonDetailClient';
 
 export default async function LessonPage({
   params,
@@ -14,7 +13,7 @@ export default async function LessonPage({
   const { section } = await searchParams;
 
   const lessonExists = mockUnits.some((unit) =>
-    unit.lessons.some((lesson) => lesson.id === lessonId)
+    unit.lessons.some((lesson) => lesson.id === lessonId),
   );
 
   if (!lessonExists) {
@@ -22,9 +21,6 @@ export default async function LessonPage({
   }
 
   return (
-    <LessonDetailClient
-      lessonId={lessonId}
-      initialSection={section === 'pdf' ? 'pdf' : 'video'}
-    />
+    <LessonDetailClient lessonId={lessonId} initialSection={section === 'pdf' ? 'pdf' : 'video'} />
   );
 }

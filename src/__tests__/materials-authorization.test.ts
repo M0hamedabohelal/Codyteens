@@ -32,7 +32,11 @@ describe('Materials Authorization & Privacy Cache Rules', () => {
     }
   });
 
-  async function makeMaterialRequest(filename: string, token?: string, extraHeaders: Record<string, string> = {}) {
+  async function makeMaterialRequest(
+    filename: string,
+    token?: string,
+    extraHeaders: Record<string, string> = {},
+  ) {
     const headers: Record<string, string> = {
       host: 'localhost:3000',
       'sec-fetch-site': 'same-origin',
@@ -77,7 +81,7 @@ describe('Materials Authorization & Privacy Cache Rules', () => {
         gradeId: 'grade-2',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const freeRes = await makeMaterialRequest('unit-1-test-summary.pdf', freeToken);
@@ -101,7 +105,7 @@ describe('Materials Authorization & Privacy Cache Rules', () => {
         gradeId: 'grade-2',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     // Allowed for purchased unit-1 with strict private cache headers
@@ -122,7 +126,7 @@ describe('Materials Authorization & Privacy Cache Rules', () => {
         name: 'مشرف',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
     const adminRes = await makeMaterialRequest('unit-1-test-summary.pdf', adminToken);
     expect(adminRes.status).toBe(200);

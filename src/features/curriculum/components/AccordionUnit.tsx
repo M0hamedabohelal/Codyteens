@@ -44,24 +44,25 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   const [expanded, setExpanded] = useState(defaultExpanded && !adminLocked);
   const isExpanded = forceExpanded || expanded;
 
-  const completedLessonsCount = unit.lessons.filter(l => isLessonCompleted(l.id)).length;
+  const completedLessonsCount = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
   const totalLessons = unit.lessons.length;
   const examDone = isUnitExamCompleted(unit.id);
   const examLocked = isUnitExamLocked(unit.id);
-  const progressPercent = totalLessons > 0 ? Math.round((completedLessonsCount / totalLessons) * 100) : 0;
+  const progressPercent =
+    totalLessons > 0 ? Math.round((completedLessonsCount / totalLessons) * 100) : 0;
 
   const panelId = `unit-panel-${unit.id}`;
 
   return (
     <div
-      className={`rounded-[20px] border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-s-4 ${
+      className={`rounded-panel border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-s-4 ${
         adminLocked
           ? 'border-s-amber-500/60 opacity-90'
           : examDone
-          ? 'border-s-[var(--success)]'
-          : !examLocked
-          ? 'border-s-[var(--primary)]'
-          : 'border-s-[var(--line)]'
+            ? 'border-s-[var(--success)]'
+            : !examLocked
+              ? 'border-s-[var(--primary)]'
+              : 'border-s-[var(--line)]'
       }`}
     >
       <h2 className="m-0">
@@ -93,7 +94,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
 
               <span className="flex items-center gap-3 pt-0.5 text-xs font-bold text-[var(--ink-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180" aria-hidden="true" />
+                  <Play
+                    className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180"
+                    aria-hidden="true"
+                  />
                   <span>{totalLessons} دروس</span>
                 </span>
 
@@ -122,7 +126,10 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             ) : examDone ? (
               <span className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--success)]/12 text-[var(--success)] border border-[var(--success)]/25 font-bold text-xs shadow-2xs">
                 <span>مكتملة</span>
-                <CheckCircle2 className="w-4 h-4 fill-[var(--success)] text-[var(--surface)]" aria-hidden="true" />
+                <CheckCircle2
+                  className="w-4 h-4 fill-[var(--success)] text-[var(--surface)]"
+                  aria-hidden="true"
+                />
               </span>
             ) : (
               <span className="flex flex-col items-start gap-1">
@@ -152,8 +159,11 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
       </h2>
 
       {isExpanded && (
-        <div id={panelId} className="p-3.5 sm:p-5 bg-[var(--surface)] space-y-2.5 sm:space-y-3 border-t border-[var(--line)]/60 animate-fade-in">
-          {unit.lessons.map(lesson => (
+        <div
+          id={panelId}
+          className="p-3.5 sm:p-5 bg-[var(--surface)] space-y-2.5 sm:space-y-3 border-t border-[var(--line)]/60 animate-fade-in"
+        >
+          {unit.lessons.map((lesson) => (
             <LessonRow
               key={lesson.id}
               lesson={lesson}

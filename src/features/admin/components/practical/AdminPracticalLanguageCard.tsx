@@ -27,10 +27,10 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
           {language.name === 'Python'
             ? 'Py'
             : language.name === 'JavaScript'
-            ? 'JS'
-            : language.name === 'Scratch'
-            ? 'Sc'
-            : 'HTML'}
+              ? 'JS'
+              : language.name === 'Scratch'
+                ? 'Sc'
+                : 'HTML'}
         </span>
         <div>
           <h4 className="text-sm sm:text-base font-bold text-brand-navy dark:text-white">

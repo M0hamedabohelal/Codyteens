@@ -31,8 +31,8 @@ export function useAdminStudents() {
   };
 
   const handleToggleEditUnit = (itemId: string) => {
-    setEditUnitIds(prev =>
-      prev.includes(itemId) ? prev.filter(id => id !== itemId) : [...prev, itemId]
+    setEditUnitIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId],
     );
   };
 
@@ -48,10 +48,10 @@ export function useAdminStudents() {
         editSubType === 'none'
           ? []
           : editSubType === 'term'
-          ? editGradeId === 'grade-1'
-            ? ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
-            : ['unit-1', 'unit-2', 'unit-3', 'unit-4']
-          : editUnitIds;
+            ? editGradeId === 'grade-1'
+              ? ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
+              : ['unit-1', 'unit-2', 'unit-3', 'unit-4']
+            : editUnitIds;
 
       const res = await adminControlService.updateStudentAccess({
         studentId: editingStudent.id,
@@ -67,12 +67,12 @@ export function useAdminStudents() {
         subscribedUnitIds: res.student.subscribedUnitIds,
       };
 
-      setStudents(prev =>
-        prev.map(st =>
+      setStudents((prev) =>
+        prev.map((st) =>
           st.email === editingStudent.email || (st.id && st.id === editingStudent.id)
             ? updated
-            : st
-        )
+            : st,
+        ),
       );
       if (selectedStudent && selectedStudent.email === editingStudent.email) {
         setSelectedStudent(updated);
@@ -111,7 +111,7 @@ export function useAdminStudents() {
       if (!res.ok) throw new Error(`failed: ${res.status}`);
       const data = await res.json();
       const users: StudentUser[] = (data.users || []).filter(
-        (u: StudentUser) => u.role === 'student'
+        (u: StudentUser) => u.role === 'student',
       );
       setStudents(users);
     } catch {

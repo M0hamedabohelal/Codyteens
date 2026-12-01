@@ -1,4 +1,8 @@
-import { DEFAULT_ACTIVE_SEMESTER, isTermLockedForGrade, normalizeSemester } from '@/lib/academicTerm';
+import {
+  DEFAULT_ACTIVE_SEMESTER,
+  isTermLockedForGrade,
+  normalizeSemester,
+} from '@/lib/academicTerm';
 import { VALID_UNIT_OR_TRACK_RE } from './schema';
 import { getSetting } from './settings';
 
@@ -45,8 +49,7 @@ export function resolveSubscriptionEntitlements(options: {
         : [effectiveGradeId === 'grade-1' ? 'g1-unit-1' : 'unit-1'];
 
   for (const unitId of candidateUnits) {
-    const targetSemester =
-      unitId === 'g1-unit-3' || unitId === 'g1-unit-4' ? 'sem-2' : 'sem-1';
+    const targetSemester = unitId === 'g1-unit-3' || unitId === 'g1-unit-4' ? 'sem-2' : 'sem-1';
     if (isTermLockedForGrade(effectiveGradeId, targetSemester, activeSemester)) {
       return {
         ok: false,

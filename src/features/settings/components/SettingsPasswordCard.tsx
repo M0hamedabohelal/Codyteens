@@ -81,14 +81,17 @@ export const SettingsPasswordCard: React.FC = () => {
               type="password"
               dir="ltr"
               value={currentPassword}
-              onChange={e => setCurrentPassword(e.target.value)}
+              onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[var(--ink)] block" htmlFor="settings-new-password">
+            <label
+              className="text-xs font-bold text-[var(--ink)] block"
+              htmlFor="settings-new-password"
+            >
               كلمة المرور الجديدة (8 أحرف على الأقل)
             </label>
             <input
@@ -97,7 +100,7 @@ export const SettingsPasswordCard: React.FC = () => {
               dir="ltr"
               minLength={8}
               value={newPassword}
-              onChange={e => setNewPassword(e.target.value)}
+              onChange={(e) => setNewPassword(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
               required
             />

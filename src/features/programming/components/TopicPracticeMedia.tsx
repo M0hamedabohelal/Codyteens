@@ -7,7 +7,7 @@ import { PdfViewer } from '@/shared/media/PdfViewer';
 import { isValidPdfUrl } from '@/shared/lib';
 
 const CodePlayground = dynamic(
-  () => import('@/features/programming/components/CodePlayground').then(m => m.CodePlayground),
+  () => import('@/features/programming/components/CodePlayground').then((m) => m.CodePlayground),
   {
     ssr: false,
     loading: () => (
@@ -16,7 +16,7 @@ const CodePlayground = dynamic(
         <span className="text-xs">جاري تحميل محرر الأكواد...</span>
       </div>
     ),
-  }
+  },
 );
 
 interface TopicPracticeMediaProps {
@@ -80,7 +80,9 @@ export const TopicPracticeMedia: React.FC<TopicPracticeMediaProps> = ({
               <span>فيديو الشرح</span>
             </h2>
             <div className="flex items-center gap-3">
-              <span className="text-xs text-[var(--ink-muted)] font-mono">المدة: {topic.videoDuration}</span>
+              <span className="text-xs text-[var(--ink-muted)] font-mono">
+                المدة: {topic.videoDuration}
+              </span>
               <button
                 type="button"
                 onClick={() => onIdeOpenChange(!ideOpen)}

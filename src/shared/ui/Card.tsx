@@ -35,7 +35,7 @@ export const Card: React.FC<CardProps> = ({
     ? 'transition-all duration-200 hover:shadow-md hover:-translate-y-0.5'
     : 'shadow-xs';
 
-  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = event => {
+  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (event) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || !isInteractive || event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
@@ -49,7 +49,7 @@ export const Card: React.FC<CardProps> = ({
       className={`bg-[var(--surface)] text-[var(--ink)] rounded-card ${borderClass} ${paddingClasses[padding]} ${hoverClass} ${isInteractive ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]' : ''} ${className}`}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      role={isInteractive ? (role || 'button') : role}
+      role={isInteractive ? role || 'button' : role}
       tabIndex={isInteractive ? (tabIndex ?? 0) : tabIndex}
       {...divProps}
     >

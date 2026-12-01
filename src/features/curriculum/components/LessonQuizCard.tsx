@@ -3,7 +3,7 @@ import { Lesson, ExamResult } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { Lock, ArrowLeft, RotateCcw, Award } from 'lucide-react';
+import { Lock, ArrowLeft, RotateCcw } from 'lucide-react';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 
 export interface LessonQuizCardProps {
@@ -17,11 +17,10 @@ export interface LessonQuizCardProps {
 
 export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
   lesson,
-  unitNumber,
   isCompleted,
   isLocked,
   examResult,
-  onSelect
+  onSelect,
 }) => {
   const isCurrent = !isCompleted && !isLocked;
 
@@ -37,8 +36,8 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
           isCompleted
             ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20'
             : isCurrent
-            ? 'border-brand-purple/50 dark:border-purple-800/60 ring-2 ring-brand-purple/15 bg-white dark:bg-slate-900 shadow-soft-sm'
-            : 'opacity-70 bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
+              ? 'border-brand-purple/50 dark:border-purple-800/60 ring-2 ring-brand-purple/15 bg-white dark:bg-slate-900 shadow-soft-sm'
+              : 'opacity-70 bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1">
@@ -66,9 +65,7 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                 <Badge variant={isCompleted ? 'success' : isCurrent ? 'purple' : 'muted'} size="sm">
                   اختبار درس {lesson.lessonNumber}
                 </Badge>
-                <span className="text-xs text-textMuted">
-                  {lesson.questions.length} أسئلة
-                </span>
+                <span className="text-xs text-textMuted">{lesson.questions.length} أسئلة</span>
                 {isCompleted && examResult && (
                   <span className="text-xs font-bold text-brand-green">
                     النتيجة: {examResult.percentage}%
@@ -81,8 +78,8 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                   isLocked
                     ? 'text-textMuted'
                     : isCompleted
-                    ? 'text-brand-navy dark:text-slate-200'
-                    : 'text-brand-navy dark:text-slate-100 hover:text-brand-purple'
+                      ? 'text-brand-navy dark:text-slate-200'
+                      : 'text-brand-navy dark:text-slate-100 hover:text-brand-purple'
                 }`}
               >
                 اختبار المفاهيم الأساسية: {lesson.title}
@@ -133,4 +130,3 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
     </div>
   );
 };
-

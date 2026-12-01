@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExamResult, Question, StudentProgress } from '@/shared/types';
+import { readQuizDraft } from '@/features/quiz/model/quizDraft';
+import { useQuizKeyboardNavigation } from '@/features/quiz/model/useQuizKeyboardNavigation';
 
 interface UseQuizEngineArgs {
   title: string;
@@ -19,6 +21,11 @@ export function useQuizEngine({
   onComplete,
 }: UseQuizEngineArgs) {
   const draftKey = `codyteens_quiz_draft_${quizId}`;
+  const [displayQuestions, setDisplayQuestions] = useState<Question[]>(questions);
+  const [optionOrderToken, setOptionOrderToken] = useState<string | null>(null);
+  const [isPreparing, setIsPreparing] = useState(true);
+  const [preparationError, setPreparationError] = useState<string | null>(null);
+  const [submitResult, setSubmitResult] = useState<ExamResult | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
@@ -26,62 +33,139 @@ export function useQuizEngine({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const draftHydratedRef = useRef(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = sessionStorage.getItem(draftKey);
-      if (saved) {
-        const parsed = JSON.parse(saved) as {
-          answers?: Record<string, number>;
-          flaggedIds?: Record<string, boolean>;
-          currentIndex?: number;
-        };
-        if (parsed.answers && typeof parsed.answers === 'object') {
-          setAnswers(parsed.answers);
-        }
-        if (parsed.flaggedIds && typeof parsed.flaggedIds === 'object') {
-          setFlaggedIds(parsed.flaggedIds);
-        }
-        if (
-          typeof parsed.currentIndex === 'number' &&
-          parsed.currentIndex >= 0 &&
-          parsed.currentIndex < questions.length
-        ) {
-          setCurrentIndex(parsed.currentIndex);
-        }
-      }
-    } catch {
-      // ignore storage errors
-    } finally {
-      draftHydratedRef.current = true;
-    }
-  }, [draftKey, questions.length]);
-
-  useEffect(() => {
-    if (!draftHydratedRef.current || typeof window === 'undefined') return;
-    try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ answers, flaggedIds, currentIndex }));
-    } catch {
-      // ignore quota errors
-    }
-  }, [draftKey, answers, flaggedIds, currentIndex]);
-
-  const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
-  const [secondsRemaining, setSecondsRemaining] = useState<number | null>(initialSeconds);
   const submittedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const totalQuestions = questions ? questions.length : 0;
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    const savedDraft = readQuizDraft(draftKey);
+    const reusableOrderToken = savedDraft.optionOrderToken;
+    submittedRef.current = false;
+    setSubmitResult(null);
+    setAnswers({});
+    setFlaggedIds({});
+    setCurrentIndex(0);
+    setIsSubmitting(false);
+    setShowConfirmSubmit(false);
+    setSubmitError(null);
+    draftHydratedRef.current = false;
+    setIsPreparing(true);
+    setPreparationError(null);
+    setOptionOrderToken(null);
+    setDisplayQuestions(questions);
+
+    fetch('/api/curriculum/quiz/prepare', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: JSON.stringify({ quizId, orderToken: reusableOrderToken }),
+    })
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          questions?: Question[];
+          optionOrderToken?: string;
+          message?: string;
+        };
+        if (
+          !response.ok ||
+          !Array.isArray(data.questions) ||
+          typeof data.optionOrderToken !== 'string'
+        ) {
+          throw new Error(
+            data.message || 'تعذر تجهيز الاختبار. يرجى تحديث الصفحة أو تسجيل الدخول مجدداً.',
+          );
+        }
+        if (cancelled) return;
+        setDisplayQuestions(data.questions);
+        setOptionOrderToken(data.optionOrderToken);
+        if (reusableOrderToken && data.optionOrderToken === reusableOrderToken) {
+          const questionIds = new Set(data.questions.map((question) => question.id));
+          const questionById = new Map(data.questions.map((question) => [question.id, question]));
+          const restoredAnswers = Object.fromEntries(
+            Object.entries(savedDraft.answers).filter(
+              ([questionId, answer]) =>
+                questionIds.has(questionId) &&
+                Number.isInteger(answer) &&
+                answer >= 0 &&
+                answer < (questionById.get(questionId)?.options.length || 0),
+            ),
+          );
+          setAnswers(restoredAnswers);
+          setFlaggedIds(
+            Object.fromEntries(
+              Object.entries(savedDraft.flaggedIds).filter(
+                ([questionId, flagged]) => questionIds.has(questionId) && flagged === true,
+              ),
+            ),
+          );
+          setCurrentIndex(
+            Math.min(Math.max(savedDraft.currentIndex, 0), Math.max(data.questions.length - 1, 0)),
+          );
+        } else {
+          setAnswers({});
+          setFlaggedIds({});
+          setCurrentIndex(0);
+        }
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setPreparationError(error instanceof Error ? error.message : 'تعذر تجهيز الاختبار.');
+      })
+      .finally(() => {
+        if (cancelled) return;
+        draftHydratedRef.current = true;
+        setIsPreparing(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [draftKey, quizId, questions]);
+
+  useEffect(() => {
+    if (
+      !draftHydratedRef.current ||
+      isPreparing ||
+      !optionOrderToken ||
+      typeof window === 'undefined'
+    )
+      return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ answers, flaggedIds, currentIndex, optionOrderToken }),
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }, [draftKey, answers, flaggedIds, currentIndex, optionOrderToken, isPreparing]);
+
+  const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
+  const [secondsRemaining, setSecondsRemaining] = useState<number | null>(initialSeconds);
+
+  const totalQuestions = displayQuestions.length;
   const currentQuestion =
-    questions && questions.length > 0 ? questions[currentIndex] || questions[0] : null;
+    displayQuestions.length > 0 ? displayQuestions[currentIndex] || displayQuestions[0] : null;
   const answeredCount = Object.keys(answers).length;
   const flaggedCount = Object.values(flaggedIds).filter(Boolean).length;
-  const progressPercent = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+  const progressPercent =
+    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+
+  const buildReviewQuestions = useCallback(
+    (explanations: ExamResult['explanations']) =>
+      displayQuestions.map((question) => ({
+        ...question,
+        correctOptionIndex: explanations?.[question.id]?.correctOptionIndex,
+        explanation: explanations?.[question.id]?.explanation,
+      })),
+    [displayQuestions],
+  );
 
   const handleSubmit = useCallback(async () => {
-    if (submittedRef.current) return;
+    if (submittedRef.current || isPreparing || !optionOrderToken) return;
     submittedRef.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
@@ -91,11 +175,14 @@ export function useQuizEngine({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ quizId, answers }),
+        body: JSON.stringify({ quizId, answers, optionOrderToken }),
       });
 
       if (res.ok) {
         const data: ExamResult & { progress?: StudentProgress } = await res.json();
+        data.answers = answers;
+        data.displayQuestions = buildReviewQuestions(data.explanations);
+        setSubmitResult(data);
         try {
           sessionStorage.removeItem(draftKey);
         } catch {
@@ -115,20 +202,20 @@ export function useQuizEngine({
       setIsSubmitting(false);
       setShowConfirmSubmit(false);
       setSubmitError(
-        'تعذر الاتصال بالخادم لتقييم الاختبار. يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة.'
+        'تعذر الاتصال بالخادم لتقييم الاختبار. يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة.',
       );
     }
-  }, [answers, draftKey, quizId, title]);
+  }, [answers, buildReviewQuestions, draftKey, isPreparing, optionOrderToken, quizId, title]);
 
   useEffect(() => {
-    if (secondsRemaining === null) return;
+    if (secondsRemaining === null || isPreparing || !optionOrderToken || submitResult) return;
     if (secondsRemaining <= 0) {
       handleSubmit();
       return;
     }
 
     const interval = setInterval(() => {
-      setSecondsRemaining(prev => {
+      setSecondsRemaining((prev) => {
         if (prev === null || prev <= 1) {
           clearInterval(interval);
           return 0;
@@ -138,60 +225,50 @@ export function useQuizEngine({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [secondsRemaining, handleSubmit]);
+  }, [secondsRemaining, handleSubmit, isPreparing, optionOrderToken, submitResult]);
 
-  const handleSelectOption = (optionIndex: number) => {
+  const handleSelectOption = useCallback(
+    (optionIndex: number) => {
+      if (!currentQuestion) return;
+      setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIndex }));
+    },
+    [currentQuestion],
+  );
+
+  const handleToggleFlag = useCallback(() => {
     if (!currentQuestion) return;
-    setAnswers(prev => ({ ...prev, [currentQuestion.id]: optionIndex }));
-  };
+    setFlaggedIds((prev) => ({ ...prev, [currentQuestion.id]: !prev[currentQuestion.id] }));
+  }, [currentQuestion]);
 
-  const handleToggleFlag = () => {
-    if (!currentQuestion) return;
-    setFlaggedIds(prev => ({ ...prev, [currentQuestion.id]: !prev[currentQuestion.id] }));
-  };
-
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (currentIndex < totalQuestions - 1) {
-      setCurrentIndex(c => c + 1);
+      setCurrentIndex((current) => current + 1);
     } else {
       setShowConfirmSubmit(true);
     }
-  };
+  }, [currentIndex, totalQuestions]);
 
   const handlePrevious = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentIndex(c => c - 1);
-    }
+    if (currentIndex > 0) setCurrentIndex((current) => current - 1);
   }, [currentIndex]);
 
-  useEffect(() => {
-    if (showConfirmSubmit || !currentQuestion) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key >= '1' && e.key <= '9') {
-        const optIndex = Number(e.key) - 1;
-        if (optIndex < currentQuestion.options.length) {
-          e.preventDefault();
-          setAnswers(prev => ({ ...prev, [currentQuestion.id]: optIndex }));
-        }
-      } else if (e.key === 'ArrowLeft') {
-        if (currentIndex < totalQuestions - 1) {
-          e.preventDefault();
-          setCurrentIndex(c => c + 1);
-        }
-      } else if (e.key === 'ArrowRight') {
-        if (currentIndex > 0) {
-          e.preventDefault();
-          setCurrentIndex(c => c - 1);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showConfirmSubmit, currentQuestion, currentIndex, totalQuestions]);
+  useQuizKeyboardNavigation({
+    currentQuestion,
+    currentIndex,
+    totalQuestions,
+    showConfirmSubmit,
+    isSubmitted: Boolean(submitResult),
+    setAnswers,
+    setCurrentIndex,
+  });
 
   return {
+    displayQuestions,
+    submitResult,
+    setSubmitResult,
+    optionOrderToken,
+    isPreparing,
+    preparationError,
     currentIndex,
     setCurrentIndex,
     answers,

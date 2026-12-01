@@ -32,8 +32,7 @@ export function getVoucher(code: string): VoucherRecord | null {
   const db = getDb();
   const cleanCode = code.trim().toUpperCase();
   const row = db.prepare('SELECT * FROM vouchers WHERE code = ?').get(cleanCode) as
-    | VoucherRecord
-    | undefined;
+    VoucherRecord | undefined;
   return row || null;
 }
 
@@ -65,9 +64,7 @@ export function createVoucherBatch(options: {
   const gradeId =
     options.gradeId === 'grade-1' || options.gradeId === 'grade-2' ? options.gradeId : null;
   const sanitizedUnits =
-    plan === 'unit'
-      ? (options.unitIds || []).filter((id) => VALID_UNIT_OR_TRACK_RE.test(id))
-      : [];
+    plan === 'unit' ? (options.unitIds || []).filter((id) => VALID_UNIT_OR_TRACK_RE.test(id)) : [];
 
   const db = getDb();
   const prefix = options.prefix || 'CODY';
@@ -143,7 +140,7 @@ export function redeemVoucherTransaction(
   code: string,
   userId: string,
   studentGradeId: string,
-  requestedUnitId?: string
+  requestedUnitId?: string,
 ): {
   success: boolean;
   userId?: string;
@@ -170,9 +167,8 @@ export function redeemVoucherTransaction(
       };
     }
 
-    const voucher = db
-      .prepare('SELECT * FROM vouchers WHERE code = ?')
-      .get(cleanCode) as VoucherRecord | undefined;
+    const voucher = db.prepare('SELECT * FROM vouchers WHERE code = ?').get(cleanCode) as
+      VoucherRecord | undefined;
 
     if (!voucher || !voucher.is_active || voucher.used_count >= voucher.max_uses) {
       db.exec('ROLLBACK;');
@@ -231,7 +227,7 @@ export function redeemVoucherTransaction(
       .prepare(
         `UPDATE vouchers
          SET used_count = used_count + 1
-         WHERE code = ? AND used_count < max_uses AND is_active = 1`
+         WHERE code = ? AND used_count < max_uses AND is_active = 1`,
       )
       .run(cleanCode);
 
@@ -246,16 +242,16 @@ export function redeemVoucherTransaction(
     }
 
     db.prepare(
-      `INSERT INTO voucher_redemptions (voucher_code, user_id, redeemed_at) VALUES (?, ?, ?)`
+      `INSERT INTO voucher_redemptions (voucher_code, user_id, redeemed_at) VALUES (?, ?, ?)`,
     ).run(cleanCode, user.id, now);
 
     const unitsJson = JSON.stringify(resolved.finalUnits);
     db.prepare(
-      `UPDATE users SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE id = ?`
+      `UPDATE users SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE id = ?`,
     ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
     db.prepare(
-      `UPDATE progress SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE user_id = ?`
+      `UPDATE progress SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE user_id = ?`,
     ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
     db.exec('COMMIT;');

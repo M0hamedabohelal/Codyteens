@@ -60,7 +60,7 @@ export const AdminTheoreticalPage: React.FC = () => {
   } | null>(null);
   const [expandedUnitId, setExpandedUnitId] = useState<string>(units[0]?.id || '');
 
-  const filteredUnits = units.filter(u => u.gradeId === selectedGradeId);
+  const filteredUnits = units.filter((u) => u.gradeId === selectedGradeId);
 
   const handleSaveUnit = (unitData: {
     title: string;
@@ -94,22 +94,22 @@ export const AdminTheoreticalPage: React.FC = () => {
       unit={unit}
       isExpanded={expandedUnitId === unit.id}
       onToggleExpand={setExpandedUnitId}
-      onAddLesson={u => {
+      onAddLesson={(u) => {
         setTargetUnitForLesson(u);
         setEditingLesson(null);
         setLessonModalOpen(true);
       }}
-      onEditUnit={u => {
+      onEditUnit={(u) => {
         setEditingUnit(u);
         setUnitModalOpen(true);
       }}
-      onDeleteUnit={u => setDeleteConfirm({ type: 'unit', id: u.id, title: u.title })}
+      onDeleteUnit={(u) => setDeleteConfirm({ type: 'unit', id: u.id, title: u.title })}
       onEditLesson={(u, l) => {
         setEditingLesson(l);
         setTargetUnitForLesson(u);
         setLessonModalOpen(true);
       }}
-      onDeleteLesson={l => setDeleteConfirm({ type: 'lesson', id: l.id, title: l.title })}
+      onDeleteLesson={(l) => setDeleteConfirm({ type: 'lesson', id: l.id, title: l.title })}
     />
   );
 
@@ -117,7 +117,9 @@ export const AdminTheoreticalPage: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
-          <Badge variant="primary" size="sm">إدارة المحتوى النظري</Badge>
+          <Badge variant="primary" size="sm">
+            إدارة المحتوى النظري
+          </Badge>
           <h1 className="text-xl sm:text-2xl font-black text-brand-navy">
             المنهج النظري (الوحدات والدروس)
           </h1>
@@ -127,7 +129,12 @@ export const AdminTheoreticalPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Button variant="outline" size="sm" onClick={resetCurriculumToDefaults} className="text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={resetCurriculumToDefaults}
+            className="text-xs"
+          >
             استعادة الافتراضي
           </Button>
           <Button
@@ -145,15 +152,19 @@ export const AdminTheoreticalPage: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 w-fit text-xs font-bold">
-        {([
-          ['grade-1', 'الصف الأول الثانوي'],
-          ['grade-2', 'الصف الثاني الثانوي'],
-        ] as const).map(([gId, label]) => (
+        {(
+          [
+            ['grade-1', 'الصف الأول الثانوي'],
+            ['grade-2', 'الصف الثاني الثانوي'],
+          ] as const
+        ).map(([gId, label]) => (
           <button
             key={gId}
             onClick={() => setSelectedGradeId(gId)}
             className={`px-4 py-2 rounded-xl transition-all ${
-              selectedGradeId === gId ? 'bg-brand-primary text-white shadow-sm' : 'text-textMuted hover:text-brand-navy'
+              selectedGradeId === gId
+                ? 'bg-brand-primary text-white shadow-sm'
+                : 'text-textMuted hover:text-brand-navy'
             }`}
           >
             {label}
@@ -163,11 +174,16 @@ export const AdminTheoreticalPage: React.FC = () => {
 
       {selectedGradeId === 'grade-1' ? (
         <div className="space-y-6">
-          <Card padding="md" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900">
+          <Card
+            padding="md"
+            className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900"
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <Badge variant={isTerm2Locked ? 'warning' : 'success'} size="sm">
-                  {isTerm2Locked ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)' : 'الوضع الحالي: الترم الثاني مفتوح'}
+                  {isTerm2Locked
+                    ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)'
+                    : 'الوضع الحالي: الترم الثاني مفتوح'}
                 </Badge>
                 <p className="text-xs text-textSecondary">
                   {isTerm2Locked
@@ -203,8 +219,8 @@ export const AdminTheoreticalPage: React.FC = () => {
               <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
             </Card>
           ) : (
-            TERM_SECTIONS.map(term => {
-              const termUnits = filteredUnits.filter(u => u.semesterId === term.id);
+            TERM_SECTIONS.map((term) => {
+              const termUnits = filteredUnits.filter((u) => u.semesterId === term.id);
               const termClosed = term.id === 'sem-2' && isTerm2Locked;
 
               return (
@@ -242,7 +258,9 @@ export const AdminTheoreticalPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
             <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-            <span>منهج الصف الثاني الثانوي كاملاً (على بعضه بالوحدات المتصلة — بدون تقسيم فصول دراسية).</span>
+            <span>
+              منهج الصف الثاني الثانوي كاملاً (على بعضه بالوحدات المتصلة — بدون تقسيم فصول دراسية).
+            </span>
           </div>
 
           {filteredUnits.length === 0 ? (

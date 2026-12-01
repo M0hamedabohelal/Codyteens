@@ -27,7 +27,7 @@ export type AuthenticatedSession =
  * - For students, loads the live DB user and enforces `session_version` + `password_changed_at`.
  */
 export async function resolveAuthenticatedSession(
-  request: NextRequest
+  request: NextRequest,
 ): Promise<AuthenticatedSession | null> {
   const secret = getSessionSecret();
   if (!secret) return null;

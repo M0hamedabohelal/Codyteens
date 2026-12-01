@@ -22,11 +22,11 @@ export function loadHydratedCurriculumData(): {
     const savedUnits = localStorage.getItem(CURRICULUM_STORAGE_KEYS.units);
     if (savedUnits) {
       const parsed: Unit[] = JSON.parse(savedUnits);
-      const existingIds = new Set(parsed.map(u => u.id));
-      const missing = mockUnits.filter(u => !existingIds.has(u.id));
+      const existingIds = new Set(parsed.map((u) => u.id));
+      const missing = mockUnits.filter((u) => !existingIds.has(u.id));
       const mergedUnits = missing.length > 0 ? [...parsed, ...missing] : parsed;
-      units = mergedUnits.map(u => {
-        const def = mockUnits.find(d => d.id === u.id);
+      units = mergedUnits.map((u) => {
+        const def = mockUnits.find((d) => d.id === u.id);
         if (!def) return u;
         if (def.gradeId === 'grade-2' && u.semesterId !== 'all') {
           return { ...u, semesterId: 'all' };
@@ -41,11 +41,11 @@ export function loadHydratedCurriculumData(): {
     const savedExams = localStorage.getItem(CURRICULUM_STORAGE_KEYS.cumulativeExams);
     if (savedExams) {
       const parsed: CumulativeExam[] = JSON.parse(savedExams);
-      const existingIds = new Set(parsed.map(e => e.id));
-      const missing = mockCumulativeExams.filter(e => !existingIds.has(e.id));
+      const existingIds = new Set(parsed.map((e) => e.id));
+      const missing = mockCumulativeExams.filter((e) => !existingIds.has(e.id));
       const merged = missing.length > 0 ? [...parsed, ...missing] : parsed;
-      cumulativeExams = merged.map(e => {
-        const def = mockCumulativeExams.find(d => d.id === e.id);
+      cumulativeExams = merged.map((e) => {
+        const def = mockCumulativeExams.find((d) => d.id === e.id);
         if (!def) return e;
         return {
           ...e,
@@ -60,11 +60,11 @@ export function loadHydratedCurriculumData(): {
     const savedLanguages = localStorage.getItem(CURRICULUM_STORAGE_KEYS.programmingLanguages);
     if (savedLanguages) {
       const parsed = JSON.parse(savedLanguages) as ProgrammingLanguage[];
-      const existingIds = new Set(parsed.map(l => l.id));
-      const missing = mockProgrammingLanguages.filter(l => !existingIds.has(l.id));
+      const existingIds = new Set(parsed.map((l) => l.id));
+      const missing = mockProgrammingLanguages.filter((l) => !existingIds.has(l.id));
       programmingLanguages = [
-        ...parsed.map(l => {
-          const def = mockProgrammingLanguages.find(d => d.id === l.id);
+        ...parsed.map((l) => {
+          const def = mockProgrammingLanguages.find((d) => d.id === l.id);
           if (!def) return l;
           return {
             ...l,

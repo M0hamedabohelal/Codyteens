@@ -159,13 +159,13 @@ export function runMigrations(db: DatabaseSync): void {
     );
   `);
 
-  const appliedRows = db
-    .prepare('SELECT version FROM schema_migrations')
-    .all() as Array<{ version: number }>;
+  const appliedRows = db.prepare('SELECT version FROM schema_migrations').all() as Array<{
+    version: number;
+  }>;
   const applied = new Set(appliedRows.map((r) => r.version));
 
   const insertMigration = db.prepare(
-    'INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)'
+    'INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)',
   );
 
   for (const migration of MIGRATIONS) {

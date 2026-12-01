@@ -9,7 +9,7 @@ import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 import { VoucherItem } from '@/features/admin/model/useAdminVouchers';
 
 const ITEM_NAMES: Record<string, string> = Object.fromEntries(
-  Object.values(GRADE_PRICING).flatMap(g => g.individualItems.map(i => [i.id, i.shortName]))
+  Object.values(GRADE_PRICING).flatMap((g) => g.individualItems.map((i) => [i.id, i.shortName])),
 );
 
 interface VouchersRegistryTableProps {
@@ -42,12 +42,15 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
   <Card padding="lg">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div className="relative flex-1 max-w-xs">
-        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute start-3 top-2.5" aria-hidden="true" />
+        <Search
+          className="w-4 h-4 text-[var(--ink-muted)] absolute start-3 top-2.5"
+          aria-hidden="true"
+        />
         <input
           type="text"
           placeholder="بحث بالكود..."
           value={search}
-          onChange={e => onChangeSearch(e.target.value)}
+          onChange={(e) => onChangeSearch(e.target.value)}
           className="w-full ps-9 pe-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs font-bold"
         />
       </div>
@@ -80,7 +83,13 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
           size="sm"
           onClick={onRefresh}
           disabled={loading}
-          icon={loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+          icon={
+            loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )
+          }
         >
           تحديث
         </Button>
@@ -106,7 +115,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
               </td>
             </tr>
           ) : (
-            vouchers.map(v => {
+            vouchers.map((v) => {
               const exhausted = v.usedCount >= v.maxUses;
               return (
                 <tr key={v.code} className="hover:bg-[var(--bg-alt)]/50">
@@ -138,10 +147,10 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                         {v.gradeId === 'grade-1'
                           ? 'أولى ثانوي'
                           : v.gradeId === 'grade-2'
-                          ? 'ثانية ثانوي'
-                          : 'كل الصفوف'}
+                            ? 'ثانية ثانوي'
+                            : 'كل الصفوف'}
                       </span>
-                      {v.unitIds.map(id => (
+                      {v.unitIds.map((id) => (
                         <span
                           key={id}
                           className="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-bold"
@@ -156,11 +165,17 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                   </td>
                   <td className="py-3 px-3">
                     {!v.isActive ? (
-                      <Badge variant="danger" size="sm">معطّل</Badge>
+                      <Badge variant="danger" size="sm">
+                        معطّل
+                      </Badge>
                     ) : exhausted ? (
-                      <Badge variant="warning" size="sm">مستنفَد</Badge>
+                      <Badge variant="warning" size="sm">
+                        مستنفَد
+                      </Badge>
                     ) : (
-                      <Badge variant="success" size="sm">نشط</Badge>
+                      <Badge variant="success" size="sm">
+                        نشط
+                      </Badge>
                     )}
                   </td>
                   <td className="py-3 px-3">

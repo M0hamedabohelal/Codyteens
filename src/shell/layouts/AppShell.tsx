@@ -30,9 +30,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-screen flex flex-col justify-between bg-transparent text-[var(--ink)] font-body transition-colors duration-200">
       <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       {showFooter && !isAdminArea && <Footer onNavigate={handleNavigate} />}
     </div>
   );

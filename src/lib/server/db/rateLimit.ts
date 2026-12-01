@@ -12,16 +12,15 @@ import { getDb } from './connection';
 export function checkRateLimit(
   key: string,
   maxAttempts: number,
-  _windowSeconds: number
+  _windowSeconds: number,
 ): { allowed: boolean; remaining: number; retryAfter?: number } {
   const db = getDb();
   const now = Math.floor(Date.now() / 1000);
 
   db.prepare('DELETE FROM rate_limits WHERE reset_at <= ?').run(now);
 
-  const record = db
-    .prepare('SELECT attempts, reset_at FROM rate_limits WHERE key = ?')
-    .get(key) as { attempts: number; reset_at: number } | undefined;
+  const record = db.prepare('SELECT attempts, reset_at FROM rate_limits WHERE key = ?').get(key) as
+    { attempts: number; reset_at: number } | undefined;
 
   if (!record) {
     return { allowed: true, remaining: maxAttempts };
@@ -41,7 +40,7 @@ export function checkRateLimit(
  * past `maxAttempts`. Uses fixed-window semantics for `reset_at`.
  */
 export function consumeRateLimits(
-  checks: Array<{ key: string; maxAttempts: number; windowSeconds: number }>
+  checks: Array<{ key: string; maxAttempts: number; windowSeconds: number }>,
 ): { allowed: boolean; retryAfter: number } {
   if (checks.length === 0) return { allowed: true, retryAfter: 0 };
 
@@ -54,7 +53,8 @@ export function consumeRateLimits(
 
     const selectStmt = db.prepare('SELECT attempts, reset_at FROM rate_limits WHERE key = ?');
     for (const check of checks) {
-      const record = selectStmt.get(check.key) as { attempts: number; reset_at: number } | undefined;
+      const record = selectStmt.get(check.key) as
+        { attempts: number; reset_at: number } | undefined;
       if (record && record.attempts >= check.maxAttempts) {
         const retryAfter = Math.max(1, record.reset_at - now);
         db.exec('COMMIT;');
@@ -90,13 +90,15 @@ export function recordFailedAttempt(key: string, windowSeconds: number): void {
   const now = Math.floor(Date.now() / 1000);
   const resetAt = now + windowSeconds;
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO rate_limits (key, attempts, reset_at)
     VALUES (?, 1, ?)
     ON CONFLICT(key) DO UPDATE SET
       attempts = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.attempts + 1 END,
       reset_at = CASE WHEN rate_limits.reset_at <= ? THEN excluded.reset_at ELSE rate_limits.reset_at END
-  `).run(key, resetAt, now, now);
+  `,
+  ).run(key, resetAt, now, now);
 }
 
 export function clearRateLimit(key: string): void {

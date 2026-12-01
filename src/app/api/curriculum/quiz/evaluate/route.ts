@@ -11,7 +11,13 @@ import {
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
-import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
+import {
+  getQuizDefinition,
+  getQuizQuestions,
+  authorizeQuiz,
+  type UserAuthContext,
+} from '@/lib/server/quizCatalog';
+import { mapDisplayAnswersToOriginal, verifyQuizOptionOrder } from '@/lib/server/quizOptionOrder';
 import { getActiveSemester } from '@/lib/server/academicTermStore';
 import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 
@@ -27,17 +33,30 @@ export async function POST(request: NextRequest) {
   let body: {
     quizId?: string;
     answers?: Record<string, number>;
+    optionOrderToken?: string;
   } = {};
 
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
-  const { quizId, answers } = body;
-  if (!quizId || typeof quizId !== 'string' || !answers || typeof answers !== 'object' || Array.isArray(answers)) {
-    return NextResponse.json({ error: 'invalid_payload', message: 'معرف الاختبار أو الإجابات مفقودة أو غير صالحة.' }, { status: 400 });
+  const { quizId, answers, optionOrderToken } = body;
+  if (
+    !quizId ||
+    typeof quizId !== 'string' ||
+    !answers ||
+    typeof answers !== 'object' ||
+    Array.isArray(answers)
+  ) {
+    return NextResponse.json(
+      { error: 'invalid_payload', message: 'معرف الاختبار أو الإجابات مفقودة أو غير صالحة.' },
+      { status: 400 },
+    );
   }
 
   const cleanQuizId = quizId.trim();
@@ -45,7 +64,10 @@ export async function POST(request: NextRequest) {
   // 3. Resolve Quiz Definition from server-side catalog
   const quiz = getQuizDefinition(cleanQuizId);
   if (!quiz) {
-    return NextResponse.json({ error: 'not_found', message: 'الاختبار غير موجود.' }, { status: 404 });
+    return NextResponse.json(
+      { error: 'not_found', message: 'الاختبار غير موجود.' },
+      { status: 404 },
+    );
   }
 
   // 4. Validate answer keys and exact per-question option ranges strictly
@@ -53,7 +75,7 @@ export async function POST(request: NextRequest) {
   if (answerKeys.length > quiz.questionIds.length) {
     return NextResponse.json(
       { error: 'invalid_payload', message: 'عدد الإجابات أكبر من عدد أسئلة هذا الاختبار.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -61,7 +83,7 @@ export async function POST(request: NextRequest) {
     if (!quiz.questionIds.includes(qId)) {
       return NextResponse.json(
         { error: 'invalid_answer_key', message: `مفتاح الإجابة (${qId}) غير صالح لهذا الاختبار.` },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const val = answers[qId];
@@ -69,7 +91,7 @@ export async function POST(request: NextRequest) {
     if (typeof val !== 'number' || !Number.isInteger(val) || val < 0 || val >= optionCount) {
       return NextResponse.json(
         { error: 'invalid_payload', message: `قيمة الإجابة للسؤال (${qId}) غير صالحة.` },
-        { status: 400 }
+        { status: 400 },
       );
     }
   }
@@ -94,13 +116,12 @@ export async function POST(request: NextRequest) {
     };
   }
 
-  // 5b. Atomic rate limit for grading requests (per IP + per user)
   const clientIp = getClientIp(request);
-  const ipRateKey = `quiz-eval:ip:${clientIp}`;
-  const userRateKey = userContext ? `quiz-eval:user:${userContext.id}` : null;
   const rateChecks = [
-    { key: ipRateKey, maxAttempts: 30, windowSeconds: 15 * 60 },
-    ...(userRateKey ? [{ key: userRateKey, maxAttempts: 30, windowSeconds: 15 * 60 }] : []),
+    { key: `quiz-eval:ip:${clientIp}`, maxAttempts: 30, windowSeconds: 15 * 60 },
+    ...(userContext
+      ? [{ key: `quiz-eval:user:${userContext.id}`, maxAttempts: 30, windowSeconds: 15 * 60 }]
+      : []),
   ];
   const rateResult = consumeRateLimits(rateChecks);
   if (!rateResult.allowed) {
@@ -108,11 +129,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: 'rate_limited',
-        message: `تم تجاوز الحد المسموح لطلبات التصحيح. يرجى الانتظار ${Math.ceil(
-          retryAfter / 60
-        )} دقيقة.`,
+        message: `تم تجاوز الحد المسموح لطلبات التصحيح. يرجى الانتظار ${Math.ceil(retryAfter / 60)} دقيقة.`,
       },
-      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
     );
   }
 
@@ -123,8 +142,23 @@ export async function POST(request: NextRequest) {
   if (!authResult.allowed) {
     return NextResponse.json(
       { error: authResult.error || 'forbidden', message: authResult.message },
-      { status: authResult.status }
+      { status: authResult.status },
     );
+  }
+
+  // Verify ordering before applying the grading rate limit to prevent token abuse.
+  if (typeof optionOrderToken !== 'string' || !optionOrderToken) {
+    return NextResponse.json({ error: 'invalid_option_order' }, { status: 400 });
+  }
+  const optionQuestions = getQuizQuestions(quiz.id);
+  const userKey = userContext?.id || `anon:${clientIp}`;
+  const optionOrders = verifyQuizOptionOrder(quiz.id, userKey, optionQuestions, optionOrderToken);
+  if (!optionOrders) {
+    return NextResponse.json({ error: 'invalid_option_order' }, { status: 400 });
+  }
+  const originalAnswers = mapDisplayAnswersToOriginal(answers, optionQuestions, optionOrders);
+  if (!originalAnswers) {
+    return NextResponse.json({ error: 'invalid_option_order' }, { status: 400 });
   }
 
   const isAdmin = userContext?.role === 'admin';
@@ -137,13 +171,17 @@ export async function POST(request: NextRequest) {
         maxAttempts: MAX_QUIZ_ATTEMPTS,
         message: `لقد استنفدت الحد الأقصى للمحاولات المسموحة لهذا الاختبار (${MAX_QUIZ_ATTEMPTS} محاولات).`,
       },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
   // 6. Secure Server-Side Grading
   const passingScorePercentage = quiz.kind === 'cumulative_exam' ? 70 : 60;
-  const evaluation = evaluateQuizSubmission(answers, quiz.questionIds, passingScorePercentage);
+  const evaluation = evaluateQuizSubmission(
+    originalAnswers,
+    quiz.questionIds,
+    passingScorePercentage,
+  );
 
   const now = new Date();
   const formattedDate = `${now.getFullYear()}-${(now.getMonth() + 1)
@@ -169,7 +207,7 @@ export async function POST(request: NextRequest) {
       passed: evaluation.passed,
       passingScorePercentage: evaluation.passingScorePercentage,
       date: formattedDate,
-      answers,
+      answers: originalAnswers,
     },
   });
 
@@ -181,9 +219,23 @@ export async function POST(request: NextRequest) {
         maxAttempts: MAX_QUIZ_ATTEMPTS,
         message: `لقد استنفدت الحد الأقصى للمحاولات المسموحة لهذا الاختبار (${MAX_QUIZ_ATTEMPTS} محاولات).`,
       },
-      { status: 429 }
+      { status: 429 },
     );
   }
+
+  const displayExplanations = Object.fromEntries(
+    Object.entries(evaluation.explanations).map(([questionId, explanation]) => [
+      questionId,
+      {
+        ...explanation,
+        correctOptionIndex:
+          typeof explanation.correctOptionIndex === 'number'
+            ? (optionOrders[questionId]?.indexOf(explanation.correctOptionIndex) ??
+              explanation.correctOptionIndex)
+            : undefined,
+      },
+    ]),
+  );
 
   return NextResponse.json({
     quizId: quiz.id,
@@ -194,8 +246,8 @@ export async function POST(request: NextRequest) {
     passed: evaluation.passed,
     passingScorePercentage: evaluation.passingScorePercentage,
     date: formattedDate,
-    answers,
-    explanations: evaluation.explanations,
+    answers: originalAnswers,
+    explanations: displayExplanations,
     remainingAttempts: recorded.remainingAttempts,
     ...(recorded.progress ? { progress: recorded.progress } : {}),
   });

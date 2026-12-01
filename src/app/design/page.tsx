@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button, Tabs } from '@/shared/ui';
@@ -41,11 +41,17 @@ export default function DesignSystemPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-[var(--line)]">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Link href="/" className="text-xs text-[var(--primary)] hover:underline inline-flex items-center gap-1">
-                <ArrowRight className="w-3.5 h-3.5 ltr:rotate-180" aria-hidden="true" /> العودة للرئيسية
+              <Link
+                href="/"
+                className="text-xs text-[var(--primary)] hover:underline inline-flex items-center gap-1"
+              >
+                <ArrowRight className="w-3.5 h-3.5 ltr:rotate-180" aria-hidden="true" /> العودة
+                للرئيسية
               </Link>
               <span className="text-xs text-[var(--ink-muted)]">•</span>
-              <span className="text-xs text-[var(--ink-muted)]">معرض نظام التصميم (Nile Modern)</span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                معرض نظام التصميم (Nile Modern)
+              </span>
             </div>
             <h1 className="text-3xl font-bold font-heading text-[var(--ink)]">
               نظام تصميم «نيل مودرن»
@@ -59,7 +65,13 @@ export default function DesignSystemPage() {
             <Button
               variant="outline"
               size="sm"
-              icon={theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[var(--primary)]" />}
+              icon={
+                theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[var(--primary)]" />
+                )
+              }
               onClick={toggleTheme}
             >
               الوضع: {theme === 'dark' ? 'داكن' : 'فاتح'}

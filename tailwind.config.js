@@ -1,9 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
-  content: [
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -52,18 +50,18 @@ export default {
         mono: ['var(--font-mono)', 'JetBrains Mono', 'monospace'],
       },
       borderRadius: {
-        'field': '10px',
-        'btn': '14px',
-        'card': '24px',
-        'panel': '20px',
-        'hero': '28px',
-        'media': '22px',
-        'ambient': '36px',
+        field: '10px',
+        btn: '14px',
+        card: '24px',
+        panel: '20px',
+        hero: '28px',
+        media: '22px',
+        ambient: '36px',
       },
       boxShadow: {
         '2xs': '0 1px 1px rgba(23,33,29,.03)',
-        'xs': '0 1px 2px rgba(23,33,29,.05)',
-        'soft': '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
+        xs: '0 1px 2px rgba(23,33,29,.05)',
+        soft: '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
         'soft-lg': '0 2px 6px rgba(23,33,29,.06), 0 18px 36px -18px rgba(23,33,29,.16)',
         'nile-1': '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
         'nile-2': '0 2px 4px rgba(23,33,29,.05), 0 24px 48px -24px rgba(23,33,29,.18)',
@@ -80,4 +78,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

@@ -10,10 +10,10 @@ export interface GatewayReadiness {
 
 export function getPaymentGatewayReadiness(): GatewayReadiness {
   const paymobEnabled = Boolean(
-    process.env.PAYMOB_API_KEY?.trim() && process.env.PAYMOB_HMAC_SECRET?.trim()
+    process.env.PAYMOB_API_KEY?.trim() && process.env.PAYMOB_HMAC_SECRET?.trim(),
   );
   const fawryEnabled = Boolean(
-    process.env.FAWRY_MERCHANT_CODE?.trim() && process.env.FAWRY_SECURITY_KEY?.trim()
+    process.env.FAWRY_MERCHANT_CODE?.trim() && process.env.FAWRY_SECURITY_KEY?.trim(),
   );
   return {
     paymobEnabled,
@@ -83,7 +83,7 @@ export function computePaymobHmac(obj: PaymobTransactionObj, hmacSecret: string)
 export function verifyPaymobHmac(
   obj: PaymobTransactionObj,
   receivedHmac: string | null | undefined,
-  hmacSecret: string
+  hmacSecret: string,
 ): boolean {
   if (!receivedHmac || !hmacSecret) return false;
   const expected = computePaymobHmac(obj, hmacSecret);
@@ -105,7 +105,7 @@ export interface FawryCallbackPayload {
 export async function verifyPaymobTransactionWithApi(
   txId: string,
   expectedOrderId: string,
-  apiKey: string
+  apiKey: string,
 ): Promise<{ verified: boolean; reason?: string }> {
   try {
     const authRes = await fetch('https://accept.paymob.com/api/auth/tokens', {
@@ -123,7 +123,7 @@ export async function verifyPaymobTransactionWithApi(
       {
         headers: { Authorization: `Bearer ${authJson.token}` },
         signal: AbortSignal.timeout(5000),
-      }
+      },
     );
     if (!txRes.ok) return { verified: false, reason: 'paymob_tx_lookup_failed' };
     const tx = (await txRes.json()) as PaymobTransactionObj;
@@ -133,7 +133,9 @@ export async function verifyPaymobTransactionWithApi(
     const isRefunded = tx.is_refunded === true || tx.is_refunded === 'true';
     const isVoided = tx.is_voided === true || tx.is_voided === 'true';
     const hasError = tx.error_occured === true || tx.error_occured === 'true';
-    const currency = String(tx.currency || '').trim().toUpperCase();
+    const currency = String(tx.currency || '')
+      .trim()
+      .toUpperCase();
     const merchantOrderId = String(tx.order?.merchant_order_id || '').trim();
 
     if (!isSuccess || isPending || isRefunded || isVoided || hasError) {

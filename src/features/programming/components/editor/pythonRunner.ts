@@ -32,7 +32,7 @@ const PYTHON_PRELUDE: string[] = [
 
 /** Offline educational Python-to-JS transpiler executed inside the isolated JS worker. */
 export async function executePythonFallback(
-  code: string
+  code: string,
 ): Promise<{ lines: string[]; ok: boolean; ms: number }> {
   const start = performance.now();
   const declaredVars = new Set<string>();
@@ -79,7 +79,7 @@ export async function executePythonFallback(
             return '${' + e + '}';
           });
           return '`' + converted + '`';
-        }
+        },
       );
 
       statement = statement
@@ -123,7 +123,9 @@ export async function executePythonFallback(
         continue;
       } else if (statement.startsWith('return ')) {
         const retVal = statement.replace(/^return\s+/, '');
-        jsLines.push(retVal.includes(',') ? `${pad}return [${retVal}];` : `${pad}return ${retVal};`);
+        jsLines.push(
+          retVal.includes(',') ? `${pad}return [${retVal}];` : `${pad}return ${retVal};`,
+        );
         continue;
       } else {
         const multiMatch = statement.match(/^([a-zA-Z0-9_]+(?:\s*,\s*[a-zA-Z0-9_]+)+)\s*=\s*(.+)$/);
@@ -175,14 +177,13 @@ export async function executePythonFallback(
 
     return {
       lines:
-        res.lines.length > 0
-          ? res.lines
-          : ['(تم تنفيذ كود Python بنجاح - لا توجد مخرجات print)'],
+        res.lines.length > 0 ? res.lines : ['(تم تنفيذ كود Python بنجاح - لا توجد مخرجات print)'],
       ok: true,
       ms: Math.max(1, Math.round(performance.now() - start)),
     };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'تأكد من صحة الصياغة وتناسق المسافات البادئة';
+    const message =
+      err instanceof Error ? err.message : 'تأكد من صحة الصياغة وتناسق المسافات البادئة';
     return {
       lines: [`خطأ في تنفيذ كود Python: ${message}`],
       ok: false,

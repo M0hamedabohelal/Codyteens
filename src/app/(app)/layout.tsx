@@ -15,9 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={fontMono.variable}>
       <AppProviders>
-        <AppShell showFooter={true}>
-          {children}
-        </AppShell>
+        <AppShell showFooter={true}>{children}</AppShell>
       </AppProviders>
     </div>
   );

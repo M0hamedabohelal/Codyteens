@@ -1,33 +1,29 @@
-import React, { useState } from 'react';
+import { useAuth } from '@/features/auth';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
-import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
-import { ExamResult, StudentProgress } from '@/shared/types';
-import { Sparkles, ArrowLeft } from 'lucide-react';
 import { resolveAdminLockReason } from '@/lib/accessControl';
+import { ExamResult, StudentProgress } from '@/shared/types';
+import { Badge } from '@/shared/ui/Badge';
+import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { Button } from '@/shared/ui/Button';
+import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
 
 export interface CumulativeQuizPageProps {
   topicId: string;
   onNavigate: (path: string, param?: string) => void;
 }
 
-export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
-  topicId,
-  onNavigate
-}) => {
+export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({ topicId, onNavigate }) => {
   const { getTopicById } = useCurriculum();
   const {
     isTrackTermLocked,
     isTrackAdminLocked = () => false,
     getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicCumulativeLocked,
-    isTopicCumulativeCompleted,
     applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
@@ -71,11 +67,17 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
             adminLocked
               ? resolveAdminLockReason(trackOverride)
               : termLocked
-              ? 'هذه الأسئلة التراكمية ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهي مقفولة بالكامل حالياً أثناء الترم الأول.'
-              : `يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`
+                ? 'هذه الأسئلة التراكمية ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهي مقفولة بالكامل حالياً أثناء الترم الأول.'
+                : `يجب أولاً استكمال ودراسة موضوع "${topic.titleAr}" وحل أسئلة الفهم الخاصة به لفتح الأسئلة التراكمية.`
           }
-          recommendedAction={adminLocked || termLocked ? 'العودة للمسار العملي' : `الانتقال لموضوع ${topic.titleAr}`}
-          onAction={() => onNavigate(adminLocked || termLocked ? '/programming' : `/programming/topic/${topic.id}`)}
+          recommendedAction={
+            adminLocked || termLocked ? 'العودة للمسار العملي' : `الانتقال لموضوع ${topic.titleAr}`
+          }
+          onAction={() =>
+            onNavigate(
+              adminLocked || termLocked ? '/programming' : `/programming/topic/${topic.id}`,
+            )
+          }
         />
       </div>
     );
@@ -86,8 +88,11 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
       <Breadcrumb
         items={[
           { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
-          { label: `${topic.titleAr}`, onClick: () => onNavigate(`/programming/topic/${topic.id}`) },
-          { label: 'الأسئلة التراكمية', active: true }
+          {
+            label: `${topic.titleAr}`,
+            onClick: () => onNavigate(`/programming/topic/${topic.id}`),
+          },
+          { label: 'الأسئلة التراكمية', active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
@@ -95,7 +100,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
       {result ? (
         <ResultCard
           result={result}
-          questions={questions}
+          questions={result.displayQuestions || questions}
           onRetry={() => setResult(null)}
           onContinue={() => onNavigate('/programming')}
           onReviewLesson={() => onNavigate(`/programming/topic/${topic.id}`)}
@@ -122,4 +127,3 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({
     </div>
   );
 };
-

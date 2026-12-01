@@ -47,7 +47,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
   <div className="space-y-12">
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
       {/* Term 1 Plan */}
-      <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-[var(--primary)]/40 shadow-soft flex flex-col justify-between relative hover:border-[var(--primary)] transition-all">
+      <div className="p-7 rounded-card bg-[var(--surface)] border-2 border-[var(--primary)]/40 shadow-soft flex flex-col justify-between relative hover:border-[var(--primary)] transition-all">
         <div>
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[var(--primary-soft)] text-[var(--primary)]">
@@ -122,7 +122,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
       />
 
       {/* Full Year Featured Plan */}
-      <div className="p-7 rounded-[24px] bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
+      <div className="p-7 rounded-card bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
         <div className="absolute -top-3 end-6 bg-brand-purple text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <Crown className="w-3 h-3 text-amber-300" />
           <span>الأكثر توفيراً للعام كاملاً</span>
@@ -205,7 +205,9 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
     {/* Per-Unit Card for Grade 1 */}
     <div className="max-w-3xl mx-auto p-6 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
       <div className="space-y-1.5">
-        <span className="text-xs font-bold text-[var(--primary)]">مرونة اختيار الوحدات المنفردة</span>
+        <span className="text-xs font-bold text-[var(--primary)]">
+          مرونة اختيار الوحدات المنفردة
+        </span>
         <h3 className="text-base font-bold text-[var(--ink)]">
           تريد شراء وحدة معينة فقط من الصف الأول؟ ({gradePricing.perUnitPrice} ج.م للوحدة)
         </h3>

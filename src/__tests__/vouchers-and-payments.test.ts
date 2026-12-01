@@ -1,10 +1,22 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { GET as getAdminVouchers, POST as postAdminVouchers, PATCH as patchAdminVouchers } from '@/app/api/admin/vouchers/route';
-import { POST as postPaymentOrder, GET as getGatewayReadiness } from '@/app/api/payments/orders/route';
+import {
+  GET as getAdminVouchers,
+  POST as postAdminVouchers,
+  PATCH as patchAdminVouchers,
+} from '@/app/api/admin/vouchers/route';
+import {
+  POST as postPaymentOrder,
+  GET as getGatewayReadiness,
+} from '@/app/api/payments/orders/route';
 import { POST as postPaymentWebhook } from '@/app/api/webhooks/payments/[provider]/route';
 import { signSession, SESSION_COOKIE } from '@/lib/session';
-import { createUser, getUserById, redeemVoucherTransaction, resetTestDbForTesting } from '@/lib/server/db';
+import {
+  createUser,
+  getUserById,
+  redeemVoucherTransaction,
+  resetTestDbForTesting,
+} from '@/lib/server/db';
 import { computePaymobHmac, computeFawrySignature } from '@/lib/server/payments/providers';
 import { createPaymentOrder } from '@/lib/server/payments/orders';
 
@@ -27,7 +39,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         name: 'مشرف المنصة',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
   });
 
@@ -35,7 +47,10 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
     process.env = { ...origEnv };
   });
 
-  function adminReq(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) {
+  function adminReq(
+    url: string,
+    init: { method?: string; headers?: Record<string, string>; body?: string } = {},
+  ) {
     return new NextRequest(url, {
       method: init.method,
       body: init.body,
@@ -63,7 +78,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
           unitIds: ['unit-2'],
           maxUses: 2,
         }),
-      })
+      }),
     );
     expect(createRes.status).toBe(201);
     const createdBody = await createRes.json();
@@ -72,7 +87,9 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
     expect(firstCode).toMatch(/^EVO-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
 
     // CSV export includes UTF-8 BOM bytes and generated codes
-    const csvRes = await getAdminVouchers(adminReq('http://localhost:3000/api/admin/vouchers?format=csv'));
+    const csvRes = await getAdminVouchers(
+      adminReq('http://localhost:3000/api/admin/vouchers?format=csv'),
+    );
     expect(csvRes.status).toBe(200);
     expect(csvRes.headers.get('content-type')).toContain('text/csv');
     const rawCsv = Buffer.from(await csvRes.arrayBuffer());
@@ -98,7 +115,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: firstCode, isActive: false }),
-      })
+      }),
     );
     expect(patchRes.status).toBe(200);
     expect((await patchRes.json()).voucher.isActive).toBe(false);
@@ -119,7 +136,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: firstCode, isActive: true }),
-      })
+      }),
     );
     const redeemed = redeemVoucherTransaction(firstCode, g2Student.id, 'grade-2');
     expect(redeemed.success).toBe(true);
@@ -128,8 +145,14 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
 
   it('denies non-admin students from /api/admin/vouchers', async () => {
     const studentToken = await signSession(
-      { id: 's-1', email: 's1@example.com', role: 'student', name: 'Student', exp: Math.floor(Date.now() / 1000) + 3600 },
-      secret
+      {
+        id: 's-1',
+        email: 's1@example.com',
+        role: 'student',
+        name: 'Student',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret,
     );
     const req = new NextRequest('http://localhost:3000/api/admin/vouchers', {
       headers: { host: 'localhost:3000', cookie: `${SESSION_COOKIE}=${studentToken}` },
@@ -151,12 +174,21 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
       gradeId: 'grade-2',
     });
     const studentToken = await signSession(
-      { id: student.id, email: student.email, role: 'student', name: student.name, gradeId: 'grade-2', exp: Math.floor(Date.now() / 1000) + 3600 },
-      secret
+      {
+        id: student.id,
+        email: student.email,
+        role: 'student',
+        name: student.name,
+        gradeId: 'grade-2',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret,
     );
 
     const readinessRes = await getGatewayReadiness(
-      new NextRequest('http://localhost:3000/api/payments/orders', { headers: { host: 'localhost:3000' } })
+      new NextRequest('http://localhost:3000/api/payments/orders', {
+        headers: { host: 'localhost:3000' },
+      }),
     );
     expect(await readinessRes.json()).toEqual({
       paymobEnabled: false,
@@ -167,9 +199,13 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
     const unconfiguredOrderRes = await postPaymentOrder(
       new NextRequest('http://localhost:3000/api/payments/orders', {
         method: 'POST',
-        headers: { host: 'localhost:3000', cookie: `${SESSION_COOKIE}=${studentToken}`, 'Content-Type': 'application/json' },
+        headers: {
+          host: 'localhost:3000',
+          cookie: `${SESSION_COOKIE}=${studentToken}`,
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ provider: 'paymob', plan: 'term' }),
-      })
+      }),
     );
     expect(unconfiguredOrderRes.status).toBe(501);
 
@@ -179,7 +215,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ obj: { id: 1 } }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(unconfiguredWebhookRes.status).toBe(503);
 
@@ -223,7 +259,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ obj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(badHmacRes.status).toBe(401);
 
@@ -235,7 +271,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ obj: shortObj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(shortRes.status).toBe(400);
 
@@ -246,14 +282,19 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ obj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(goodRes.status).toBe(200);
     expect((await goodRes.json()).idempotent).toBe(false);
 
     const upgraded = getUserById(student.id)!;
     expect(upgraded.subscription_type).toBe('term');
-    expect(JSON.parse(upgraded.subscribed_unit_ids)).toEqual(['unit-1', 'unit-2', 'unit-3', 'unit-4']);
+    expect(JSON.parse(upgraded.subscribed_unit_ids)).toEqual([
+      'unit-1',
+      'unit-2',
+      'unit-3',
+      'unit-4',
+    ]);
 
     // Duplicate delivery -> 200 idempotent: true
     const dupRes = await postPaymentWebhook(
@@ -261,7 +302,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ obj }),
       }),
-      { params: Promise.resolve({ provider: 'paymob' }) }
+      { params: Promise.resolve({ provider: 'paymob' }) },
     );
     expect(dupRes.status).toBe(200);
     expect((await dupRes.json()).idempotent).toBe(true);
@@ -300,7 +341,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ ...basePayload, messageSignature: '0'.repeat(64) }),
       }),
-      { params: Promise.resolve({ provider: 'fawry' }) }
+      { params: Promise.resolve({ provider: 'fawry' }) },
     );
     expect(badRes.status).toBe(401);
 
@@ -309,7 +350,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
         method: 'POST',
         body: JSON.stringify({ ...basePayload, messageSignature: sig }),
       }),
-      { params: Promise.resolve({ provider: 'fawry' }) }
+      { params: Promise.resolve({ provider: 'fawry' }) },
     );
     expect(okRes.status).toBe(200);
 

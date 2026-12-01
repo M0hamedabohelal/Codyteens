@@ -32,7 +32,7 @@ interface AccessModeButtonsProps {
   onChangeMode: (
     section: 'units' | 'tracks' | 'exams',
     id: string,
-    mode: AccessOverrideMode
+    mode: AccessOverrideMode,
   ) => void;
 }
 
@@ -47,7 +47,7 @@ export const AccessModeButtons: React.FC<AccessModeButtonsProps> = ({
     role="group"
     aria-label={`حالة الوصول ${id}`}
   >
-    {MODE_OPTIONS.map(opt => {
+    {MODE_OPTIONS.map((opt) => {
       const active = currentMode === opt.mode;
       return (
         <button

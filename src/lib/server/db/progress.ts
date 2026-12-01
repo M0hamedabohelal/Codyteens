@@ -1,4 +1,7 @@
-import { emptyProgress, recordExamResult as applyExamResult } from '@/features/progress/lib/progressRules';
+import {
+  emptyProgress,
+  recordExamResult as applyExamResult,
+} from '@/features/progress/lib/progressRules';
 import type { ExamResult, StudentProgress } from '@/shared/types';
 import { getDb } from './connection';
 import {
@@ -33,7 +36,9 @@ function hydrateProgressFromRow(row: ProgressRow | undefined, user: UserRecord):
     completedCumulativeExams: parseJsonStringArray(row.completed_cumulative_exams),
     completedTopics: parseJsonStringArray(row.completed_topics),
     completedTopicCumulative: Array.from(
-      new Set(parseJsonStringArray(row.completed_topic_cumulative).map((id) => id.replace(/^cum-/, '')))
+      new Set(
+        parseJsonStringArray(row.completed_topic_cumulative).map((id) => id.replace(/^cum-/, '')),
+      ),
     ),
     examResults: parseExamResultsMap(row.exam_results),
     lastActiveItem: parseLastActiveItem(row.last_active_item),
@@ -52,7 +57,8 @@ function upsertProgressRow(userId: string, progress: StudentProgress, user: User
         ? 'grade-2'
         : 'grade-1';
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO progress (
       user_id, selected_grade_id, completed_lessons, completed_unit_exams,
       completed_cumulative_exams, completed_topics, completed_topic_cumulative,
@@ -70,7 +76,8 @@ function upsertProgressRow(userId: string, progress: StudentProgress, user: User
       subscription_type = excluded.subscription_type,
       subscribed_unit_ids = excluded.subscribed_unit_ids,
       updated_at = excluded.updated_at
-  `).run(
+  `,
+  ).run(
     userId,
     grade,
     JSON.stringify(progress.completedLessons),
@@ -82,7 +89,7 @@ function upsertProgressRow(userId: string, progress: StudentProgress, user: User
     progress.lastActiveItem ? JSON.stringify(progress.lastActiveItem) : null,
     user.subscription_type || 'none',
     user.subscribed_unit_ids || '[]',
-    now
+    now,
   );
 }
 
@@ -92,9 +99,8 @@ export function getUserProgress(userId: string): StudentProgress | null {
   if (!user) return null;
 
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM progress WHERE user_id = ?')
-    .get(userId) as ProgressRow | undefined;
+  const row = db.prepare('SELECT * FROM progress WHERE user_id = ?').get(userId) as
+    ProgressRow | undefined;
 
   const progress = hydrateProgressFromRow(row, user);
   if (!row) {
@@ -109,7 +115,7 @@ export function updateUserPreferencesProgress(
   updates: {
     selectedGradeId?: 'grade-1' | 'grade-2';
     lastActiveItem?: StudentProgress['lastActiveItem'] | null;
-  }
+  },
 ): StudentProgress | null {
   const user = getUserById(userId);
   if (!user) return null;
@@ -117,9 +123,8 @@ export function updateUserPreferencesProgress(
   const db = getDb();
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
   try {
-    const row = db
-      .prepare('SELECT * FROM progress WHERE user_id = ?')
-      .get(userId) as ProgressRow | undefined;
+    const row = db.prepare('SELECT * FROM progress WHERE user_id = ?').get(userId) as
+      ProgressRow | undefined;
     const current = hydrateProgressFromRow(row, user);
 
     const next: StudentProgress = {
@@ -192,31 +197,41 @@ export function recordQuizAttemptAndProgress(options: {
       return { allowed: false, remainingAttempts: 0 };
     }
 
-    const insertRes = db.prepare(`
+    const insertRes = db
+      .prepare(
+        `
       INSERT INTO quiz_attempts (
         user_id, quiz_id, type, score, total_questions, percentage, passed, answers, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      options.attemptUserId,
-      options.result.quizId,
-      options.result.type,
-      options.result.score,
-      options.result.totalQuestions,
-      options.result.percentage,
-      options.result.passed ? 1 : 0,
-      JSON.stringify(options.result.answers || {}),
-      now
-    );
+    `,
+      )
+      .run(
+        options.attemptUserId,
+        options.result.quizId,
+        options.result.type,
+        options.result.score,
+        options.result.totalQuestions,
+        options.result.percentage,
+        options.result.passed ? 1 : 0,
+        JSON.stringify(options.result.answers || {}),
+        now,
+      );
 
     let updatedProgress: StudentProgress | null = null;
     if (options.progressUserId) {
       const user = getUserById(options.progressUserId);
       if (user) {
-        const row = db
-          .prepare('SELECT * FROM progress WHERE user_id = ?')
-          .get(user.id) as ProgressRow | undefined;
+        const row = db.prepare('SELECT * FROM progress WHERE user_id = ?').get(user.id) as
+          ProgressRow | undefined;
         const current = hydrateProgressFromRow(row, user);
-        updatedProgress = applyExamResult(current, options.result);
+        const previousResult = current.examResults[options.result.quizId];
+        const keepPreviousResult =
+          previousResult &&
+          (previousResult.passed !== options.result.passed
+            ? previousResult.passed
+            : previousResult.percentage >= options.result.percentage);
+        const bestResult = keepPreviousResult ? previousResult : options.result;
+        updatedProgress = applyExamResult(current, bestResult);
         upsertProgressRow(user.id, updatedProgress, user);
       }
     }
@@ -242,7 +257,7 @@ export function recordQuizAttemptAndProgress(options: {
 /** Vitest-only helper for seeding prerequisite server progress rows in unit tests. */
 export function setUserProgressForTesting(
   userId: string,
-  partial: Partial<StudentProgress>
+  partial: Partial<StudentProgress>,
 ): StudentProgress {
   if (!process.env.VITEST) {
     throw new Error('setUserProgressForTesting is only available in test environments');

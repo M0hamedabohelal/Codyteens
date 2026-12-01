@@ -55,9 +55,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
-  const gradeUnits = units.filter(u => u.gradeId === activeGradeId);
-  const gradeExams = cumulativeExams.filter(e => e.gradeId === activeGradeId);
-  const currentGrade = mockGrades.find(g => g.id === activeGradeId) || mockGrades[0];
+  const gradeUnits = units.filter((u) => u.gradeId === activeGradeId);
+  const gradeExams = cumulativeExams.filter((e) => e.gradeId === activeGradeId);
+  const currentGrade = mockGrades.find((g) => g.id === activeGradeId) || mockGrades[0];
 
   const handleGradeChange = (newGradeId: string) => {
     setSelectedGradeId(newGradeId);
@@ -70,7 +70,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
 
   const semesterUnits =
     isGrade1 && effectiveSemester !== 'all'
-      ? gradeUnits.filter(u => u.semesterId === effectiveSemester)
+      ? gradeUnits.filter((u) => u.semesterId === effectiveSemester)
       : gradeUnits;
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -78,9 +78,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
 
   const displayedUnits = hasActiveFilter
     ? semesterUnits
-        .map(unit => {
+        .map((unit) => {
           const unitMatches = unit.title.toLowerCase().includes(normalizedQuery);
-          const filteredLessons = unit.lessons.filter(lesson => {
+          const filteredLessons = unit.lessons.filter((lesson) => {
             const done = isLessonCompleted(lesson.id);
             if (statusFilter === 'completed' && !done) return false;
             if (statusFilter === 'pending' && done) return false;
@@ -93,12 +93,12 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
           });
           return { ...unit, lessons: filteredLessons };
         })
-        .filter(unit => unit.lessons.length > 0)
+        .filter((unit) => unit.lessons.length > 0)
     : semesterUnits;
 
   const displayedExams =
     isGrade1 && effectiveSemester !== 'all'
-      ? gradeExams.filter(e => e.semesterId === effectiveSemester)
+      ? gradeExams.filter((e) => e.semesterId === effectiveSemester)
       : gradeExams;
 
   return (
@@ -128,7 +128,7 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
 
       <div className="space-y-6">
         {displayedUnits.length === 0 ? (
-          <div className="p-8 text-center bg-[var(--surface)] rounded-[20px] border border-[var(--line)] text-sm text-[var(--ink-muted)] space-y-3">
+          <div className="p-8 text-center bg-[var(--surface)] rounded-panel border border-[var(--line)] text-sm text-[var(--ink-muted)] space-y-3">
             <p>
               {hasActiveFilter
                 ? 'لا توجد دروس مطابقة لبحثك أو الفلتر المحدد.'
@@ -150,10 +150,11 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
         ) : (
           displayedUnits.map((unit, index) => {
             const associatedCumulativeExam = !hasActiveFilter
-              ? displayedExams.find(e =>
+              ? displayedExams.find((e) =>
                   e.afterUnitId
                     ? e.afterUnitId === unit.id
-                    : e.requiredUnitIds && e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id
+                    : e.requiredUnitIds &&
+                      e.requiredUnitIds[e.requiredUnitIds.length - 1] === unit.id,
                 )
               : undefined;
 
@@ -177,7 +178,9 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   unit={unit}
                   termLocked={unitTermLocked}
                   adminLocked={unitAdminLocked}
-                  adminLockReason={unitAdminLocked ? resolveAdminLockReason(unitOverride) : undefined}
+                  adminLockReason={
+                    unitAdminLocked ? resolveAdminLockReason(unitOverride) : undefined
+                  }
                   freePreview={unitFreePreview}
                   defaultExpanded={index === 0 && !unitTermLocked && !unitAdminLocked}
                   forceExpanded={hasActiveFilter}
@@ -186,18 +189,18 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   isUnitExamLocked={isUnitExamLocked}
                   isUnitExamCompleted={isUnitExamCompleted}
                   examResults={progress.examResults}
-                  onSelectLesson={lesson => onSelectLesson(lesson.id)}
-                  onSelectLessonQuiz={lesson =>
+                  onSelectLesson={(lesson) => onSelectLesson(lesson.id)}
+                  onSelectLessonQuiz={(lesson) =>
                     onSelectLessonQuiz
                       ? onSelectLessonQuiz(lesson.id)
                       : onNavigate(`/curriculum/quiz/${lesson.id}`)
                   }
-                  onSelectLessonPdf={lesson =>
+                  onSelectLessonPdf={(lesson) =>
                     onSelectLessonPdf
                       ? onSelectLessonPdf(lesson.id)
                       : onNavigate(`/curriculum/lesson/${lesson.id}?section=pdf`)
                   }
-                  onStartUnitExam={u => onSelectUnitExam(u.id)}
+                  onStartUnitExam={(u) => onSelectUnitExam(u.id)}
                 />
 
                 {associatedCumulativeExam && (

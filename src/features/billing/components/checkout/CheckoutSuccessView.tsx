@@ -22,9 +22,7 @@ export const CheckoutSuccessView: React.FC<CheckoutSuccessViewProps> = ({
       <CheckCircle2 className="w-9 h-9" />
     </div>
     <div className="space-y-1.5">
-      <h4 className="text-xl font-black text-[var(--ink)]">
-        مبروك! تم تفعيل اشتراكك بنجاح
-      </h4>
+      <h4 className="text-xl font-black text-[var(--ink)]">مبروك! تم تفعيل اشتراكك بنجاح</h4>
       <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto leading-relaxed">
         {successMessage}
       </p>

@@ -27,13 +27,19 @@ function vouchersToCsv(rows: VoucherView[]): string {
     'الحد الأقصى',
     'الحالة',
     'تاريخ الإنشاء',
-  ].map(escapeCsvCell).join(',');
+  ]
+    .map(escapeCsvCell)
+    .join(',');
 
   const lines = rows.map((v) =>
     [
       v.code,
       v.plan === 'term' ? 'ترم كامل' : 'وحدات',
-      v.gradeId === 'grade-1' ? 'أولى ثانوي' : v.gradeId === 'grade-2' ? 'ثانية ثانوي' : 'عام لكل الصفوف',
+      v.gradeId === 'grade-1'
+        ? 'أولى ثانوي'
+        : v.gradeId === 'grade-2'
+          ? 'ثانية ثانوي'
+          : 'عام لكل الصفوف',
       v.unitIds.join(' | ') || 'الكل / عند اختيار الطالب',
       v.usedCount,
       v.maxUses,
@@ -41,7 +47,7 @@ function vouchersToCsv(rows: VoucherView[]): string {
       new Date(v.createdAt).toISOString(),
     ]
       .map(escapeCsvCell)
-      .join(',')
+      .join(','),
   );
 
   return `\uFEFF${[header, ...lines].join('\r\n')}`;
@@ -92,7 +98,10 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
   const count = Number(body.count ?? 1);
@@ -106,16 +115,28 @@ export async function POST(request: NextRequest) {
         : undefined;
 
   if (!plan) {
-    return NextResponse.json({ error: 'invalid_plan', message: 'نوع الخطة غير صالح.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_plan', message: 'نوع الخطة غير صالح.' },
+      { status: 400 },
+    );
   }
   if (!Number.isInteger(count) || count < 1 || count > 100) {
-    return NextResponse.json({ error: 'invalid_count', message: 'عدد الأكواد يجب أن يكون بين 1 و 100.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_count', message: 'عدد الأكواد يجب أن يكون بين 1 و 100.' },
+      { status: 400 },
+    );
   }
   if (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) {
-    return NextResponse.json({ error: 'invalid_max_uses', message: 'الحد الأقصى للاستخدام يجب أن يكون بين 1 و 10000.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_max_uses', message: 'الحد الأقصى للاستخدام يجب أن يكون بين 1 و 10000.' },
+      { status: 400 },
+    );
   }
   if (gradeId === undefined) {
-    return NextResponse.json({ error: 'invalid_grade', message: 'الصف الدراسي غير صالح.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_grade', message: 'الصف الدراسي غير صالح.' },
+      { status: 400 },
+    );
   }
 
   const unitIds = Array.isArray(body.unitIds)
@@ -151,35 +172,53 @@ export async function PATCH(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
   const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
   if (!code) {
-    return NextResponse.json({ error: 'missing_code', message: 'يرجى تحديد كود الشحن.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'missing_code', message: 'يرجى تحديد كود الشحن.' },
+      { status: 400 },
+    );
   }
 
   let updated: VoucherView | null = null;
 
   if (typeof body.maxUses === 'number') {
     if (!Number.isInteger(body.maxUses) || body.maxUses < 1 || body.maxUses > 10000) {
-      return NextResponse.json({ error: 'invalid_max_uses', message: 'الحد الأقصى للاستخدام غير صالح.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'invalid_max_uses', message: 'الحد الأقصى للاستخدام غير صالح.' },
+        { status: 400 },
+      );
     }
     updated = updateVoucherMaxUses(code, body.maxUses);
     if (!updated) {
-      return NextResponse.json({ error: 'not_found', message: 'الكود غير موجود.' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'not_found', message: 'الكود غير موجود.' },
+        { status: 404 },
+      );
     }
   }
 
   if (typeof body.isActive === 'boolean') {
     updated = setVoucherActive(code, body.isActive);
     if (!updated) {
-      return NextResponse.json({ error: 'not_found', message: 'الكود غير موجود.' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'not_found', message: 'الكود غير موجود.' },
+        { status: 404 },
+      );
     }
   }
 
   if (!updated) {
-    return NextResponse.json({ error: 'no_changes', message: 'لم يتم إرسال حقول للتحديث.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'no_changes', message: 'لم يتم إرسال حقول للتحديث.' },
+      { status: 400 },
+    );
   }
 
   return NextResponse.json({ success: true, voucher: updated });

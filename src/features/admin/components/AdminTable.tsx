@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Filter, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
 
@@ -39,11 +39,11 @@ export function AdminTable<T>({
   filterOptions,
   onFilterChange,
   activeFilter,
-  actionsRender
+  actionsRender,
 }: AdminTableProps<T>) {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredData = data.filter(item => {
+  const filteredData = data.filter((item) => {
     if (!searchQuery.trim() || !searchFilter) return true;
     return searchFilter(item, searchQuery.trim());
   });
@@ -54,18 +54,23 @@ export function AdminTable<T>({
       <div className="p-5 sm:p-6 border-b border-brand-border dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 className="text-lg font-bold text-brand-navy dark:text-white">{title}</h3>
-          {subtitle && <p className="text-xs text-textMuted dark:text-slate-400 mt-0.5">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-xs text-textMuted dark:text-slate-400 mt-0.5">{subtitle}</p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Search Input */}
           {searchFilter && (
             <div className="relative min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <Search
+                className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 className="w-full ps-10 pe-4 py-2 rounded-xl border border-brand-border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy dark:text-white"
               />
@@ -75,7 +80,7 @@ export function AdminTable<T>({
           {/* Filters */}
           {filterOptions && onFilterChange && (
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-              {filterOptions.map(opt => (
+              {filterOptions.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => onFilterChange(opt.value)}
@@ -105,7 +110,9 @@ export function AdminTable<T>({
         <EmptyState
           title="لا توجد بيانات مطابقة"
           description={
-            searchQuery ? 'لم يتم العثور على نتائج تطابق معايير البحث الحالية.' : 'لا توجد سجلات مضافة حتى الآن.'
+            searchQuery
+              ? 'لم يتم العثور على نتائج تطابق معايير البحث الحالية.'
+              : 'لا توجد سجلات مضافة حتى الآن.'
           }
           actionLabel={onAdd ? addLabel : undefined}
           onAction={onAdd}
@@ -125,7 +132,7 @@ export function AdminTable<T>({
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border/60 dark:divide-slate-800">
-              {filteredData.map(item => (
+              {filteredData.map((item) => (
                 <tr
                   key={keyExtractor(item)}
                   className="hover:bg-brand-secondaryBg/30 dark:hover:bg-slate-800/50 transition-colors"
@@ -135,8 +142,8 @@ export function AdminTable<T>({
                       {col.render
                         ? col.render(item)
                         : col.accessor
-                        ? String(item[col.accessor] ?? '')
-                        : null}
+                          ? String(item[col.accessor] ?? '')
+                          : null}
                     </td>
                   ))}
                   {actionsRender && (
@@ -161,4 +168,3 @@ export function AdminTable<T>({
     </div>
   );
 }
-

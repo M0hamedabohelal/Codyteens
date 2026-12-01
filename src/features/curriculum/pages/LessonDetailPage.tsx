@@ -44,7 +44,9 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
     if (shouldScrollToPdf) {
       sessionStorage.removeItem('scroll_to_section');
       const timer = setTimeout(() => {
-        document.getElementById('summary-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document
+          .getElementById('summary-section')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -87,10 +89,12 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
   const quizResult = progress.examResults[lesson.id];
 
   const sortedLessons = [...unit.lessons].sort((a, b) => a.order - b.order);
-  const currentIdx = sortedLessons.findIndex(l => l.id === lesson.id);
+  const currentIdx = sortedLessons.findIndex((l) => l.id === lesson.id);
   const prevLesson = currentIdx > 0 ? sortedLessons[currentIdx - 1] : null;
   const nextLesson =
-    currentIdx !== -1 && currentIdx < sortedLessons.length - 1 ? sortedLessons[currentIdx + 1] : null;
+    currentIdx !== -1 && currentIdx < sortedLessons.length - 1
+      ? sortedLessons[currentIdx + 1]
+      : null;
   const nextLessonLocked = nextLesson ? isLessonLocked(nextLesson.id, unit.id) : true;
 
   if (locked) {
@@ -98,7 +102,9 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <LockedNotice
-          variant={adminLocked || termLocked ? 'term' : subscriptionLocked ? 'subscription' : 'sequence'}
+          variant={
+            adminLocked || termLocked ? 'term' : subscriptionLocked ? 'subscription' : 'sequence'
+          }
           title={
             adminLocked
               ? `الوحدة ${unit.unitNumber}: ${unit.title} مغلقة من الإدارة`
@@ -108,34 +114,38 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
             adminLocked
               ? resolveAdminLockReason(unitOverride)
               : termLocked
-              ? 'هذا الدرس ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
-              : subscriptionLocked
-              ? `هذا الدرس متاح ضمن باقة "${unit.title}" أو باقة الترم الكامل. فعّل اشتراكك للوصول الفوري إلى الشروحات والاختبارات.`
-              : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس.'
+                ? 'هذا الدرس ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+                : subscriptionLocked
+                  ? `هذا الدرس متاح ضمن باقة "${unit.title}" أو باقة الترم الكامل. فعّل اشتراكك للوصول الفوري إلى الشروحات والاختبارات.`
+                  : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال الدرس السابق واجتياز أسئلة الفهم الخاصة به أولاً لفتح هذا الدرس.'
           }
           recommendedAction={
             adminLocked
               ? 'العودة للمنهج النظري'
               : subscriptionLocked
-              ? 'استعراض باقات الاشتراك'
-              : prevLesson
-              ? `الانتقال للدرس ${prevLesson.lessonNumber}`
-              : 'العودة للمنهج ومتابعة الدرس المتاح'
+                ? 'استعراض باقات الاشتراك'
+                : prevLesson
+                  ? `الانتقال للدرس ${prevLesson.lessonNumber}`
+                  : 'العودة للمنهج ومتابعة الدرس المتاح'
           }
           onAction={() =>
             onNavigate(
               adminLocked
                 ? '/curriculum'
                 : subscriptionLocked
-                ? '/pricing'
-                : prevLesson
-                ? `/curriculum/lesson/${prevLesson.id}`
-                : '/curriculum'
+                  ? '/pricing'
+                  : prevLesson
+                    ? `/curriculum/lesson/${prevLesson.id}`
+                    : '/curriculum',
             )
           }
-          secondaryActionLabel={!adminLocked && (subscriptionLocked || prevLesson) ? 'العودة للمنهج النظري' : undefined}
+          secondaryActionLabel={
+            !adminLocked && (subscriptionLocked || prevLesson) ? 'العودة للمنهج النظري' : undefined
+          }
           onSecondaryAction={
-            !adminLocked && (subscriptionLocked || prevLesson) ? () => onNavigate('/curriculum') : undefined
+            !adminLocked && (subscriptionLocked || prevLesson)
+              ? () => onNavigate('/curriculum')
+              : undefined
           }
         />
       </div>
@@ -153,7 +163,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-heading font-semibold text-xs">
@@ -184,7 +194,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
       <div className="space-y-10">
         <LessonContentSections lesson={lesson} />
 
-        <div className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
               <QuizIcon className="w-7 h-7" />

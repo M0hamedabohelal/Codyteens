@@ -38,11 +38,13 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
         </p>
       </div>
 
-      <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] overflow-x-auto shadow-xs">
+      <div className="rounded-panel bg-[var(--surface)] border border-[var(--line)] overflow-x-auto shadow-xs">
         <table className="w-full text-start text-xs sm:text-sm">
           <thead>
             <tr className="bg-[var(--bg-alt)] border-b border-[var(--line)]">
-              <th className="py-3.5 sm:py-4 px-3.5 sm:px-6 font-semibold text-[var(--ink)]">الميزة التعليمية</th>
+              <th className="py-3.5 sm:py-4 px-3.5 sm:px-6 font-semibold text-[var(--ink)]">
+                الميزة التعليمية
+              </th>
               <th className="py-3.5 sm:py-4 px-2.5 sm:px-6 font-semibold text-[var(--ink)] text-center w-20 sm:w-44">
                 الوحدة
               </th>
@@ -54,7 +56,9 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
           <tbody className="divide-y divide-[var(--line)]">
             {comparisonRows.map((row, idx) => (
               <tr key={idx} className="hover:bg-[var(--bg-alt)]/50 transition-colors">
-                <td className="py-3.5 sm:py-4 px-3.5 sm:px-6 text-[var(--ink)] font-medium">{row.feature}</td>
+                <td className="py-3.5 sm:py-4 px-3.5 sm:px-6 text-[var(--ink)] font-medium">
+                  {row.feature}
+                </td>
                 <td className="py-3.5 sm:py-4 px-2.5 sm:px-6 text-center text-xs">
                   {row.unit ? (
                     <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
@@ -88,7 +92,7 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
           return (
             <div
               key={idx}
-              className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] overflow-hidden transition-all"
+              className="rounded-2xl bg-[var(--surface)] border border-[var(--line)] overflow-hidden transition-all"
             >
               <button
                 type="button"

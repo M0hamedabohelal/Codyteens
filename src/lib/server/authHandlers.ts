@@ -68,7 +68,7 @@ export async function handleAdminLogin(params: {
     console.error('[AdminAuth] Neither ADMIN_PASSWORD_HASH nor ADMIN_PASSWORD is set.');
     return NextResponse.json(
       { error: 'configuration_error', message: 'خطأ في إعدادات النظام الإداري.' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -77,7 +77,7 @@ export async function handleAdminLogin(params: {
     recordFailedAttempt(ipRateLimitKey, 15 * 60);
     return NextResponse.json(
       { error: 'invalid_credentials', message: 'بيانات الدخول غير صحيحة.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -116,10 +116,10 @@ export async function handleStudentSignup(params: {
       {
         error: 'rate_limited',
         message: `تم تجاوز الحد المسموح لإنشاء الحسابات. يرجى الانتظار ${Math.ceil(
-          (signupLimit.retryAfter || 60) / 60
+          (signupLimit.retryAfter || 60) / 60,
         )} دقيقة.`,
       },
-      { status: 429, headers: { 'Retry-After': String(signupLimit.retryAfter || 60) } }
+      { status: 429, headers: { 'Retry-After': String(signupLimit.retryAfter || 60) } },
     );
   }
 
@@ -129,7 +129,7 @@ export async function handleStudentSignup(params: {
         error: 'invalid_grade_id',
         message: 'الصف الدراسي المحدد غير صحيح. الخيارات المتاحة: grade-1 أو grade-2.',
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -137,7 +137,7 @@ export async function handleStudentSignup(params: {
   if (studentName.length < 3) {
     return NextResponse.json(
       { error: 'invalid_name', message: 'يرجى إدخال اسم الطالب ثلاثي أو رباعي.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -150,7 +150,7 @@ export async function handleStudentSignup(params: {
         error: 'invalid_phone',
         message: 'رقم هاتف الطالب يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.',
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -160,7 +160,7 @@ export async function handleStudentSignup(params: {
         error: 'invalid_phone',
         message: 'رقم هاتف ولي الأمر يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.',
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -168,7 +168,7 @@ export async function handleStudentSignup(params: {
     recordFailedAttempt(signupIpKey, 15 * 60);
     return NextResponse.json(
       { error: 'email_exists', message: 'هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول.' },
-      { status: 409 }
+      { status: 409 },
     );
   }
 
@@ -220,7 +220,7 @@ export async function handleStudentLogin(params: {
         error: 'invalid_credentials',
         message: 'بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.',
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

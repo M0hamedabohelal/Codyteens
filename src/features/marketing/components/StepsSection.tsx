@@ -1,4 +1,3 @@
-import React from 'react';
 import { BookOpen, Code2, Trophy } from 'lucide-react';
 
 export function StepsSection() {
@@ -37,7 +36,8 @@ export function StepsSection() {
             ثلاث خطوات واضحة تقودك للتفوق
           </h2>
           <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-            لا تشتيت ولا حشو. منهجك مقسم إلى مسار منطقي يبدأ باستيعاب المفاهيم ثم تطبيقها والتأكد من إتقانها.
+            لا تشتيت ولا حشو. منهجك مقسم إلى مسار منطقي يبدأ باستيعاب المفاهيم ثم تطبيقها والتأكد من
+            إتقانها.
           </p>
         </div>
 
@@ -63,12 +63,8 @@ export function StepsSection() {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-lg font-title font-bold text-ink">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-ink-muted leading-[1.8]">
-                    {step.desc}
-                  </p>
+                  <h3 className="text-lg font-title font-bold text-ink">{step.title}</h3>
+                  <p className="text-sm text-ink-muted leading-[1.8]">{step.desc}</p>
                 </div>
 
                 <div className="pt-2">

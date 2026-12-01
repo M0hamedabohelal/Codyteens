@@ -15,7 +15,10 @@ export interface BreadcrumbProps {
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', onHomeClick }) => {
   return (
-    <nav aria-label="مسار التنقل" className={`flex items-center text-xs sm:text-sm text-[var(--ink-muted)] py-2 overflow-x-auto ${className}`}>
+    <nav
+      aria-label="مسار التنقل"
+      className={`flex items-center text-xs sm:text-sm text-[var(--ink-muted)] py-2 overflow-x-auto ${className}`}
+    >
       {onHomeClick && (
         <button
           type="button"
@@ -30,7 +33,10 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', o
       {items.map((item, index) => (
         <div key={index} className="flex items-center shrink-0">
           {(onHomeClick || index > 0) && (
-            <ChevronLeft className="w-3.5 h-3.5 mx-2 text-[var(--ink-muted)] ltr:rotate-180" aria-hidden="true" />
+            <ChevronLeft
+              className="w-3.5 h-3.5 mx-2 text-[var(--ink-muted)] ltr:rotate-180"
+              aria-hidden="true"
+            />
           )}
           {item.active || !item.onClick ? (
             <span
@@ -53,4 +59,3 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className = '', o
     </nav>
   );
 };
-

@@ -76,7 +76,10 @@ export function getAdminEmails(): string[] {
  * Strictly requires paths starting with a single '/' and rejects protocol-relative ('//', '/\'),
  * control characters, and foreign origins.
  */
-export function getSafeRedirectPath(raw: string | null | undefined, fallback = '/dashboard'): string {
+export function getSafeRedirectPath(
+  raw: string | null | undefined,
+  fallback = '/dashboard',
+): string {
   if (!raw) return fallback;
   const trimmed = raw.trim();
   if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
@@ -114,7 +117,7 @@ async function importKey(secret: string): Promise<CryptoKey> {
     encoder.encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign', 'verify']
+    ['sign', 'verify'],
   );
 }
 
@@ -133,7 +136,7 @@ export async function signSession(payload: SessionPayload, secret: string): Prom
 /** Returns the payload only when the signature, claims, and expiry are all valid. */
 export async function verifySession(
   token: string | undefined | null,
-  secret: string
+  secret: string,
 ): Promise<SessionPayload | null> {
   if (!token) return null;
 
@@ -147,7 +150,7 @@ export async function verifySession(
       'HMAC',
       key,
       b64urlToBytes(signature),
-      encoder.encode(body)
+      encoder.encode(body),
     );
     if (!valid) return null;
 

@@ -1,14 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Maximize2,
-  Minimize2,
-  Terminal,
-  X,
-} from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Terminal, X } from 'lucide-react';
 import { VideoFallbackView } from './VideoFallbackView';
 
 export interface VideoPlayerProps {
@@ -170,7 +161,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           isFullscreen ? 'h-full grid-rows-[minmax(0,1fr)]' : ''
         }`}
       >
-        <div className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}>
+        <div
+          className={`${sideBySide ? 'lg:col-span-2 min-w-0' : ''} ${isFullscreen ? 'h-full min-h-0' : ''}`}
+        >
           <div
             className={`relative w-full bg-slate-950 flex items-center justify-center group overflow-hidden ${
               isFullscreen ? 'h-full' : 'aspect-video'
@@ -220,14 +213,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
                     title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
                   >
-                    {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-white" />}
+                    {isPlaying ? (
+                      <Pause className="w-5 h-5" />
+                    ) : (
+                      <Play className="w-5 h-5 fill-white" />
+                    )}
                   </button>
 
                   <button
                     onClick={toggleMute}
                     className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
                   >
-                    {isMuted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5" />}
+                    {isMuted ? (
+                      <VolumeX className="w-5 h-5 text-rose-400" />
+                    ) : (
+                      <Volume2 className="w-5 h-5" />
+                    )}
                   </button>
 
                   <span className="text-[11px] font-mono text-slate-300">
@@ -249,7 +250,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
                     title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
                   >
-                    {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                    {isFullscreen ? (
+                      <Minimize2 className="w-4 h-4" />
+                    ) : (
+                      <Maximize2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>

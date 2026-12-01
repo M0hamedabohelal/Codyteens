@@ -14,10 +14,7 @@ export function runPythonInWorker(code: string, timeoutMs = PYTHON_TIMEOUT_MS): 
   return runInSandboxedIframe('python', code, timeoutMs);
 }
 
-export function runJavaScriptInWorker(
-  code: string,
-  timeoutMs = JS_TIMEOUT_MS
-): Promise<RunResult> {
+export function runJavaScriptInWorker(code: string, timeoutMs = JS_TIMEOUT_MS): Promise<RunResult> {
   if (USE_WORKER_FALLBACK) {
     return runJavaScriptWorkerFallback(code, timeoutMs);
   }

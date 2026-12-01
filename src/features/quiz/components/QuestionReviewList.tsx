@@ -55,9 +55,11 @@ export const QuestionReviewList: React.FC<QuestionReviewListProps> = ({ question
 
               let optClasses = 'border-[var(--line)] bg-[var(--bg-alt)]/50 text-[var(--ink-muted)]';
               if (isTheRightOne) {
-                optClasses = 'border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--ink)] font-bold';
+                optClasses =
+                  'border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--ink)] font-bold';
               } else if (isChosen && !isTheRightOne) {
-                optClasses = 'border-[var(--danger)]/50 bg-[var(--danger)]/10 text-[var(--danger)] line-through';
+                optClasses =
+                  'border-[var(--danger)]/50 bg-[var(--danger)]/10 text-[var(--danger)] line-through';
               }
 
               return (

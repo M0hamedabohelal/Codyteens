@@ -8,7 +8,7 @@ export function sanitizeCachedDisplayProgress(
     gradeId?: string;
     subscriptionType?: 'none' | 'unit' | 'term';
     subscribedUnitIds?: string[];
-  } | null
+  } | null,
 ): StudentProgress {
   const parsed =
     raw && typeof raw === 'object' && !Array.isArray(raw)

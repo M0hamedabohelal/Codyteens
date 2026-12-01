@@ -15,14 +15,14 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   color = 'primary',
   showLabel = false,
   label,
-  className = ''
+  className = '',
 }) => {
   const clampedValue = Math.min(100, Math.max(0, Math.round(value)));
 
   const sizeClasses = {
     sm: 'h-1.5',
     md: 'h-2.5',
-    lg: 'h-4'
+    lg: 'h-4',
   };
 
   const colorClasses = {
@@ -30,7 +30,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     green: 'bg-[var(--success)]',
     yellow: 'bg-[var(--gold)]',
     purple: 'bg-[var(--accent)]',
-    cyan: 'bg-[var(--primary)]'
+    cyan: 'bg-[var(--primary)]',
   };
 
   return (
@@ -57,4 +57,3 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     </div>
   );
 };
-

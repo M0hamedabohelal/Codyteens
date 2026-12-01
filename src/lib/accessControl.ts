@@ -27,8 +27,7 @@ export const DEFAULT_ACCESS_CONTROL_POLICY: AccessControlPolicy = {
   exams: {},
 };
 
-export const DEFAULT_ADMIN_LOCK_REASON =
-  'تم إغلاق هذا المحتوى مؤقتاً من قِبل إدارة المنصة.';
+export const DEFAULT_ADMIN_LOCK_REASON = 'تم إغلاق هذا المحتوى مؤقتاً من قِبل إدارة المنصة.';
 
 const MAX_REASON_LENGTH = 240;
 
@@ -42,7 +41,13 @@ function sanitizeRecord(raw: unknown): Record<string, AccessControlEntry> {
 
   for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
     const cleanKey = key.trim();
-    if (!cleanKey || cleanKey.length > 64 || !val || typeof val !== 'object' || Array.isArray(val)) {
+    if (
+      !cleanKey ||
+      cleanKey.length > 64 ||
+      !val ||
+      typeof val !== 'object' ||
+      Array.isArray(val)
+    ) {
       continue;
     }
     const entryObj = val as { mode?: unknown; reason?: unknown };
@@ -50,9 +55,7 @@ function sanitizeRecord(raw: unknown): Record<string, AccessControlEntry> {
       continue;
     }
     const cleanReason =
-      typeof entryObj.reason === 'string'
-        ? entryObj.reason.trim().slice(0, MAX_REASON_LENGTH)
-        : '';
+      typeof entryObj.reason === 'string' ? entryObj.reason.trim().slice(0, MAX_REASON_LENGTH) : '';
 
     result[cleanKey] = cleanReason
       ? { mode: entryObj.mode, reason: cleanReason }
@@ -79,7 +82,7 @@ export function sanitizeAccessControlPolicy(raw: unknown): AccessControlPolicy {
 
 export function getUnitAccessOverride(
   policy: AccessControlPolicy | undefined,
-  unitId: string | undefined
+  unitId: string | undefined,
 ): AccessControlEntry {
   if (!policy || !unitId) return { mode: 'default' };
   return policy.units?.[unitId] || { mode: 'default' };
@@ -87,7 +90,7 @@ export function getUnitAccessOverride(
 
 export function getTrackAccessOverride(
   policy: AccessControlPolicy | undefined,
-  trackId: string | undefined
+  trackId: string | undefined,
 ): AccessControlEntry {
   if (!policy || !trackId) return { mode: 'default' };
   return policy.tracks?.[trackId] || { mode: 'default' };
@@ -95,7 +98,7 @@ export function getTrackAccessOverride(
 
 export function getExamAccessOverride(
   policy: AccessControlPolicy | undefined,
-  examId: string | undefined
+  examId: string | undefined,
 ): AccessControlEntry {
   if (!policy || !examId) return { mode: 'default' };
   return policy.exams?.[examId] || { mode: 'default' };
@@ -111,7 +114,7 @@ export function isEntryFreePreview(entry: AccessControlEntry | undefined): boole
 
 export function resolveAdminLockReason(
   entry: AccessControlEntry | undefined,
-  fallback = DEFAULT_ADMIN_LOCK_REASON
+  fallback = DEFAULT_ADMIN_LOCK_REASON,
 ): string {
   const custom = entry?.reason?.trim();
   return custom ? custom : fallback;
@@ -120,7 +123,7 @@ export function resolveAdminLockReason(
 export function isUnitEffectiveTermLocked(
   unit: { id: string; gradeId: string; semesterId?: string } | undefined,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
-  policy?: AccessControlPolicy
+  policy?: AccessControlPolicy,
 ): boolean {
   if (!unit) return false;
   const override = getUnitAccessOverride(policy, unit.id);
@@ -131,7 +134,7 @@ export function isUnitEffectiveTermLocked(
 export function isTrackEffectiveTermLocked(
   language: { id: string; gradeId: string; termId?: string } | undefined,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
-  policy?: AccessControlPolicy
+  policy?: AccessControlPolicy,
 ): boolean {
   if (!language) return false;
   const override = getTrackAccessOverride(policy, language.id);
@@ -142,7 +145,7 @@ export function isTrackEffectiveTermLocked(
 export function isExamEffectiveTermLocked(
   exam: { id: string; gradeId: string; semesterId?: string } | undefined,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
-  policy?: AccessControlPolicy
+  policy?: AccessControlPolicy,
 ): boolean {
   if (!exam) return false;
   const override = getExamAccessOverride(policy, exam.id);

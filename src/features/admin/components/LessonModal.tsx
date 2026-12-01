@@ -27,7 +27,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
   onClose,
   onSave,
   initialLesson,
-  unitTitle
+  unitTitle,
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -69,7 +69,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
       pdfUrl: '',
       pdfTitle: '',
       pdfPages: 0,
-      pdfSize: ''
+      pdfSize: '',
     });
     onClose();
   };
@@ -90,7 +90,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             type="text"
             required
             value={title}
-            onChange={e => setTitle(e.target.value)}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: مبادئ التشفير المتماثل"
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy"
           />
@@ -98,25 +98,29 @@ export const LessonModal: React.FC<LessonModalProps> = ({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">رقم الدرس في الوحدة</label>
+            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+              رقم الدرس في الوحدة
+            </label>
             <input
               type="number"
               min="1"
               max="20"
               value={lessonNumber}
-              onChange={e => setLessonNumber(Number(e.target.value))}
+              onChange={(e) => setLessonNumber(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">المدة التقديرية (دقيقة)</label>
+            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+              المدة التقديرية (دقيقة)
+            </label>
             <input
               type="number"
               min="5"
               max="120"
               value={durationMinutes}
-              onChange={e => setDurationMinutes(Number(e.target.value))}
+              onChange={(e) => setDurationMinutes(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
             />
           </div>
@@ -129,7 +133,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
           <input
             type="url"
             value={videoUrl}
-            onChange={e => setVideoUrl(e.target.value)}
+            onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="https://..."
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy font-mono"
             dir="ltr"
@@ -143,7 +147,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
           <input
             type="text"
             value={pdfTitle}
-            onChange={e => setPdfTitle(e.target.value)}
+            onChange={(e) => setPdfTitle(e.target.value)}
             placeholder="ملخص الدرس.pdf"
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
           />
@@ -156,7 +160,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
           <textarea
             rows={3}
             value={description}
-            onChange={e => setDescription(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="وصف مختصر لمحتوى الدرس وأهم نقاطه..."
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy resize-none"
           />
@@ -174,4 +178,3 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     </Modal>
   );
 };
-

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Badge } from '@/shared/ui/Badge';
 import { GRADE_PRICING, PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 
@@ -24,9 +23,9 @@ export const GRADE_NAMES: Record<string, string> = {
 /** Item id → display name, across both grades and programming tracks. */
 export const ITEM_NAMES: Record<string, string> = {
   ...Object.fromEntries(
-    Object.values(GRADE_PRICING).flatMap(g => g.individualItems.map(i => [i.id, i.shortName]))
+    Object.values(GRADE_PRICING).flatMap((g) => g.individualItems.map((i) => [i.id, i.shortName])),
   ),
-  ...Object.fromEntries(PROGRAMMING_PRICING.tracks.map(t => [t.id, t.shortName])),
+  ...Object.fromEntries(PROGRAMMING_PRICING.tracks.map((t) => [t.id, t.shortName])),
 };
 
 export const itemLabel = (id: string) => ITEM_NAMES[id] || id;
@@ -47,10 +46,7 @@ export const formatDateTime = (iso?: string | number) => {
   }
 };
 
-export const subscriptionBadge = (
-  type?: StudentUser['subscriptionType'],
-  gradeId?: string
-) => {
+export const subscriptionBadge = (type?: StudentUser['subscriptionType'], gradeId?: string) => {
   if (type === 'term') {
     return (
       <Badge variant="success" size="sm">
@@ -58,6 +54,15 @@ export const subscriptionBadge = (
       </Badge>
     );
   }
-  if (type === 'unit') return <Badge variant="purple" size="sm">وحدات مختارة</Badge>;
-  return <Badge variant="warning" size="sm">بدون اشتراك</Badge>;
+  if (type === 'unit')
+    return (
+      <Badge variant="purple" size="sm">
+        وحدات مختارة
+      </Badge>
+    );
+  return (
+    <Badge variant="warning" size="sm">
+      بدون اشتراك
+    </Badge>
+  );
 };

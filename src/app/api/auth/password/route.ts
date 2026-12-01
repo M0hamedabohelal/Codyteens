@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   if (!auth) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول لتغيير كلمة المرور.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         error: 'admin_password_managed_via_env',
         message: 'كلمة مرور المشرف تُدار من متغيرات بيئة الخادم.',
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -60,7 +60,10 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_body', message: 'صيغة البيانات غير صحيحة.' },
+      { status: 400 },
+    );
   }
 
   const currentPassword = (body.currentPassword || '').trim();
@@ -69,14 +72,14 @@ export async function POST(request: NextRequest) {
   if (!currentPassword || !newPassword || newPassword.length < 8) {
     return NextResponse.json(
       { error: 'invalid_password', message: 'كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   if (currentPassword === newPassword) {
     return NextResponse.json(
       { error: 'same_password', message: 'يجب اختيار كلمة مرور جديدة مختلفة عن الحالية.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -88,8 +91,11 @@ export async function POST(request: NextRequest) {
   if (!userLimit.allowed || !ipLimit.allowed) {
     const retryAfter = Math.max(userLimit.retryAfter || 60, ipLimit.retryAfter || 60);
     return NextResponse.json(
-      { error: 'rate_limited', message: 'تم تجاوز عدد محاولات تغيير كلمة المرور. يرجى المحاولة لاحقاً.' },
-      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      {
+        error: 'rate_limited',
+        message: 'تم تجاوز عدد محاولات تغيير كلمة المرور. يرجى المحاولة لاحقاً.',
+      },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
     );
   }
 
@@ -98,7 +104,7 @@ export async function POST(request: NextRequest) {
     recordFailedAttempt(ipRateKey, 15 * 60);
     return NextResponse.json(
       { error: 'invalid_credentials', message: 'كلمة المرور الحالية غير صحيحة.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

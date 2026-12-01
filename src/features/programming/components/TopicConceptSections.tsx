@@ -17,7 +17,7 @@ export const TopicConceptSections: React.FC<TopicConceptSectionsProps> = ({
   return (
     <section className="space-y-4">
       {description && (
-        <div className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+        <div className="p-6 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
           <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-[1.85]">
             {description}
           </p>
@@ -26,10 +26,10 @@ export const TopicConceptSections: React.FC<TopicConceptSectionsProps> = ({
 
       {contentSections && contentSections.length > 0 && (
         <div className="space-y-4">
-          {contentSections.map(sec => (
+          {contentSections.map((sec) => (
             <div
               key={sec.id}
-              className="p-6 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 space-y-3"
+              className="p-6 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 space-y-3"
             >
               <h2 className="text-base sm:text-lg font-heading font-bold text-[var(--ink)]">
                 {sec.title}

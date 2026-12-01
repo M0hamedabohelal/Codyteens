@@ -57,7 +57,7 @@ export function useCodePlayground(initialCode: string, language: string, storage
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     },
-    []
+    [],
   );
 
   const startDrag = (e: React.PointerEvent) => {

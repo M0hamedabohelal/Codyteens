@@ -1,14 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  BookOpen,
-  Calendar,
-  Code2,
-  GraduationCap,
-  Layers,
-  Sparkles,
-} from 'lucide-react';
+import { BookOpen, Calendar, Code2, GraduationCap, Layers, Sparkles } from 'lucide-react';
 import { Grade } from '@/shared/types';
 
 interface PricingHeroTabsProps {
@@ -41,7 +34,8 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
         <span className="block mt-1.5 text-[var(--primary)]">اختر ما يناسب مسارك وتطلعاتك</span>
       </h1>
       <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
-        فصل كامل بين مقررات المناهج الثانوية (أولى وتانية ثانوي) وبين مسارات تعليم لغات البرمجة العملية — اشترك في المنهج الدراسي فقط، أو في لغات البرمجة فقط، أو كلاهما!
+        فصل كامل بين مقررات المناهج الثانوية (أولى وتانية ثانوي) وبين مسارات تعليم لغات البرمجة
+        العملية — اشترك في المنهج الدراسي فقط، أو في لغات البرمجة فقط، أو كلاهما!
       </p>
 
       <div className="mt-8 flex items-center justify-center">
@@ -76,9 +70,11 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
 
     {activeCategory === 'secondary' && (
       <div className="text-center space-y-4 mb-12">
-        <span className="text-xs font-bold text-[var(--ink-muted)] block">اختر المرحلة الثانوية:</span>
+        <span className="text-xs font-bold text-[var(--ink-muted)] block">
+          اختر المرحلة الثانوية:
+        </span>
         <div className="flex flex-wrap justify-center sm:inline-flex p-1.5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-xs gap-1.5 sm:gap-2 max-w-full">
-          {grades.map(grade => {
+          {grades.map((grade) => {
             const isSelected = selectedGradeId === grade.id;
             const isG1 = grade.id === 'grade-1';
 
@@ -95,7 +91,9 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>{grade.name}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-[var(--bg-alt)] text-[var(--ink-2)]'}`}>
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-[var(--bg-alt)] text-[var(--ink-2)]'}`}
+                >
                   {isG1 ? 'ترمين' : 'بالوحدات'}
                 </span>
               </button>
@@ -115,7 +113,10 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
           ) : (
             <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-2">
               <Layers className="w-4 h-4 text-purple-600 shrink-0" />
-              <span>الصف الثاني الثانوي مقرر العام الدراسي كاملاً على بعضه (مقسم بالوحدات المباشرة فقط من الوحدة 1 إلى 4).</span>
+              <span>
+                الصف الثاني الثانوي مقرر العام الدراسي كاملاً على بعضه (مقسم بالوحدات المباشرة فقط من
+                الوحدة 1 إلى 4).
+              </span>
             </div>
           )}
         </div>

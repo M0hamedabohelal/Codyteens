@@ -62,19 +62,19 @@ export function recordExamResult(prev: StudentProgress, result: ExamResult): Stu
 export function getTheoreticalProgress(
   progress: StudentProgress,
   units: Unit[],
-  cumulativeExams: CumulativeExam[] = []
+  cumulativeExams: CumulativeExam[] = [],
 ): number {
-  const allLessonIds = new Set(units.flatMap(u => u.lessons.map(l => l.id)));
-  const allUnitIds = new Set(units.map(u => u.id));
-  const allCumulativeIds = new Set(cumulativeExams.map(e => e.id));
+  const allLessonIds = new Set(units.flatMap((u) => u.lessons.map((l) => l.id)));
+  const allUnitIds = new Set(units.map((u) => u.id));
+  const allCumulativeIds = new Set(cumulativeExams.map((e) => e.id));
 
   const totalItems = allLessonIds.size + allUnitIds.size + allCumulativeIds.size;
   if (totalItems === 0) return 0;
 
-  const validCompletedLessons = progress.completedLessons.filter(id => allLessonIds.has(id));
-  const validCompletedUnitExams = progress.completedUnitExams.filter(id => allUnitIds.has(id));
-  const validCompletedCumulativeExams = progress.completedCumulativeExams.filter(id =>
-    allCumulativeIds.has(id)
+  const validCompletedLessons = progress.completedLessons.filter((id) => allLessonIds.has(id));
+  const validCompletedUnitExams = progress.completedUnitExams.filter((id) => allUnitIds.has(id));
+  const validCompletedCumulativeExams = progress.completedCumulativeExams.filter((id) =>
+    allCumulativeIds.has(id),
   );
 
   const completed =
@@ -87,16 +87,16 @@ export function getTheoreticalProgress(
 
 export function getPracticalProgress(
   progress: StudentProgress,
-  programmingLanguages: ProgrammingLanguage[]
+  programmingLanguages: ProgrammingLanguage[],
 ): number {
-  const allTopicIds = new Set(programmingLanguages.flatMap(l => l.topics.map(t => t.id)));
+  const allTopicIds = new Set(programmingLanguages.flatMap((l) => l.topics.map((t) => t.id)));
   const totalTopics = allTopicIds.size;
   const totalItems = totalTopics * 2;
   if (totalItems === 0) return 0;
 
-  const validCompletedTopics = progress.completedTopics.filter(id => allTopicIds.has(id));
-  const validCompletedCumulative = progress.completedTopicCumulative.filter(id =>
-    allTopicIds.has(id)
+  const validCompletedTopics = progress.completedTopics.filter((id) => allTopicIds.has(id));
+  const validCompletedCumulative = progress.completedTopicCumulative.filter((id) =>
+    allTopicIds.has(id),
   );
 
   const completed = validCompletedTopics.length + validCompletedCumulative.length;
@@ -106,7 +106,7 @@ export function getPracticalProgress(
 export function getOverallProgress(
   progress: StudentProgress,
   units: Unit[],
-  programmingLanguages: ProgrammingLanguage[]
+  programmingLanguages: ProgrammingLanguage[],
 ): number {
   const theoretical = getTheoreticalProgress(progress, units);
   const practical = getPracticalProgress(progress, programmingLanguages);

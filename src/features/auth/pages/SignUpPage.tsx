@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -32,7 +32,7 @@ function SignUpFormContent() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] mb-6 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة للرئيسية</span>
@@ -60,7 +60,10 @@ function SignUpFormContent() {
 
             <form onSubmit={form.handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="signup-name" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                <label
+                  htmlFor="signup-name"
+                  className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                >
                   اسم الطالب بالكامل <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -68,75 +71,97 @@ function SignUpFormContent() {
                     id="signup-name"
                     type="text"
                     value={form.name}
-                    onChange={e => form.setName(e.target.value)}
+                    onChange={(e) => form.setName(e.target.value)}
                     placeholder="مثال: يوسف أحمد محمود"
-                    className="w-full h-11 px-4 ps-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors"
+                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors"
                     required
                   />
-                  <UserIcon className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
+                  <UserIcon
+                    className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="signup-email" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                <label
+                  htmlFor="signup-email"
+                  className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                >
                   البريد الإلكتروني <span className="text-red-500">*</span>
                 </label>
-                <div className="relative">
+                <div className="relative" dir="ltr">
                   <input
                     id="signup-email"
                     type="email"
                     value={form.email}
-                    onChange={e => form.setEmail(e.target.value)}
+                    onChange={(e) => form.setEmail(e.target.value)}
                     placeholder="student@example.com"
-                    dir="ltr"
-                    className="w-full h-11 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors text-left"
+                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                     required
                   />
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Mail
+                    className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="signup-student-phone" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label
+                    htmlFor="signup-student-phone"
+                    className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                  >
                     رقم هاتف الطالب <span className="text-red-500">*</span>
                   </label>
-                  <div className="relative">
+                  <div className="relative" dir="ltr">
                     <input
                       id="signup-student-phone"
                       type="tel"
                       value={form.studentPhone}
-                      onChange={e => form.setStudentPhone(e.target.value)}
+                      onChange={(e) => form.setStudentPhone(e.target.value)}
                       placeholder="01012345678"
-                      dir="ltr"
                       maxLength={11}
-                      className="w-full h-11 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors text-left"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <Phone
+                      className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">رقم فودافون / أورانج / اتصالات / وي</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">
+                    رقم فودافون / أورانج / اتصالات / وي
+                  </span>
                 </div>
 
                 <div>
-                  <label htmlFor="signup-parent-phone" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label
+                    htmlFor="signup-parent-phone"
+                    className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                  >
                     رقم هاتف ولي الأمر <span className="text-red-500">*</span>
                   </label>
-                  <div className="relative">
+                  <div className="relative" dir="ltr">
                     <input
                       id="signup-parent-phone"
                       type="tel"
                       value={form.parentPhone}
-                      onChange={e => form.setParentPhone(e.target.value)}
+                      onChange={(e) => form.setParentPhone(e.target.value)}
                       placeholder="01187654321"
-                      dir="ltr"
                       maxLength={11}
-                      className="w-full h-11 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors text-left"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <Phone
+                      className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">لمتابعة درجات التابلت ونسب الإنجاز</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block">
+                    لمتابعة درجات التابلت ونسب الإنجاز
+                  </span>
                 </div>
               </div>
 
@@ -145,14 +170,14 @@ function SignUpFormContent() {
                   الصف الدراسي <span className="text-red-500">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {GRADES_OPTIONS.map(opt => {
+                  {GRADES_OPTIONS.map((opt) => {
                     const isSelected = form.gradeId === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
                         onClick={() => form.setGradeId(opt.id)}
-                        className={`p-3 rounded-xl border-2 text-right transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`p-3 rounded-xl border-2 text-start transition-all flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                           isSelected
                             ? 'border-[var(--primary)] bg-[var(--primary-soft)]/60 shadow-xs ring-1 ring-[var(--primary)]/30'
                             : 'border-[var(--line)] bg-[var(--surface)] hover:border-slate-300 dark:hover:border-slate-700'
@@ -160,12 +185,16 @@ function SignUpFormContent() {
                       >
                         <span
                           className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
-                            isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-slate-300 dark:border-slate-600'
+                            isSelected
+                              ? 'border-[var(--primary)] bg-[var(--primary)]'
+                              : 'border-slate-300 dark:border-slate-600'
                           }`}
                         >
                           {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
                         </span>
-                        <span className={`text-xs font-bold ${isSelected ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}>
+                        <span
+                          className={`text-xs font-bold ${isSelected ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}
+                        >
                           {opt.name}
                         </span>
                       </button>
@@ -176,44 +205,52 @@ function SignUpFormContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="signup-password" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label
+                    htmlFor="signup-password"
+                    className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                  >
                     كلمة المرور <span className="text-red-500">*</span>
                   </label>
-                  <div className="relative">
+                  <div className="relative" dir="ltr">
                     <input
                       id="signup-password"
                       type={form.showPassword ? 'text' : 'password'}
                       value={form.password}
-                      onChange={e => form.setPassword(e.target.value)}
+                      onChange={(e) => form.setPassword(e.target.value)}
                       placeholder="••••••••"
-                      dir="ltr"
-                      className="w-full h-11 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors text-left"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                     <button
                       type="button"
                       aria-label={form.showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                       onClick={() => form.setShowPassword(!form.showPassword)}
-                      className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute left-1 top-1 transition-colors"
+                      className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute start-1 top-1 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                     >
-                      {form.showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {form.showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="signup-confirm-password" className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+                  <label
+                    htmlFor="signup-confirm-password"
+                    className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+                  >
                     تأكيد كلمة المرور <span className="text-red-500">*</span>
                   </label>
-                  <div className="relative">
+                  <div className="relative" dir="ltr">
                     <input
                       id="signup-confirm-password"
                       type={form.showPassword ? 'text' : 'password'}
                       value={form.confirmPassword}
-                      onChange={e => form.setConfirmPassword(e.target.value)}
+                      onChange={(e) => form.setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      dir="ltr"
-                      className="w-full h-11 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-colors text-left"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                   </div>
@@ -223,7 +260,7 @@ function SignUpFormContent() {
               <button
                 type="submit"
                 disabled={form.loading}
-                className="w-full h-12 mt-2 rounded-[14px] font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full h-12 mt-2 rounded-btn font-semibold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
               >
                 {form.loading ? 'جاري إنشاء الحساب وتخصيص المنهج...' : 'إنشاء الحساب وبدء التعلم'}
               </button>
@@ -231,7 +268,10 @@ function SignUpFormContent() {
 
             <div className="mt-6 pt-5 border-t border-[var(--line)] text-center text-xs text-[var(--ink-muted)]">
               <span>لديك حساب بالفعل على المنصة؟ </span>
-              <Link href="/login" className="text-[var(--primary)] hover:underline font-bold inline-flex items-center gap-1">
+              <Link
+                href="/login"
+                className="text-[var(--primary)] hover:underline font-bold inline-flex items-center gap-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              >
                 <span>تسجيل الدخول</span>
               </Link>
             </div>

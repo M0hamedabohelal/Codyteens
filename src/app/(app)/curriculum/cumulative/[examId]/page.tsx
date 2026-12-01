@@ -1,7 +1,6 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import { mockCumulativeExams } from '@/features/curriculum/data/mockCurriculum';
-import { CumulativeClient } from './CumulativeClient';
+import { CumulativeClient } from '@/features/quiz/pages/CumulativeClient';
 
 export default async function CumulativeExamPage({
   params,

@@ -51,7 +51,7 @@ export function useSignUpForm(nextParam: string | null) {
     }
     if (!EGYPT_PHONE_RE.test(trimmedStudentPhone)) {
       setError(
-        'رقم هاتف الطالب غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.'
+        'رقم هاتف الطالب غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.',
       );
       return;
     }
@@ -61,7 +61,7 @@ export function useSignUpForm(nextParam: string | null) {
     }
     if (!EGYPT_PHONE_RE.test(trimmedParentPhone)) {
       setError(
-        'رقم هاتف ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.'
+        'رقم هاتف ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 010 أو 011 أو 012 أو 015.',
       );
       return;
     }
@@ -105,14 +105,22 @@ export function useSignUpForm(nextParam: string | null) {
   };
 
   return {
-    name, setName,
-    email, setEmail,
-    studentPhone, setStudentPhone,
-    parentPhone, setParentPhone,
-    gradeId, setGradeId,
-    password, setPassword,
-    confirmPassword, setConfirmPassword,
-    showPassword, setShowPassword,
+    name,
+    setName,
+    email,
+    setEmail,
+    studentPhone,
+    setStudentPhone,
+    parentPhone,
+    setParentPhone,
+    gradeId,
+    setGradeId,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    showPassword,
+    setShowPassword,
     error,
     loading,
     handleSubmit,

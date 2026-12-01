@@ -45,11 +45,28 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
     };
 
     return {
-      python: readSaved('python', initialLanguage === 'python' && initialCode ? initialCode : LANGUAGES.python.defaultCode),
-      javascript: readSaved('javascript', initialLanguage === 'javascript' && initialCode ? initialCode : LANGUAGES.javascript.defaultCode),
-      html: readSaved('html', initialLanguage === 'html' && initialCode ? initialCode : LANGUAGES.html.defaultCode),
-      cpp: readSaved('cpp', initialLanguage === 'cpp' && initialCode ? initialCode : LANGUAGES.cpp.defaultCode),
-      sql: readSaved('sql', initialLanguage === 'sql' && initialCode ? initialCode : LANGUAGES.sql.defaultCode),
+      python: readSaved(
+        'python',
+        initialLanguage === 'python' && initialCode ? initialCode : LANGUAGES.python.defaultCode,
+      ),
+      javascript: readSaved(
+        'javascript',
+        initialLanguage === 'javascript' && initialCode
+          ? initialCode
+          : LANGUAGES.javascript.defaultCode,
+      ),
+      html: readSaved(
+        'html',
+        initialLanguage === 'html' && initialCode ? initialCode : LANGUAGES.html.defaultCode,
+      ),
+      cpp: readSaved(
+        'cpp',
+        initialLanguage === 'cpp' && initialCode ? initialCode : LANGUAGES.cpp.defaultCode,
+      ),
+      sql: readSaved(
+        'sql',
+        initialLanguage === 'sql' && initialCode ? initialCode : LANGUAGES.sql.defaultCode,
+      ),
     };
   });
 
@@ -83,7 +100,7 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     },
-    []
+    [],
   );
 
   const startDrag = (e: React.PointerEvent) => {

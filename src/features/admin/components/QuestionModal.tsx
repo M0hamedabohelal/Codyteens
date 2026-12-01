@@ -21,7 +21,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   onClose,
   onSave,
   initialQuestion,
-  targetTitle
+  targetTitle,
 }) => {
   const [text, setText] = useState('');
   const [options, setOptions] = useState<string[]>(['', '', '', '']);
@@ -50,13 +50,13 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || options.some(o => !o.trim())) return;
+    if (!text.trim() || options.some((o) => !o.trim())) return;
 
     onSave({
       text: text.trim(),
-      options: options.map(o => o.trim()),
+      options: options.map((o) => o.trim()),
       correctOptionIndex,
-      explanation: explanation.trim()
+      explanation: explanation.trim(),
     });
     onClose();
   };
@@ -78,7 +78,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             rows={2}
             required
             value={text}
-            onChange={e => setText(e.target.value)}
+            onChange={(e) => setText(e.target.value)}
             placeholder="اكتب نص السؤال بوضوح..."
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy resize-none"
           />
@@ -86,7 +86,8 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
 
         <div>
           <label className="block text-xs font-bold text-brand-navy mb-2">
-            خيارات الإجابة المتعددة (حدد الإجابة الصحيحة بالدائرة) <span className="text-rose-500">*</span>
+            خيارات الإجابة المتعددة (حدد الإجابة الصحيحة بالدائرة){' '}
+            <span className="text-rose-500">*</span>
           </label>
           <div className="space-y-2">
             {options.map((opt, idx) => (
@@ -102,7 +103,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   type="text"
                   required
                   value={opt}
-                  onChange={e => handleOptionChange(idx, e.target.value)}
+                  onChange={(e) => handleOptionChange(idx, e.target.value)}
                   placeholder={`الخيار ${idx + 1}`}
                   className={`w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm text-brand-navy transition-colors ${
                     correctOptionIndex === idx
@@ -122,7 +123,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
           <textarea
             rows={2}
             value={explanation}
-            onChange={e => setExplanation(e.target.value)}
+            onChange={(e) => setExplanation(e.target.value)}
             placeholder="توضيح السبب العلمي للإجابة الصحيحة للطلاب..."
             className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy resize-none"
           />
@@ -140,4 +141,3 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
     </Modal>
   );
 };
-

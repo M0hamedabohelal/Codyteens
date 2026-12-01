@@ -33,8 +33,8 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = ({
         completed
           ? 'border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/20'
           : !locked
-          ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
-          : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
+            ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
+            : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
@@ -44,8 +44,8 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = ({
               completed
                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : !locked
-                ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
-                : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                  ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
+                  : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
             }`}
           >
             {completed ? (
@@ -76,9 +76,7 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = ({
                 </Badge>
               )}
               {completed && (
-                <span className="text-xs text-brand-green font-bold">
-                  تم الاجتياز بنجاح ✓
-                </span>
+                <span className="text-xs text-brand-green font-bold">تم الاجتياز بنجاح ✓</span>
               )}
             </div>
 
@@ -115,8 +113,8 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = ({
               {examAdminLocked
                 ? 'مغلق من الإدارة'
                 : examTermLocked
-                ? 'الترم الثاني مغلق حالياً'
-                : 'أكمل الوحدات السابقة أولاً'}
+                  ? 'الترم الثاني مغلق حالياً'
+                  : 'أكمل الوحدات السابقة أولاً'}
             </Button>
           ) : (
             <Button

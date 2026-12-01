@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getSetting, setSetting, resetTestDbForTesting } from '@/lib/server/db';
-import {
-  getPricingOverrides,
-  setPricingOverrides,
-  getMergedPricing,
-} from '@/lib/pricing';
+import { getPricingOverrides, setPricingOverrides, getMergedPricing } from '@/lib/pricing';
 
 /**
  * Admin price overrides must survive a redeploy, so they live in SQLite

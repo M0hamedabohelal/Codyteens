@@ -28,8 +28,8 @@ export const AdminPracticalPage: React.FC = () => {
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
 
-  const gradeLanguages = programmingLanguages.filter(l => l.gradeId === selectedGrade);
-  const modalLanguage = programmingLanguages.find(l => l.id === modalLangId);
+  const gradeLanguages = programmingLanguages.filter((l) => l.gradeId === selectedGrade);
+  const modalLanguage = programmingLanguages.find((l) => l.id === modalLangId);
 
   const openAddTopic = (langId: string) => {
     setEditingTopic(null);
@@ -44,7 +44,7 @@ export const AdminPracticalPage: React.FC = () => {
   };
 
   const handleSaveTopic = (
-    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>
+    topicData: Omit<Topic, 'id' | 'languageId' | 'questions' | 'cumulativeQuestions' | 'order'>,
   ) => {
     if (!modalLangId) return;
     if (editingTopic) updateTopic(editingTopic.id, topicData);
@@ -62,27 +62,25 @@ export const AdminPracticalPage: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
         <div className="space-y-1">
-          <Badge variant="purple" size="sm">إدارة المسار العملي</Badge>
+          <Badge variant="purple" size="sm">
+            إدارة المسار العملي
+          </Badge>
           <h1 className="text-xl sm:text-2xl font-black text-brand-navy dark:text-white">
             المسار العملي (اللغات والموضوعات)
           </h1>
           <p className="text-xs text-textSecondary">
-            الهيكلية: الصف الدراسي ← الترم ← لغة البرمجة ← الموضوعات البرمجية ← أمثلة الكود ← الأسئلة التراكمية
+            الهيكلية: الصف الدراسي ← الترم ← لغة البرمجة ← الموضوعات البرمجية ← أمثلة الكود ←
+            الأسئلة التراكمية
           </p>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={resetCurriculumToDefaults}
-          className="text-xs"
-        >
+        <Button variant="outline" size="sm" onClick={resetCurriculumToDefaults} className="text-xs">
           استعادة الافتراضي
         </Button>
       </div>
 
       <div className="flex items-center gap-1 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 w-fit text-xs font-bold">
-        {Object.values(GRADE_PRICING).map(grade => (
+        {Object.values(GRADE_PRICING).map((grade) => (
           <button
             key={grade.gradeId}
             onClick={() => setSelectedGrade(grade.gradeId)}
@@ -99,8 +97,8 @@ export const AdminPracticalPage: React.FC = () => {
       </div>
 
       {selectedGrade === 'grade-1' ? (
-        TERM_ORDER.map(termId => {
-          const termLanguages = gradeLanguages.filter(l => l.termId === termId);
+        TERM_ORDER.map((termId) => {
+          const termLanguages = gradeLanguages.filter((l) => l.termId === termId);
           const termTopics = termLanguages.reduce((acc, l) => acc + l.topics.length, 0);
           const termClosed = termId === 'term-2' && isTerm2Locked;
 
@@ -118,19 +116,19 @@ export const AdminPracticalPage: React.FC = () => {
                 </h3>
                 <span className="text-[11px] font-bold text-textMuted">
                   {termLanguages.length > 0
-                    ? `${termLanguages.map(l => l.name).join(' + ')} — ${termTopics} موضوعات`
+                    ? `${termLanguages.map((l) => l.name).join(' + ')} — ${termTopics} موضوعات`
                     : 'لا توجد مسارات في هذا الترم'}
                 </span>
               </div>
 
               {termLanguages.length > 0 ? (
-                termLanguages.map(lang => (
+                termLanguages.map((lang) => (
                   <AdminPracticalLanguageCard
                     key={lang.id}
                     language={lang}
                     onAddTopic={openAddTopic}
                     onEditTopic={openEditTopic}
-                    onDeleteTopic={t => setDeleteConfirm({ id: t.id, title: t.titleAr })}
+                    onDeleteTopic={(t) => setDeleteConfirm({ id: t.id, title: t.titleAr })}
                   />
                 ))
               ) : (
@@ -149,13 +147,13 @@ export const AdminPracticalPage: React.FC = () => {
           </div>
 
           {gradeLanguages.length > 0 ? (
-            gradeLanguages.map(lang => (
+            gradeLanguages.map((lang) => (
               <AdminPracticalLanguageCard
                 key={lang.id}
                 language={lang}
                 onAddTopic={openAddTopic}
                 onEditTopic={openEditTopic}
-                onDeleteTopic={t => setDeleteConfirm({ id: t.id, title: t.titleAr })}
+                onDeleteTopic={(t) => setDeleteConfirm({ id: t.id, title: t.titleAr })}
               />
             ))
           ) : (

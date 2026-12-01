@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   if (!auth || auth.kind !== 'student') {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول بحساب طالب لإنشاء طلب دفع.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -64,13 +64,17 @@ export async function POST(request: NextRequest) {
         error: 'forbidden_order_override',
         message: 'لا يُسمح بتحديد معرف الطلب أو المستخدم أو السعر من العميل.',
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
-  const provider = body.provider === 'paymob' ? 'paymob' : body.provider === 'fawry' ? 'fawry' : null;
+  const provider =
+    body.provider === 'paymob' ? 'paymob' : body.provider === 'fawry' ? 'fawry' : null;
   if (!provider) {
-    return NextResponse.json({ error: 'invalid_provider', message: 'مزود الدفع غير صالح.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'invalid_provider', message: 'مزود الدفع غير صالح.' },
+      { status: 400 },
+    );
   }
 
   const readiness = getPaymentGatewayReadiness();
@@ -82,9 +86,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: 'gateway_not_configured',
-        message: 'بوابة الدفع الإلكتروني غير مفعّلة حالياً. يمكنك استخدام كود الشحن أو التحويل اليدوي.',
+        message:
+          'بوابة الدفع الإلكتروني غير مفعّلة حالياً. يمكنك استخدام كود الشحن أو التحويل اليدوي.',
       },
-      { status: 501 }
+      { status: 501 },
     );
   }
 
@@ -92,7 +97,7 @@ export async function POST(request: NextRequest) {
   if (dbUser.grade_id !== 'grade-1' && dbUser.grade_id !== 'grade-2') {
     return NextResponse.json(
       { error: 'invalid_grade_id', message: 'الصف الدراسي للحساب غير مدعوم.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
   const gradeId = dbUser.grade_id;
@@ -104,7 +109,7 @@ export async function POST(request: NextRequest) {
   if (!amountPiasters || amountPiasters <= 0) {
     return NextResponse.json(
       { error: 'invalid_items', message: 'تعذر احتساب قيمة الاشتراك للبنود المحددة.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -128,6 +133,6 @@ export async function POST(request: NextRequest) {
         status: order.status,
       },
     },
-    { status: 201 }
+    { status: 201 },
   );
 }

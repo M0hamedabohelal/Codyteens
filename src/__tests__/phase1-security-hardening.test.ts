@@ -1,24 +1,16 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { NextRequest } from 'next/server';
-import { GET as getProgressRoute } from '@/app/api/progress/route';
-import { POST as syncProgressRoute } from '@/app/api/progress/sync/route';
-import { POST as evaluateQuizRoute, MAX_QUIZ_ATTEMPTS } from '@/app/api/curriculum/quiz/evaluate/route';
-import { POST as sessionRoute, GET as getSessionRoute } from '@/app/api/auth/session/route';
-import { POST as changePasswordRoute } from '@/app/api/auth/password/route';
 import { GET as getAdminDataRoute } from '@/app/api/admin/data/route';
 import { POST as postAdminStudentsRoute } from '@/app/api/admin/students/route';
-import { POST as createOrderRoute } from '@/app/api/payments/orders/route';
-import { signSession, SESSION_COOKIE } from '@/lib/session';
+import { POST as changePasswordRoute } from '@/app/api/auth/password/route';
+import { GET as getSessionRoute, POST as sessionRoute } from '@/app/api/auth/session/route';
 import {
-  createUser,
-  getQuizAttemptsForUser,
-  resetTestDbForTesting,
-  updateStudentAdminControls,
-  updateUserSubscription,
-} from '@/lib/server/db';
-import { getQuizDefinition } from '@/lib/server/quizCatalog';
-import { MASTER_QUIZ_BANK } from '@/lib/server/masterQuizBank';
-import { sanitizeCachedDisplayProgress } from '@/features/progress/model/ProgressContext';
+  POST as evaluateQuizRoute,
+  MAX_QUIZ_ATTEMPTS,
+} from '@/app/api/curriculum/quiz/evaluate/route';
+import { POST as createOrderRoute } from '@/app/api/payments/orders/route';
+import { GET as getProgressRoute } from '@/app/api/progress/route';
+import { POST as syncProgressRoute } from '@/app/api/progress/sync/route';
+import { mockCumulativeExams, mockUnits } from '@/features/curriculum/data/mockCurriculum';
+import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import {
   isCumulativeExamLocked,
   isLessonLocked,
@@ -27,9 +19,21 @@ import {
   isUnitExamLocked,
   recordExamResult,
 } from '@/features/progress/lib/progressRules';
-import { mockCumulativeExams, mockUnits } from '@/features/curriculum/data/mockCurriculum';
-import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
+import { sanitizeCachedDisplayProgress } from '@/features/progress/model/ProgressContext';
+import {
+  createUser,
+  getQuizAttemptsForUser,
+  recordQuizAttemptAndProgress,
+  resetTestDbForTesting,
+  updateStudentAdminControls,
+} from '@/lib/server/db';
+import { MASTER_QUIZ_BANK } from '@/lib/server/masterQuizBank';
+import { getQuizDefinition, getQuizQuestions } from '@/lib/server/quizCatalog';
+import { prepareQuizOptionOrder, verifyQuizOptionOrder } from '@/lib/server/quizOptionOrder';
+import { SESSION_COOKIE, signSession } from '@/lib/session';
 import type { ExamResult, StudentProgress } from '@/shared/types';
+import { NextRequest } from 'next/server';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 describe('Phase 1 Security & Progress Integrity Hardening', () => {
   const secret = 'test-secret-key-at-least-32-characters-long!';
@@ -49,8 +53,55 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
 
   function makeReq(
     url: string,
-    options: { method?: string; body?: unknown; token?: string; headers?: Record<string, string> } = {}
+    options: {
+      method?: string;
+      body?: unknown;
+      token?: string;
+      headers?: Record<string, string>;
+    } = {},
   ): NextRequest {
+    const originalBody = options.body;
+    const preparedBody =
+      originalBody && typeof originalBody === 'object'
+        ? { ...(originalBody as Record<string, unknown>) }
+        : undefined;
+    if (
+      url.endsWith('/api/curriculum/quiz/evaluate') &&
+      preparedBody &&
+      typeof preparedBody.quizId === 'string' &&
+      preparedBody.answers &&
+      typeof preparedBody.answers === 'object' &&
+      !('optionOrderToken' in preparedBody) &&
+      Array.isArray(preparedBody.answers) === false
+    ) {
+      const quizId = preparedBody.quizId;
+      const questions = getQuizQuestions(quizId);
+      let userKey = 'anon:127.0.0.1';
+      if (options.token) {
+        try {
+          const [payload] = options.token.split('.');
+          userKey = JSON.parse(Buffer.from(payload, 'base64url').toString()).id;
+        } catch {
+          userKey = 'invalid-test-token';
+        }
+      }
+      const prepared = prepareQuizOptionOrder(
+        quizId,
+        userKey,
+        questions,
+        typeof preparedBody.optionOrderToken === 'string' ? preparedBody.optionOrderToken : null,
+      );
+      const orders = verifyQuizOptionOrder(quizId, userKey, questions, prepared.optionOrderToken);
+      if (orders) preparedBody.optionOrderToken = prepared.optionOrderToken;
+      const displayAnswers: Record<string, number> = {};
+      for (const [questionId, originalIndex] of Object.entries(
+        preparedBody.answers as Record<string, number>,
+      )) {
+        const displayedIndex = orders?.[questionId]?.indexOf(originalIndex) ?? -1;
+        displayAnswers[questionId] = displayedIndex >= 0 ? displayedIndex : originalIndex;
+      }
+      preparedBody.answers = displayAnswers;
+    }
     const headers: Record<string, string> = {
       host: 'localhost:3000',
       origin: 'http://localhost:3000',
@@ -63,8 +114,8 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
       headers.cookie = `${SESSION_COOKIE}=${options.token}`;
     }
     return new NextRequest(url, {
-      method: options.method || (options.body !== undefined ? 'POST' : 'GET'),
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      method: options.method || (originalBody !== undefined ? 'POST' : 'GET'),
+      body: originalBody !== undefined ? JSON.stringify(preparedBody || originalBody) : undefined,
       headers,
     });
   }
@@ -117,7 +168,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         sessionVersion: student.session_version,
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const getRes = await getProgressRoute(makeReq('http://localhost:3000/api/progress', { token }));
@@ -132,7 +183,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         method: 'POST',
         token,
         body: { completedLessons: ['u1-l1', 'u1-l2'], subscriptionType: 'term' },
-      })
+      }),
     );
     expect(forgedRes.status).toBe(403);
     expect((await forgedRes.json()).error).toBe('server_verified_only');
@@ -143,7 +194,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         method: 'POST',
         token,
         body: { selectedGradeId: 'grade-3' },
-      })
+      }),
     );
     expect(grade3Res.status).toBe(400);
     expect((await grade3Res.json()).error).toBe('invalid_grade_id');
@@ -166,10 +217,15 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         sessionVersion: student.session_version,
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const quiz = getQuizDefinition('u1-l1')!;
+    const testOrderToken = prepareQuizOptionOrder(
+      quiz.id,
+      student.id,
+      getQuizQuestions(quiz.id),
+    ).optionOrderToken;
     const firstQId = quiz.questionIds[0];
     const validOptionCount = quiz.questionOptionCounts[firstQId];
 
@@ -178,7 +234,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         token,
         body: { quizId: 'u1-l1', answers: { [firstQId]: validOptionCount } },
-      })
+      }),
     );
     expect(oobRes.status).toBe(400);
 
@@ -186,8 +242,8 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     const emptyRes = await evaluateQuizRoute(
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         token,
-        body: { quizId: 'u1-l1', answers: {} },
-      })
+        body: { quizId: 'u1-l1', answers: {}, optionOrderToken: testOrderToken },
+      }),
     );
     expect(emptyRes.status).toBe(200);
     const emptyBody = await emptyRes.json();
@@ -199,8 +255,12 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     const partialRes = await evaluateQuizRoute(
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         token,
-        body: { quizId: 'u1-l1', answers: { [firstQId]: 0 } },
-      })
+        body: {
+          quizId: 'u1-l1',
+          answers: { [firstQId]: 0 },
+          optionOrderToken: testOrderToken,
+        },
+      }),
     );
     expect(partialRes.status).toBe(200);
     const partialBody = await partialRes.json();
@@ -209,14 +269,25 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
 
     // Attempt 3: pass with full correct answers
     const fullAnswers: Record<string, number> = {};
+    const sourceQuestions = getQuizQuestions(quiz.id);
+    const optionOrders = verifyQuizOptionOrder(
+      quiz.id,
+      student.id,
+      sourceQuestions,
+      testOrderToken,
+    )!;
     for (const qId of quiz.questionIds) {
-      fullAnswers[qId] = MASTER_QUIZ_BANK[qId].correctOptionIndex;
+      fullAnswers[qId] = optionOrders[qId].indexOf(MASTER_QUIZ_BANK[qId].correctOptionIndex);
     }
     const passRes = await evaluateQuizRoute(
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         token,
-        body: { quizId: 'u1-l1', answers: fullAnswers },
-      })
+        body: {
+          quizId: 'u1-l1',
+          answers: fullAnswers,
+          optionOrderToken: testOrderToken,
+        },
+      }),
     );
     expect(passRes.status).toBe(200);
     const passBody = await passRes.json();
@@ -232,8 +303,12 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     const exceededRes = await evaluateQuizRoute(
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         token,
-        body: { quizId: 'u1-l1', answers: fullAnswers },
-      })
+        body: {
+          quizId: 'u1-l1',
+          answers: fullAnswers,
+          optionOrderToken: testOrderToken,
+        },
+      }),
     );
     expect(exceededRes.status).toBe(429);
     const exceededBody = await exceededRes.json();
@@ -250,9 +325,12 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
           body: {
             quizId: targetQuizId,
-            answers: targetQuizId === 'u1-l1' ? answers : { [getQuizDefinition('u1-l2')!.questionIds[0]]: 0 },
+            answers:
+              targetQuizId === 'u1-l1'
+                ? answers
+                : { [getQuizDefinition('u1-l2')!.questionIds[0]]: 0 },
           },
-        })
+        }),
       );
       expect([200, 401]).toContain(res.status);
     }
@@ -260,7 +338,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     const res31 = await evaluateQuizRoute(
       makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
         body: { quizId: 'u1-l1', answers },
-      })
+      }),
     );
     expect(res31.status).toBe(429);
     expect((await res31.json()).error).toBe('rate_limited');
@@ -284,17 +362,25 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     expect(isLessonLocked(termProgress, 'u1-l1', 'missing-unit', mockUnits)).toBe(true);
     expect(isUnitExamLocked(termProgress, 'missing-unit', mockUnits)).toBe(true);
     expect(isCumulativeExamLocked(termProgress, 'missing-exam', mockCumulativeExams)).toBe(true);
-    expect(isTopicLocked(termProgress, 'missing-topic', 'python', mockProgrammingLanguages)).toBe(true);
-    expect(isTopicLocked(termProgress, 'py-top-1', 'missing-lang', mockProgrammingLanguages)).toBe(true);
+    expect(isTopicLocked(termProgress, 'missing-topic', 'python', mockProgrammingLanguages)).toBe(
+      true,
+    );
+    expect(isTopicLocked(termProgress, 'py-top-1', 'missing-lang', mockProgrammingLanguages)).toBe(
+      true,
+    );
     expect(isTopicCumulativeLocked(termProgress, 'py-top-1')).toBe(true);
-    expect(isTopicCumulativeLocked(termProgress, 'py-top-1', 'missing-lang', mockProgrammingLanguages)).toBe(true);
+    expect(
+      isTopicCumulativeLocked(termProgress, 'py-top-1', 'missing-lang', mockProgrammingLanguages),
+    ).toBe(true);
 
     // Non-term subscriber cannot unlock cumulative exam even with unit exams completed
     const unitOnlyProgress: StudentProgress = {
       ...termProgress,
       subscriptionType: 'unit',
     };
-    expect(isCumulativeExamLocked(unitOnlyProgress, 'cum-exam-1-2', mockCumulativeExams)).toBe(true);
+    expect(isCumulativeExamLocked(unitOnlyProgress, 'cum-exam-1-2', mockCumulativeExams)).toBe(
+      true,
+    );
   });
 
   it('1.5: removed admin email is rejected immediately, password change invalidates old session, signup requires action="signup", and orders read live DB grade', async () => {
@@ -307,20 +393,20 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         name: 'Admin',
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
     const adminOk = await getAdminDataRoute(
-      makeReq('http://localhost:3000/api/admin/data', { token: adminToken })
+      makeReq('http://localhost:3000/api/admin/data', { token: adminToken }),
     );
     expect(adminOk.status).toBe(200);
 
     process.env.ADMIN_EMAILS = 'other-admin@codyteens.com';
     const adminDenied = await getAdminDataRoute(
-      makeReq('http://localhost:3000/api/admin/data', { token: adminToken })
+      makeReq('http://localhost:3000/api/admin/data', { token: adminToken }),
     );
     expect(adminDenied.status).toBe(403);
     const sessionAfterRevoke = await getSessionRoute(
-      makeReq('http://localhost:3000/api/auth/session', { token: adminToken })
+      makeReq('http://localhost:3000/api/auth/session', { token: adminToken }),
     );
     expect((await sessionAfterRevoke.json()).user).toBeNull();
 
@@ -333,7 +419,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
           password: 'ValidPassword123!',
           gradeId: 'grade-1',
         },
-      })
+      }),
     );
     expect(accidentalLoginRes.status).toBe(401);
 
@@ -354,24 +440,24 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         sessionVersion: student.session_version,
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
 
     const pwChangeRes = await changePasswordRoute(
       makeReq('http://localhost:3000/api/auth/password', {
         token: oldToken,
         body: { currentPassword: 'OldPassword123!', newPassword: 'NewPassword456!' },
-      })
+      }),
     );
     expect(pwChangeRes.status).toBe(200);
 
     // Old token must immediately fail on /api/progress and /api/auth/session
     const oldProgressRes = await getProgressRoute(
-      makeReq('http://localhost:3000/api/progress', { token: oldToken })
+      makeReq('http://localhost:3000/api/progress', { token: oldToken }),
     );
     expect(oldProgressRes.status).toBe(401);
     const oldSessionRes = await getSessionRoute(
-      makeReq('http://localhost:3000/api/auth/session', { token: oldToken })
+      makeReq('http://localhost:3000/api/auth/session', { token: oldToken }),
     );
     expect((await oldSessionRes.json()).user).toBeNull();
 
@@ -385,7 +471,7 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
     const newLoginRes = await sessionRoute(
       makeReq('http://localhost:3000/api/auth/session', {
         body: { action: 'login', email: student.email, password: 'NewPassword456!' },
-      })
+      }),
     );
     expect(newLoginRes.status).toBe(200);
     const setCookieHeader = newLoginRes.headers.get('set-cookie') || '';
@@ -403,13 +489,13 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
         sessionVersion: 2,
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
-      secret
+      secret,
     );
     const orderRes = await createOrderRoute(
       makeReq('http://localhost:3000/api/payments/orders', {
         token: staleGradeToken,
         body: { provider: 'paymob', plan: 'term' },
-      })
+      }),
     );
     expect(orderRes.status).toBe(201);
     const orderBody = await orderRes.json();
@@ -426,10 +512,76 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
           email: `g3_${Date.now()}@example.com`,
           gradeId: 'grade-3',
         },
-      })
+      }),
     );
     expect(grade3StudentRes.status).toBe(400);
     expect((await grade3StudentRes.json()).error).toBe('invalid_grade_id');
+  });
+
+  it('1.6: server progress keeps the best quiz result across attempts', () => {
+    const student = createUser({
+      name: 'طالب أفضل نتيجة',
+      email: `best_score_${Date.now()}@example.com`,
+      password: 'ValidPassword123!',
+      gradeId: 'grade-2',
+    });
+    const baseResult: ExamResult = {
+      quizId: 'best-score-test',
+      title: 'اختبار أفضل نتيجة',
+      type: 'lesson',
+      score: 9,
+      totalQuestions: 10,
+      percentage: 90,
+      passed: true,
+      date: '2026-12-01 10:00',
+      answers: {},
+    };
+
+    const passingAttempt = recordQuizAttemptAndProgress({
+      attemptUserId: student.id,
+      progressUserId: student.id,
+      result: baseResult,
+      maxAttempts: 5,
+    });
+    expect(passingAttempt.allowed).toBe(true);
+    if (!passingAttempt.allowed) throw new Error('Expected first quiz attempt to be allowed');
+    expect(passingAttempt.progress?.examResults['best-score-test'].percentage).toBe(90);
+
+    const failedAttempt = recordQuizAttemptAndProgress({
+      attemptUserId: student.id,
+      progressUserId: student.id,
+      result: {
+        ...baseResult,
+        score: 2,
+        percentage: 20,
+        passed: false,
+        date: '2026-12-01 10:05',
+      },
+      maxAttempts: 5,
+    });
+    expect(failedAttempt.allowed).toBe(true);
+    if (!failedAttempt.allowed) throw new Error('Expected failed retry to be allowed');
+    expect(failedAttempt.progress?.examResults['best-score-test']).toMatchObject({
+      score: 9,
+      percentage: 90,
+      passed: true,
+    });
+    expect(failedAttempt.progress?.completedLessons).toContain('best-score-test');
+
+    const lowerPassingAttempt = recordQuizAttemptAndProgress({
+      attemptUserId: student.id,
+      progressUserId: student.id,
+      result: {
+        ...baseResult,
+        score: 7,
+        percentage: 70,
+        date: '2026-12-01 10:10',
+      },
+      maxAttempts: 5,
+    });
+    expect(lowerPassingAttempt.allowed).toBe(true);
+    if (!lowerPassingAttempt.allowed) throw new Error('Expected passing retry to be allowed');
+    expect(lowerPassingAttempt.progress?.examResults['best-score-test'].percentage).toBe(90);
   });
 
   it('1.6: recordExamResult retains best score and never overwrites a passing result with a failing attempt', () => {

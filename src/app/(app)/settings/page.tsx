@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SettingsClient } from './SettingsClient';
+import { SettingsClient } from '@/features/settings/pages/SettingsClient';
 
 export const metadata: Metadata = {
   title: 'إعدادات الحساب | منصة CodyTeens',

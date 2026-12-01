@@ -16,7 +16,7 @@ const isFlagTrue = (value: unknown): boolean => value === true || value === 'tru
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ provider: string }> }
+  { params }: { params: Promise<{ provider: string }> },
 ) {
   const { provider } = await params;
 
@@ -31,7 +31,7 @@ export async function POST(
     const retryAfter = Math.max(1, sigRate.retryAfter || 60);
     return NextResponse.json(
       { error: 'rate_limited', message: 'تم تجاوز عدد محاولات التوقيع الفاشلة.' },
-      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
     );
   }
 
@@ -65,7 +65,9 @@ export async function POST(
       return NextResponse.json({ error: 'transaction_rejected' }, { status: 400 });
     }
 
-    const currency = String(obj.currency || '').trim().toUpperCase();
+    const currency = String(obj.currency || '')
+      .trim()
+      .toUpperCase();
     if (currency !== 'EGP') {
       return NextResponse.json({ error: 'invalid_currency' }, { status: 400 });
     }
@@ -90,7 +92,7 @@ export async function POST(
       if (!apiCheck.verified) {
         return NextResponse.json(
           { error: apiCheck.reason || 'paymob_verification_failed' },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }

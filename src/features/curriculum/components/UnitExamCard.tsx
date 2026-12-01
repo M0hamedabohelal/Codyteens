@@ -27,8 +27,8 @@ export const UnitExamCard: React.FC<UnitExamCardProps> = ({
         examDone
           ? 'border-[var(--success)]/35 bg-[var(--success)]/5'
           : !examLocked
-          ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]/35'
-          : 'border-[var(--line)] bg-[var(--bg-alt)]/75'
+            ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]/35'
+            : 'border-[var(--line)] bg-[var(--bg-alt)]/75'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1 sm:p-2">
@@ -38,8 +38,8 @@ export const UnitExamCard: React.FC<UnitExamCardProps> = ({
               examDone
                 ? 'bg-[var(--success)]/15 text-[var(--success)]'
                 : !examLocked
-                ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-sm'
-                : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
+                  ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-sm'
+                  : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
             }`}
           >
             {examDone ? (
@@ -56,7 +56,9 @@ export const UnitExamCard: React.FC<UnitExamCardProps> = ({
               <Badge variant={examDone ? 'success' : !examLocked ? 'accent' : 'muted'} size="sm">
                 اختبار نهاية الوحدة {unit.unitNumber}
               </Badge>
-              <span className="text-xs text-[var(--ink-muted)]">• {unit.examQuestions.length} أسئلة</span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                • {unit.examQuestions.length} أسئلة
+              </span>
             </div>
 
             <h3 className="text-xs sm:text-sm font-bold text-[var(--ink)]">

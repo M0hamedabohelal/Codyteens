@@ -46,7 +46,6 @@ export function getDb(): DatabaseSync {
   runMigrations(db);
 
   const isProd = process.env.NODE_ENV === 'production';
-  const shouldSeedVouchers = isVitest && !isProd;
 
   if (isProd && !isVitest) {
     // Defense in depth: ensure test voucher codes never remain active/unredeemed in production DB.
@@ -55,28 +54,6 @@ export function getDb(): DatabaseSync {
     for (const testCode of TEST_VOUCHER_CODES) {
       delStmt.run(testCode);
       disableStmt.run(testCode);
-    }
-  }
-
-  if (shouldSeedVouchers) {
-    const seedVouchers: Array<{ code: string; plan: 'term' | 'unit'; maxUses: number; unitIds: string[] }> = [
-      { code: 'CODY-TERM-2026', plan: 'term', maxUses: 100, unitIds: [] },
-      { code: 'THANWEYA-TERM-2026', plan: 'term', maxUses: 50, unitIds: [] },
-      { code: 'VIP-EXCELLENCE-2026', plan: 'term', maxUses: 25, unitIds: [] },
-      { code: 'UNIT-ACCESS-2026', plan: 'unit', maxUses: 50, unitIds: [] },
-    ];
-
-    const checkVoucher = db.prepare('SELECT code FROM vouchers WHERE code = ?');
-    const insertVoucher = db.prepare(`
-      INSERT INTO vouchers (code, plan, grade_id, unit_ids, max_uses, used_count, is_active, created_at)
-      VALUES (?, ?, NULL, ?, ?, 0, 1, ?)
-    `);
-
-    const now = Date.now();
-    for (const v of seedVouchers) {
-      if (!checkVoucher.get(v.code)) {
-        insertVoucher.run(v.code, v.plan, JSON.stringify(v.unitIds), v.maxUses, now);
-      }
     }
   }
 

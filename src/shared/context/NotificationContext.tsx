@@ -31,7 +31,7 @@ const defaultNotifications: AppNotification[] = [
     time: 'منذ 15 دقيقة',
     read: false,
     type: 'achievement',
-    link: '/progress'
+    link: '/progress',
   },
   {
     id: 'notif-2',
@@ -40,7 +40,7 @@ const defaultNotifications: AppNotification[] = [
     time: 'منذ ساعتين',
     read: false,
     type: 'lesson',
-    link: '/curriculum'
+    link: '/curriculum',
   },
   {
     id: 'notif-3',
@@ -49,16 +49,17 @@ const defaultNotifications: AppNotification[] = [
     time: 'منذ يوم',
     read: false,
     type: 'code',
-    link: '/programming'
+    link: '/programming',
   },
   {
     id: 'notif-4',
     title: 'تحديث بنك الأسئلة التفاعلي',
-    message: 'تمت إضافة أسئلة مراجعة وتقييم فوري لوحدات المنهج لمساعدتك في الاستعداد لامتحانات التابلت.',
+    message:
+      'تمت إضافة أسئلة مراجعة وتقييم فوري لوحدات المنهج لمساعدتك في الاستعداد لامتحانات التابلت.',
     time: 'منذ يومين',
     read: true,
     type: 'lesson',
-    link: '/curriculum'
+    link: '/curriculum',
   },
   {
     id: 'notif-5',
@@ -67,8 +68,8 @@ const defaultNotifications: AppNotification[] = [
     time: 'منذ 3 أيام',
     read: true,
     type: 'system',
-    link: '/dashboard'
-  }
+    link: '/dashboard',
+  },
 ];
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -100,20 +101,18 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [notifications]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const markAsRead = (id: string) => {
-    setNotifications(prev =>
-      prev.map(n => (n.id === id ? { ...n, read: true } : n))
-    );
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const deleteNotification = (id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 
   const addNotification = (notificationData: Omit<AppNotification, 'id' | 'time' | 'read'>) => {
@@ -121,9 +120,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       ...notificationData,
       id: `notif-${Date.now()}`,
       time: 'الآن',
-      read: false
+      read: false,
     };
-    setNotifications(prev => [newNotif, ...prev]);
+    setNotifications((prev) => [newNotif, ...prev]);
   };
 
   const clearAll = () => {
@@ -139,7 +138,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         markAllAsRead,
         deleteNotification,
         addNotification,
-        clearAll
+        clearAll,
       }}
     >
       {children}

@@ -38,7 +38,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error(
       typeof data?.message === 'string' && data.message
         ? data.message
-        : `Request failed (${res.status})`
+        : `Request failed (${res.status})`,
     );
   }
   return data as T;
@@ -58,38 +58,38 @@ export const adminControlService = {
 
   async saveAccessControl(
     policy: AccessControlPolicy,
-    activeSemester?: AcademicSemesterId
+    activeSemester?: AcademicSemesterId,
   ): Promise<AccessControlOverviewResponse & { success: true }> {
     return requestJson<AccessControlOverviewResponse & { success: true }>(
       '/api/admin/access-control',
       {
         method: 'PUT',
         body: JSON.stringify({ policy, activeSemester }),
-      }
+      },
     );
   },
 
   async setActiveSemester(
-    activeSemester: AcademicSemesterId
+    activeSemester: AcademicSemesterId,
   ): Promise<{ success: boolean; activeSemester: AcademicSemesterId }> {
     return requestJson<{ success: boolean; activeSemester: AcademicSemesterId }>(
       '/api/admin/term',
       {
         method: 'POST',
         body: JSON.stringify({ activeSemester }),
-      }
+      },
     );
   },
 
   async updateStudentAccess(
-    payload: UpdateStudentAccessPayload
+    payload: UpdateStudentAccessPayload,
   ): Promise<{ success: boolean; message: string; student: AdminStudentRecord }> {
     return requestJson<{ success: boolean; message: string; student: AdminStudentRecord }>(
       '/api/admin/students',
       {
         method: 'PATCH',
         body: JSON.stringify(payload),
-      }
+      },
     );
   },
 };

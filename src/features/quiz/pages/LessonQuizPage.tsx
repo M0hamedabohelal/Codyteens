@@ -1,26 +1,23 @@
-import React, { useState } from 'react';
+import { useAuth } from '@/features/auth';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
-import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
-import { ExamResult, StudentProgress } from '@/shared/types';
-import { HelpCircle, CheckCircle2, Lock, ArrowLeft, BookOpen } from 'lucide-react';
 import { resolveAdminLockReason } from '@/lib/accessControl';
+import { ExamResult, StudentProgress } from '@/shared/types';
+import { Badge } from '@/shared/ui/Badge';
+import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { Button } from '@/shared/ui/Button';
+import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { BookOpen } from 'lucide-react';
+import React, { useState } from 'react';
 
 export interface LessonQuizPageProps {
   lessonId: string;
   onNavigate: (path: string, param?: string) => void;
 }
 
-export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
-  lessonId,
-  onNavigate
-}) => {
+export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavigate }) => {
   const { getLessonById } = useCurriculum();
   const {
     isUnitTermLocked,
@@ -55,7 +52,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
 
   // Find next lesson if available
   const currentUnitLessons = unit.lessons;
-  const currentLessonIndex = currentUnitLessons.findIndex(l => l.id === lesson.id);
+  const currentLessonIndex = currentUnitLessons.findIndex((l) => l.id === lesson.id);
   const nextLessonInUnit =
     currentLessonIndex !== -1 && currentLessonIndex < currentUnitLessons.length - 1
       ? currentUnitLessons[currentLessonIndex + 1]
@@ -89,8 +86,8 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
             adminLocked
               ? resolveAdminLockReason(unitOverride)
               : termLocked
-              ? 'هذا الاختبار ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
-              : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال ومذاكرة الدرس السابق واجتياز اختباره أولاً لفتح هذا الاختبار.'
+                ? 'هذا الاختبار ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+                : 'طبقاً لمنظومة التعلم المتسلسل، يجب إكمال ومذاكرة الدرس السابق واجتياز اختباره أولاً لفتح هذا الاختبار.'
           }
           recommendedAction="العودة للمنهج ومتابعة الدرس المتاح"
           onAction={() => onNavigate('/curriculum')}
@@ -110,7 +107,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
           { label: 'المنهج النظري', onClick: () => onNavigate('/curriculum') },
           { label: unit.title, onClick: () => onNavigate('/curriculum') },
           { label: lesson.title, onClick: () => onNavigate(`/curriculum/lesson/${lesson.id}`) },
-          { label: `اختبار درس ${lesson.lessonNumber}`, active: true }
+          { label: `اختبار درس ${lesson.lessonNumber}`, active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
@@ -118,7 +115,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
       {quizSubmittedResult ? (
         <ResultCard
           result={quizSubmittedResult}
-          questions={lesson.questions}
+          questions={quizSubmittedResult.displayQuestions || lesson.questions}
           onRetry={() => setQuizSubmittedResult(null)}
           onContinue={handleNextStep}
           onReviewLesson={() => onNavigate(`/curriculum/lesson/${lesson.id}`)}
@@ -134,16 +131,18 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
           <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="purple" size="sm">اختبار درس {lesson.lessonNumber}</Badge>
+                <Badge variant="purple" size="sm">
+                  اختبار درس {lesson.lessonNumber}
+                </Badge>
                 <span className="text-xs text-textMuted">• الوحدة {unit.unitNumber}</span>
                 {isLessonCompleted(lesson.id) && (
-                  <Badge variant="success" size="sm">تم اجتياز هذا الاختبار سابقاً ✓</Badge>
+                  <Badge variant="success" size="sm">
+                    تم اجتياز هذا الاختبار سابقاً ✓
+                  </Badge>
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-black text-brand-navy">
-                {title}
-              </h1>
+              <h1 className="text-xl sm:text-2xl font-black text-brand-navy">{title}</h1>
             </div>
 
             <Button
@@ -171,4 +170,3 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({
     </div>
   );
 };
-
