@@ -158,9 +158,9 @@ export async function POST(request: NextRequest) {
   }
 
   const password = (body.password || '').trim();
-  if (!password || password.length < 6) {
+  if (!password || password.length < 8) {
     return NextResponse.json(
-      { error: 'invalid_password', message: 'كلمة المرور مطلوبة ويجب ألا تقل عن 6 أحرف.' },
+      { error: 'invalid_password', message: 'كلمة المرور مطلوبة ويجب ألا تقل عن 8 أحرف.' },
       { status: 400 }
     );
   }

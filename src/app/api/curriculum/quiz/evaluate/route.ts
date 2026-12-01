@@ -3,8 +3,8 @@ export const runtime = 'nodejs';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
-import { getUserById, getUserByEmail } from '@/lib/server/db';
-import { validateOrigin } from '@/lib/server/security';
+import { getUserById, getUserByEmail, checkRateLimit } from '@/lib/server/db';
+import { validateOrigin, getClientIp } from '@/lib/server/security';
 import { evaluateQuizSubmission } from '@/lib/server/masterQuizBank';
 import { getQuizDefinition, authorizeQuiz, type UserAuthContext } from '@/lib/server/quizCatalog';
 import { getActiveSemester } from '@/lib/server/academicTerm';
@@ -89,6 +89,27 @@ export async function POST(request: NextRequest) {
         role: 'admin',
       };
     }
+  }
+
+  // 5b. Rate limit grading requests (per user + per IP) to prevent flooding (P3-10)
+  const clientIp = getClientIp(request);
+  const ipRateKey = `quiz-eval:ip:${clientIp}`;
+  const userRateKey = userContext ? `quiz-eval:user:${userContext.id}` : null;
+  const ipLimit = checkRateLimit(ipRateKey, 30, 15 * 60);
+  const userLimit = userRateKey
+    ? checkRateLimit(userRateKey, 30, 15 * 60)
+    : { allowed: true, retryAfter: 0 };
+  if (!ipLimit.allowed || !userLimit.allowed) {
+    const retryAfter = Math.max(ipLimit.retryAfter || 60, userLimit.retryAfter || 60);
+    return NextResponse.json(
+      {
+        error: 'rate_limited',
+        message: `تم تجاوز الحد المسموح لطلبات التصحيح. يرجى الانتظار ${Math.ceil(
+          retryAfter / 60
+        )} دقيقة.`,
+      },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+    );
   }
 
   const activeSemester = getActiveSemester();

@@ -113,8 +113,8 @@ function SignUpFormContent() {
     }
 
     // 5. Password validation
-    if (!trimmedPass || trimmedPass.length < 6) {
-      setError('كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.');
+    if (!trimmedPass || trimmedPass.length < 8) {
+      setError('كلمة المرور يجب أن تكون 8 أحرف أو أرقام على الأقل.');
       return;
     }
 

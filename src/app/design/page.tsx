@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import {
   Button,
   Card,
@@ -28,6 +29,9 @@ import {
 } from 'lucide-react';
 
 export default function DesignSystemPage() {
+  if (process.env.NODE_ENV === 'production') {
+    notFound();
+  }
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState('buttons');
   const [switchChecked, setSwitchChecked] = useState(true);

@@ -97,11 +97,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'email_exists', message: 'البريد الإلكتروني مسجل لطالب آخر بالفعل.' }, { status: 409 });
   }
 
-  const password = (body.password || '').trim() || crypto.randomBytes(6).toString('hex');
+  const providedPassword = (body.password || '').trim();
+  if (providedPassword && providedPassword.length < 8) {
+    return NextResponse.json(
+      { error: 'invalid_password', message: 'كلمة المرور يجب ألا تقل عن 8 أحرف.' },
+      { status: 400 }
+    );
+  }
+
+  // When no password is supplied, generate a strong temporary password and
+  // return it once so the admin can hand it to the student (P2-3).
+  const temporaryPassword = providedPassword || crypto.randomBytes(9).toString('hex');
   const newUser = createUser({
     name,
     email,
-    password,
+    password: temporaryPassword,
     gradeId,
     studentPhone: studentPhone || undefined,
     parentPhone: parentPhone || undefined,
@@ -111,6 +121,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     success: true,
     message: 'تم إضافة حساب الطالب بنجاح في قاعدة البيانات.',
+    ...(providedPassword ? {} : { temporaryPassword }),
     student: {
       id: newUser.id,
       name: newUser.name,
