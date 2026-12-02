@@ -23,14 +23,20 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
     for (const unit of mockUnits) {
       for (const lesson of unit.lessons) {
         if (!lesson.videoUrl) {
-          expect(lesson.videoDuration, `Lesson ${lesson.id} has videoDuration without videoUrl`).toBe('');
+          expect(
+            lesson.videoDuration,
+            `Lesson ${lesson.id} has videoDuration without videoUrl`,
+          ).toBe('');
         }
         if (!lesson.pdfUrl) {
           expect(lesson.pdfPages, `Lesson ${lesson.id} has pdfPages without pdfUrl`).toBe(0);
           expect(lesson.pdfSize, `Lesson ${lesson.id} has pdfSize without pdfUrl`).toBe('');
           expect(lesson.pdfTitle, `Lesson ${lesson.id} has pdfTitle without pdfUrl`).toBe('');
         } else {
-          expect(verifyPdfBacked(lesson.pdfUrl), `Lesson ${lesson.id} points to missing/dummy PDF ${lesson.pdfUrl}`).toBe(true);
+          expect(
+            verifyPdfBacked(lesson.pdfUrl),
+            `Lesson ${lesson.id} points to missing/dummy PDF ${lesson.pdfUrl}`,
+          ).toBe(true);
         }
       }
     }
@@ -40,13 +46,18 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
     for (const lang of mockProgrammingLanguages) {
       for (const topic of lang.topics) {
         if (!topic.videoUrl) {
-          expect(topic.videoDuration, `Topic ${topic.id} has videoDuration without videoUrl`).toBe('');
+          expect(topic.videoDuration, `Topic ${topic.id} has videoDuration without videoUrl`).toBe(
+            '',
+          );
         }
         if (!topic.pdfUrl) {
           expect(topic.pdfPages, `Topic ${topic.id} has pdfPages without pdfUrl`).toBe(0);
           expect(topic.pdfTitle, `Topic ${topic.id} has pdfTitle without pdfUrl`).toBe('');
         } else {
-          expect(verifyPdfBacked(topic.pdfUrl), `Topic ${topic.id} points to missing/dummy PDF ${topic.pdfUrl}`).toBe(true);
+          expect(
+            verifyPdfBacked(topic.pdfUrl),
+            `Topic ${topic.id} points to missing/dummy PDF ${topic.pdfUrl}`,
+          ).toBe(true);
         }
       }
     }
@@ -54,19 +65,24 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
 
   it('ensures /pricing and marketing surfaces do not promise unbacked video/PDF features when no lesson videos exist', () => {
     const hasAnyVideo =
-      mockUnits.some(u => u.lessons.some(l => Boolean(l.videoUrl))) ||
-      mockProgrammingLanguages.some(l => l.topics.some(t => Boolean(t.videoUrl)));
+      mockUnits.some((u) => u.lessons.some((l) => Boolean(l.videoUrl))) ||
+      mockProgrammingLanguages.some((l) => l.topics.some((t) => Boolean(t.videoUrl)));
     const hasAnyPdf =
-      mockUnits.some(u => u.lessons.some(l => Boolean(l.pdfUrl))) ||
-      mockProgrammingLanguages.some(l => l.topics.some(t => Boolean(t.pdfUrl)));
+      mockUnits.some((u) => u.lessons.some((l) => Boolean(l.pdfUrl))) ||
+      mockProgrammingLanguages.some((l) => l.topics.some((t) => Boolean(t.pdfUrl)));
 
     const storefrontFiles = [
-      'src/app/pricing/PricingClient.tsx',
+      'src/features/billing/pages/PricingPage.tsx',
+      'src/features/billing/components/pricing/PricingHeroTabs.tsx',
+      'src/features/billing/components/pricing/PricingGrade1Plans.tsx',
+      'src/features/billing/components/pricing/PricingGrade2Plans.tsx',
+      'src/features/billing/components/pricing/PricingProgrammingSection.tsx',
+      'src/features/billing/components/pricing/PricingComparisonFaq.tsx',
       'src/features/marketing/components/PricingSection.tsx',
       'src/features/marketing/components/TracksSection.tsx',
       'src/features/marketing/components/hero/HeroSection.tsx',
       'src/features/marketing/components/FaqSection.tsx',
-      'src/features/marketing/components/MarketingFooter.tsx',
+      'src/shell/layouts/Footer.tsx',
     ];
 
     for (const relPath of storefrontFiles) {

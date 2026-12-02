@@ -30,7 +30,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   onClose,
   onSave,
   initialTopic,
-  languageName
+  languageName,
 }) => {
   const [title, setTitle] = useState('');
   const [titleAr, setTitleAr] = useState('');
@@ -74,10 +74,10 @@ export const TopicModal: React.FC<TopicModalProps> = ({
         {
           id: `sec-${Date.now()}`,
           title: '1. المفاهيم الأساسية للموضوع',
-          body: description || 'شرح نظري وتطبيقي للمفاهيم البرمجية المرتبطة.'
-        }
+          body: description || 'شرح نظري وتطبيقي للمفاهيم البرمجية المرتبطة.',
+        },
       ],
-      topicNumber: initialTopic ? initialTopic.topicNumber : 6
+      topicNumber: initialTopic ? initialTopic.topicNumber : 6,
     });
     onClose();
   };
@@ -94,15 +94,15 @@ export const TopicModal: React.FC<TopicModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-brand-navy mb-1.5">
-              عنوان الموضوع (بالعربية) <span className="text-rose-500">*</span>
+              عنوان الموضوع (بالعربية) <span className="text-[var(--danger)]">*</span>
             </label>
             <input
               type="text"
               required
               value={titleAr}
-              onChange={e => setTitleAr(e.target.value)}
+              onChange={(e) => setTitleAr(e.target.value)}
               placeholder="مثال: القوائم وهياكل البيانات"
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
+              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             />
           </div>
 
@@ -113,9 +113,9 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             <input
               type="text"
               value={title}
-              onChange={e => setTitle(e.target.value)}
+              onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Lists and Data Structures"
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
+              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               dir="ltr"
             />
           </div>
@@ -130,8 +130,8 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             min="10"
             max="180"
             value={durationMinutes}
-            onChange={e => setDurationMinutes(Number(e.target.value))}
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy"
+            onChange={(e) => setDurationMinutes(Number(e.target.value))}
+            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           />
         </div>
 
@@ -142,9 +142,9 @@ export const TopicModal: React.FC<TopicModalProps> = ({
           <textarea
             rows={2}
             value={description}
-            onChange={e => setDescription(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="شرح أهداف الموضوع البرمجي وتطبيقاته العملية..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-brand-navy resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-brand-navy resize-none"
           />
         </div>
 
@@ -155,9 +155,9 @@ export const TopicModal: React.FC<TopicModalProps> = ({
           <textarea
             rows={5}
             value={codeSnippet}
-            onChange={e => setCodeSnippet(e.target.value)}
+            onChange={(e) => setCodeSnippet(e.target.value)}
             placeholder="# Write Python code example here..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs font-mono bg-slate-900 text-emerald-300 resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs font-mono bg-slate-900 text-emerald-300 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             dir="ltr"
           />
         </div>
@@ -174,4 +174,3 @@ export const TopicModal: React.FC<TopicModalProps> = ({
     </Modal>
   );
 };
-

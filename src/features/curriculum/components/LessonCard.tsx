@@ -19,7 +19,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
   isCompleted,
   isLocked,
   isCurrent,
-  onSelect
+  onSelect,
 }) => {
   return (
     <Card
@@ -29,8 +29,8 @@ export const LessonCard: React.FC<LessonCardProps> = ({
         isCurrent
           ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/15 bg-[var(--surface)]'
           : isLocked
-          ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
-          : 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/40'
+            ? 'bg-[var(--bg-alt)]/75 border-[var(--line)]'
+            : 'bg-[var(--surface)] border-[var(--line)] hover:border-[var(--primary)]/40'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -55,13 +55,21 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="text-xs font-bold text-[var(--ink-muted)]">الدرس {lesson.lessonNumber}</span>
-              {isCurrent && <Badge variant="primary" size="sm">متاح الآن</Badge>}
+              <span className="text-xs font-bold text-[var(--ink-muted)]">
+                الدرس {lesson.lessonNumber}
+              </span>
+              {isCurrent && (
+                <Badge variant="primary" size="sm">
+                  متاح الآن
+                </Badge>
+              )}
             </div>
 
             <h3
               className={`text-sm sm:text-base font-bold transition-colors ${
-                isLocked ? 'text-[var(--ink-muted)]' : 'text-[var(--ink)] hover:text-[var(--primary)]'
+                isLocked
+                  ? 'text-[var(--ink-muted)]'
+                  : 'text-[var(--ink)] hover:text-[var(--primary)]'
               }`}
             >
               {lesson.title}
@@ -122,4 +130,3 @@ export const LessonCard: React.FC<LessonCardProps> = ({
     </Card>
   );
 };
-

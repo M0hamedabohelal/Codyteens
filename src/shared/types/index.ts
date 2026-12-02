@@ -142,7 +142,12 @@ export interface ExamResult {
   passingScorePercentage?: number;
   date: string;
   answers: Record<string, number>; // questionId -> selectedOptionIndex
-  explanations?: Record<string, { correctOptionIndex: number; explanation: string; isCorrect?: boolean }>;
+  displayQuestions?: Question[];
+  explanations?: Record<
+    string,
+    { correctOptionIndex?: number; explanation?: string; isCorrect?: boolean }
+  >;
+  remainingAttempts?: number;
 }
 
 export interface StudentProgress {

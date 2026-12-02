@@ -1,9 +1,6 @@
 'use client';
 
-import React from 'react';
-
 export default function ErrorPage({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -13,9 +10,7 @@ export default function ErrorPage({
     <div className="min-h-screen flex items-center justify-center p-6 bg-bg text-ink">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="space-y-2">
-                    <h1 className="text-xl font-title font-bold text-ink">
-            حدث خطأ غير متوقع
-          </h1>
+          <h1 className="text-xl font-title font-bold text-ink">حدث خطأ غير متوقع</h1>
           <p className="text-xs text-ink-muted leading-relaxed">
             نعتذر عن هذا الخطأ المؤقت. يرجى المحاولة مرة أخرى أو العودة للصفحة الرئيسية.
           </p>

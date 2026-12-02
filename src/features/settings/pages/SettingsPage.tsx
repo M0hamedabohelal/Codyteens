@@ -6,6 +6,7 @@ import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Camera, RotateCcw, CheckCircle2, Mail, User as UserIcon } from 'lucide-react';
+import { SettingsPasswordCard } from '@/features/settings/components/SettingsPasswordCard';
 
 export interface SettingsPageProps {
   onNavigate: (path: string, param?: string) => void;
@@ -86,7 +87,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
 
   const handleAvatarReset = () => {
     updateUser({
-      avatar: ''
+      avatar: '',
     });
     flashSaved();
   };
@@ -100,11 +101,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       />
 
       {/* Page Header */}
-      <div className="p-6 sm:p-8 rounded-[24px] bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
-        <Badge variant="primary" size="sm">تخصيص حسابك</Badge>
-        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-2">
-          الإعدادات
-        </h1>
+      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+        <Badge variant="primary" size="sm">
+          تخصيص حسابك
+        </Badge>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)] mt-2">الإعدادات</h1>
       </div>
 
       {/* Account Section */}
@@ -128,8 +129,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                   className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[var(--primary)]/15 shrink-0"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-black ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
-                  {user?.role === 'admin' ? 'أ.د' : (user?.name ? user.name.slice(0, 2) : 'ط')}
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-bold ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
+                  {user?.role === 'admin' ? 'أ.د' : user?.name ? user.name.slice(0, 2) : 'ط'}
                 </div>
               )}
 
@@ -173,25 +174,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
             {/* Name */}
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] sm:items-end gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[var(--ink)] block" htmlFor="settings-name">
+                <label
+                  className="text-xs font-bold text-[var(--ink)] block"
+                  htmlFor="settings-name"
+                >
                   الاسم الكامل
                 </label>
                 <input
                   id="settings-name"
                   type="text"
                   value={name}
-                  onChange={e => {
+                  onChange={(e) => {
                     setName(e.target.value);
                     if (nameError) setNameError(null);
                   }}
-                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border text-[var(--ink)] focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border text-[var(--ink)] focus:outline-none focus:ring-2 focus-visible:ring-2 transition-all ${
                     nameError
-                      ? 'border-rose-400 focus:ring-rose-300/50'
+                      ? 'border-[var(--danger)]/60 focus:ring-[var(--danger)]/50'
                       : 'border-[var(--line)] focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]/50'
                   }`}
                   placeholder="اكتب اسمك هنا"
                 />
-                {nameError && <p className="text-[11px] text-rose-600">{nameError}</p>}
+                {nameError && <p className="text-xs text-[var(--danger)]">{nameError}</p>}
               </div>
 
               <Button
@@ -213,16 +217,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                 البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute right-4 top-1/2 -translate-y-1/2" />
+                <Mail
+                  className="w-4 h-4 text-[var(--ink-muted)] absolute start-4 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
                 <input
                   id="settings-email"
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-4 py-2.5 pr-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
+                  className="w-full px-4 py-2.5 ps-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
                 />
               </div>
-              <p className="text-[11px] text-textMuted">
+              <p className="text-xs text-textMuted">
                 البريد الإلكتروني مرتبط بحسابك الدراسي ولا يمكن تعديله
               </p>
             </div>
@@ -239,6 +246,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
           </div>
         </Card>
       </div>
+
+      {user?.role !== 'admin' && <SettingsPasswordCard />}
     </div>
   );
 };

@@ -1,9 +1,9 @@
 # منصة المتفوق | CodyTeens 2.0 للتعليم الثانوي والبرمجة
 
 منصة تعليمية حديثة ومتكاملة (Arabic-first & RTL) مخصصة لطلاب المرحلة الثانوية المصرية:
-- **الصف الأول الثانوي**
-- **الصف الثاني الثانوي**
-- **الصف الثالث الثانوي**
+- **الصف الأول الثانوي** (`grade-1`)
+- **الصف الثاني الثانوي** (`grade-2`)
+- *(ملاحظة: الصف الثالث الثانوي `grade-3` غير مفعّل ومرفوض صراحةً في الإصدار الحالي)*
 
 تجمع المنصة بين شرح نواتج التعلم الوزارية، التدريب العملي المباشر عبر محرر أكواد ذكي متعدد اللغات (Python, JavaScript, HTML, C++, SQL)، ومحاكاة دقيقة لنظام امتحانات التابلت والتصحيح الفوري.
 
@@ -47,10 +47,11 @@ npm run start
    - تحديد صلاحية المشرف (Admin) يتم حصرياً من الخادم عبر قائمة `ADMIN_EMAILS` الصريحة وكلمة مرور المشرف السرية (`ADMIN_PASSWORD`).
 
 2. **حماية مسارات التعلم والاشتراكات:**
-   - مسارات الدروس والاختبارات ولوحات المتابعة محمية عبر `middleware.ts` على الخادم.
+   - مسارات الدروس والاختبارات ولوحات المتابعة محمية عبر [src/proxy.ts](src/proxy.ts) على الخادم.
    - التحقق من الاستحقاق والاشتراكات يتم من الخادم عبر `/api/subscription`.
    - حماية كاملة من ثغرات التوجيه المفتوح (`Open Redirect`) عبر فحص `getSafeRedirectPath`.
    - ترويسات أمان معززة تشمل `Strict-Transport-Security` (HSTS) و `Content-Security-Policy` (CSP) و `X-Content-Type-Options: nosniff` و `X-Frame-Options: DENY`.
+   - للتفاصيل المعمارية وتدفق المدفوعات والقرارات التصميمية راجع [معمارية النظام](docs/ARCHITECTURE.md) و[سجل القرارات](docs/DECISIONS.md).
 
 ---
 
@@ -102,11 +103,11 @@ npm run start
          codyteens:latest
        ```
 
-3. **توليد أيقونات PWA من المصدر (`assets-src/logo-mascot-badge.png`):**
+3. **توليد أيقونات PWA من المصدر (`public/logo-mascot-badge.png`):**
    ```bash
    node scripts/make-icons.mjs
    ```
-   يُعيد توليد `public/icon-192.png` و `public/icon-512.png` بشكل حتمي دون تضمين ملف المصدر داخل `public/`.
+   يُعيد توليد `public/icon-192.png` و `public/icon-512.png` بشكل حتمي.
 
 4. **خطة النسخ الاحتياطي الدوري (Database Backups):**
    - يدعم `node:sqlite` النسخ الآمن أثناء التشغيل (Online Backup API / CLI).

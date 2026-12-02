@@ -4,14 +4,14 @@ import {
   type AcademicSemesterId,
   DEFAULT_ACTIVE_SEMESTER,
   isTermLockedForGrade,
-} from '@/lib/academicTerm';
+} from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
   getTrackAccessOverride,
   getUnitAccessOverride,
   resolveAdminLockReason,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import type { UserAuthContext } from './quizCatalog';
 
 export interface MaterialDescriptor {
@@ -72,38 +72,32 @@ function buildMaterialMap() {
   }
 }
 
-/** Resolves material entitlement metadata from curriculum mapping or naming convention. */
+/** Resolves material entitlement metadata from the curriculum mapping only. */
 export function resolveMaterialDescriptor(filename: string): MaterialDescriptor {
   buildMaterialMap();
   const mapped = MATERIAL_MAP.get(filename);
   if (mapped) return mapped;
 
-  const unitMatch = filename.match(/^(g1-unit-[1-4]|unit-[1-4])(?:[-_.]|$)/i);
-  if (unitMatch) {
-    const unitId = unitMatch[1].toLowerCase();
-    const isGrade1 = unitId.startsWith('g1-');
-    const semesterId = unitId === 'g1-unit-3' || unitId === 'g1-unit-4' ? 'sem-2' : 'sem-1';
+  // A filename that starts with a real curriculum unit id
+  // (`<unitId>-<rest>.pdf`, e.g. `unit-1-test-summary.pdf`) belongs to that
+  // unit: the prefix is resolved against the curriculum data, never guessed.
+  // Anything else stays unmapped and fails closed below.
+  const inferredUnit = [...mockUnits]
+    .sort((a, b) => b.id.length - a.id.length)
+    .find((unit) => filename.startsWith(`${unit.id}-`));
+  if (inferredUnit) {
     return {
       filename,
-      gradeId: isGrade1 ? 'grade-1' : 'grade-2',
-      semesterId,
-      unitId,
+      gradeId: inferredUnit.gradeId,
+      semesterId: inferredUnit.semesterId,
+      unitId: inferredUnit.id,
       requiresTerm: false,
       isFreePreview: false,
     };
   }
 
-  const trackMatch = filename.match(/^track-([a-z0-9-]+)(?:[-_.]|$)/i);
-  if (trackMatch) {
-    return {
-      filename,
-      languageId: trackMatch[1].toLowerCase(),
-      requiresTerm: false,
-      isFreePreview: false,
-    };
-  }
-
-  // Fail closed for unmapped materials: require term subscription or admin role.
+  // No curriculum unit matches this filename: an unmapped file must never
+  // be reachable through a guessed unit/track name. Fail closed instead.
   return {
     filename,
     requiresTerm: true,
@@ -116,7 +110,7 @@ export function authorizeMaterialAccess(
   user: UserAuthContext | null | undefined,
   filename: string,
   activeSemester: AcademicSemesterId = DEFAULT_ACTIVE_SEMESTER,
-  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY
+  accessPolicy: AccessControlPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
 ): MaterialAuthResult {
   const descriptor = resolveMaterialDescriptor(filename);
 
@@ -180,6 +174,18 @@ export function authorizeMaterialAccess(
   const hasTerm = subType === 'term';
   if (hasTerm) {
     return { allowed: true, status: 200, isPublicCacheable: false };
+  }
+
+  // Explicit requiresTerm enforcement: a material flagged requiresTerm is
+  // only reachable with a term subscription (or admin, handled above) —
+  // a single-unit subscription is not enough.
+  if (descriptor.requiresTerm) {
+    return {
+      allowed: false,
+      status: 403,
+      error: 'subscription_required',
+      message: 'الوصول إلى هذا الملف يتطلب اشتراك الترم الكامل.',
+    };
   }
 
   if (descriptor.unitId && userUnits.includes(descriptor.unitId)) {

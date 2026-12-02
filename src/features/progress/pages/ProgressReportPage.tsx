@@ -8,17 +8,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
-import {
-  BarChart3,
-  BookOpen,
-  Code2,
-  Calendar,
-  RotateCcw,
-  CheckCircle2,
-  Sparkles,
-  TrendingUp,
-  FileCheck2
-} from 'lucide-react';
+import { BookOpen, Code2, RotateCcw } from 'lucide-react';
 
 export interface ProgressReportPageProps {
   onNavigate: (path: string, param?: string) => void;
@@ -32,7 +22,7 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
     getPracticalProgress,
     getOverallProgress,
     recentResults,
-    resetProgress
+    resetProgress,
   } = useProgress();
   const { units, programmingLanguages } = useCurriculum();
 
@@ -46,18 +36,16 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
   const completedLessonsCount = progress.completedLessons.length;
   const completedUnitExamsCount = progress.completedUnitExams.length;
 
-  const python = programmingLanguages.find(p => p.id === 'python');
+  const python = programmingLanguages.find((p) => p.id === 'python');
   const totalTopics = python ? python.topics.length : 5;
   const completedTopicsCount = progress.completedTopics.length;
 
   // Calculate average scores from real student exam results (T0.8)
   const allResults = Object.values(progress.examResults);
   const theoResults = allResults.filter(
-    r => r.type === 'lesson' || r.type === 'unit_exam' || r.type === 'cumulative_exam'
+    (r) => r.type === 'lesson' || r.type === 'unit_exam' || r.type === 'cumulative_exam',
   );
-  const pracResults = allResults.filter(
-    r => r.type === 'topic' || r.type === 'topic_cumulative'
-  );
+  const pracResults = allResults.filter((r) => r.type === 'topic' || r.type === 'topic_cumulative');
 
   const theoAverage =
     theoResults.length > 0
@@ -78,13 +66,15 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           onHomeClick={() => onNavigate('/dashboard')}
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Badge variant="primary" size="sm">ملف الإنجاز الأكاديمي</Badge>
+              <Badge variant="primary" size="sm">
+                ملف الإنجاز الأكاديمي
+              </Badge>
               <span className="text-xs text-textMuted">• الطالب: {user?.name || 'أحمد مصطفى'}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
               تقرير التقدم ومؤشرات الأداء
             </h1>
           </div>
@@ -94,7 +84,7 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
             size="sm"
             icon={<RotateCcw className="w-4 h-4" />}
             onClick={() => setShowResetConfirm(true)}
-            className="self-start sm:self-center shrink-0 text-textMuted hover:text-rose-600"
+            className="self-start sm:self-center shrink-0 text-textMuted hover:text-[var(--danger)]"
           >
             إعادة ضبط التقدم (للتجربة)
           </Button>
@@ -104,8 +94,11 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
       {/* 1. Overall Big KPI Rings */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Overall Card */}
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-3">
-          <div className="w-16 h-16 rounded-xl bg-brand-primary text-white mx-auto flex items-center justify-center font-black text-2xl shadow-lg shadow-brand-primary/20">
+        <Card
+          padding="lg"
+          className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
+        >
+          <div className="w-16 h-16 rounded-xl bg-brand-primary text-white mx-auto flex items-center justify-center font-bold text-2xl shadow-lg shadow-brand-primary/20">
             {overallPercent}%
           </div>
           <div>
@@ -116,25 +109,35 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         </Card>
 
         {/* Theoretical Card */}
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-3">
-          <div className="w-16 h-16 rounded-xl bg-brand-primary/10 text-brand-primary mx-auto flex items-center justify-center font-black text-2xl">
+        <Card
+          padding="lg"
+          className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
+        >
+          <div className="w-16 h-16 rounded-xl bg-brand-primary/10 text-brand-primary mx-auto flex items-center justify-center font-bold text-2xl">
             {theoPercent}%
           </div>
           <div>
             <h3 className="text-base font-bold text-brand-navy">المنهج النظري</h3>
-            <p className="text-xs text-textMuted">{completedLessonsCount} من {totalLessons} دروس مكتملة</p>
+            <p className="text-xs text-textMuted">
+              {completedLessonsCount} من {totalLessons} دروس مكتملة
+            </p>
           </div>
           <ProgressBar value={theoPercent} color="primary" size="sm" />
         </Card>
 
         {/* Practical Card */}
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-3">
-          <div className="w-16 h-16 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple mx-auto flex items-center justify-center font-black text-2xl">
+        <Card
+          padding="lg"
+          className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
+        >
+          <div className="w-16 h-16 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple mx-auto flex items-center justify-center font-bold text-2xl">
             {pracPercent}%
           </div>
           <div>
             <h3 className="text-base font-bold text-brand-navy">المسار العملي</h3>
-            <p className="text-xs text-textMuted">{completedTopicsCount} من {totalTopics} موضوعات منجزة</p>
+            <p className="text-xs text-textMuted">
+              {completedTopicsCount} من {totalTopics} موضوعات منجزة
+            </p>
           </div>
           <ProgressBar value={pracPercent} color="purple" size="sm" />
         </Card>
@@ -143,8 +146,11 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
       {/* 2. Detailed Breakdown Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Theoretical Details */}
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-brand-border dark:border-slate-800">
+        <Card
+          padding="lg"
+          className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
+        >
+          <div className="flex items-center gap-3 pb-3 border-b border-[var(--line)]">
             <div className="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
               <BookOpen className="w-5 h-5" />
             </div>
@@ -155,30 +161,30 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-slate-50 rounded-xl border border-brand-border/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
               <span className="text-textMuted block">الوحدات المكتملة</span>
-              <span className="text-lg font-black text-brand-navy">
-                {progress.completedUnitExams.length} <span className="text-xs font-normal text-textMuted">/ {units.length}</span>
+              <span className="text-lg font-bold text-brand-navy">
+                {progress.completedUnitExams.length}{' '}
+                <span className="text-xs font-normal text-textMuted">/ {units.length}</span>
               </span>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-brand-border/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
               <span className="text-textMuted block">الدروس المنجزة</span>
-              <span className="text-lg font-black text-brand-navy">
-                {completedLessonsCount} <span className="text-xs font-normal text-textMuted">/ {totalLessons}</span>
+              <span className="text-lg font-bold text-brand-navy">
+                {completedLessonsCount}{' '}
+                <span className="text-xs font-normal text-textMuted">/ {totalLessons}</span>
               </span>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-brand-border/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
               <span className="text-textMuted block">اختبارات الوحدات المجتازة</span>
-              <span className="text-lg font-black text-brand-green">
-                {completedUnitExamsCount}
-              </span>
+              <span className="text-lg font-bold text-brand-green">{completedUnitExamsCount}</span>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-brand-border/60 dark:border-slate-700/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
               <span className="text-textMuted block">متوسط درجات النظري</span>
-              <span className="text-lg font-black text-brand-primary">
+              <span className="text-lg font-bold text-brand-primary">
                 {theoAverage !== null ? `${theoAverage}%` : '—'}
               </span>
             </div>
@@ -186,8 +192,11 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         </Card>
 
         {/* Practical Details */}
-        <Card padding="lg" className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-brand-border dark:border-slate-800">
+        <Card
+          padding="lg"
+          className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
+        >
+          <div className="flex items-center gap-3 pb-3 border-b border-[var(--line)]">
             <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple flex items-center justify-center">
               <Code2 className="w-5 h-5" />
             </div>
@@ -198,28 +207,29 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-brand-border/60 dark:border-slate-700/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
               <span className="text-textMuted block">لغات البرمجة النشطة</span>
-              <span className="text-lg font-black text-brand-navy">2 (Python & JS)</span>
+              <span className="text-lg font-bold text-brand-navy">2 (Python & JS)</span>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-brand-border/60 dark:border-slate-700/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
               <span className="text-textMuted block">الموضوعات المكتملة</span>
-              <span className="text-lg font-black text-brand-navy">
-                {completedTopicsCount} <span className="text-xs font-normal text-textMuted">/ {totalTopics}</span>
+              <span className="text-lg font-bold text-brand-navy">
+                {completedTopicsCount}{' '}
+                <span className="text-xs font-normal text-textMuted">/ {totalTopics}</span>
               </span>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-brand-border/60 dark:border-slate-700/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
               <span className="text-textMuted block">حزم الأسئلة التراكمية</span>
-              <span className="text-lg font-black text-brand-purple">
+              <span className="text-lg font-bold text-brand-purple">
                 {progress.completedTopicCumulative.length}
               </span>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-brand-border/60 dark:border-slate-700/60">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
               <span className="text-textMuted block">متوسط درجات البرمجة</span>
-              <span className="text-lg font-black text-brand-purple">
+              <span className="text-lg font-bold text-brand-purple">
                 {pracAverage !== null ? `${pracAverage}%` : '—'}
               </span>
             </div>
@@ -232,15 +242,18 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         <h3 className="text-lg font-bold text-brand-navy">سجل نتائج الاختبارات الموثقة</h3>
 
         {recentResults.length === 0 ? (
-          <Card padding="md" className="border border-brand-border dark:border-slate-800 text-center text-xs text-textMuted py-8">
+          <Card
+            padding="md"
+            className="border border-[var(--line)] text-center text-xs text-textMuted py-8"
+          >
             لم تسجل أي نتائج حتى الآن.
           </Card>
         ) : (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 overflow-hidden shadow-soft">
+          <div className="bg-[var(--surface)] rounded-2xl border border-[var(--line)] overflow-hidden shadow-soft">
             <div className="overflow-x-auto">
-              <table className="w-full text-right border-collapse text-xs sm:text-sm">
+              <table className="w-full text-start border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-brand-secondaryBg/60 dark:bg-slate-800/80 text-textMuted font-bold border-b border-brand-border dark:border-slate-800">
+                  <tr className="bg-[var(--bg-alt)]/60 text-textMuted font-bold border-b border-[var(--line)]">
                     <th className="p-4">اسم التقييم / الاختبار</th>
                     <th className="p-4">النوع</th>
                     <th className="p-4">الدرجة</th>
@@ -256,16 +269,16 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
                         {r.type === 'lesson'
                           ? 'اختبار درس'
                           : r.type === 'unit_exam'
-                          ? 'اختبار وحدة'
-                          : r.type === 'cumulative_exam'
-                          ? 'تراكمي متعدد الوحدات'
-                          : 'تقييم برمجي'}
+                            ? 'اختبار وحدة'
+                            : r.type === 'cumulative_exam'
+                              ? 'تراكمي متعدد الوحدات'
+                              : 'تقييم برمجي'}
                       </td>
                       <td className="p-4 font-bold text-brand-navy">
                         {r.score} / {r.totalQuestions}
                       </td>
                       <td className="p-4 font-bold">
-                        <span className={r.passed ? 'text-brand-green' : 'text-rose-600'}>
+                        <span className={r.passed ? 'text-brand-green' : 'text-[var(--danger)]'}>
                           {r.percentage}%
                         </span>
                       </td>
@@ -293,4 +306,3 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
     </div>
   );
 };
-

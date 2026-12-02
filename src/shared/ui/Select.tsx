@@ -15,12 +15,16 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, options, error, helperText, className = '', id, ...props }, ref) => {
-    const selectId = id || (label ? `select-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
+    const selectId =
+      id || (label ? `select-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
 
     return (
-      <div className="w-full text-right font-body">
+      <div className="w-full text-start font-body">
         {label && (
-          <label htmlFor={selectId} className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
+          <label
+            htmlFor={selectId}
+            className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
+          >
             {label}
           </label>
         )}
@@ -28,21 +32,21 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <select
             ref={ref}
             id={selectId}
-            className={`w-full h-12 px-4 pl-10 rounded-[10px] bg-[var(--surface)] border text-sm text-[var(--ink)] focus:outline-none appearance-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full h-12 px-4 pe-10 rounded-field bg-[var(--surface)] border text-sm text-[var(--ink)] focus:outline-none focus-visible:ring-2 appearance-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               error
                 ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-1 focus:ring-[var(--danger)]'
                 : 'border-[var(--line)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]'
             } ${className}`}
             {...props}
           >
-            {options.map(opt => (
+            {options.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
           </select>
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none">
-            <ChevronDown className="w-4 h-4" />
+          <div className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none">
+            <ChevronDown className="w-4 h-4" aria-hidden="true" />
           </div>
         </div>
         {error ? (
@@ -52,7 +56,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ) : null}
       </div>
     );
-  }
+  },
 );
 
 Select.displayName = 'Select';

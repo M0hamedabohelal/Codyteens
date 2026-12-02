@@ -1,5 +1,5 @@
 {
-  "name": "egyptian-secondary-edu",
+  "name": "codyteens",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -11,11 +11,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src e2e scripts eslint.config.mjs next.config.ts tailwind.config.js postcss.config.js vitest.config.ts playwright.config.ts",
     "test": "vitest run",
     "test:ci": "vitest run --no-file-parallelism",
     "test:e2e": "playwright test",
-    "check:env": "node scripts/check-env.mjs"
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.config.{js,mjs,ts}\" \"next.config.ts\" \"package.json\" \"tsconfig.json\" \"tailwind.config.js\" \"postcss.config.js\"",
+    "check:env": "node scripts/check-env.mjs",
+    "seed": "node scripts/seed-test-db.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@testing-library/react": "^16.3.3",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.3.0",
@@ -36,7 +39,9 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "jsdom": "^31.0.1",
     "postcss": "^8.4.49",
+    "prettier": "^3.10.1",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.6.3",
     "typescript-eslint": "^8.73.0",

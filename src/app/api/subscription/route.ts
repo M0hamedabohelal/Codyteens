@@ -6,20 +6,17 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE,
   getSessionSecret,
-  verifySession,
   signSession,
   toPublicUser,
   type SessionPayload,
 } from '@/lib/session';
-import { updateUserSubscription } from '@/lib/server/db';
 import {
-  getUserById,
-  getUserByEmail,
   redeemVoucherTransaction,
   checkRateLimit,
   recordFailedAttempt,
   clearRateLimit,
 } from '@/lib/server/db';
+import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 
 function cookieOptions() {
@@ -34,44 +31,36 @@ function cookieOptions() {
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
-    return NextResponse.json(
-      { error: 'forbidden', message: 'طلب غير مصرح به.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
-  const secret = getSessionSecret();
-  if (!secret) {
-    return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
+  const auth = await resolveAuthenticatedSession(request);
+  if (!auth) {
+    return NextResponse.json({
+      authenticated: false,
+      subscriptionType: 'none',
+      subscribedUnitIds: [],
+    });
   }
 
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload) {
-    return NextResponse.json({ authenticated: false, subscriptionType: 'none', subscribedUnitIds: [] });
-  }
-
-  // If student, check persistent database
-  if (payload.role === 'student') {
-    const user = getUserById(payload.id) || getUserByEmail(payload.email);
-    if (user) {
-      let units: string[] = [];
-      try {
-        units = JSON.parse(user.subscribed_unit_ids || '[]');
-      } catch {
-        units = [];
-      }
-      return NextResponse.json({
-        authenticated: true,
-        subscriptionType: user.subscription_type,
-        subscribedUnitIds: units,
-      });
+  if (auth.kind === 'student') {
+    let units: string[] = [];
+    try {
+      units = JSON.parse(auth.user.subscribed_unit_ids || '[]');
+    } catch {
+      units = [];
     }
+    return NextResponse.json({
+      authenticated: true,
+      subscriptionType: auth.user.subscription_type,
+      subscribedUnitIds: units,
+    });
   }
 
   return NextResponse.json({
     authenticated: true,
-    subscriptionType: payload.subscriptionType || 'none',
-    subscribedUnitIds: payload.subscribedUnitIds || [],
+    subscriptionType: auth.payload.subscriptionType || 'none',
+    subscribedUnitIds: auth.payload.subscribedUnitIds || [],
   });
 }
 
@@ -80,7 +69,7 @@ export async function POST(request: NextRequest) {
   if (!validateOrigin(request)) {
     return NextResponse.json(
       { error: 'forbidden', message: 'طلب غير مصرح به (فشل التحقق من أصل الطلب).' },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -89,18 +78,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'server_not_configured' }, { status: 500 });
   }
 
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value, secret);
-  if (!payload) {
+  const auth = await resolveAuthenticatedSession(request);
+  if (!auth) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'يرجى تسجيل الدخول أولاً لتفعيل الاشتراك.' },
-      { status: 401 }
+      { status: 401 },
     );
   }
+
+  if (auth.kind !== 'student') {
+    return NextResponse.json(
+      { error: 'forbidden', message: 'تفعيل أكواد الشحن مخصص لحسابات الطلاب فقط.' },
+      { status: 403 },
+    );
+  }
+
+  const dbUser = auth.user;
 
   // 2. Rate Limiting on voucher redemption (Resolves P0-5, P1-A)
   // Keyed on user ID to prevent voucher guessing across rotated X-Forwarded-For headers
   const clientIp = getClientIp(request);
-  const userRateLimitKey = `redeem:user:${payload.id}`;
+  const userRateLimitKey = `redeem:user:${dbUser.id}`;
   const ipRateLimitKey = `redeem:ip:${clientIp}`;
 
   const userRateLimit = checkRateLimit(userRateLimitKey, 5, 15 * 60);
@@ -112,13 +110,13 @@ export async function POST(request: NextRequest) {
       {
         error: 'rate_limited',
         message: `تم تجاوز الحد المسموح من محاولات إدخال الأكواد (5 محاولات). يرجى الانتظار ${Math.ceil(
-          retryAfter / 60
+          retryAfter / 60,
         )} دقيقة قبل المحاولة مرة أخرى.`,
       },
       {
         status: 429,
         headers: { 'Retry-After': String(retryAfter) },
-      }
+      },
     );
   }
 
@@ -143,7 +141,7 @@ export async function POST(request: NextRequest) {
     if (!cleanCode || cleanCode.length < 5) {
       return NextResponse.json(
         { error: 'invalid_code', message: 'كود الشحن المدخل غير صالح أو غير مكتمل.' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -156,12 +154,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Atomic DB transaction handling: voucher lookup, redemption record, user DB update (Resolves P0-3, P0-5, P1-10)
+    // Atomic DB transaction handling: voucher lookup, redemption record, user & progress update
     const result = redeemVoucherTransaction(
       cleanCode,
-      payload.id,
-      payload.gradeId || 'grade-1',
-      sanitizedUnitId
+      dbUser.id,
+      dbUser.grade_id || 'grade-1',
+      sanitizedUnitId,
     );
 
     if (!result.success) {
@@ -169,7 +167,7 @@ export async function POST(request: NextRequest) {
       recordFailedAttempt(ipRateLimitKey, 15 * 60);
       return NextResponse.json(
         { error: result.error || 'invalid_code', message: result.message },
-        { status: 400 }
+        { status: result.status || 400 },
       );
     }
 
@@ -178,20 +176,18 @@ export async function POST(request: NextRequest) {
 
     // Update HMAC session cookie with the new verified entitlements
     const updatedPayload: SessionPayload = {
-      ...payload,
+      id: dbUser.id,
+      email: dbUser.email,
+      role: 'student',
+      name: dbUser.name,
+      gradeId: dbUser.grade_id,
       subscriptionType: result.newSubscriptionType,
       subscribedUnitIds: result.newUnits,
+      sessionVersion: dbUser.session_version,
       exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
     };
 
     const token = await signSession(updatedPayload, secret);
-
-    // Persist the granted entitlement in SQLite (the only user source of truth).
-    updateUserSubscription(
-      payload.id,
-      result.newSubscriptionType || 'unit',
-      result.newUnits || []
-    );
 
     const response = NextResponse.json({
       success: true,

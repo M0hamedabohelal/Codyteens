@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronDown } from 'lucide-react';
 
 export function FaqSection() {
@@ -46,10 +45,10 @@ export function FaqSection() {
             <details
               key={faq.q}
               open={idx === 0}
-              className="group bg-surface rounded-card border border-line overflow-hidden transition-all text-right"
+              className="group bg-surface rounded-card border border-line overflow-hidden transition-all text-start"
             >
-              <summary className="w-full flex items-center justify-between p-5 text-right font-title font-bold text-ink text-sm sm:text-base cursor-pointer hover:bg-bg-alt/50 transition-colors list-none [&::-webkit-details-marker]:hidden">
-                <span className="flex-1 pr-1">{faq.q}</span>
+              <summary className="w-full flex items-center justify-between p-5 text-start font-title font-bold text-ink text-sm sm:text-base cursor-pointer hover:bg-bg-alt/50 transition-colors list-none [&::-webkit-details-marker]:hidden">
+                <span className="flex-1 ps-1">{faq.q}</span>
                 <ChevronDown
                   className="w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 group-open:rotate-180 group-open:text-primary"
                   aria-hidden="true"

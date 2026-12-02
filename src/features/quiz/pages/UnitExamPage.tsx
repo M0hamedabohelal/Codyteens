@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import { useAuth } from '@/features/auth';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
-import { useAuth } from '@/features/auth';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
+import { ExamResult, StudentProgress } from '@/shared/types';
 import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
-import { ExamResult } from '@/shared/types';
-import { Award, CheckCircle2, Lock, ArrowLeft } from 'lucide-react';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { LockedNotice } from '@/shared/ui/LockedNotice';
+import React, { useState } from 'react';
 
 export interface UnitExamPageProps {
   unitId?: string;
@@ -21,7 +19,7 @@ export interface UnitExamPageProps {
 export const UnitExamPage: React.FC<UnitExamPageProps> = ({
   unitId,
   cumulativeExamId,
-  onNavigate
+  onNavigate,
 }) => {
   const { getUnitById, getCumulativeExamById } = useCurriculum();
   const {
@@ -32,10 +30,8 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     getUnitOverride = () => ({ mode: 'default' as const }),
     getExamOverride = () => ({ mode: 'default' as const }),
     isUnitExamLocked,
-    isUnitExamCompleted,
     isCumulativeExamLocked,
-    isCumulativeExamCompleted,
-    recordExamResult
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -46,19 +42,31 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
 
   const isCumulative = !!cumulativeExamId;
   const termLocked = isCumulative
-    ? (cumulativeExamId ? isExamTermLocked(cumulativeExamId) : false)
-    : (unitId ? isUnitTermLocked(unitId) : false);
+    ? cumulativeExamId
+      ? isExamTermLocked(cumulativeExamId)
+      : false
+    : unitId
+      ? isUnitTermLocked(unitId)
+      : false;
   const adminLocked = isCumulative
-    ? (cumulativeExamId ? isExamAdminLocked(cumulativeExamId) : false)
-    : (unitId ? isUnitAdminLocked(unitId) : false);
+    ? cumulativeExamId
+      ? isExamAdminLocked(cumulativeExamId)
+      : false
+    : unitId
+      ? isUnitAdminLocked(unitId)
+      : false;
   const overrideEntry = isCumulative
-    ? (cumulativeExamId ? getExamOverride(cumulativeExamId) : undefined)
-    : (unitId ? getUnitOverride(unitId) : undefined);
+    ? cumulativeExamId
+      ? getExamOverride(cumulativeExamId)
+      : undefined
+    : unitId
+      ? getUnitOverride(unitId)
+      : undefined;
   const isLocked = isCumulative
     ? isCumulativeExamLocked(cumulativeExamId!)
     : unitId
-    ? isUnitExamLocked(unitId)
-    : false;
+      ? isUnitExamLocked(unitId)
+      : false;
 
   const title = isCumulative
     ? cumExam?.title || 'اختبار تراكمي'
@@ -68,16 +76,16 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     ? 'تقييم شامل يغطي الوحدات المكتملة'
     : `تقييم شامل لجميع دروس الوحدة ${unit?.unitNumber}`;
 
-  const passingPercentage = isCumulative ? (cumExam?.passingScorePercentage || 70) : 60;
-  const timeLimit = isCumulative ? (cumExam?.timeLimitMinutes || 20) : undefined;
+  const passingPercentage = isCumulative ? cumExam?.passingScorePercentage || 70 : 60;
+  const timeLimit = isCumulative ? cumExam?.timeLimitMinutes || 20 : undefined;
 
   const questions = isCumulative ? cumExam?.questions || [] : unit?.examQuestions || [];
   const quizId = isCumulative ? cumulativeExamId! : unitId!;
   const quizType: ExamResult['type'] = isCumulative ? 'cumulative_exam' : 'unit_exam';
 
-  const handleComplete = (result: ExamResult) => {
+  const handleComplete = (result: ExamResult & { progress?: StudentProgress }) => {
     setExamResult(result);
-    recordExamResult(result);
+    applyServerProgress(result.progress);
   };
 
   if (isLocked) {
@@ -90,10 +98,10 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
             adminLocked
               ? resolveAdminLockReason(overrideEntry)
               : termLocked
-              ? 'هذا الامتحان ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
-              : isCumulative
-              ? 'يجب إكمال واجتياز اختبارات الوحدات السابقة المحددة لفتح هذا الاختبار التراكمي.'
-              : 'يجب إكمال جميع الدروس الأربعة في هذه الوحدة أولاً لفتح اختبار الوحدة الشامل.'
+                ? 'هذا الامتحان ضمن محتوى الفصل الدراسي الثاني، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+                : isCumulative
+                  ? 'يجب إكمال واجتياز اختبارات الوحدات السابقة المحددة لفتح هذا الاختبار التراكمي.'
+                  : 'يجب إكمال جميع الدروس الأربعة في هذه الوحدة أولاً لفتح اختبار الوحدة الشامل.'
           }
           recommendedAction="العودة للمنهج النظري"
           onAction={() => onNavigate('/curriculum')}
@@ -107,7 +115,7 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
       <Breadcrumb
         items={[
           { label: 'المنهج النظري', onClick: () => onNavigate('/curriculum') },
-          { label: title, active: true }
+          { label: title, active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
@@ -115,7 +123,7 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
       {examResult ? (
         <ResultCard
           result={examResult}
-          questions={questions}
+          questions={examResult.displayQuestions || questions}
           onRetry={() => setExamResult(null)}
           onContinue={() => onNavigate('/curriculum')}
           onReviewLesson={() => onNavigate('/curriculum')}
@@ -127,9 +135,10 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
             <Badge variant="purple" size="md">
               {isCumulative ? 'اختبار تراكمي متعدد الوحدات' : 'اختبار نهاية الوحدة'}
             </Badge>
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">{title}</h1>
             <p className="text-xs sm:text-sm text-textSecondary max-w-lg mx-auto">
-              {subtitle} • {questions.length} أسئلة اختبار اختيار من متعدد. نسبة النجاح المطلوبة {passingPercentage}%.
+              {subtitle} • {questions.length} أسئلة اختبار اختيار من متعدد. نسبة النجاح المطلوبة{' '}
+              {passingPercentage}%.
               {timeLimit && ` • المدة الزمنية: ${timeLimit} دقيقة.`}
             </p>
           </div>
@@ -150,4 +159,3 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
     </div>
   );
 };
-

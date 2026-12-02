@@ -3,7 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, adminDenied } from '@/lib/adminGuard';
 import { validateOrigin } from '@/lib/server/security';
-import { getActiveSemester, setActiveSemester } from '@/lib/server/academicTerm';
+import { getActiveSemester, setActiveSemester } from '@/lib/server/academicTermStore';
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (body.activeSemester !== 'sem-1' && body.activeSemester !== 'sem-2') {
     return NextResponse.json(
       { error: 'invalid_semester', message: 'الفصل الدراسي المحدد غير صالح.' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 

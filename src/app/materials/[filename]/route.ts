@@ -3,10 +3,9 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import path from 'node:path';
 import fs from 'node:fs';
-import { SESSION_COOKIE, getSessionSecret, verifySession } from '@/lib/session';
-import { getUserById, getUserByEmail } from '@/lib/server/db';
-import { getActiveSemester } from '@/lib/server/academicTerm';
-import { getAccessControlPolicy } from '@/lib/server/accessControl';
+import { resolveAuthenticatedSession } from '@/lib/server/authSession';
+import { getActiveSemester } from '@/lib/server/academicTermStore';
+import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 import { validateOrigin } from '@/lib/server/security';
 import { authorizeMaterialAccess } from '@/lib/server/materialsAuth';
 import type { UserAuthContext } from '@/lib/server/quizCatalog';
@@ -17,13 +16,10 @@ import type { UserAuthContext } from '@/lib/server/quizCatalog';
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ filename: string }> }
+  { params }: { params: Promise<{ filename: string }> },
 ) {
   if (!validateOrigin(request)) {
-    return NextResponse.json(
-      { error: 'forbidden', message: 'طلب غير مصرح به.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'forbidden', message: 'طلب غير مصرح به.' }, { status: 403 });
   }
 
   const { filename } = await params;
@@ -37,29 +33,24 @@ export async function GET(
     return NextResponse.json({ error: 'invalid_filename' }, { status: 400 });
   }
 
-  // Resolve authenticated user context (if signed cookie is present)
-  const secret = getSessionSecret();
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const session = secret && token ? await verifySession(token, secret) : null;
+  // Resolve authenticated user context (checks admin role before student DB lookup)
+  const authSession = await resolveAuthenticatedSession(request);
 
   let userContext: UserAuthContext | null = null;
-  if (session) {
-    const dbUser = getUserById(session.id) || getUserByEmail(session.email);
-    if (dbUser) {
-      userContext = {
-        id: dbUser.id,
-        email: dbUser.email,
-        role: dbUser.role,
-        subscription_type: dbUser.subscription_type,
-        subscribed_unit_ids: dbUser.subscribed_unit_ids,
-      };
-    } else if (session.role === 'admin') {
-      userContext = {
-        id: session.id,
-        email: session.email,
-        role: 'admin',
-      };
-    }
+  if (authSession?.kind === 'admin') {
+    userContext = {
+      id: authSession.payload.id,
+      email: authSession.payload.email,
+      role: 'admin',
+    };
+  } else if (authSession?.kind === 'student') {
+    userContext = {
+      id: authSession.user.id,
+      email: authSession.user.email,
+      role: authSession.user.role,
+      subscription_type: authSession.user.subscription_type,
+      subscribed_unit_ids: authSession.user.subscribed_unit_ids,
+    };
   }
 
   const activeSemester = getActiveSemester();
@@ -68,7 +59,7 @@ export async function GET(
   if (!auth.allowed) {
     return NextResponse.json(
       { error: auth.error || 'forbidden', message: auth.message },
-      { status: auth.status }
+      { status: auth.status },
     );
   }
 
@@ -82,7 +73,7 @@ export async function GET(
   if (!fs.existsSync(filePath)) {
     return NextResponse.json(
       { error: 'not_found', message: 'الملف المطلوب غير موجود.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -90,7 +81,7 @@ export async function GET(
   if (!stat.isFile() || stat.size < 1024) {
     return NextResponse.json(
       { error: 'not_found', message: 'الملف المطلوب غير متوفر حالياً.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 

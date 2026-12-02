@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { isValidPdfUrl } from '@/shared/lib/media';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Footer } from '@/shell/layouts/Footer';
-import { RootProviders } from '@/shell/RootProviders';
+import { RootProviders } from '@/shell/providers';
 import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
 
 vi.mock('next/navigation', () => ({
@@ -37,7 +37,7 @@ describe('Design & UX improvements', () => {
         onAction={vi.fn()}
         secondaryActionLabel="العودة للمنهج النظري"
         onSecondaryAction={vi.fn()}
-      />
+      />,
     );
 
     expect(html).toContain('عرض باقات الاشتراك');
@@ -59,7 +59,7 @@ describe('Design & UX improvements', () => {
     const html = renderToStaticMarkup(
       <RootProviders>
         <CheckoutModal isOpen={true} onClose={vi.fn()} initialPlan="unit" gradeId="grade-2" />
-      </RootProviders>
+      </RootProviders>,
     );
 
     expect(html).toContain('إتمام الاشتراك وتأكيد الدفع');

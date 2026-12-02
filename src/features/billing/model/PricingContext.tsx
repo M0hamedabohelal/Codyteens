@@ -17,12 +17,12 @@ import {
   type AcademicSemesterId,
   DEFAULT_ACTIVE_SEMESTER,
   normalizeSemester,
-} from '@/lib/academicTerm';
+} from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
   sanitizeAccessControlPolicy,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 
 type PricingMap = Record<string, GradePricing>;
 
@@ -42,7 +42,9 @@ const PricingContext = createContext<PricingApi | null>(null);
 export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pricing, setPricing] = useState<PricingMap>(GRADE_PRICING);
   const [activeSemester, setActiveSemester] = useState<AcademicSemesterId>(DEFAULT_ACTIVE_SEMESTER);
-  const [accessPolicy, setAccessPolicy] = useState<AccessControlPolicy>(DEFAULT_ACCESS_CONTROL_POLICY);
+  const [accessPolicy, setAccessPolicy] = useState<AccessControlPolicy>(
+    DEFAULT_ACCESS_CONTROL_POLICY,
+  );
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -75,23 +77,24 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [refresh]);
 
   const gradePricingFor = useCallback(
-    (gradeId?: string) => pricing[gradeId || 'grade-2'] || pricing['grade-2'] || GRADE_PRICING['grade-2'],
-    [pricing]
+    (gradeId?: string) =>
+      pricing[gradeId || 'grade-2'] || pricing['grade-2'] || GRADE_PRICING['grade-2'],
+    [pricing],
   );
 
   const itemById = useCallback(
     (id?: string, gradeId?: string): PricingItem | undefined => {
       if (gradeId && pricing[gradeId]) {
-        const match = pricing[gradeId].individualItems.find(i => i.id === id);
+        const match = pricing[gradeId].individualItems.find((i) => i.id === id);
         if (match) return match;
       }
       for (const grade of Object.values(pricing)) {
-        const match = grade.individualItems.find(i => i.id === id);
+        const match = grade.individualItems.find((i) => i.id === id);
         if (match) return match;
       }
-      return ALL_PRICING_ITEMS.find(i => i.id === id);
+      return ALL_PRICING_ITEMS.find((i) => i.id === id);
     },
-    [pricing]
+    [pricing],
   );
 
   return (

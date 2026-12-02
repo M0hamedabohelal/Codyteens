@@ -21,7 +21,15 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-export type AdminTab = 'overview' | 'access' | 'theoretical' | 'practical' | 'exams' | 'students' | 'vouchers' | 'pricing';
+export type AdminTab =
+  | 'overview'
+  | 'access'
+  | 'theoretical'
+  | 'practical'
+  | 'exams'
+  | 'students'
+  | 'vouchers'
+  | 'pricing';
 
 export const ADMIN_TAB_ROUTES: Record<AdminTab, string> = {
   overview: '/admin',
@@ -95,13 +103,41 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   };
 
   const navItems = [
-    { id: 'overview' as AdminTab, label: 'لوحة المؤشرات العامة', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { id: 'access' as AdminTab, label: 'التحكم في القفل والفتح', icon: <ShieldCheck className="w-5 h-5" /> },
-    { id: 'theoretical' as AdminTab, label: 'المنهج النظري (الوحدات والدروس)', icon: <BookOpen className="w-5 h-5" /> },
-    { id: 'practical' as AdminTab, label: 'المسار العملي (اللغات والموضوعات)', icon: <Code2 className="w-5 h-5" /> },
-    { id: 'exams' as AdminTab, label: 'بنك الأسئلة والامتحانات التراكمية', icon: <FileCheck2 className="w-5 h-5" /> },
-    { id: 'students' as AdminTab, label: 'شؤون الطلاب وسجلات التقدم', icon: <Users className="w-5 h-5" /> },
-    { id: 'vouchers' as AdminTab, label: 'أكواد الشحن والدفع', icon: <Ticket className="w-5 h-5" /> },
+    {
+      id: 'overview' as AdminTab,
+      label: 'لوحة المؤشرات العامة',
+      icon: <LayoutDashboard className="w-5 h-5" />,
+    },
+    {
+      id: 'access' as AdminTab,
+      label: 'التحكم في القفل والفتح',
+      icon: <ShieldCheck className="w-5 h-5" />,
+    },
+    {
+      id: 'theoretical' as AdminTab,
+      label: 'المنهج النظري (الوحدات والدروس)',
+      icon: <BookOpen className="w-5 h-5" />,
+    },
+    {
+      id: 'practical' as AdminTab,
+      label: 'المسار العملي (اللغات والموضوعات)',
+      icon: <Code2 className="w-5 h-5" />,
+    },
+    {
+      id: 'exams' as AdminTab,
+      label: 'بنك الأسئلة والامتحانات التراكمية',
+      icon: <FileCheck2 className="w-5 h-5" />,
+    },
+    {
+      id: 'students' as AdminTab,
+      label: 'شؤون الطلاب وسجلات التقدم',
+      icon: <Users className="w-5 h-5" />,
+    },
+    {
+      id: 'vouchers' as AdminTab,
+      label: 'أكواد الشحن والدفع',
+      icon: <Ticket className="w-5 h-5" />,
+    },
     { id: 'pricing' as AdminTab, label: 'أسعار الاشتراكات', icon: <Wallet className="w-5 h-5" /> },
   ];
 
@@ -117,8 +153,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 <GraduationCap className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-base font-bold font-heading text-[var(--ink)] leading-tight">بوابة إدارة المناهج</h2>
-                <span className="text-[11px] text-[var(--primary)] font-semibold">نظام التحكم الأكاديمي</span>
+                <h2 className="text-base font-bold font-heading text-[var(--ink)] leading-tight">
+                  بوابة إدارة المناهج
+                </h2>
+                <span className="text-xs text-[var(--primary)] font-semibold">
+                  نظام التحكم الأكاديمي
+                </span>
               </div>
             </div>
             <ThemeToggle />
@@ -126,19 +166,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
           {/* Nav Items */}
           <nav className="p-4 space-y-1.5">
-            {navItems.map(item => {
+            {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleTabClick(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-right cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-start cursor-pointer ${
                     isActive
                       ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                   }`}
                 >
-                  <span className={isActive ? 'text-[var(--primary)]' : 'text-[var(--ink-muted)]'}>{item.icon}</span>
+                  <span className={isActive ? 'text-[var(--primary)]' : 'text-[var(--ink-muted)]'}>
+                    {item.icon}
+                  </span>
                   <span>{item.label}</span>
                 </button>
               );
@@ -161,7 +203,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] flex items-center justify-between text-xs">
             <div className="truncate">
               <p className="font-bold text-[var(--ink)] truncate">{user?.name || 'المشرف العام'}</p>
-              <p className="text-[10px] text-[var(--ink-muted)]">صلاحيات إدارة كاملة</p>
+              <p className="text-xs text-[var(--ink-muted)]">صلاحيات إدارة كاملة</p>
             </div>
             <button
               onClick={handleAdminLogout}
@@ -185,12 +227,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExit}
-            className="text-xs py-1 px-2.5"
-          >
+          <Button variant="outline" size="sm" onClick={handleExit} className="text-xs py-1 px-2.5">
             واجهة الطالب
           </Button>
           <button
@@ -205,13 +242,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="md:hidden bg-[var(--surface)] border-b border-[var(--line)] p-4 space-y-2 shadow-lg">
-          {navItems.map(item => {
+          {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => handleTabClick(item.id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-right ${
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-start ${
                   isActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'text-[var(--ink-muted)] hover:bg-[var(--bg-alt)]'
@@ -226,9 +263,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-        {children}
-      </main>
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">{children}</main>
     </div>
   );
 };

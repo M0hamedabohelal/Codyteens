@@ -13,7 +13,9 @@ export function validateEnvironment(): EnvValidationResult {
   if (!sessionSecret) {
     errors.push('SESSION_SECRET is missing. It must be set.');
   } else if (sessionSecret.length < 32) {
-    errors.push(`SESSION_SECRET length is ${sessionSecret.length}, but must be at least 32 characters.`);
+    errors.push(
+      `SESSION_SECRET length is ${sessionSecret.length}, but must be at least 32 characters.`,
+    );
   }
 
   // 2. ADMIN_EMAILS check
@@ -21,7 +23,10 @@ export function validateEnvironment(): EnvValidationResult {
   if (!adminEmails || adminEmails.trim().length === 0) {
     errors.push('ADMIN_EMAILS is missing or empty.');
   } else {
-    const list = adminEmails.split(',').map((e) => e.trim()).filter(Boolean);
+    const list = adminEmails
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean);
     if (list.length === 0) {
       errors.push('ADMIN_EMAILS must contain at least one valid email address.');
     }
@@ -38,7 +43,9 @@ export function validateEnvironment(): EnvValidationResult {
       errors.push('ADMIN_PASSWORD_HASH format is invalid (expected salt:derivedKey hex).');
     }
   } else if (adminPassword && adminPassword.length < 12) {
-    errors.push(`ADMIN_PASSWORD is too short (${adminPassword.length} chars). Minimum is 12 characters.`);
+    errors.push(
+      `ADMIN_PASSWORD is too short (${adminPassword.length} chars). Minimum is 12 characters.`,
+    );
   }
 
   return {
@@ -60,7 +67,9 @@ export async function register() {
         console.error(`[Instrumentation Error] ${err}`);
       }
       if (process.env.NODE_ENV === 'production') {
-        throw new Error(`[Instrumentation Fatal] Environment validation failed: ${result.errors.join('; ')}`);
+        throw new Error(
+          `[Instrumentation Fatal] Environment validation failed: ${result.errors.join('; ')}`,
+        );
       }
     }
   }

@@ -4,18 +4,8 @@ import { ExamResult, Question } from '@/shared/types';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import {
-  CheckCircle2,
-  XCircle,
-  Award,
-  RotateCcw,
-  ArrowLeft,
-  Calendar,
-  Sparkles,
-  HelpCircle,
-  Check,
-  X
-} from 'lucide-react';
+import { XCircle, Award, RotateCcw, ArrowLeft, Calendar, Sparkles, HelpCircle } from 'lucide-react';
+import { QuestionReviewList } from './QuestionReviewList';
 
 export interface ResultCardProps {
   result: ExamResult;
@@ -32,7 +22,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
   onRetry,
   onContinue,
   continueLabel = 'متابعة التعلم',
-  onReviewLesson
+  onReviewLesson,
 }) => {
   const isExcellent = result.percentage >= 80;
   const isPassed = result.passed;
@@ -44,7 +34,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         confetti({
           particleCount: 80,
           spread: 70,
-          origin: { y: 0.6 }
+          origin: { y: 0.6 },
         });
       } catch (e) {
         // Safe fallback
@@ -69,9 +59,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         {/* Badge Icon */}
         <div
           className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-md ${
-            isPassed
-              ? 'bg-[var(--success)] text-white'
-              : 'bg-[var(--danger)] text-white'
+            isPassed ? 'bg-[var(--success)] text-white' : 'bg-[var(--danger)] text-white'
           }`}
         >
           {isPassed ? <Award className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
@@ -89,7 +77,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-black text-[var(--ink)] mb-1">{result.title}</h2>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--ink)] mb-1">{result.title}</h2>
 
         <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto mb-6">
           {isPassed
@@ -100,9 +88,11 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         {/* Score Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto mb-6">
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">النسبة المئوية</span>
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
+              النسبة المئوية
+            </span>
             <span
-              className={`text-2xl font-black ${
+              className={`text-2xl font-bold ${
                 isPassed ? 'text-[var(--success)]' : 'text-[var(--danger)]'
               }`}
             >
@@ -111,20 +101,29 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">الدرجة المحققة</span>
-            <span className="text-2xl font-black text-[var(--ink)]">
-              {correctCount} <span className="text-xs text-[var(--ink-muted)] font-normal">/ {result.totalQuestions}</span>
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
+              الدرجة المحققة
+            </span>
+            <span className="text-2xl font-bold text-[var(--ink)]">
+              {correctCount}{' '}
+              <span className="text-xs text-[var(--ink-muted)] font-normal">
+                / {result.totalQuestions}
+              </span>
             </span>
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات صحيحة</span>
-            <span className="text-2xl font-black text-[var(--success)]">{correctCount}</span>
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
+              إجابات صحيحة
+            </span>
+            <span className="text-2xl font-bold text-[var(--success)]">{correctCount}</span>
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">إجابات خاطئة</span>
-            <span className="text-2xl font-black text-[var(--danger)]">{wrongCount}</span>
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
+              إجابات خاطئة
+            </span>
+            <span className="text-2xl font-bold text-[var(--danger)]">{wrongCount}</span>
           </div>
         </div>
 
@@ -183,7 +182,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-4">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[var(--ink-muted)] mt-4">
           <Calendar className="w-3.5 h-3.5" />
           <span>تاريخ التقييم: {result.date}</span>
         </div>
@@ -202,101 +201,9 @@ export const ResultCard: React.FC<ResultCardProps> = ({
             </span>
           </div>
 
-          <div className="space-y-3">
-            {questions.map((q, idx) => {
-              const studentAnswerIdx = result.answers[q.id];
-              const correctIdx = result.explanations?.[q.id]?.correctOptionIndex ?? q.correctOptionIndex;
-              const explanationText = result.explanations?.[q.id]?.explanation || q.explanation;
-              const isCorrect = studentAnswerIdx !== undefined && studentAnswerIdx === correctIdx;
-
-              return (
-                <Card
-                  key={q.id}
-                  padding="md"
-                  className={`border transition-all ${
-                    isCorrect
-                      ? 'border-[var(--success)]/35 bg-[var(--surface)]'
-                      : 'border-[var(--danger)]/35 bg-[var(--danger)]/[0.03]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
-                          isCorrect
-                            ? 'bg-[var(--success)]/15 text-[var(--success)]'
-                            : 'bg-[var(--danger)]/15 text-[var(--danger)]'
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <span className="text-xs font-bold text-[var(--ink-muted)]">
-                        السؤال {idx + 1}
-                      </span>
-                    </div>
-
-                    <Badge variant={isCorrect ? 'success' : 'danger'} size="sm">
-                      {isCorrect ? 'إجابة صحيحة ✓' : 'إجابة غير صحيحة ✗'}
-                    </Badge>
-                  </div>
-
-                  <h4 className="text-sm font-bold text-[var(--ink)] mb-3 leading-relaxed">
-                    {q.text}
-                  </h4>
-
-                  {/* Options List */}
-                  <div className="space-y-1.5 mb-3 text-xs">
-                    {q.options.map((opt, oIdx) => {
-                      const isChosen = studentAnswerIdx === oIdx;
-                      const isTheRightOne = correctIdx === oIdx;
-
-                      let optClasses = 'border-[var(--line)] bg-[var(--bg-alt)]/50 text-[var(--ink-muted)]';
-                      if (isTheRightOne) {
-                        optClasses = 'border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--ink)] font-bold';
-                      } else if (isChosen && !isTheRightOne) {
-                        optClasses = 'border-[var(--danger)]/50 bg-[var(--danger)]/10 text-[var(--danger)] line-through';
-                      }
-
-                      return (
-                        <div
-                          key={oIdx}
-                          className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${optClasses}`}
-                        >
-                          <span>{opt}</span>
-                          <span className="shrink-0 flex items-center gap-1 font-semibold text-[11px]">
-                            {isTheRightOne && (
-                              <span className="text-[var(--success)] flex items-center gap-0.5">
-                                <Check className="w-3.5 h-3.5" /> الإجابة النموذجية
-                              </span>
-                            )}
-                            {isChosen && !isTheRightOne && (
-                              <span className="text-[var(--danger)] flex items-center gap-0.5">
-                                <X className="w-3.5 h-3.5" /> إجابتك
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Scientific Explanation */}
-                  {explanationText && (
-                    <div className="p-3 bg-[var(--bg-alt)]/80 rounded-xl text-xs text-[var(--ink-muted)] border border-[var(--line)] flex items-start gap-2">
-                      <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="text-[var(--ink)]">التفسير والشرح: </strong>
-                        <span>{explanationText}</span>
-                      </div>
-                    </div>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
+          <QuestionReviewList questions={questions} result={result} />
         </div>
       )}
     </div>
   );
 };
-

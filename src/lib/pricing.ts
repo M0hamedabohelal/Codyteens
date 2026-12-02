@@ -5,7 +5,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { GRADE_PRICING, type GradePricing, type PricingItem } from '@/features/billing/data/pricingPlans';
+import {
+  GRADE_PRICING,
+  type GradePricing,
+  type PricingItem,
+} from '@/features/billing/data/pricingPlans';
 import { getSetting, setSetting } from '@/lib/server/db';
 
 /**
@@ -64,21 +68,25 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export function mergeGradePricing(
   gradeId: string,
-  override: GradePricingOverride | undefined
+  override: GradePricingOverride | undefined,
 ): GradePricing {
   const base = GRADE_PRICING[gradeId];
   if (!base) return GRADE_PRICING['grade-2'];
 
   const perUnitPrice = override?.perUnitPrice ?? base.perUnitPrice;
 
-  const individualItems: PricingItem[] = base.individualItems.map(item => ({
+  const individualItems: PricingItem[] = base.individualItems.map((item) => ({
     ...item,
-    price: item.category === 'theoretical' ? perUnitPrice : override?.itemPrices?.[item.id] ?? item.price,
+    price:
+      item.category === 'theoretical'
+        ? perUnitPrice
+        : (override?.itemPrices?.[item.id] ?? item.price),
   }));
 
   const termPrice = override?.termPrice ?? base.fullTermPlan.price;
   const originalPrice = round(individualItems.reduce((sum, i) => sum + i.price, 0));
-  const discount = originalPrice > 0 ? Math.max(0, Math.round((1 - termPrice / originalPrice) * 100)) : 0;
+  const discount =
+    originalPrice > 0 ? Math.max(0, Math.round((1 - termPrice / originalPrice) * 100)) : 0;
 
   return {
     ...base,
@@ -94,7 +102,9 @@ export function mergeGradePricing(
       ? {
           ...base.term1Plan,
           originalPrice: round(
-            individualItems.filter(i => i.semesterId === 'sem-1').reduce((s, i) => s + i.price, 0)
+            individualItems
+              .filter((i) => i.semesterId === 'sem-1')
+              .reduce((s, i) => s + i.price, 0),
           ),
         }
       : undefined,
@@ -102,7 +112,9 @@ export function mergeGradePricing(
       ? {
           ...base.term2Plan,
           originalPrice: round(
-            individualItems.filter(i => i.semesterId === 'sem-2').reduce((s, i) => s + i.price, 0)
+            individualItems
+              .filter((i) => i.semesterId === 'sem-2')
+              .reduce((s, i) => s + i.price, 0),
           ),
         }
       : undefined,

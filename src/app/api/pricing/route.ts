@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getMergedPricing } from '@/lib/pricing';
-import { getActiveSemester } from '@/lib/server/academicTerm';
-import { getAccessControlPolicy } from '@/lib/server/accessControl';
+import { getActiveSemester } from '@/lib/server/academicTermStore';
+import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 
 /** Public catalog: bundled defaults merged with admin-set prices, active Grade 1 term, and access overrides. */
 export async function GET() {

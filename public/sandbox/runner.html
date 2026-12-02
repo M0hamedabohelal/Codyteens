@@ -2,6 +2,7 @@
 <html lang="ar">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <title>CodyTeens Code Sandbox</title>
 </head>
 <body>
@@ -10,9 +11,33 @@
   var pyWorker = null;
   var pyodideInstance = null;
   var pyodidePromise = null;
+  // Origin of the parent window, captured from the first `run` message.
+  // All replies target that origin, never '*'.
+  var parentOrigin = null;
+  var MAX_OUTPUT_LINES = 200;
+  var MAX_OUTPUT_BYTES = 100 * 1024;
+
+  function capLogs(logs) {
+    var capped = [];
+    var totalBytes = 0;
+    for (var i = 0; i < logs.length; i++) {
+      var text = String(logs[i]);
+      var nextBytes = totalBytes + text.length * 2;
+      if (capped.length >= MAX_OUTPUT_LINES || nextBytes > MAX_OUTPUT_BYTES) {
+        capped.push('… output truncated');
+        return capped;
+      }
+      totalBytes = nextBytes;
+      capped.push(text);
+    }
+    return capped;
+  }
 
   function reply(id, logs, ok) {
-    window.parent.postMessage({ type: 'result', id: id, logs: logs, ok: ok }, '*');
+    window.parent.postMessage(
+      { type: 'result', id: id, logs: capLogs(Array.isArray(logs) ? logs : []), ok: ok },
+      parentOrigin || '*',
+    );
   }
 
   function makeBlobWorker(source) {
@@ -71,7 +96,7 @@
     var logs = [];
     ensurePyodideDirect()
       .then(function (py) {
-        window.parent.postMessage({ type: 'exec-start', id: id }, '*');
+        window.parent.postMessage({ type: 'exec-start', id: id }, parentOrigin || '*');
         py.setStdout({ batched: function (s) { logs.push(s); } });
         py.setStderr({ batched: function (s) { logs.push(s); } });
         return py.runPythonAsync(code);
@@ -161,7 +186,7 @@
     pyWorker.onmessage = function (ev) {
       var d = ev.data || {};
       if (d.type === 'exec-start') {
-        window.parent.postMessage({ type: 'exec-start', id: d.id }, '*');
+        window.parent.postMessage({ type: 'exec-start', id: d.id }, parentOrigin || '*');
         return;
       }
       reply(d.id, Array.isArray(d.logs) ? d.logs : [], Boolean(d.ok));
@@ -190,6 +215,9 @@
     if (e.source !== window.parent) return;
     var msg = e.data || {};
     if (msg.type === 'run') {
+      // Remember the parent origin from the first run message; every reply
+      // below targets it instead of '*'.
+      if (!parentOrigin && typeof e.origin === 'string') parentOrigin = e.origin;
       if (msg.lang === 'python') runPython(msg.id, msg.code || '');
       else runJs(msg.id, msg.code || '');
     }

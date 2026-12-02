@@ -9,11 +9,17 @@ export interface GatewayReadiness {
 }
 
 export function getPaymentGatewayReadiness(): GatewayReadiness {
+  // Paymob needs the full hand-off set: API key + HMAC (webhook) +
+  // integration id + iframe id (hosted payment URL). A partial set must not
+  // present the gateway as enabled.
   const paymobEnabled = Boolean(
-    process.env.PAYMOB_API_KEY?.trim() && process.env.PAYMOB_HMAC_SECRET?.trim()
+    process.env.PAYMOB_API_KEY?.trim() &&
+      process.env.PAYMOB_HMAC_SECRET?.trim() &&
+      process.env.PAYMOB_INTEGRATION_ID?.trim() &&
+      process.env.PAYMOB_IFRAME_ID?.trim(),
   );
   const fawryEnabled = Boolean(
-    process.env.FAWRY_MERCHANT_CODE?.trim() && process.env.FAWRY_SECURITY_KEY?.trim()
+    process.env.FAWRY_MERCHANT_CODE?.trim() && process.env.FAWRY_SECURITY_KEY?.trim(),
   );
   return {
     paymobEnabled,
@@ -83,7 +89,7 @@ export function computePaymobHmac(obj: PaymobTransactionObj, hmacSecret: string)
 export function verifyPaymobHmac(
   obj: PaymobTransactionObj,
   receivedHmac: string | null | undefined,
-  hmacSecret: string
+  hmacSecret: string,
 ): boolean {
   if (!receivedHmac || !hmacSecret) return false;
   const expected = computePaymobHmac(obj, hmacSecret);
@@ -98,7 +104,59 @@ export interface FawryCallbackPayload {
   orderStatus?: string;
   paymentMethod?: string;
   paymentRefrenceNumber?: string;
+  currency?: string;
   messageSignature?: string;
+}
+
+export async function verifyPaymobTransactionWithApi(
+  txId: string,
+  expectedOrderId: string,
+  apiKey: string,
+): Promise<{ verified: boolean; reason?: string }> {
+  try {
+    const authRes = await fetch('https://accept.paymob.com/api/auth/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: apiKey }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!authRes.ok) return { verified: false, reason: 'paymob_auth_failed' };
+    const authJson = (await authRes.json()) as { token?: string };
+    if (!authJson.token) return { verified: false, reason: 'paymob_token_missing' };
+
+    const txRes = await fetch(
+      `https://accept.paymob.com/api/acceptance/transactions/${encodeURIComponent(txId)}`,
+      {
+        headers: { Authorization: `Bearer ${authJson.token}` },
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (!txRes.ok) return { verified: false, reason: 'paymob_tx_lookup_failed' };
+    const tx = (await txRes.json()) as PaymobTransactionObj;
+
+    const isSuccess = tx.success === true || tx.success === 'true';
+    const isPending = tx.pending === true || tx.pending === 'true';
+    const isRefunded = tx.is_refunded === true || tx.is_refunded === 'true';
+    const isVoided = tx.is_voided === true || tx.is_voided === 'true';
+    const hasError = tx.error_occured === true || tx.error_occured === 'true';
+    // Auth-only transactions (is_auth=true, is_capture=false) never moved
+    // money: they must not grant a subscription.
+    const isCapture = tx.is_capture === true || tx.is_capture === 'true';
+
+    if (!isSuccess || isPending || isRefunded || isVoided || hasError || !isCapture) {
+      return { verified: false, reason: 'paymob_tx_not_settled' };
+    }
+    if (tx.currency !== 'EGP') {
+      return { verified: false, reason: 'invalid_currency' };
+    }
+    const merchantOrderId = tx.order?.merchant_order_id;
+    if (merchantOrderId && merchantOrderId !== expectedOrderId) {
+      return { verified: false, reason: 'merchant_order_id_mismatch' };
+    }
+    return { verified: true };
+  } catch {
+    return { verified: false, reason: 'paymob_api_unreachable' };
+  }
 }
 
 /** Computes Fawry V2 SHA-256 callback digest. */

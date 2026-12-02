@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 import { BookOpen, Code2, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
@@ -14,13 +13,14 @@ export function TracksSection() {
             مساران متكاملان لبناء فهم حقيقي
           </h2>
           <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-            توازن دقيق بين الأساسيات النظرية المقررة وزارياً، والتدريب البرمجي العملي الذي يمنحك مهارات حقيقية للمستقبل.
+            توازن دقيق بين الأساسيات النظرية المقررة وزارياً، والتدريب البرمجي العملي الذي يمنحك
+            مهارات حقيقية للمستقبل.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Track 1: Theoretical Curriculum */}
-          <div className="bg-surface rounded-card p-8 sm:p-10 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-right">
+          <div className="bg-surface rounded-card p-5 sm:p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-start">
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-field bg-primary-soft text-primary flex items-center justify-center font-bold">
@@ -36,7 +36,8 @@ export function TracksSection() {
                   المنهج النظري والامتحانات
                 </h3>
                 <p className="text-sm text-ink-muted leading-relaxed mt-2">
-                  شرح كامل لموضوعات الحاسب الآلي وتكنولوجيا المعلومات: أنظمة التشغيل، الشبكات، التفكير الحوسبي، والذكاء الاصطناعي مع نماذج امتحانات التابلت.
+                  شرح كامل لموضوعات الحاسب الآلي وتكنولوجيا المعلومات: أنظمة التشغيل، الشبكات،
+                  التفكير الحوسبي، والذكاء الاصطناعي مع نماذج امتحانات التابلت.
                 </p>
               </div>
 
@@ -67,7 +68,7 @@ export function TracksSection() {
           </div>
 
           {/* Track 2: Practical Programming */}
-          <div className="bg-surface rounded-card p-8 sm:p-10 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-right">
+          <div className="bg-surface rounded-card p-5 sm:p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-start">
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-field bg-accent-soft text-accent flex items-center justify-center font-bold">
@@ -83,7 +84,8 @@ export function TracksSection() {
                   المسار العملي وكتابة الكود
                 </h3>
                 <p className="text-sm text-ink-muted leading-relaxed mt-2">
-                  تدريب تفاعلي ممتع على أساسيات البرمجة، المتغيرات، الجمل الشرطية، التكرار، ودوال Python عبر محرر كود مدمج وسريع لا يحتاج أي تثبيت.
+                  تدريب تفاعلي ممتع على أساسيات البرمجة، المتغيرات، الجمل الشرطية، التكرار، ودوال
+                  Python عبر محرر كود مدمج وسريع لا يحتاج أي تثبيت.
                 </p>
               </div>
 

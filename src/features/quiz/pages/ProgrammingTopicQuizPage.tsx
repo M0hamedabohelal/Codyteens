@@ -6,8 +6,8 @@ import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { ExamResult } from '@/shared/types';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { ExamResult, StudentProgress } from '@/shared/types';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 
 export interface ProgrammingTopicQuizPageProps {
   topicId: string;
@@ -16,7 +16,7 @@ export interface ProgrammingTopicQuizPageProps {
 
 export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> = ({
   topicId,
-  onNavigate
+  onNavigate,
 }) => {
   const { getTopicById } = useCurriculum();
   const {
@@ -24,8 +24,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
     isTrackAdminLocked = () => false,
     getTrackOverride = () => ({ mode: 'default' as const }),
     isTopicLocked,
-    markTopicCompleted,
-    recordExamResult,
+    applyServerProgress,
   } = useProgress();
   const { isAuthenticated } = useAuth();
 
@@ -55,18 +54,15 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
 
   // Next topic in the same language (for the continue action after passing)
   const currentTopics = language.topics;
-  const currentIndex = currentTopics.findIndex(t => t.id === topic.id);
+  const currentIndex = currentTopics.findIndex((t) => t.id === topic.id);
   const nextTopic =
     currentIndex !== -1 && currentIndex < currentTopics.length - 1
       ? currentTopics[currentIndex + 1]
       : null;
 
-  const handleQuizComplete = (result: ExamResult) => {
+  const handleQuizComplete = (result: ExamResult & { progress?: StudentProgress }) => {
     setQuizSubmittedResult(result);
-    recordExamResult(result);
-    if (result.passed) {
-      markTopicCompleted(topic.id);
-    }
+    applyServerProgress(result.progress);
   };
 
   const handleNextAction = () => {
@@ -92,11 +88,15 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
             adminLocked
               ? resolveAdminLockReason(trackOverride)
               : termLocked
-              ? 'هذا الاختبار ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
-              : 'يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار.'
+                ? 'هذا الاختبار ضمن مسار الفصل الدراسي الثاني للصف الأول الثانوي، وهو مغلق بالكامل حالياً أثناء الترم الأول.'
+                : 'يجب استكمال الموضوع البرمجي السابق واجتياز اختبار فهمه أولاً لفتح هذا الاختبار.'
           }
           recommendedAction={adminLocked ? 'العودة للمسار العملي' : 'العودة إلى قائمة الموضوعات'}
-          onAction={() => onNavigate(adminLocked || termLocked ? '/programming' : `/programming/lang/${language.id}`)}
+          onAction={() =>
+            onNavigate(
+              adminLocked || termLocked ? '/programming' : `/programming/lang/${language.id}`,
+            )
+          }
         />
       </div>
     );
@@ -109,7 +109,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
         items={[
           { label: 'المسار العملي', onClick: () => onNavigate('/programming') },
           { label: language.nameAr, onClick: () => onNavigate(`/programming/lang/${language.id}`) },
-          { label: `اختبار فهم: ${topic.titleAr}`, active: true }
+          { label: `اختبار فهم: ${topic.titleAr}`, active: true },
         ]}
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
@@ -117,7 +117,7 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
       {quizSubmittedResult ? (
         <ResultCard
           result={quizSubmittedResult}
-          questions={topic.questions}
+          questions={quizSubmittedResult.displayQuestions || topic.questions}
           onRetry={() => setQuizSubmittedResult(null)}
           onContinue={handleNextAction}
           onReviewLesson={() => onNavigate(`/programming/topic/${topic.id}`)}

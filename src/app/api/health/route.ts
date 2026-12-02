@@ -11,7 +11,7 @@ export async function GET() {
     if (!row || row.ok !== 1) {
       return NextResponse.json(
         { ok: false, status: 'unhealthy', db: 'error', timestamp },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
@@ -23,12 +23,12 @@ export async function GET() {
         uptimeSeconds: Math.round(process.uptime()),
         timestamp,
       },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      { status: 200, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
     return NextResponse.json(
       { ok: false, status: 'unhealthy', db: 'error', timestamp },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 }

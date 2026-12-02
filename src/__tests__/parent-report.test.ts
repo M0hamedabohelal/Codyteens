@@ -36,7 +36,7 @@ describe('Parent Phone Follow-Up Report & Admin Student Exposure', () => {
         subscribedUnitIds: ['unit-1', 'unit-2'],
         createdAt: Date.UTC(2026, 10, 15),
       },
-      { 'unit-1': 'الوحدة 1', 'unit-2': 'الوحدة 2' }
+      { 'unit-1': 'الوحدة 1', 'unit-2': 'الوحدة 2' },
     );
 
     expect(msg).toContain('أحمد محمود');
@@ -68,8 +68,14 @@ describe('Parent Phone Follow-Up Report & Admin Student Exposure', () => {
     updateUserSubscription(student.id, 'term', ['g1-unit-1', 'g1-unit-2']);
 
     const adminToken = await signSession(
-      { id: 'admin-main', email: 'admin@codyteens.com', role: 'admin', name: 'Admin', exp: Math.floor(Date.now() / 1000) + 3600 },
-      secret
+      {
+        id: 'admin-main',
+        email: 'admin@codyteens.com',
+        role: 'admin',
+        name: 'Admin',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret,
     );
     const res = await getAdminData(
       new NextRequest('http://localhost:3000/api/admin/data', {
@@ -79,7 +85,7 @@ describe('Parent Phone Follow-Up Report & Admin Student Exposure', () => {
           'sec-fetch-mode': 'cors',
           cookie: `${SESSION_COOKIE}=${adminToken}`,
         },
-      })
+      }),
     );
     expect(res.status).toBe(200);
     const body = await res.json();

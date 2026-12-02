@@ -33,18 +33,22 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!user) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-6">
-        <div className="w-full max-w-md text-center p-8 bg-[var(--surface)] rounded-[24px] border border-[var(--line)] shadow-xs space-y-4 font-body">
+        <div className="w-full max-w-md text-center p-8 bg-[var(--surface)] rounded-card border border-[var(--line)] shadow-xs space-y-4 font-body">
           <div className="w-14 h-14 rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center mx-auto">
             <LogIn className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold font-heading text-[var(--ink)]">يرجى تسجيل الدخول أولاً</h2>
+          <h2 className="text-xl font-bold font-heading text-[var(--ink)]">
+            يرجى تسجيل الدخول أولاً
+          </h2>
           <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
             هذه الصفحة مخصصة للطلاب المسجلين. يرجى تسجيل الدخول للمتابعة.
           </p>
           <Button
             variant="primary"
             fullWidth
-            onClick={() => router.push(`/login?next=${encodeURIComponent(pathname || '/dashboard')}`)}
+            onClick={() =>
+              router.push(`/login?next=${encodeURIComponent(pathname || '/dashboard')}`)
+            }
           >
             الانتقال لتسجيل الدخول
           </Button>
@@ -67,7 +71,7 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
   if (!user || !isAdmin) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-6">
-        <div className="w-full max-w-md text-center p-8 bg-[var(--surface)] rounded-[24px] border border-[var(--line)] shadow-xs space-y-4 font-body">
+        <div className="w-full max-w-md text-center p-8 bg-[var(--surface)] rounded-card border border-[var(--line)] shadow-xs space-y-4 font-body">
           <div className="w-14 h-14 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center mx-auto">
             <ShieldCheck className="w-7 h-7" />
           </div>

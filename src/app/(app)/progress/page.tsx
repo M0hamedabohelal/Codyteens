@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ProgressClient } from './ProgressClient';
+import { ProgressClient } from '@/features/progress/pages/ProgressClient';
 
 export const metadata: Metadata = {
   title: 'تقرير التقدم والاختبارات | منصة CodyTeens',

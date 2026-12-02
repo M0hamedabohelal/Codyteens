@@ -22,19 +22,21 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   message,
   confirmLabel = 'تأكيد',
   cancelLabel = 'إلغاء',
-  isDestructive = false
+  isDestructive = false,
 }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="sm">
       <div className="flex flex-col items-center text-center py-2">
         <div
           className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
-            isDestructive ? 'bg-rose-50 text-rose-600' : 'bg-brand-secondaryBg text-brand-primary'
+            isDestructive
+              ? 'bg-[var(--danger)]/10 text-[var(--danger)]'
+              : 'bg-[var(--primary-soft)] text-[var(--primary)]'
           }`}
         >
-          <AlertTriangle className="w-6 h-6" />
+          <AlertTriangle className="w-6 h-6" aria-hidden="true" />
         </div>
-        <p className="text-sm text-textSecondary mb-6 leading-relaxed">{message}</p>
+        <p className="text-sm text-[var(--ink-2)] mb-6 leading-relaxed">{message}</p>
         <div className="flex items-center gap-3 w-full">
           <Button
             variant={isDestructive ? 'danger' : 'primary'}
@@ -54,4 +56,3 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     </Modal>
   );
 };
-

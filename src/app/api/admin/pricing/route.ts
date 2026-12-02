@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, adminDenied } from '@/lib/adminGuard';
-import { setPricingOverrides, getPricingOverrides, getMergedPricing, type GradePricingOverride } from '@/lib/pricing';
+import {
+  setPricingOverrides,
+  getPricingOverrides,
+  getMergedPricing,
+  type GradePricingOverride,
+} from '@/lib/pricing';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 import { validateOrigin } from '@/lib/server/security';
 
@@ -29,7 +34,10 @@ export async function POST(request: NextRequest) {
   const admin = await requireAdmin(request);
   if (!admin) return adminDenied();
 
-  let body: Record<string, { perUnitPrice?: number; termPrice?: number; itemPrices?: Record<string, number> }> = {};
+  let body: Record<
+    string,
+    { perUnitPrice?: number; termPrice?: number; itemPrices?: Record<string, number> }
+  > = {};
   try {
     body = await request.json();
   } catch {
@@ -47,8 +55,11 @@ export async function POST(request: NextRequest) {
       const perUnitPrice = parsePrice(update.perUnitPrice);
       if (perUnitPrice === null) {
         return NextResponse.json(
-          { error: 'invalid_price', message: `سعر الوحدة لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
-          { status: 400 }
+          {
+            error: 'invalid_price',
+            message: `سعر الوحدة لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).`,
+          },
+          { status: 400 },
         );
       }
       merged.perUnitPrice = perUnitPrice;
@@ -58,8 +69,11 @@ export async function POST(request: NextRequest) {
       const termPrice = parsePrice(update.termPrice);
       if (termPrice === null) {
         return NextResponse.json(
-          { error: 'invalid_price', message: `سعر الترم لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
-          { status: 400 }
+          {
+            error: 'invalid_price',
+            message: `سعر الترم لـ${gradeId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).`,
+          },
+          { status: 400 },
         );
       }
       merged.termPrice = termPrice;
@@ -68,15 +82,18 @@ export async function POST(request: NextRequest) {
     if (update.itemPrices && typeof update.itemPrices === 'object') {
       const itemPrices: Record<string, number> = { ...merged.itemPrices };
       const validIds = GRADE_PRICING[gradeId].individualItems
-        .filter(i => i.category !== 'theoretical')
-        .map(i => i.id);
+        .filter((i) => i.category !== 'theoretical')
+        .map((i) => i.id);
       for (const [itemId, price] of Object.entries(update.itemPrices)) {
         if (!validIds.includes(itemId)) continue;
         const clean = parsePrice(price);
         if (clean === null) {
           return NextResponse.json(
-            { error: 'invalid_price', message: `سعر البند ${itemId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).` },
-            { status: 400 }
+            {
+              error: 'invalid_price',
+              message: `سعر البند ${itemId} غير صالح (يجب أن يكون رقماً بين 1 و1000000).`,
+            },
+            { status: 400 },
           );
         }
         itemPrices[itemId] = clean;

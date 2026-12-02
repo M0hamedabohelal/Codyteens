@@ -1,10 +1,10 @@
-import React from 'react';
 import type { Metadata } from 'next';
 import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
+import { Navbar } from '@/shell/layouts/Navbar';
+import { Footer } from '@/shell/layouts/Footer';
 
 export const revalidate = 300;
 import {
-  MarketingNavbar,
   HeroSection,
   StepsSection,
   TracksSection,
@@ -12,7 +12,6 @@ import {
   PricingSection,
   FaqSection,
   FinalCtaSection,
-  MarketingFooter,
 } from '@/features/marketing';
 
 export const metadata: Metadata = {
@@ -29,10 +28,10 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col selection:bg-[var(--primary)] selection:text-white relative">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col relative">
       <AnimatedBackground />
       <div className="relative z-10 flex flex-col flex-1">
-        <MarketingNavbar />
+        <Navbar variant="marketing" />
         <main id="main-content" className="flex-1">
           <HeroSection />
           <StepsSection />
@@ -42,7 +41,7 @@ export default function HomePage() {
           <FaqSection />
           <FinalCtaSection />
         </main>
-        <MarketingFooter />
+        <Footer variant="marketing" />
       </div>
     </div>
   );

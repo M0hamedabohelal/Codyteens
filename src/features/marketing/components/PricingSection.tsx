@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Sparkles } from 'lucide-react';
 import { usePricing } from '@/features/billing/model/PricingContext';
@@ -21,13 +20,14 @@ export function PricingSection() {
             استثمار بسيط في تفوق دراسي مضمون
           </h2>
           <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-            اختر ما يناسبك: ادفع بالوحدة التي ترغب في مذاكرتها الآن، أو احصل على اشتراك المنهج كاملاً مع كامل المزايا.
+            اختر ما يناسبك: ادفع بالوحدة التي ترغب في مذاكرتها الآن، أو احصل على اشتراك المنهج كاملاً
+            مع كامل المزايا.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-[880px] mx-auto">
           {/* Plan 1: Per Unit */}
-          <div className="bg-surface rounded-card p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-right">
+          <div className="bg-surface rounded-card p-5 sm:p-8 border border-line shadow-nile-1 flex flex-col justify-between space-y-8 text-start">
             <div className="space-y-5">
               <div>
                 <span className="text-xs font-title font-semibold text-ink-muted px-2.5 py-1 rounded-field bg-bg-alt">
@@ -43,10 +43,14 @@ export function PricingSection() {
 
               <div className="pt-2 pb-1 border-y border-line">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-3xl font-title font-bold text-ink">{grade2Pricing.perUnitPrice}</span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للوحدة (تانية ثانوي)</span>
+                  <span className="text-3xl font-title font-bold text-ink">
+                    {grade2Pricing.perUnitPrice}
+                  </span>
+                  <span className="text-xs text-ink-muted font-title">
+                    جنيه مصري / للوحدة (تانية ثانوي)
+                  </span>
                 </div>
-                <p className="text-[11px] text-ink-muted mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   وللصف الأول الثانوي: {grade1Pricing.perUnitPrice} ج.م للوحدة
                 </p>
               </div>
@@ -78,8 +82,8 @@ export function PricingSection() {
           </div>
 
           {/* Plan 2: Full Term (Featured) */}
-          <div className="relative bg-surface rounded-card p-8 border-2 border-primary shadow-nile-2 flex flex-col justify-between space-y-8 text-right">
-            <div className="absolute -top-3.5 right-8 px-3.5 py-1 rounded-field text-xs font-title font-semibold bg-primary text-surface shadow-sm flex items-center gap-1.5">
+          <div className="relative bg-surface rounded-card p-5 sm:p-8 border-2 border-primary shadow-nile-2 flex flex-col justify-between space-y-8 text-start">
+            <div className="absolute -top-3.5 start-8 px-3.5 py-1 rounded-field text-xs font-title font-semibold bg-primary text-surface shadow-sm flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               <span>الخيار الأكثر توفيراً</span>
             </div>
@@ -102,8 +106,12 @@ export function PricingSection() {
                   <span className="text-3xl font-title font-bold text-primary">
                     {termPlan.price}
                   </span>
-                  <span className="text-xs text-ink-muted font-title">جنيه مصري / للباقة كاملة</span>
-                  <span className="text-xs text-ink-muted line-through mr-auto">{termPlan.originalPrice} ج.م</span>
+                  <span className="text-xs text-ink-muted font-title">
+                    جنيه مصري / للباقة كاملة
+                  </span>
+                  <span className="text-xs text-ink-muted line-through ms-auto">
+                    {termPlan.originalPrice} ج.م
+                  </span>
                 </div>
               </div>
 
