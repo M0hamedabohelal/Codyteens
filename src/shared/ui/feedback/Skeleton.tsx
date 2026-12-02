@@ -28,6 +28,9 @@ export const Skeleton: React.FC<SkeletonProps> = ({
         height,
         ...style,
       }}
+      // A skeleton is a purely visual loading placeholder with no content
+      // to announce; hide it from assistive tech.
+      aria-hidden="true"
       {...props}
     />
   );

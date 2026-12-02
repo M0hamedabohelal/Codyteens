@@ -13,9 +13,21 @@ export const QuestionReviewList: React.FC<QuestionReviewListProps> = ({ question
   <div className="space-y-3">
     {questions.map((q, idx) => {
       const studentAnswerIdx = result.answers[q.id];
-      const correctIdx = result.explanations?.[q.id]?.correctOptionIndex ?? q.correctOptionIndex;
-      const explanationText = result.explanations?.[q.id]?.explanation || q.explanation;
-      const isCorrect = studentAnswerIdx !== undefined && studentAnswerIdx === correctIdx;
+      const explanation = result.explanations?.[q.id];
+      // The server reports per-question correctness (`isCorrect`) on every
+      // attempt — even when the answer key is withheld after a fail. That
+      // is the single source of truth for the badge: comparing the
+      // display-order student answer against `q.correctOptionIndex`
+      // (original order, or absent after prepare strips it) marked correct
+      // answers as wrong on failed attempts.
+      const correctIdx = explanation?.correctOptionIndex ?? q.correctOptionIndex;
+      const explanationText = explanation?.explanation || q.explanation;
+      const isCorrect =
+        typeof explanation?.isCorrect === 'boolean'
+          ? explanation.isCorrect
+          : studentAnswerIdx !== undefined &&
+            correctIdx !== undefined &&
+            studentAnswerIdx === correctIdx;
 
       return (
         <Card

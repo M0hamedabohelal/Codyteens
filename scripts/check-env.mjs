@@ -126,6 +126,33 @@ if (process.env.NODE_ENV === 'production' && fs.existsSync(envLocalPath)) {
   warnings++;
 }
 
+// 5. Payment & proxy variables — warnings only (the app boots without
+// online payments, but gateways stay disabled and webhooks fail closed).
+const optionalPaymentVars = [
+  ['PAYMOB_API_KEY', 'Paymob API verification and order creation need it; webhooks fail closed with 503 in production without it.'],
+  ['PAYMOB_HMAC_SECRET', 'Paymob webhook HMAC verification needs it; webhooks are rejected without it.'],
+  ['PAYMOB_INTEGRATION_ID', 'Paymob payment-keys requests need it.'],
+  ['PAYMOB_IFRAME_ID', 'The Paymob hosted payment URL needs it.'],
+  ['FAWRY_MERCHANT_CODE', 'Fawry charge creation needs it.'],
+  ['FAWRY_SECURITY_KEY', 'Fawry charge signing and webhook verification need it.'],
+];
+for (const [key, why] of optionalPaymentVars) {
+  if (!process.env[key]?.trim()) {
+    console.warn(`⚠️  ${key}: Not set — ${why}`);
+    warnings++;
+  } else {
+    console.log(`✅ ${key}: Configured`);
+  }
+}
+if (!process.env.TRUST_PROXY?.trim()) {
+  console.warn(
+    '⚠️  TRUST_PROXY: Not set — client IPs fall back to the direct connection, so rate limiting may key on the proxy IP instead of the real client.',
+  );
+  warnings++;
+} else {
+  console.log(`✅ TRUST_PROXY: ${process.env.TRUST_PROXY}`);
+}
+
 console.log('---------------------------------------');
 if (errors > 0) {
   console.error(`Environment check failed with ${errors} error(s).`);

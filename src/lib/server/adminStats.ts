@@ -1,7 +1,6 @@
 import { getDb, listStudents } from './db';
 import { getAdminEmails } from '@/lib/session';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
-import { getMergedPricing } from '@/lib/pricing';
 
 /**
  * P1-B: All admin statistics are sourced from SQLite (the single source of truth).
@@ -18,43 +17,34 @@ export async function getAdminStats() {
   const unitSubs = students.filter((s) => s.subscriptionType === 'unit').length;
   const free = students.filter((s) => !s.subscriptionType || s.subscriptionType === 'none').length;
 
-  // 2. Revenue calculation from SQLite data
-  const pricing = await getMergedPricing();
-  let revenue = 0;
-  let paidStudents = 0;
-  for (const s of students) {
-    const gradePricing = pricing[s.gradeId || ''] || pricing['grade-2'];
-    if (s.subscriptionType === 'term') {
-      revenue += gradePricing.fullTermPlan.price;
-      paidStudents++;
-    } else if (s.subscriptionType === 'unit') {
-      for (const itemId of s.subscribedUnitIds || []) {
-        const item = gradePricing.individualItems.find((i) => i.id === itemId);
-        if (item) revenue += item.price;
-      }
-      paidStudents++;
-    }
-  }
+  // 2. Revenue from paid payment orders (4.6) — actual money collected.
+  // Estimating revenue from current subscriptions x current prices was
+  // wrong three ways: voucher grants counted as revenue, refunds were
+  // never subtracted, and an admin price change rewrote history.
+  const paidOrders = db
+    .prepare(
+      `SELECT user_id, grade_id, amount_piasters FROM payment_orders WHERE status = 'paid'`,
+    )
+    .all() as Array<{ user_id: string; grade_id: string; amount_piasters: number }>;
+  const totalPaidPiasters = paidOrders.reduce(
+    (sum, o) => sum + (Number(o.amount_piasters) || 0),
+    0,
+  );
+  const revenue = totalPaidPiasters / 100;
+  const paidStudents = new Set(paidOrders.map((o) => o.user_id)).size;
 
-  // 3. Per-grade breakdown
+  // 3. Per-grade breakdown (subscription counts still come from the
+  // students table; revenue per grade comes from the paid orders).
   const gradeSubs: Record<
     string,
     { students: number; term: number; unit: number; free: number; revenue: number }
   > = {};
   for (const gradeId of Object.keys(GRADE_PRICING)) {
     const inGrade = students.filter((s) => (s.gradeId || '') === gradeId);
-    const gradePricing = pricing[gradeId];
-    let gradeRevenue = 0;
-    for (const s of inGrade) {
-      if (s.subscriptionType === 'term') {
-        gradeRevenue += gradePricing.fullTermPlan.price;
-      } else if (s.subscriptionType === 'unit') {
-        for (const itemId of s.subscribedUnitIds || []) {
-          const item = gradePricing.individualItems.find((i) => i.id === itemId);
-          if (item) gradeRevenue += item.price;
-        }
-      }
-    }
+    const gradeRevenue =
+      paidOrders
+        .filter((o) => o.grade_id === gradeId)
+        .reduce((sum, o) => sum + (Number(o.amount_piasters) || 0), 0) / 100;
     gradeSubs[gradeId] = {
       students: inGrade.length,
       term: inGrade.filter((s) => s.subscriptionType === 'term').length,

@@ -98,8 +98,14 @@ export function useSignUpForm(nextParam: string | null) {
         return;
       }
       window.location.assign(safeNext || '/dashboard');
-    } catch {
-      setError('حدث خطأ غير متوقع أثناء إنشاء الحساب. يرجى إعادة المحاولة.');
+    } catch (e) {
+      // AuthContext.signup throws the server's specific message (duplicate
+      // email, rate limit, ...); show it instead of a generic failure.
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : 'حدث خطأ غير متوقع أثناء إنشاء الحساب. يرجى إعادة المحاولة.',
+      );
       setLoading(false);
     }
   };

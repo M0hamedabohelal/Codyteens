@@ -71,7 +71,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 

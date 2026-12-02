@@ -17,6 +17,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, options, error, helperText, className = '', id, ...props }, ref) => {
     const selectId =
       id || (label ? `select-${label.replace(/\s+/g, '-').toLowerCase()}` : undefined);
+    const errorId = error && selectId ? `${selectId}-error` : undefined;
+    const helperId = !error && helperText && selectId ? `${selectId}-hint` : undefined;
 
     return (
       <div className="w-full text-start font-body">
@@ -32,6 +34,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <select
             ref={ref}
             id={selectId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={errorId || helperId}
             className={`w-full h-12 px-4 pe-10 rounded-field bg-[var(--surface)] border text-sm text-[var(--ink)] focus:outline-none focus-visible:ring-2 appearance-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               error
                 ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-1 focus:ring-[var(--danger)]'
@@ -50,9 +54,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </div>
         </div>
         {error ? (
-          <p className="mt-1.5 text-xs text-[var(--danger)] font-medium">{error}</p>
+          <p id={errorId} className="mt-1.5 text-xs text-[var(--danger)] font-medium">
+            {error}
+          </p>
         ) : helperText ? (
-          <p className="mt-1.5 text-xs text-[var(--ink-muted)]">{helperText}</p>
+          <p id={helperId} className="mt-1.5 text-xs text-[var(--ink-muted)]">
+            {helperText}
+          </p>
         ) : null}
       </div>
     );

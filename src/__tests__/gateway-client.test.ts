@@ -19,8 +19,9 @@ import {
  * API — injectable `fetchFn`, no live network:
  * - Paymob: `createPaymobPayment({ apiKey, integrationId, iframeId,
  *   amountCents, merchantOrderId, customerEmail })` does auth token ->
- *   payment-key intention -> hosted iframe URL, resolving
- *   `{ ok, paymentUrl, paymentToken }`.
+ *   order registration (`/api/ecommerce/orders`) -> payment-key intention
+ *   (carrying the Paymob order id) -> hosted iframe URL, resolving
+ *   `{ ok, paymentUrl, paymentToken, paymobOrderId }`.
  * - Fawry: `createFawryCharge({ merchantCode, securityKey,
  *   merchantRefNumber, customerProfileId, amountEgp, description })` signs
  *   and posts a PAYATFAWRY charge, resolving `{ ok, paymentReference }`.
@@ -97,17 +98,25 @@ describe('gateway client hand-off', () => {
     });
   }
 
-  it('Paymob: auth token -> payment-key intention -> hosted URL carrying the payment token', async () => {
+  it('Paymob: auth token -> order registration -> payment key (with the Paymob order id) -> hosted URL', async () => {
     const fetchFn: GatewayFetch = vi.fn(async (url, init) => {
       if (url.includes('/api/auth/tokens')) {
         expect(JSON.parse(String(init?.body))).toEqual({ api_key: 'paymob-key-test' });
         return jsonFetchResult({ token: 'paymob-auth-token' });
       }
+      if (url.includes('/api/ecommerce/orders')) {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        expect(body.auth_token).toBe('paymob-auth-token');
+        expect(body.amount_cents).toBe(7500);
+        expect(body.currency).toBe('EGP');
+        expect(body.merchant_order_id).toBe('ord_test_paymob_1');
+        return jsonFetchResult({ id: 987654321 });
+      }
       if (url.includes('/api/acceptance/payment_keys')) {
         const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
         expect(body.auth_token).toBe('paymob-auth-token');
         expect(body.amount_cents).toBe(7500);
-        expect(body.order_id).toBe('ord_test_paymob_1');
+        expect(body.order_id).toBe(987654321);
         expect(body.currency).toBe('EGP');
         expect(body.integration_id).toBe(67890);
         return jsonFetchResult({ token: 'paymob-payment-key-123' });
@@ -131,9 +140,37 @@ describe('gateway client hand-off', () => {
     expect(result).toEqual({
       ok: true,
       paymentToken: 'paymob-payment-key-123',
+      paymobOrderId: 987654321,
       paymentUrl:
         'https://accept.paymob.com/api/acceptance/iframes/12345?payment_token=paymob-payment-key-123',
     });
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+  });
+
+  it('Paymob: failed order registration returns paymob_order_failed without requesting a payment key', async () => {
+    const fetchFn: GatewayFetch = vi.fn(async (url) => {
+      if (url.includes('/api/auth/tokens')) {
+        return jsonFetchResult({ token: 'paymob-auth-token' });
+      }
+      if (url.includes('/api/ecommerce/orders')) {
+        return jsonFetchResult({ message: 'order rejected' }, 400);
+      }
+      throw new Error(`unexpected gateway URL: ${url}`);
+    });
+
+    const result = await createPaymobPayment(
+      {
+        apiKey: 'paymob-key-test',
+        integrationId: '67890',
+        iframeId: '12345',
+        amountCents: 7500,
+        merchantOrderId: 'ord_test_paymob_1',
+        customerEmail: 'student@example.com',
+      },
+      fetchFn,
+    );
+
+    expect(result).toEqual({ ok: false, error: 'paymob_order_failed' });
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
@@ -226,6 +263,60 @@ describe('gateway client hand-off', () => {
     );
 
     expect(result).toEqual({ ok: false, error: 'fawry_charge_failed' });
+  });
+
+  it('Fawry: re-opening checkout for the same pending order returns the stored charge instead of creating a duplicate', async () => {
+    const token = await makeStudentToken();
+    const fetchMock = vi.fn(async (url: string) => {
+      expect(url).toBe('https://atfawry.fawry.com/ECommerceWeb/Fawry/payments/charge');
+      return jsonFetchResult({ fawryRefNumber: 'FWR-REF-1', statusCode: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    // The orders route skips the live gateway under VITEST, so run these
+    // two POSTs with the flag lifted: the in-memory DB singleton is
+    // already initialized, so no other code path switches databases.
+    const vitestFlag = process.env.VITEST;
+    try {
+      delete process.env.VITEST;
+      const body = JSON.stringify({ provider: 'fawry', plan: 'unit', unitIds: ['unit-2'] });
+      const headers = {
+        'Content-Type': 'application/json',
+        host: 'localhost:3000',
+        origin: 'http://localhost:3000',
+        cookie: `${SESSION_COOKIE}=${token}`,
+      };
+      const first = await postPaymentOrder(
+        new NextRequest('http://localhost:3000/api/payments/orders', {
+          method: 'POST',
+          headers,
+          body,
+        }),
+      );
+      expect(first.status).toBe(201);
+      const firstData = await first.json();
+      expect(firstData.paymentReference).toBe('FWR-REF-1');
+      expect(firstData.order.reused).toBe(false);
+
+      const second = await postPaymentOrder(
+        new NextRequest('http://localhost:3000/api/payments/orders', {
+          method: 'POST',
+          headers,
+          body,
+        }),
+      );
+      expect(second.status).toBe(201);
+      const secondData = await second.json();
+      expect(secondData.order.id).toBe(firstData.order.id);
+      expect(secondData.order.reused).toBe(true);
+      expect(secondData.paymentReference).toBe('FWR-REF-1');
+      // The charge endpoint was hit exactly once: the second checkout
+      // returned the stored reference without re-creating the charge.
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      if (vitestFlag !== undefined) process.env.VITEST = vitestFlag;
+      vi.unstubAllGlobals();
+    }
   });
 
   it('missing gateway env vars give 501 gateway_not_configured from POST /api/payments/orders', async () => {

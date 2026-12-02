@@ -62,9 +62,12 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
   const isGrade1 = activeGradeId === 'grade-1';
   const visibleLanguages = programmingLanguages.filter((l) => l.gradeId === activeGradeId);
 
-  const handleGradeChange = (newGradeId: string) => {
+  const handleGradeChange = async (newGradeId: string) => {
+    // Server first: only switch the local progress grade after the
+    // server accepts the grade change (blocked after a subscription).
+    const ok = await setGrade(newGradeId);
+    if (!ok) return;
     setSelectedGradeId(newGradeId);
-    setGrade(newGradeId);
   };
 
   return (

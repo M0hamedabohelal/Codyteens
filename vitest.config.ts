@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    isolate: false,
+    isolate: true,
     fsModuleCachePath: '.data/.vitest-fs-cache',
     exclude: ['**/node_modules/**', 'e2e/**'],
   },

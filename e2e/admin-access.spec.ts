@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@codyteens.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'E2eStrongAdminPassword!2026';
+// Same throwaway password the Playwright config provisions to the E2E server.
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) {
+  throw new Error('E2E_ADMIN_PASSWORD must be set to run this spec.');
+}
 
 test.describe('E2E 6 — admin-access flows', () => {
   test('Flow 6: Access Control locks/unlocks quiz & PDF access server-side and cleans up policy', async ({

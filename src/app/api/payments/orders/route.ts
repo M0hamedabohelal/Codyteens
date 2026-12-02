@@ -9,11 +9,13 @@ import {
   calculateOrderAmountPiasters,
   createPaymentOrder,
   findFreshPendingOrder,
+  purgeExpiredPendingOrders,
+  resolvePlanUnitIds,
+  type OrderPlan,
 } from '@/lib/server/payments/orders';
-import {
-  createFawryCharge,
-  createPaymobPayment,
-} from '@/lib/server/payments/gatewayClient';
+import { handOffToGateway } from './gatewayHandoff';
+import { getActiveSemester } from '@/lib/server/academicTermStore';
+import { isTermLockedForGrade } from '@/lib/academicTermPolicy';
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
@@ -47,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   let body: {
     provider?: PaymentProvider;
-    plan?: 'unit' | 'term';
+    plan?: string;
     unitIds?: string[];
     merchant_order_id?: unknown;
     orderId?: unknown;
@@ -101,7 +103,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const plan = body.plan === 'term' ? 'term' : 'unit';
+  // The exact plan is server-priced: 'term-1'/'term-2' bill their semester
+  // price (110 EGP for grade-1), 'bundle' bills the programming bundle
+  // (220 EGP) — never the full-term price — and 'term' bills the full term.
+  const plan: OrderPlan =
+    body.plan === 'term' ||
+    body.plan === 'term-1' ||
+    body.plan === 'term-2' ||
+    body.plan === 'bundle'
+      ? body.plan
+      : 'unit';
   if (dbUser.grade_id !== 'grade-1' && dbUser.grade_id !== 'grade-2') {
     return NextResponse.json(
       { error: 'invalid_grade_id', message: 'الصف الدراسي للحساب غير مدعوم.' },
@@ -113,6 +124,19 @@ export async function POST(request: NextRequest) {
     ? body.unitIds.filter((id): id is string => typeof id === 'string')
     : [];
 
+  // A term-2 order cannot be fulfilled while semester 2 is locked (the
+  // entitlement resolver would reject its units after payment), so reject
+  // it here instead of taking money for an unfulfillable order.
+  if (plan === 'term-2' && isTermLockedForGrade(gradeId, 'sem-2', getActiveSemester())) {
+    return NextResponse.json(
+      {
+        error: 'term_locked',
+        message: 'الترم الثاني مغلق حالياً أثناء الفصل الدراسي الأول ولا يمكن الاشتراك فيه بعد.',
+      },
+      { status: 400 },
+    );
+  }
+
   const amountPiasters = await calculateOrderAmountPiasters({ gradeId, plan, unitIds });
   if (!amountPiasters || amountPiasters <= 0) {
     return NextResponse.json(
@@ -121,11 +145,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // The exact unit/track ids the plan grants, stored on the order so
+  // fulfilment grants exactly them (full 'term' resolves to [] and grants
+  // via the entitlements term path).
+  const storedUnitIds = plan === 'unit' ? unitIds : await resolvePlanUnitIds({ gradeId, plan });
+
+  // Expired pending orders never purge themselves (4.2): clean them up on
+  // every order creation so the table does not accumulate forever.
+  purgeExpiredPendingOrders();
+
   const existingOrder = findFreshPendingOrder({
     userId: dbUser.id,
     provider,
     plan,
-    unitIds,
+    unitIds: storedUnitIds,
   });
   const order =
     existingOrder ??
@@ -134,7 +167,7 @@ export async function POST(request: NextRequest) {
       provider,
       plan,
       gradeId,
-      unitIds,
+      unitIds: storedUnitIds,
       amountPiasters,
     });
   const reused = Boolean(existingOrder);
@@ -162,105 +195,5 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (provider === 'paymob') {
-    const apiKey = process.env.PAYMOB_API_KEY?.trim();
-    const integrationId = process.env.PAYMOB_INTEGRATION_ID?.trim();
-    const iframeId = process.env.PAYMOB_IFRAME_ID?.trim();
-    if (!apiKey || !integrationId || !iframeId) {
-      return NextResponse.json(
-        {
-          error: 'gateway_not_configured',
-          message: 'بوابة Paymob غير مكتملة الإعدادات على الخادم.',
-          orderId: order.id,
-        },
-        { status: 501 },
-      );
-    }
-    const handoff = await createPaymobPayment({
-      apiKey,
-      integrationId,
-      iframeId,
-      amountCents: order.amount_piasters,
-      merchantOrderId: order.id,
-      customerEmail: dbUser.email,
-      customerName: dbUser.name,
-    });
-    if (!handoff.ok || !handoff.paymentUrl) {
-      return NextResponse.json(
-        {
-          error: 'gateway_error',
-          message: 'تعذر إنشاء رابط الدفع لدى Paymob. الطلب محفوظ كمعلّق ويمكن إعادة المحاولة.',
-          orderId: order.id,
-          gatewayError: handoff.error,
-        },
-        { status: 502 },
-      );
-    }
-    return NextResponse.json(
-      {
-        success: true,
-        order: {
-          id: order.id,
-          provider: order.provider,
-          plan: order.plan,
-          amountPiasters: order.amount_piasters,
-          status: order.status,
-          expiresAt: order.expires_at ?? undefined,
-          reused,
-        },
-        paymentUrl: handoff.paymentUrl,
-        provider: 'paymob',
-      },
-      { status: 201 },
-    );
-  }
-
-  const merchantCode = process.env.FAWRY_MERCHANT_CODE?.trim();
-  const securityKey = process.env.FAWRY_SECURITY_KEY?.trim();
-  if (!merchantCode || !securityKey) {
-    return NextResponse.json(
-      {
-        error: 'gateway_not_configured',
-        message: 'بوابة Fawry غير مكتملة الإعدادات على الخادم.',
-        orderId: order.id,
-      },
-      { status: 501 },
-    );
-  }
-  const charge = await createFawryCharge({
-    merchantCode,
-    securityKey,
-    merchantRefNumber: order.id,
-    customerProfileId: dbUser.id,
-    amountEgp: order.amount_piasters / 100,
-    description: `CodyTeens ${order.plan === 'term' ? 'term' : 'unit'} subscription`,
-  });
-  if (!charge.ok || !charge.paymentReference) {
-    return NextResponse.json(
-      {
-        error: 'gateway_error',
-        message: 'تعذر إنشاء مرجع الدفع لدى Fawry. الطلب محفوظ كمعلّق ويمكن إعادة المحاولة.',
-        orderId: order.id,
-        gatewayError: charge.error,
-      },
-      { status: 502 },
-    );
-  }
-  return NextResponse.json(
-    {
-      success: true,
-      order: {
-        id: order.id,
-        provider: order.provider,
-        plan: order.plan,
-        amountPiasters: order.amount_piasters,
-        status: order.status,
-        expiresAt: order.expires_at ?? undefined,
-        reused,
-      },
-      paymentReference: charge.paymentReference,
-      provider: 'fawry',
-    },
-    { status: 201 },
-  );
+  return handOffToGateway({ provider, order, reused, customer: dbUser });
 }

@@ -53,6 +53,8 @@ export const Avatar: React.FC<AvatarProps> = ({
 
   return (
     <div
+      role="img"
+      aria-label={name}
       className={`rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-semibold flex items-center justify-center border border-[var(--primary)]/20 select-none ${sizeClasses[size]} ${className}`}
     >
       {getInitials(name)}

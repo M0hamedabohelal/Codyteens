@@ -1,19 +1,30 @@
 import crypto from 'node:crypto';
 import { getDb } from '@/lib/server/db';
 import { getMergedPricing } from '@/lib/pricing';
+import {
+  PROGRAMMING_PRICING,
+  PROGRAMMING_PRICING_ITEMS,
+} from '@/features/billing/data/pricingPlans';
 import type { PaymentProvider } from './providers';
+
+/** Plans a payment order can bill. 'term' is the full term/year plan. */
+export type OrderPlan = 'unit' | 'term' | 'term-1' | 'term-2' | 'bundle';
 
 export interface PaymentOrderRecord {
   id: string;
   user_id: string;
   provider: PaymentProvider;
-  plan: 'unit' | 'term';
+  plan: OrderPlan;
   grade_id: string;
   unit_ids: string;
   amount_piasters: number;
   status: 'pending' | 'paid' | 'failed' | 'canceled' | 'refunded';
   provider_ref: string | null;
   raw_payload: string | null;
+  /** Paymob-side order id from /api/ecommerce/orders (1.3). */
+  paymob_order_id: number | null;
+  /** Stored gateway charge reference (Fawry fawryRefNumber, 1.4). */
+  gateway_charge_ref: string | null;
   /** Unix ms after which a still-pending order can no longer be paid/fulfilled. */
   expires_at: number | null;
   created_at: number;
@@ -50,7 +61,7 @@ export function upsertProgressSubscription(
 /** Calculates authoritative order amount in EGP piasters on server (never trusting client pricing). */
 export async function calculateOrderAmountPiasters(options: {
   gradeId: string;
-  plan: 'unit' | 'term';
+  plan: OrderPlan;
   unitIds: string[];
 }): Promise<number | null> {
   if (options.gradeId !== 'grade-1' && options.gradeId !== 'grade-2') {
@@ -60,26 +71,69 @@ export async function calculateOrderAmountPiasters(options: {
   const grade = pricing[options.gradeId];
   if (!grade) return null;
 
+  // Full-term plan (grade-1: 200 EGP, grade-2: 240 EGP).
   if (options.plan === 'term') {
     return Math.round(grade.fullTermPlan.price * 100);
   }
 
+  // Single-semester plans exist only for grade-1 (110 EGP each). Grade-2
+  // has no terms, so these plans are unpriceable there instead of silently
+  // falling back to the full-term price.
+  if (options.plan === 'term-1') {
+    const price = grade.term1Plan?.price;
+    return typeof price === 'number' ? Math.round(price * 100) : null;
+  }
+  if (options.plan === 'term-2') {
+    const price = grade.term2Plan?.price;
+    return typeof price === 'number' ? Math.round(price * 100) : null;
+  }
+
+  // Programming bundle (220 EGP) — never billed at a full-term price.
+  if (options.plan === 'bundle') {
+    return Math.round(PROGRAMMING_PRICING.bundlePlan.price * 100);
+  }
+
+  // Single items: theoretical units from the merged grade pricing plus
+  // standalone programming tracks (grade-independent).
   const uniqueUnitIds = Array.from(new Set(options.unitIds));
   if (uniqueUnitIds.length === 0) return null;
 
   let totalEgp = 0;
   for (const id of uniqueUnitIds) {
-    const item = grade.individualItems.find((i) => i.id === id);
+    const item =
+      grade.individualItems.find((i) => i.id === id) ??
+      PROGRAMMING_PRICING_ITEMS.find((i) => i.id === id);
     if (!item) return null;
     totalEgp += item.price;
   }
   return totalEgp > 0 ? Math.round(totalEgp * 100) : null;
 }
 
+/**
+ * Unit/track ids a plan grants, for storage on the order so fulfilment can
+ * grant exactly them. The full 'term' plan grants via the entitlements term
+ * path instead, so it resolves to [].
+ */
+export async function resolvePlanUnitIds(options: {
+  gradeId: string;
+  plan: OrderPlan;
+}): Promise<string[]> {
+  if (options.plan === 'term-1' || options.plan === 'term-2') {
+    const pricing = await getMergedPricing();
+    const grade = pricing[options.gradeId];
+    const plan = options.plan === 'term-1' ? grade?.term1Plan : grade?.term2Plan;
+    return [...(plan?.unitIds ?? [])];
+  }
+  if (options.plan === 'bundle') {
+    return [...PROGRAMMING_PRICING.bundlePlan.trackIds];
+  }
+  return [];
+}
+
 export function createPaymentOrder(options: {
   userId: string;
   provider: PaymentProvider;
-  plan: 'unit' | 'term';
+  plan: OrderPlan;
   gradeId: string;
   unitIds: string[];
   amountPiasters: number;
@@ -91,7 +145,10 @@ export function createPaymentOrder(options: {
   const id = `ord_${crypto.randomUUID()}`;
   const now = Date.now();
   const cleanGrade = options.gradeId;
-  const cleanUnits = options.plan === 'unit' ? Array.from(new Set(options.unitIds)) : [];
+  // The full 'term' plan grants via the entitlements term path; every other
+  // plan stores the exact unit/track ids it grants (term-1/term-2/bundle
+  // resolve theirs server-side, 'unit' stores the requested ids).
+  const cleanUnits = options.plan === 'term' ? [] : Array.from(new Set(options.unitIds));
 
   db.prepare(
     `
@@ -123,14 +180,16 @@ export function createPaymentOrder(options: {
 export function findFreshPendingOrder(options: {
   userId: string;
   provider: PaymentProvider;
-  plan: 'unit' | 'term';
+  plan: OrderPlan;
   unitIds: string[];
 }): PaymentOrderRecord | null {
   const db = getDb();
   const now = Date.now();
-  const wantedUnits = JSON.stringify(
-    options.plan === 'unit' ? Array.from(new Set(options.unitIds)).sort() : [],
-  );
+  // Compare the exact stored unit set: 'term' stores [], term-1/term-2 store
+  // their term units, 'bundle' stores its track ids, 'unit' stores the
+  // requested ids — so a repeated checkout reuses the same pending order
+  // for every plan instead of creating a duplicate.
+  const wantedUnits = JSON.stringify(Array.from(new Set(options.unitIds)).sort());
   const rows = db
     .prepare(
       `SELECT * FROM payment_orders
@@ -167,6 +226,31 @@ export function getPaymentOrderById(orderId: string): PaymentOrderRecord | null 
   const row = db.prepare('SELECT * FROM payment_orders WHERE id = ?').get(orderId) as
     PaymentOrderRecord | undefined;
   return row || null;
+}
+
+/**
+ * Stores gateway references on an order. Only the fields passed are
+ * updated; omitted fields keep their stored value.
+ */
+export function setPaymentOrderGatewayRefs(
+  orderId: string,
+  refs: { paymobOrderId?: number | null; gatewayChargeRef?: string | null },
+): void {
+  const db = getDb();
+  const sets: string[] = [];
+  const params: Array<string | number | null> = [];
+  if (refs.paymobOrderId !== undefined) {
+    sets.push('paymob_order_id = ?');
+    params.push(refs.paymobOrderId);
+  }
+  if (refs.gatewayChargeRef !== undefined) {
+    sets.push('gateway_charge_ref = ?');
+    params.push(refs.gatewayChargeRef);
+  }
+  if (sets.length === 0) return;
+  sets.push('updated_at = ?');
+  params.push(Date.now());
+  db.prepare(`UPDATE payment_orders SET ${sets.join(', ')} WHERE id = ?`).run(...params, orderId);
 }
 
 /**

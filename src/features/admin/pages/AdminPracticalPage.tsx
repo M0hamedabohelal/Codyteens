@@ -106,7 +106,7 @@ export const AdminPracticalPage: React.FC = () => {
             <div key={termId} className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-base font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
-                  <CalendarRange className="w-4.5 h-4.5 text-brand-purple" />
+                  <CalendarRange className="w-[18px] h-[18px] text-brand-purple" />
                   <span>{TERM_LABELS[termId]}</span>
                   {termClosed && (
                     <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>

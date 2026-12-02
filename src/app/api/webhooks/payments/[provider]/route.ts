@@ -117,6 +117,17 @@ export async function POST(
     // skipped when explicitly disabled (PAYMOB_VERIFY_VIA_API=false) or in
     // unit tests. See docs/ARCHITECTURE.md and docs/ops.md.
     const verifyViaApi = process.env.PAYMOB_VERIFY_VIA_API !== 'false';
+    if (verifyViaApi && !process.env.VITEST && !apiKey && process.env.NODE_ENV === 'production') {
+      // Fail closed (4.1): without the key the webhook would silently fall
+      // back to HMAC-only verification.
+      return NextResponse.json(
+        {
+          error: 'paymob_api_key_missing',
+          message: 'Paymob API verification is enabled but PAYMOB_API_KEY is not configured.',
+        },
+        { status: 503 },
+      );
+    }
     if (verifyViaApi && !process.env.VITEST && apiKey) {
       const apiCheck = await verifyPaymobTransactionWithApi(txId, orderId, apiKey);
       if (!apiCheck.verified) {

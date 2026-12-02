@@ -10,6 +10,7 @@ import {
   isTopicCumulativeLocked,
   getTheoreticalProgress as calcTheoreticalProgress,
   getPracticalProgress as calcPracticalProgress,
+  getOverallProgress as calcOverallProgress,
   recordExamResult,
 } from '@/features/progress';
 
@@ -236,5 +237,49 @@ describe('Locking & Progress Logic Tests (T2-07)', () => {
     progress = recordExamResult(progress, cumQuizRes);
     expect(progress.completedTopicCumulative).toContain('py-top-2');
     expect(progress.completedTopicCumulative).not.toContain('cum-py-top-2');
+  });
+
+  it('18. Grade-1 overall progress is not capped at 50% when its tracks have no topics (0.1)', () => {
+    // Grade-1 programming tracks (Scratch, HTML) ship with `topics: []`,
+    // so the practical component has no items: overall must equal the
+    // theoretical component instead of averaging in a 0.
+    const grade1Units = mockUnits.filter((u) => u.gradeId === 'grade-1');
+    const grade1Exams = mockCumulativeExams.filter((e) => e.gradeId === 'grade-1');
+    const grade1Languages = mockProgrammingLanguages.filter((l) => l.gradeId === 'grade-1');
+    expect(grade1Languages.flatMap((l) => l.topics)).toHaveLength(0);
+
+    const progress = createEmptyProgress();
+    progress.completedLessons.push(...grade1Units.flatMap((u) => u.lessons.map((l) => l.id)));
+    progress.completedUnitExams.push(...grade1Units.map((u) => u.id));
+    progress.completedCumulativeExams.push(...grade1Exams.map((e) => e.id));
+
+    expect(calcTheoreticalProgress(progress, grade1Units, grade1Exams)).toBe(100);
+    expect(calcPracticalProgress(progress, grade1Languages)).toBe(0);
+    expect(calcOverallProgress(progress, grade1Units, grade1Languages, grade1Exams)).toBe(100);
+  });
+
+  it('19. Overall progress still averages both components when both have items', () => {
+    const progress = createEmptyProgress();
+    const allTopicIds = mockProgrammingLanguages.flatMap((l) => l.topics.map((t) => t.id));
+    progress.completedTopics.push(...allTopicIds);
+    progress.completedTopicCumulative.push(...allTopicIds);
+
+    const theoretical = calcTheoreticalProgress(progress, mockUnits, mockCumulativeExams);
+    const practical = calcPracticalProgress(progress, mockProgrammingLanguages);
+    expect(practical).toBe(100);
+    expect(theoretical).toBe(0);
+    expect(calcOverallProgress(progress, mockUnits, mockProgrammingLanguages, mockCumulativeExams)).toBe(
+      Math.round((theoretical + practical) / 2),
+    );
+  });
+
+  it('20. Overall progress is 0 with no content and equals the only non-empty component', () => {
+    const progress = createEmptyProgress();
+    expect(calcOverallProgress(progress, [], [], [])).toBe(0);
+
+    const allTopicIds = mockProgrammingLanguages.flatMap((l) => l.topics.map((t) => t.id));
+    progress.completedTopics.push(...allTopicIds);
+    progress.completedTopicCumulative.push(...allTopicIds);
+    expect(calcOverallProgress(progress, [], mockProgrammingLanguages, [])).toBe(100);
   });
 });

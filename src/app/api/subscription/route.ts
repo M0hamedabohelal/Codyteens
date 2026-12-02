@@ -12,10 +12,11 @@ import {
 } from '@/lib/session';
 import {
   redeemVoucherTransaction,
-  checkRateLimit,
-  recordFailedAttempt,
+  consumeRateLimits,
   clearRateLimit,
 } from '@/lib/server/db';
+import { VALID_UNIT_OR_TRACK_RE } from '@/lib/server/db/schema';
+import { PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 
@@ -96,16 +97,20 @@ export async function POST(request: NextRequest) {
   const dbUser = auth.user;
 
   // 2. Rate Limiting on voucher redemption (Resolves P0-5, P1-A)
-  // Keyed on user ID to prevent voucher guessing across rotated X-Forwarded-For headers
+  // Keyed on user ID to prevent voucher guessing across rotated X-Forwarded-For headers.
+  // Atomic consume (2.2): check + increment in one IMMEDIATE transaction,
+  // so parallel redemption attempts cannot race past the cap.
   const clientIp = getClientIp(request);
   const userRateLimitKey = `redeem:user:${dbUser.id}`;
   const ipRateLimitKey = `redeem:ip:${clientIp}`;
 
-  const userRateLimit = checkRateLimit(userRateLimitKey, 5, 15 * 60);
-  const ipRateLimit = checkRateLimit(ipRateLimitKey, 15, 15 * 60);
+  const rateResult = consumeRateLimits([
+    { key: userRateLimitKey, maxAttempts: 5, windowSeconds: 15 * 60 },
+    { key: ipRateLimitKey, maxAttempts: 15, windowSeconds: 15 * 60 },
+  ]);
 
-  if (!userRateLimit.allowed || !ipRateLimit.allowed) {
-    const retryAfter = Math.max(userRateLimit.retryAfter || 60, ipRateLimit.retryAfter || 60);
+  if (!rateResult.allowed) {
+    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
     return NextResponse.json(
       {
         error: 'rate_limited',
@@ -145,11 +150,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Sanitize unitId input (Resolves P1-4)
+    // Sanitize unitId input (Resolves P1-4): theoretical units, programming
+    // tracks and the programming bundle id are all valid request targets.
+    // Whether the voucher itself allows the requested unit is verified
+    // inside redeemVoucherTransaction (unit_not_allowed).
     let sanitizedUnitId: string | undefined = undefined;
     if (unitId && typeof unitId === 'string') {
       const trimmed = unitId.trim();
-      if (/^(unit-[1-4]|g1-unit-[1-4])$/.test(trimmed)) {
+      if (
+        VALID_UNIT_OR_TRACK_RE.test(trimmed) ||
+        trimmed === PROGRAMMING_PRICING.bundlePlan.id
+      ) {
         sanitizedUnitId = trimmed;
       }
     }
@@ -163,8 +174,7 @@ export async function POST(request: NextRequest) {
     );
 
     if (!result.success) {
-      recordFailedAttempt(userRateLimitKey, 15 * 60);
-      recordFailedAttempt(ipRateLimitKey, 15 * 60);
+      // The attempt was already consumed atomically above.
       return NextResponse.json(
         { error: result.error || 'invalid_code', message: result.message },
         { status: result.status || 400 },

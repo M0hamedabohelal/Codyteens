@@ -5,6 +5,10 @@ import { apiFetch } from '@/lib/client/api';
 
 export type OnlinePaymentProvider = 'paymob' | 'fawry';
 
+/** Plans the checkout can bill. Mirrors the server OrderPlan (kept local so
+ * client code never imports from `@/lib/server`). */
+export type OnlineOrderPlan = 'unit' | 'term' | 'term-1' | 'term-2' | 'bundle';
+
 export interface OnlineGatewayReadiness {
   paymobEnabled: boolean;
   fawryEnabled: boolean;
@@ -14,7 +18,7 @@ export interface OnlineGatewayReadiness {
 export interface CreatedPaymentOrder {
   id: string;
   provider: OnlinePaymentProvider;
-  plan: 'unit' | 'term';
+  plan: OnlineOrderPlan;
   amountPiasters: number;
   status: string;
   expiresAt?: number;
@@ -68,7 +72,7 @@ export function useOnlineOrder(isOpen: boolean) {
   }, [isOpen]);
 
   const createOrder = useCallback(
-    async (options: { plan: 'unit' | 'term'; unitIds: string[] }) => {
+    async (options: { plan: OnlineOrderPlan; unitIds: string[] }) => {
       setOrderError(null);
       setOrderLoading(true);
       try {

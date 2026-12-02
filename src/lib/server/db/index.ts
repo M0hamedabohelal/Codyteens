@@ -15,7 +15,11 @@ export {
   updateUserSubscription,
 } from './users';
 export { getSetting, setSetting } from './settings';
-export { revokeSessionJti, isSessionJtiRevoked } from './sessionRevocations';
+export {
+  revokeSessionJti,
+  isSessionJtiRevoked,
+  pruneExpiredRevokedJtis,
+} from './sessionRevocations';
 export { resolveSubscriptionEntitlements } from './entitlements';
 export {
   getVoucher,
@@ -31,7 +35,7 @@ export {
   recordFailedAttempt,
   clearRateLimit,
 } from './rateLimit';
-export { listStudents, updateStudentAdminControls } from './students';
+export { listStudents, updateStudentAdminControls, updateStudentGrade } from './students';
 export {
   getUserProgress,
   updateUserPreferencesProgress,

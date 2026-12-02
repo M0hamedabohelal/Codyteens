@@ -80,21 +80,32 @@ export function updateStudentAdminControls(
   const db = getDb();
   const now = Date.now();
   const unitsJson = JSON.stringify(nextUnits);
-  db.prepare(
-    `
+  // Both writes in one transaction (4.3): a crash between them used to
+  // leave users and progress disagreeing about the subscription.
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    db.prepare(
+      `
     UPDATE users
     SET grade_id = ?, subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE id = ?
   `,
-  ).run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
+    ).run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
 
-  db.prepare(
-    `
+    db.prepare(
+      `
     UPDATE progress
     SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
     WHERE user_id = ?
   `,
-  ).run(nextSubscriptionType, unitsJson, now, userId);
+    ).run(nextSubscriptionType, unitsJson, now, userId);
+    db.exec('COMMIT;');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
 
   const updated = getUserById(userId);
   if (!updated) return null;
@@ -109,4 +120,47 @@ export function updateStudentAdminControls(
     subscribedUnitIds: parseJsonStringArray(updated.subscribed_unit_ids),
     createdAt: updated.created_at,
   };
+}
+
+/**
+ * Self-service grade change (PATCH /api/auth/grade): updates users.grade_id
+ * AND progress.selected_grade_id together in one transaction, so payments
+ * and vouchers (which read users.grade_id) can never disagree with the
+ * progress display. The subscription policy (blocked after a subscription)
+ * is enforced by the route, not here.
+ */
+export function updateStudentGrade(
+  userId: string,
+  gradeId: 'grade-1' | 'grade-2',
+): { id: string; gradeId: string } | null {
+  const existing = getUserById(userId);
+  if (!existing || existing.role !== 'student') {
+    return null;
+  }
+
+  const db = getDb();
+  const now = Date.now();
+  db.exec('BEGIN IMMEDIATE TRANSACTION;');
+  try {
+    db.prepare('UPDATE users SET grade_id = ?, updated_at = ? WHERE id = ?').run(
+      gradeId,
+      now,
+      userId,
+    );
+    db.prepare(
+      `INSERT INTO progress (user_id, selected_grade_id, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         selected_grade_id = excluded.selected_grade_id,
+         updated_at = excluded.updated_at`,
+    ).run(userId, gradeId, now);
+    db.exec('COMMIT;');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
+
+  return { id: userId, gradeId };
 }

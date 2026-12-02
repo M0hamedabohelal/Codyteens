@@ -41,7 +41,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
         <div className="space-y-3 max-w-xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-purple-200 backdrop-blur-xs">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-purple-200 backdrop-blur-sm">
             <Terminal className="w-3.5 h-3.5" />
             وصول شامل لكافة لغات ومسارات البرمجة
           </span>
@@ -71,7 +71,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
         <div className="shrink-0 flex flex-col items-center sm:items-end space-y-4">
           <div className="text-center sm:text-end">
             <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-bold text-[var(--gold-ink)]">
+              <span className="text-5xl font-bold text-amber-300">
                 {PROGRAMMING_PRICING.bundlePlan.price}
               </span>
               <span className="text-xs text-purple-200">ج.م / اشتراك شامل</span>

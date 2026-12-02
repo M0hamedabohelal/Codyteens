@@ -4,14 +4,16 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { User, UserRole } from '@/shared/types';
 import { logger } from '@/shared/lib/logger';
 import { apiFetch } from '@/lib/client/api';
+import { gradeKey, readStoredUserData } from './authGradeStorage';
 
 /**
  * Identity comes from the server, not from localStorage.
  *
  * The session cookie is httpOnly and HMAC-signed by /api/auth/session, so the
  * client can neither read nor forge it. Every field below mirrors what
- * GET /api/auth/session reports. localStorage keeps only cosmetic preferences
- * (the selected grade), never identity or role.
+ * GET /api/auth/session reports — including the phone numbers, which are
+ * never written to localStorage. localStorage keeps only cosmetic
+ * preferences (the selected grade), never identity, role, or personal data.
  */
 
 export interface SignUpData {
@@ -34,31 +36,11 @@ interface AuthContextType {
   ) => Promise<User | null>;
   signup: (data: SignUpData) => Promise<User | null>;
   logout: () => Promise<void>;
-  setGrade: (gradeId: string) => void;
+  setGrade: (gradeId: string) => Promise<boolean>;
   updateUser: (updates: Partial<User>) => void;
   refreshSession: () => Promise<User | null>;
   isAuthenticated: boolean;
   isAdmin: boolean;
-}
-
-const gradeKey = (email: string) => `egypt_edu_grade_${email.toLowerCase().trim()}`;
-
-function readStoredUserData(email: string | undefined): {
-  gradeId?: string;
-  studentPhone?: string;
-  parentPhone?: string;
-} {
-  if (!email || typeof window === 'undefined') return {};
-  try {
-    const emailLower = email.toLowerCase().trim();
-    return {
-      gradeId: localStorage.getItem(gradeKey(email)) || undefined,
-      studentPhone: localStorage.getItem(`egypt_edu_student_phone_${emailLower}`) || undefined,
-      parentPhone: localStorage.getItem(`egypt_edu_parent_phone_${emailLower}`) || undefined,
-    };
-  } catch {
-    return {};
-  }
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -91,8 +73,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser({
             ...data.user,
             gradeId: stored.gradeId || data.user.gradeId,
-            studentPhone: stored.studentPhone || data.user.studentPhone,
-            parentPhone: stored.parentPhone || data.user.parentPhone,
           });
         } else {
           setUser(null);
@@ -134,8 +114,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const resolved: User = {
           ...data.user,
           gradeId: stored.gradeId || data.user.gradeId,
-          studentPhone: stored.studentPhone || data.user.studentPhone,
-          parentPhone: stored.parentPhone || data.user.parentPhone,
         };
         setUser(resolved);
         return resolved;
@@ -148,8 +126,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const signup = useCallback(async (data: SignUpData): Promise<User | null> => {
+    let res: Response;
     try {
-      const res = await apiFetch('/api/auth/session', {
+      res = await apiFetch('/api/auth/session', {
         method: 'POST',
         body: {
           action: 'signup',
@@ -161,36 +140,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           parentPhone: data.parentPhone,
         },
       });
-      if (!res.ok) {
-        logger.error('Signup failed', res.status);
-        return null;
-      }
-      const resData = (await res.json()) as { user: User | null };
-      if (!resData.user) return null;
-
-      const emailLower = resData.user.email.toLowerCase().trim();
-      try {
-        localStorage.setItem(gradeKey(resData.user.email), data.gradeId);
-        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
-        localStorage.setItem('egypt_edu_grade_selected', 'true');
-        localStorage.setItem(`egypt_edu_student_phone_${emailLower}`, data.studentPhone);
-        localStorage.setItem(`egypt_edu_parent_phone_${emailLower}`, data.parentPhone);
-      } catch {
-        // localStorage unavailable
-      }
-
-      const resolved: User = {
-        ...resData.user,
-        gradeId: data.gradeId,
-        studentPhone: data.studentPhone,
-        parentPhone: data.parentPhone,
-      };
-      setUser(resolved);
-      return resolved;
     } catch (e) {
       logger.error('Signup request failed', e);
       return null;
     }
+    if (!res.ok) {
+      // Surface the server's specific message (duplicate email, rate
+      // limit, ...) instead of collapsing every failure into one generic
+      // string: the caller shows this message to the student.
+      let serverMessage: string | null = null;
+      try {
+        const errData = (await res.json()) as { message?: unknown };
+        if (typeof errData.message === 'string' && errData.message.trim()) {
+          serverMessage = errData.message;
+        }
+      } catch {
+        // Non-JSON error body: fall back to the generic message below.
+      }
+      logger.error('Signup failed', res.status);
+      throw new Error(
+        serverMessage || 'تعذر إنشاء الحساب. يرجى المحاولة مرة أخرى أو التحقق من البيانات.',
+      );
+    }
+    const resData = (await res.json()) as { user: User | null };
+    if (!resData.user) return null;
+
+    const emailLower = resData.user.email.toLowerCase().trim();
+    try {
+      localStorage.setItem(gradeKey(resData.user.email), data.gradeId);
+      localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
+      localStorage.setItem('egypt_edu_grade_selected', 'true');
+    } catch {
+      // localStorage unavailable
+    }
+
+    const resolved: User = {
+      ...resData.user,
+      gradeId: data.gradeId,
+      studentPhone: data.studentPhone,
+      parentPhone: data.parentPhone,
+    };
+    setUser(resolved);
+    return resolved;
   }, []);
 
   const logout = useCallback(async () => {
@@ -202,20 +193,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   }, []);
 
-  const setGrade = useCallback((gradeId: string) => {
-    if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
-    setUser((prev) => {
-      if (!prev) return prev;
-      try {
-        const emailLower = prev.email.toLowerCase().trim();
-        localStorage.setItem(gradeKey(prev.email), gradeId);
-        localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
-        localStorage.setItem('egypt_edu_grade_selected', 'true');
-      } catch {
-        /* storage unavailable - keep the in-memory value */
+  /**
+   * Grade change goes through PATCH /api/auth/grade, which updates
+   * users.grade_id and progress.selected_grade_id together. The local
+   * user state and localStorage grade are updated only after the server
+   * accepts the change; a rejection (e.g. an active subscription blocks
+   * it) leaves the local grade untouched and returns false.
+   */
+  const setGrade = useCallback(async (gradeId: string): Promise<boolean> => {
+    if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return false;
+    try {
+      const res = await apiFetch('/api/auth/grade', {
+        method: 'PATCH',
+        body: { gradeId },
+      });
+      if (!res.ok) {
+        logger.warn(`grade change rejected: ${res.status}`);
+        return false;
       }
-      return { ...prev, gradeId };
-    });
+      setUser((prev) => {
+        if (!prev) return prev;
+        try {
+          const emailLower = prev.email.toLowerCase().trim();
+          localStorage.setItem(gradeKey(prev.email), gradeId);
+          localStorage.setItem(`egypt_edu_grade_selected_${emailLower}`, 'true');
+          localStorage.setItem('egypt_edu_grade_selected', 'true');
+        } catch {
+          /* storage unavailable - keep the in-memory value */
+        }
+        return { ...prev, gradeId };
+      });
+      return true;
+    } catch (e) {
+      logger.error('Grade change request failed', e);
+      return false;
+    }
   }, []);
 
   const updateUser = useCallback((updates: Partial<User>) => {
@@ -237,8 +249,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const resolved: User = {
           ...data.user,
           gradeId: stored.gradeId || data.user.gradeId,
-          studentPhone: stored.studentPhone || data.user.studentPhone,
-          parentPhone: stored.parentPhone || data.user.parentPhone,
         };
         setUser(resolved);
         return resolved;

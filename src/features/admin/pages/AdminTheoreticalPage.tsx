@@ -194,7 +194,7 @@ export const AdminTheoreticalPage: React.FC = () => {
                 <div key={term.id} className="space-y-3">
                   <div className="flex items-center justify-between px-1">
                     <h3 className="text-base font-extrabold text-brand-navy flex items-center gap-2">
-                      <CalendarRange className="w-4.5 h-4.5 text-brand-primary" />
+                      <CalendarRange className="w-[18px] h-[18px] text-brand-primary" />
                       <span>{term.label}</span>
                       {termClosed && (
                         <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>

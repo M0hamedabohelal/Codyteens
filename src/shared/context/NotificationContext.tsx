@@ -23,54 +23,10 @@ interface NotificationContextType {
   clearAll: () => void;
 }
 
-const defaultNotifications: AppNotification[] = [
-  {
-    id: 'notif-1',
-    title: 'إنجاز متميز! ',
-    message: 'حصلت على 100% في اختبار الوحدة الأولى: أساسيات نظم المعلومات.',
-    time: 'منذ 15 دقيقة',
-    read: false,
-    type: 'achievement',
-    link: '/progress',
-  },
-  {
-    id: 'notif-2',
-    title: 'درس جديد متاح ',
-    message: 'تم فتح الدرس التالي: مبادئ التفكير الحوسبي وحل المشكلات.',
-    time: 'منذ ساعتين',
-    read: false,
-    type: 'lesson',
-    link: '/curriculum',
-  },
-  {
-    id: 'notif-3',
-    title: 'تطبيق برمجي عملي ',
-    message: 'تم إضافة تمارين تفاعلية جديدة في مسار لغة Python: الشروط والحلقات التكرارية.',
-    time: 'منذ يوم',
-    read: false,
-    type: 'code',
-    link: '/programming',
-  },
-  {
-    id: 'notif-4',
-    title: 'تحديث بنك الأسئلة التفاعلي',
-    message:
-      'تمت إضافة أسئلة مراجعة وتقييم فوري لوحدات المنهج لمساعدتك في الاستعداد لامتحانات التابلت.',
-    time: 'منذ يومين',
-    read: true,
-    type: 'lesson',
-    link: '/curriculum',
-  },
-  {
-    id: 'notif-5',
-    title: 'مرحباً بك في CodyTeens ',
-    message: 'ابدأ رحلتك التعليمية في منهج الحاسب الآلي والبرمجة لطلاب الثانوية العامة.',
-    time: 'منذ 3 أيام',
-    read: true,
-    type: 'system',
-    link: '/dashboard',
-  },
-];
+// Notifications start empty: only real events (quiz results, new lessons,
+// system messages) added via addNotification ever appear. The previous
+// five hardcoded "sample" notifications were fake activity.
+const defaultNotifications: AppNotification[] = [];
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 

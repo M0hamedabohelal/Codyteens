@@ -169,11 +169,34 @@ const migration004PaymentExpiryAndRevocation: Migration = {
   },
 };
 
+const migration005PaymentGatewayRefs: Migration = {
+  version: 5,
+  name: '005_payment_gateway_refs',
+  up: (db) => {
+    const orderColumns = db.prepare('PRAGMA table_info(payment_orders)').all() as Array<{
+      name: string;
+    }>;
+    const orderColNames = new Set(orderColumns.map((c) => c.name));
+    // Paymob-side order id from /api/ecommerce/orders (1.3) — the id the
+    // payment-keys request and the webhook reconciliation use.
+    if (!orderColNames.has('paymob_order_id')) {
+      db.exec('ALTER TABLE payment_orders ADD COLUMN paymob_order_id INTEGER;');
+    }
+    // Stored gateway charge reference/URL (Fawry fawryRefNumber, 1.4) so a
+    // re-opened checkout returns the original charge instead of creating a
+    // duplicate charge with the same merchantRefNumber.
+    if (!orderColNames.has('gateway_charge_ref')) {
+      db.exec('ALTER TABLE payment_orders ADD COLUMN gateway_charge_ref TEXT;');
+    }
+  },
+};
+
 const MIGRATIONS: Migration[] = [
   migration001Initial,
   migration002ProgressAndAttempts,
   migration003SessionSecurity,
   migration004PaymentExpiryAndRevocation,
+  migration005PaymentGatewayRefs,
 ];
 
 /** Applies all pending versioned SQLite schema migrations atomically. */

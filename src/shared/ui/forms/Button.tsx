@@ -54,15 +54,24 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${widthClass} ${className}`}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
       {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
       ) : (
-        icon && iconPosition === 'start' && <span className="shrink-0">{icon}</span>
+        icon && iconPosition === 'start' && (
+          <span className="shrink-0" aria-hidden="true">
+            {icon}
+          </span>
+        )
       )}
       <span>{children}</span>
-      {!loading && icon && iconPosition === 'end' && <span className="shrink-0">{icon}</span>}
+      {!loading && icon && iconPosition === 'end' && (
+        <span className="shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      )}
     </button>
   );
 };

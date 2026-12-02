@@ -268,6 +268,10 @@ export async function POST(request: NextRequest) {
     ]),
   );
 
+  // The response carries no `answers` field: the server-graded answers are
+  // in original option order, while the client reviews display-order
+  // answers it already holds — echoing the original-order map back only
+  // invited the review list to compare the two orders against each other.
   return NextResponse.json({
     quizId: quiz.id,
     type: quiz.kind,
@@ -277,7 +281,6 @@ export async function POST(request: NextRequest) {
     passed: evaluation.passed,
     passingScorePercentage: evaluation.passingScorePercentage,
     date: formattedDate,
-    answers: originalAnswers,
     explanations: displayExplanations,
     remainingAttempts: recorded.remainingAttempts,
     ...(recorded.progress ? { progress: recorded.progress } : {}),

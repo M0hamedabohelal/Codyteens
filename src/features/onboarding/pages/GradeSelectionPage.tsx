@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { Card } from '@/shared/ui/layout/Card';
 import { Button } from '@/shared/ui/forms/Button';
 import { Badge } from '@/shared/ui/display/Badge';
-import { ArrowLeft, BookOpen, Calendar, Layers, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  Layers,
+  CheckCircle2,
+  Sparkles,
+} from 'lucide-react';
 
 export interface GradeSelectionPageProps {
   onNavigate: (path: string) => void;
@@ -14,9 +22,30 @@ export interface GradeSelectionPageProps {
 export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNavigate }) => {
   const { setGrade, user } = useAuth();
   const { progress, setSelectedGradeId } = useProgress();
+  const [gradeError, setGradeError] = useState<string | null>(null);
+  const [changingGrade, setChangingGrade] = useState(false);
 
-  const handleSelectGrade = (gradeId: string) => {
-    setGrade(gradeId);
+  const handleSelectGrade = async (gradeId: string) => {
+    if (changingGrade) return;
+    // Already on this grade: just enter the curriculum.
+    if (gradeId === (user?.gradeId || progress.selectedGradeId)) {
+      setTimeout(() => {
+        onNavigate('/dashboard');
+      }, 100);
+      return;
+    }
+    setGradeError(null);
+    setChangingGrade(true);
+    // The server updates users.grade_id and progress.selected_grade_id
+    // together; the local switch happens only after it accepts the change.
+    const ok = await setGrade(gradeId);
+    setChangingGrade(false);
+    if (!ok) {
+      setGradeError(
+        'تعذر تغيير الصف الدراسي. إذا كان لديك اشتراك مفعّل، لا يمكن تغيير الصف إلا عبر المشرف.',
+      );
+      return;
+    }
     setSelectedGradeId(gradeId);
     if (user?.email) {
       const emailLower = user.email.toLowerCase().trim();
@@ -44,6 +73,12 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
       </div>
 
       {/* Grade Cards Grid (2 Columns) */}
+      {gradeError && (
+        <div className="max-w-4xl mx-auto p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-medium flex items-start gap-2 text-start">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-500" />
+          <span>{gradeError}</span>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-start max-w-4xl mx-auto">
         {mockGrades.map((grade) => {
           const isCurrentSelected = (user?.gradeId || progress.selectedGradeId) === grade.id;

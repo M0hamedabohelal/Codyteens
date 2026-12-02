@@ -107,8 +107,25 @@ export function getOverallProgress(
   progress: StudentProgress,
   units: Unit[],
   programmingLanguages: ProgrammingLanguage[],
+  cumulativeExams: CumulativeExam[] = [],
 ): number {
-  const theoretical = getTheoreticalProgress(progress, units);
+  // A grade whose programming tracks have no topics yet (grade-1: Scratch
+  // and HTML ship with `topics: []`) has no practical items at all, so the
+  // practical component must be excluded from the average instead of
+  // counting as 0 — otherwise overall progress caps at 50% for that grade
+  // even when every theoretical item is complete.
+  const theoreticalTotal =
+    new Set(units.flatMap((u) => u.lessons.map((l) => l.id))).size +
+    units.length +
+    cumulativeExams.length;
+  const practicalTotal =
+    new Set(programmingLanguages.flatMap((l) => l.topics.map((t) => t.id))).size * 2;
+
+  const theoretical = getTheoreticalProgress(progress, units, cumulativeExams);
   const practical = getPracticalProgress(progress, programmingLanguages);
+
+  if (theoreticalTotal === 0 && practicalTotal === 0) return 0;
+  if (theoreticalTotal === 0) return practical;
+  if (practicalTotal === 0) return theoretical;
   return Math.round((theoretical + practical) / 2);
 }

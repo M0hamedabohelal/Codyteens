@@ -31,12 +31,13 @@ export function Table<T extends { id?: string | number }>({
       className={`w-full overflow-hidden rounded-panel bg-[var(--surface)] border border-[var(--line)] shadow-xs ${className}`}
     >
       <div className="overflow-x-auto">
-        <table className="w-full text-start text-sm">
+        <table className="w-full text-start text-sm" aria-busy={loading || undefined}>
           <thead className="bg-[var(--bg-alt)] border-b border-[var(--line)] text-xs text-[var(--ink-muted)] font-semibold uppercase tracking-wider">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
+                  scope="col"
                   style={{ width: col.width }}
                   className={`py-3.5 px-6 ${
                     col.align === 'center'

@@ -5,7 +5,15 @@ import path from 'node:path';
 
 const PORT = 3105;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const E2E_ADMIN_PASSWORD = 'E2eStrongAdminPassword!2026';
+// Throwaway admin password for the isolated local E2E server only. It must
+// come from the environment — never hardcode it here. Run the suite as:
+//   E2E_ADMIN_PASSWORD='<random-password>' npm run test:e2e
+const E2E_ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD;
+if (!E2E_ADMIN_PASSWORD) {
+  throw new Error(
+    'E2E_ADMIN_PASSWORD must be set to run the Playwright suite (throwaway admin password for the isolated local E2E server only).',
+  );
+}
 const e2eDataDir = path.resolve(process.cwd(), '.data', 'e2e-db');
 
 // Deterministic/runtime scrypt ADMIN_PASSWORD_HASH so local .env.local hash cannot override E2E credentials

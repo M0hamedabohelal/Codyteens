@@ -49,7 +49,11 @@ export const Badge: React.FC<BadgeProps> = ({
     <span
       className={`inline-flex items-center rounded-full font-semibold select-none ${sizeClasses[size]} ${badgeClass} ${className}`}
     >
-      {icon && <span className="shrink-0">{icon}</span>}
+      {icon && (
+        <span className="shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );

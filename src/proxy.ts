@@ -18,6 +18,14 @@ export async function proxy(request: NextRequest) {
     : null;
 
   // 1. Admin routes - require a validly signed session whose role is admin and email is currently authorized.
+  // NOTE (2.4): the proxy intentionally does NOT check jti revocation.
+  // verifySession must run without database access (the SQLite file is
+  // owned by the Node server, not the proxy), so revocation is enforced
+  // one layer down: every /api/admin/* route goes through requireAdmin,
+  // and every other API route through resolveAuthenticatedSession, both of
+  // which reject revoked jtis. A revoked admin token can therefore still
+  // render the admin page shell, but no admin data is ever served to it —
+  // all admin data comes from those revocation-checked API routes.
   if (pathname.startsWith('/admin')) {
     const adminEmails = getAdminEmails();
     const currentEpoch = await getAdminEpoch();

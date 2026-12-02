@@ -13,8 +13,7 @@ import {
   getUserByEmail,
   createUser,
   verifyPassword,
-  checkRateLimit,
-  recordFailedAttempt,
+  consumeRateLimits,
   clearRateLimit,
   type UserRecord,
 } from '@/lib/server/db';
@@ -75,9 +74,9 @@ export async function handleAdminLogin(params: {
     );
   }
 
+  // The attempt was already consumed atomically by the session route, so a
+  // wrong password records nothing here — recording again would double-count.
   if (!verifyAdminPassword(password)) {
-    recordFailedAttempt(emailRateLimitKey, 15 * 60);
-    recordFailedAttempt(ipRateLimitKey, 15 * 60);
     return NextResponse.json(
       { error: 'invalid_credentials', message: 'بيانات الدخول غير صحيحة.' },
       { status: 401 },
@@ -118,7 +117,12 @@ export async function handleStudentSignup(params: {
 }) {
   const { email, password, body, secret, clientIp, emailRateLimitKey, ipRateLimitKey } = params;
   const signupIpKey = `auth:signup:${clientIp}`;
-  const signupLimit = checkRateLimit(signupIpKey, 10, 15 * 60);
+  // Signup attempts are counted atomically too (2.2): the route-level
+  // consume already counted this request against the email/IP keys; this
+  // consumes the signup-specific IP bucket in the same atomic way.
+  const signupLimit = consumeRateLimits([
+    { key: signupIpKey, maxAttempts: 10, windowSeconds: 15 * 60 },
+  ]);
   if (!signupLimit.allowed) {
     return NextResponse.json(
       {
@@ -186,7 +190,7 @@ export async function handleStudentSignup(params: {
   }
 
   if (getUserByEmail(email)) {
-    recordFailedAttempt(signupIpKey, 15 * 60);
+    // Attempt already consumed atomically above; nothing to record here.
     return NextResponse.json(
       { error: 'email_exists', message: 'هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول.' },
       { status: 409 },
@@ -255,8 +259,7 @@ export async function handleStudentLogin(params: {
   const { email, password, secret, emailRateLimitKey, ipRateLimitKey } = params;
   const existingUser = getUserByEmail(email);
   if (!existingUser || !verifyPassword(password, existingUser.password_hash)) {
-    recordFailedAttempt(emailRateLimitKey, 15 * 60);
-    recordFailedAttempt(ipRateLimitKey, 15 * 60);
+    // The attempt was already consumed atomically by the session route.
     return NextResponse.json(
       {
         error: 'invalid_credentials',

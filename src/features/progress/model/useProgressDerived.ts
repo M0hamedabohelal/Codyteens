@@ -147,59 +147,64 @@ export function useProgressDerived({
     [progress],
   );
 
-  const getTheoreticalProgress = useCallback((): number => {
-    const gradeUnits = units.filter(
+  const gradeUnits = useMemo(() => {
+    const filtered = units.filter(
       (u) =>
         u.gradeId === activeGradeId &&
         !isUnitEffectiveTermLocked(u, activeSemester, accessPolicy) &&
         !isUnitAdminLocked(u.id),
     );
-    const gradeExams = cumulativeExams.filter(
-      (e) =>
-        e.gradeId === activeGradeId &&
-        !isExamEffectiveTermLocked(e, activeSemester, accessPolicy) &&
-        !isExamAdminLocked(e.id),
-    );
-    return calcTheoreticalProgress(
-      progress,
-      gradeUnits.length > 0 ? gradeUnits : units,
-      gradeExams,
-    );
-  }, [
-    activeGradeId,
-    progress,
-    units,
-    cumulativeExams,
-    activeSemester,
-    accessPolicy,
-    isUnitAdminLocked,
-    isExamAdminLocked,
-  ]);
+    return filtered.length > 0 ? filtered : units;
+  }, [units, activeGradeId, activeSemester, accessPolicy, isUnitAdminLocked]);
 
-  const getPracticalProgress = useCallback((): number => {
-    const gradeLanguages = programmingLanguages.filter(
+  const gradeExams = useMemo(
+    () =>
+      cumulativeExams.filter(
+        (e) =>
+          e.gradeId === activeGradeId &&
+          !isExamEffectiveTermLocked(e, activeSemester, accessPolicy) &&
+          !isExamAdminLocked(e.id),
+      ),
+    [cumulativeExams, activeGradeId, activeSemester, accessPolicy, isExamAdminLocked],
+  );
+
+  const gradeLanguages = useMemo(() => {
+    const filtered = programmingLanguages.filter(
       (l) =>
         l.gradeId === activeGradeId &&
         !isTrackEffectiveTermLocked(l, activeSemester, accessPolicy) &&
         !isTrackAdminLocked(l.id),
     );
-    return calcPracticalProgress(
-      progress,
-      gradeLanguages.length > 0 ? gradeLanguages : programmingLanguages,
-    );
-  }, [
-    activeGradeId,
-    progress,
-    programmingLanguages,
-    activeSemester,
-    accessPolicy,
-    isTrackAdminLocked,
-  ]);
+    return filtered.length > 0 ? filtered : programmingLanguages;
+  }, [programmingLanguages, activeGradeId, activeSemester, accessPolicy, isTrackAdminLocked]);
 
-  const getOverallProgress = useCallback(
-    (): number => Math.round((getTheoreticalProgress() + getPracticalProgress()) / 2),
-    [getTheoreticalProgress, getPracticalProgress],
+  const getTheoreticalProgress = useCallback(
+    (): number => calcTheoreticalProgress(progress, gradeUnits, gradeExams),
+    [progress, gradeUnits, gradeExams],
   );
+
+  const getPracticalProgress = useCallback(
+    (): number => calcPracticalProgress(progress, gradeLanguages),
+    [progress, gradeLanguages],
+  );
+
+  const getOverallProgress = useCallback((): number => {
+    // Grade-1 tracks ship with no topics yet, so the practical component
+    // has no items: exclude it from the average instead of counting it as
+    // 0, which used to cap overall progress at 50% for grade-1 students.
+    const theoreticalItems =
+      new Set(gradeUnits.flatMap((u) => u.lessons.map((l) => l.id))).size +
+      gradeUnits.length +
+      gradeExams.length;
+    const practicalItems =
+      new Set(gradeLanguages.flatMap((l) => l.topics.map((t) => t.id))).size * 2;
+    const theoretical = getTheoreticalProgress();
+    const practical = getPracticalProgress();
+    if (theoreticalItems === 0 && practicalItems === 0) return 0;
+    if (theoreticalItems === 0) return practical;
+    if (practicalItems === 0) return theoretical;
+    return Math.round((theoretical + practical) / 2);
+  }, [gradeUnits, gradeExams, gradeLanguages, getTheoreticalProgress, getPracticalProgress]);
 
   const recentResults = useMemo(
     () =>

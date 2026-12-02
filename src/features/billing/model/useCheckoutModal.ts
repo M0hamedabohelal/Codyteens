@@ -87,7 +87,19 @@ export function useCheckoutModal({
     initialPlan === 'term-1' ||
     initialPlan === 'term-2';
 
+  // The exact term plan the checkout bills. 'term-2' falls back to 'term-1'
+  // while semester 2 is locked (the term-2 card is disabled then, and the
+  // server rejects term-2 orders in that window anyway).
+  const effectiveInitialTermPlan: 'term' | 'term-1' | 'term-2' | 'bundle' =
+    initialPlan === 'term-2' && isTerm2Locked
+      ? 'term-1'
+      : initialPlan === 'term-1' || initialPlan === 'term-2' || initialPlan === 'bundle'
+        ? initialPlan
+        : 'term';
+
   const [selectedPlan, setSelectedPlan] = useState<'unit' | 'term'>(isTermLike ? 'term' : 'unit');
+  const [selectedTermPlan, setSelectedTermPlan] =
+    useState<'term' | 'term-1' | 'term-2' | 'bundle'>(effectiveInitialTermPlan);
   const [selectedUnits, setSelectedUnits] = useState<string[]>(resolveInitialIds);
   const [activeTab, setActiveTab] = useState<PaymentTab>('wallets');
   const [copiedType, setCopiedType] = useState<string | null>(null);
@@ -163,10 +175,11 @@ export function useCheckoutModal({
     if (wasOpenRef.current) return;
     wasOpenRef.current = true;
     setSelectedPlan(isTermLike ? 'term' : 'unit');
+    setSelectedTermPlan(effectiveInitialTermPlan);
     setSelectedUnits(resolveInitialIds());
     resetVoucherState();
     setCopiedType(null);
-  }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId]);
+  }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId, effectiveInitialTermPlan]);
 
   const toggleUnit = (id: string) => {
     setSelectedUnits((prev) =>
@@ -197,7 +210,9 @@ export function useCheckoutModal({
 
   const handleCreateOnlineOrder = async () => {
     const order = await onlineOrder.createOrder({
-      plan: selectedPlan,
+      // Send the exact plan so the server bills the semester/bundle price,
+      // not the full-term price.
+      plan: selectedPlan === 'term' ? selectedTermPlan : 'unit',
       unitIds: selectedUnits,
     });
     if (order) {

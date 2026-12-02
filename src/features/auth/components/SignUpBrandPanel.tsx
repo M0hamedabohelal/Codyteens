@@ -58,15 +58,15 @@ export const SignUpBrandPanel: React.FC = () => (
       </p>
 
       <div className="grid grid-cols-3 gap-2.5 w-full max-w-md pt-4 border-t border-white/10 text-xs">
-        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-sm transition-transform hover:scale-[1.02]">
           <span className="font-bold text-white block font-heading">منهج معتمد</span>
           <span className="text-xs text-white/75 block mt-0.5">أولى وتانية ثانوي</span>
         </div>
-        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-sm transition-transform hover:scale-[1.02]">
           <span className="font-bold text-white block font-heading">محرر كود</span>
           <span className="text-xs text-white/75 block mt-0.5">Python مباشر</span>
         </div>
-        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-xs transition-transform hover:scale-[1.02]">
+        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-center backdrop-blur-sm transition-transform hover:scale-[1.02]">
           <span className="font-bold text-white block font-heading">امتحان تابلت</span>
           <span className="text-xs text-white/75 block mt-0.5">تصحيح فوري</span>
         </div>

@@ -6,9 +6,9 @@ import crypto from 'node:crypto';
  * All gateway calls go through the `fetchFn` parameter (defaulting to the
  * global `fetch`) so unit tests can mock the gateway without touching the
  * network. No live gateway credentials exist in this repo; these functions
- * implement the documented server-side hand-off (auth token -> intention ->
- * payment key -> hosted URL for Paymob; charge/reference creation for Fawry)
- * and have NOT been verified against a live gateway.
+ * implement the documented server-side hand-off (auth token -> order
+ * registration -> payment key -> hosted URL for Paymob; charge/reference
+ * creation for Fawry) and have NOT been verified against a live gateway.
  */
 
 export type GatewayFetch = (
@@ -58,14 +58,18 @@ export interface PaymobHandoffResult {
   ok: boolean;
   paymentUrl?: string;
   paymentToken?: string;
+  /** Paymob-side order id, stored on the local order for reconciliation. */
+  paymobOrderId?: number;
   error?: string;
 }
 
 /**
- * Paymob hand-off: auth token -> payment intention (payment key) -> hosted
- * payment URL. `amountCents` is in piasters, currency is always EGP, and the
- * server-generated `merchantOrderId` (`ord_…`) is sent as `order_id` so the
- * webhook can be matched back to our order.
+ * Paymob hand-off: auth token -> order registration -> payment intention
+ * (payment key) -> hosted payment URL. `amountCents` is in piasters,
+ * currency is always EGP. The payment-keys request must carry the Paymob
+ * order id returned by `/api/ecommerce/orders` — the local `ord_…` id is
+ * sent to Paymob only as `merchant_order_id`, so the webhook can be
+ * matched back to our order.
  */
 export async function createPaymobPayment(
   input: PaymobHandoffInput,
@@ -82,6 +86,25 @@ export async function createPaymobPayment(
     const authToken = auth.ok ? (auth.data.token as string | undefined) : undefined;
     if (!authToken) return { ok: false, error: 'paymob_auth_failed' };
 
+    const orderRes = await fetchFn(`${PAYMOB_BASE}/api/ecommerce/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        auth_token: authToken,
+        delivery_needed: false,
+        amount_cents: Math.trunc(input.amountCents),
+        currency: 'EGP',
+        merchant_order_id: input.merchantOrderId,
+        items: [],
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const order = await readJson(orderRes);
+    const paymobOrderId = order.ok ? (order.data.id as number | undefined) : undefined;
+    if (typeof paymobOrderId !== 'number') {
+      return { ok: false, error: 'paymob_order_failed' };
+    }
+
     const keyRes = await fetchFn(`${PAYMOB_BASE}/api/acceptance/payment_keys`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -89,7 +112,7 @@ export async function createPaymobPayment(
         auth_token: authToken,
         amount_cents: Math.trunc(input.amountCents),
         expiration: 3600,
-        order_id: input.merchantOrderId,
+        order_id: paymobOrderId,
         billing_data: {
           first_name: (input.customerName || 'CodyTeens').trim().slice(0, 50) || 'CodyTeens',
           last_name: 'Student',
@@ -117,6 +140,7 @@ export async function createPaymobPayment(
     return {
       ok: true,
       paymentToken,
+      paymobOrderId,
       paymentUrl: `${PAYMOB_BASE}/api/acceptance/iframes/${encodeURIComponent(input.iframeId)}?payment_token=${encodeURIComponent(paymentToken)}`,
     };
   } catch {

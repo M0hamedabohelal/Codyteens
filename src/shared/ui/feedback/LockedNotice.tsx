@@ -28,6 +28,7 @@ export const LockedNotice: React.FC<LockedNoticeProps> = ({
 
   return (
     <div
+      role="status"
       className={`rounded-card border p-5 sm:p-8 text-center flex flex-col items-center shadow-xs ${
         isSubscription
           ? 'border-[var(--primary)]/35 bg-[var(--surface)]'
@@ -37,6 +38,7 @@ export const LockedNotice: React.FC<LockedNoticeProps> = ({
       } ${className}`}
     >
       <div
+        aria-hidden="true"
         className={`w-[52px] h-[52px] rounded-2xl flex items-center justify-center mb-4 border ${
           isSubscription
             ? 'bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary)]/20'

@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.config.{js,mjs,ts}\" \"next.config.ts\" \"package.json\" \"tsconfig.json\" \"tailwind.config.js\" \"postcss.config.js\"",
     "check:env": "node scripts/check-env.mjs",
+    "cleanup": "node scripts/cleanup-expired.mjs",
     "seed": "node scripts/seed-test-db.mjs"
   },
   "dependencies": {

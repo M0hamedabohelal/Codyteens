@@ -184,7 +184,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
                           }`}
                         >
                           {cumLocked ? (
-                            <Lock className="w-4.5 h-4.5" />
+                            <Lock className="w-[18px] h-[18px]" />
                           ) : (
                             <Sparkles className="w-5 h-5" />
                           )}

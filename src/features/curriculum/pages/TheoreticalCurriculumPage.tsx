@@ -60,9 +60,12 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const currentGrade = mockGrades.find((g) => g.id === activeGradeId) || mockGrades[0];
 
   const handleGradeChange = useCallback(
-    (newGradeId: string) => {
+    async (newGradeId: string) => {
+      // Server first: only switch the local progress grade after the
+      // server accepts the grade change (blocked after a subscription).
+      const ok = await setGrade(newGradeId);
+      if (!ok) return;
       setSelectedGradeId(newGradeId);
-      setGrade(newGradeId);
       setSelectedSemester('sem-1');
     },
     [setSelectedGradeId, setGrade],

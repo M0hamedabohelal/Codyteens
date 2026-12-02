@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, getAdminEmails, getSessionSecret, toPublicUser, verifySession } from '@/lib/session';
 import { revokeSessionJti } from '@/lib/server/db/sessionRevocations';
-import { checkRateLimit } from '@/lib/server/db';
+import { consumeRateLimits } from '@/lib/server/db';
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
 import {
@@ -122,11 +122,16 @@ export async function POST(request: NextRequest) {
   const emailRateLimitKey = `auth:email:${email}`;
   const ipRateLimitKey = `auth:ip:${clientIp}`;
 
-  const emailRateLimit = checkRateLimit(emailRateLimitKey, 5, 15 * 60);
-  const ipRateLimit = checkRateLimit(ipRateLimitKey, 20, 15 * 60);
+  // Atomic consume (2.2): the check and the increment happen in one
+  // IMMEDIATE transaction, so parallel login/signup attempts cannot race
+  // past the cap the way check-then-record could.
+  const rateResult = consumeRateLimits([
+    { key: emailRateLimitKey, maxAttempts: 5, windowSeconds: 15 * 60 },
+    { key: ipRateLimitKey, maxAttempts: 20, windowSeconds: 15 * 60 },
+  ]);
 
-  if (!emailRateLimit.allowed || !ipRateLimit.allowed) {
-    const retryAfter = Math.max(emailRateLimit.retryAfter || 60, ipRateLimit.retryAfter || 60);
+  if (!rateResult.allowed) {
+    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
     return NextResponse.json(
       {
         error: 'rate_limited',
