@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { QuizEngine } from '@/features/quiz/components/QuizEngine';
+import { QuizEngine } from '@/features/quiz/components/session/QuizEngine';
 import type { ExamResult, Question } from '@/shared/types';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const questions: Question[] = [
@@ -57,6 +57,7 @@ describe('QuizEngine interactions', () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.unstubAllGlobals();
   });
 
@@ -117,6 +118,35 @@ describe('QuizEngine interactions', () => {
       quizId: 'quiz-test',
     });
     expect(screen.getAllByRole('radio').every((radio) => radio.getAttribute('aria-checked') === 'false')).toBe(true);
+  });
+
+  it('cancelling the submit confirmation keeps the quiz open and never calls evaluate', async () => {
+    const fetchMock = mockFetch();
+    const onComplete = vi.fn();
+    render(
+      <QuizEngine
+        title="Colors"
+        questions={questions}
+        quizId="quiz-test"
+        quizType="lesson"
+        onComplete={onComplete}
+      />,
+    );
+
+    fireEvent.click((await screen.findAllByRole('radio'))[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'السؤال التالي' }));
+    fireEvent.click((await screen.findAllByRole('radio'))[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'تسليم الإجابات' }));
+    expect(screen.getByRole('button', { name: 'نعم، تسليم الاختبار' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'مراجعة الأسئلة' }));
+
+    // Still on the last question, nothing submitted.
+    expect(await screen.findByText('Which color is second?')).toBeTruthy();
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url) === '/api/curriculum/quiz/evaluate'),
+    ).toBe(false);
+    expect(onComplete).not.toHaveBeenCalled();
   });
 
   it('submits the selected display indexes with the signed option-order token', async () => {

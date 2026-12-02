@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { adminControlService } from '@/features/admin/lib/adminControlService';
+import { apiFetch } from '@/lib/client/api';
 import { buildParentFollowUpMessage } from '@/features/admin/lib/parentReport';
 import { ITEM_NAMES, StudentUser } from '@/features/admin/lib/studentFormatters';
 
@@ -103,7 +104,7 @@ export function useAdminStudents() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetch('/api/admin/data', { credentials: 'same-origin', cache: 'no-store' });
+      const res = await apiFetch('/api/admin/data', { cache: 'no-store' });
       if (res.status === 403) {
         setLoadError('هذه البيانات متاحة للمشرفين فقط.');
         return;

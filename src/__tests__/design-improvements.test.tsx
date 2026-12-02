@@ -2,10 +2,10 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect, vi } from 'vitest';
 import { isValidPdfUrl } from '@/shared/lib/media';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
 import { Footer } from '@/shell/layouts/Footer';
 import { RootProviders } from '@/shell/providers';
-import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
+import { CheckoutModal } from '@/features/billing/components/checkout/CheckoutModal';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),

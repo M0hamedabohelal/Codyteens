@@ -78,10 +78,10 @@ describe('Honest Content Policy Regression Gate (V5-05)', () => {
       'src/features/billing/components/pricing/PricingGrade2Plans.tsx',
       'src/features/billing/components/pricing/PricingProgrammingSection.tsx',
       'src/features/billing/components/pricing/PricingComparisonFaq.tsx',
-      'src/features/marketing/components/PricingSection.tsx',
-      'src/features/marketing/components/TracksSection.tsx',
+      'src/features/marketing/components/sections/PricingSection.tsx',
+      'src/features/marketing/components/sections/TracksSection.tsx',
       'src/features/marketing/components/hero/HeroSection.tsx',
-      'src/features/marketing/components/FaqSection.tsx',
+      'src/features/marketing/components/sections/FaqSection.tsx',
       'src/shell/layouts/Footer.tsx',
     ];
 

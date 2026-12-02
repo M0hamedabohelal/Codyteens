@@ -181,11 +181,11 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                   )}
                   <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                   {adminLocked ? (
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                    <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">
                       مغلق من الإدارة
                     </span>
                   ) : termLocked ? (
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                    <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">
                       مغلق — الترم الثاني
                     </span>
                   ) : freePreview ? (
@@ -245,7 +245,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                 )}
                 <span className="text-xs text-[var(--ink)] truncate flex-1">{u.shortName}</span>
                 {adminLocked ? (
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                  <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">
                     مغلق من الإدارة
                   </span>
                 ) : !trackReady ? (

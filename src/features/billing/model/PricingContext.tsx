@@ -9,7 +9,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   GRADE_PRICING,
   ALL_PRICING_ITEMS,
-  type FullTermPlan,
   type GradePricing,
   type PricingItem,
 } from '@/features/billing/data/pricingPlans';
@@ -23,6 +22,7 @@ import {
   DEFAULT_ACCESS_CONTROL_POLICY,
   sanitizeAccessControlPolicy,
 } from '@/lib/accessControlPolicy';
+import { apiFetch } from '@/lib/client/api';
 
 type PricingMap = Record<string, GradePricing>;
 
@@ -49,7 +49,7 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/pricing', { cache: 'no-store' });
+      const res = await apiFetch('/api/pricing', { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as {
         pricing?: PricingMap;
@@ -119,9 +119,4 @@ export function usePricing(): PricingApi {
   const ctx = useContext(PricingContext);
   if (!ctx) throw new Error('usePricing must be used within PricingProvider');
   return ctx;
-}
-
-/** Term plan helper for surfaces that only need the default grade's plan. */
-export function useTermPlan(gradeId?: string): FullTermPlan {
-  return usePricing().gradePricingFor(gradeId).fullTermPlan;
 }

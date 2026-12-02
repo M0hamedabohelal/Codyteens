@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useProgress } from '@/features/progress';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { ProgressBar } from '@/shared/ui/ProgressBar';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { ProgressBar } from '@/shared/ui/display/ProgressBar';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { ConfirmationDialog } from '@/shared/ui/feedback/ConfirmationDialog';
+import { ProgressResultsTable } from '@/features/progress/components/ProgressResultsTable';
 import { BookOpen, Code2, RotateCcw } from 'lucide-react';
 
 export interface ProgressReportPageProps {
@@ -32,30 +33,43 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
   const pracPercent = getPracticalProgress();
   const overallPercent = getOverallProgress();
 
-  const totalLessons = units.reduce((acc, u) => acc + u.lessons.length, 0);
+  const totalLessons = useMemo(
+    () => units.reduce((acc, u) => acc + u.lessons.length, 0),
+    [units],
+  );
   const completedLessonsCount = progress.completedLessons.length;
   const completedUnitExamsCount = progress.completedUnitExams.length;
 
-  const python = programmingLanguages.find((p) => p.id === 'python');
-  const totalTopics = python ? python.topics.length : 5;
+  const totalTopics = useMemo(() => {
+    const python = programmingLanguages.find((p) => p.id === 'python');
+    return python ? python.topics.length : 5;
+  }, [programmingLanguages]);
   const completedTopicsCount = progress.completedTopics.length;
 
   // Calculate average scores from real student exam results (T0.8)
-  const allResults = Object.values(progress.examResults);
-  const theoResults = allResults.filter(
-    (r) => r.type === 'lesson' || r.type === 'unit_exam' || r.type === 'cumulative_exam',
-  );
-  const pracResults = allResults.filter((r) => r.type === 'topic' || r.type === 'topic_cumulative');
-
-  const theoAverage =
-    theoResults.length > 0
-      ? Math.round(theoResults.reduce((acc, r) => acc + r.percentage, 0) / theoResults.length)
-      : null;
-
-  const pracAverage =
-    pracResults.length > 0
-      ? Math.round(pracResults.reduce((acc, r) => acc + r.percentage, 0) / pracResults.length)
-      : null;
+  const { theoAverage, pracAverage } = useMemo(() => {
+    const allResults = Object.values(progress.examResults);
+    const theoResults = allResults.filter(
+      (r) => r.type === 'lesson' || r.type === 'unit_exam' || r.type === 'cumulative_exam',
+    );
+    const pracResults = allResults.filter(
+      (r) => r.type === 'topic' || r.type === 'topic_cumulative',
+    );
+    return {
+      theoAverage:
+        theoResults.length > 0
+          ? Math.round(
+              theoResults.reduce((acc, r) => acc + r.percentage, 0) / theoResults.length,
+            )
+          : null,
+      pracAverage:
+        pracResults.length > 0
+          ? Math.round(
+              pracResults.reduce((acc, r) => acc + r.percentage, 0) / pracResults.length,
+            )
+          : null,
+    };
+  }, [progress.examResults]);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
@@ -66,7 +80,7 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           onHomeClick={() => onNavigate('/dashboard')}
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <Badge variant="primary" size="sm">
@@ -238,59 +252,7 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
       </div>
 
       {/* 4. Exam Results History Table */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-bold text-brand-navy">سجل نتائج الاختبارات الموثقة</h3>
-
-        {recentResults.length === 0 ? (
-          <Card
-            padding="md"
-            className="border border-[var(--line)] text-center text-xs text-textMuted py-8"
-          >
-            لم تسجل أي نتائج حتى الآن.
-          </Card>
-        ) : (
-          <div className="bg-[var(--surface)] rounded-2xl border border-[var(--line)] overflow-hidden shadow-soft">
-            <div className="overflow-x-auto">
-              <table className="w-full text-start border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="bg-[var(--bg-alt)]/60 text-textMuted font-bold border-b border-[var(--line)]">
-                    <th className="p-4">اسم التقييم / الاختبار</th>
-                    <th className="p-4">النوع</th>
-                    <th className="p-4">الدرجة</th>
-                    <th className="p-4">النسبة</th>
-                    <th className="p-4">التاريخ والوقت</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-brand-border/60">
-                  {recentResults.map((r, idx) => (
-                    <tr key={idx} className="hover:bg-brand-secondaryBg/20">
-                      <td className="p-4 font-bold text-brand-navy">{r.title}</td>
-                      <td className="p-4 text-textMuted">
-                        {r.type === 'lesson'
-                          ? 'اختبار درس'
-                          : r.type === 'unit_exam'
-                            ? 'اختبار وحدة'
-                            : r.type === 'cumulative_exam'
-                              ? 'تراكمي متعدد الوحدات'
-                              : 'تقييم برمجي'}
-                      </td>
-                      <td className="p-4 font-bold text-brand-navy">
-                        {r.score} / {r.totalQuestions}
-                      </td>
-                      <td className="p-4 font-bold">
-                        <span className={r.passed ? 'text-brand-green' : 'text-[var(--danger)]'}>
-                          {r.percentage}%
-                        </span>
-                      </td>
-                      <td className="p-4 text-textMuted font-mono text-xs">{r.date}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
+      <ProgressResultsTable recentResults={recentResults} />
 
       {/* Confirmation Dialog for Reset */}
       <ConfirmationDialog

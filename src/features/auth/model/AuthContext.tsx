@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, UserRole } from '@/shared/types';
 import { logger } from '@/shared/lib/logger';
+import { apiFetch } from '@/lib/client/api';
 
 /**
  * Identity comes from the server, not from localStorage.
@@ -72,8 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     (async () => {
       try {
-        const res = await fetch('/api/auth/session', {
-          credentials: 'same-origin',
+        const res = await apiFetch('/api/auth/session', {
           cache: 'no-store',
         });
         if (!res.ok) {
@@ -119,11 +119,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ): Promise<User | null> => {
       // The role argument is intentionally ignored - the server decides it based on ADMIN_EMAILS & password.
       try {
-        const res = await fetch('/api/auth/session', {
+        const res = await apiFetch('/api/auth/session', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({ action: 'login', email, password, gradeId }),
+          body: { action: 'login', email, password, gradeId },
         });
         if (!res.ok) {
           logger.error('Login failed', res.status);
@@ -151,11 +149,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signup = useCallback(async (data: SignUpData): Promise<User | null> => {
     try {
-      const res = await fetch('/api/auth/session', {
+      const res = await apiFetch('/api/auth/session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
+        body: {
           action: 'signup',
           name: data.name,
           email: data.email,
@@ -163,7 +159,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           gradeId: data.gradeId,
           studentPhone: data.studentPhone,
           parentPhone: data.parentPhone,
-        }),
+        },
       });
       if (!res.ok) {
         logger.error('Signup failed', res.status);
@@ -199,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(async () => {
     try {
-      await fetch('/api/auth/session', { method: 'DELETE', credentials: 'same-origin' });
+      await apiFetch('/api/auth/session', { method: 'DELETE' });
     } catch (e) {
       logger.error('Logout request failed', e);
     }
@@ -230,8 +226,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch('/api/auth/session', {
-        credentials: 'same-origin',
+      const res = await apiFetch('/api/auth/session', {
         cache: 'no-store',
         signal: controller.signal,
       });

@@ -11,8 +11,8 @@ import {
   Phone,
   Settings2,
 } from 'lucide-react';
-import { Modal } from '@/shared/ui/Modal';
-import { Button } from '@/shared/ui/Button';
+import { Modal } from '@/shared/ui/feedback/Modal';
+import { Button } from '@/shared/ui/forms/Button';
 import {
   buildParentFollowUpMessage,
   buildWhatsAppParentUrl,

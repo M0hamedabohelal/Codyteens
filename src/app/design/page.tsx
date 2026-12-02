@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button, Tabs } from '@/shared/ui';
 import { useTheme } from '@/shared/context';
-import { DesignSystemSections } from '@/features/design/DesignSystemSections';
+import { DesignSystemSections } from '@/features/design/components/DesignSystemSections';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 
 const COLOR_TOKENS = [
@@ -67,7 +67,7 @@ export default function DesignSystemPage() {
               size="sm"
               icon={
                 theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
+                  <Sun className="w-4 h-4 text-[var(--gold)]" />
                 ) : (
                   <Moon className="w-4 h-4 text-[var(--primary)]" />
                 )

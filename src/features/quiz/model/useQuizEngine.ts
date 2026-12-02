@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExamResult, Question, StudentProgress } from '@/shared/types';
+import { apiFetch } from '@/lib/client/api';
 import { useQuizKeyboardNavigation } from '@/features/quiz/model/useQuizKeyboardNavigation';
 
 interface UseQuizEngineArgs {
@@ -53,12 +54,10 @@ export function useQuizEngine({
     // Every prepare issues a fresh option shuffle + fresh token, so draft
     // answers from a previous attempt are never restored: they were recorded
     // against a different shuffle and would map to the wrong options.
-    fetch('/api/curriculum/quiz/prepare', {
+    apiFetch('/api/curriculum/quiz/prepare', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
       cache: 'no-store',
-      body: JSON.stringify({ quizId }),
+      body: { quizId },
     })
       .then(async (response) => {
         const data = (await response.json()) as {
@@ -124,11 +123,9 @@ export function useQuizEngine({
     setSubmitError(null);
 
     try {
-      const res = await fetch('/api/curriculum/quiz/evaluate', {
+      const res = await apiFetch('/api/curriculum/quiz/evaluate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ quizId, answers, optionOrderToken }),
+        body: { quizId, answers, optionOrderToken },
       });
 
       if (res.ok) {

@@ -3,12 +3,12 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Button } from '@/shared/ui/Button';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { Button } from '@/shared/ui/forms/Button';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
-import { LessonContentSections } from '@/features/curriculum/components/LessonContentSections';
+import { LessonContentSections } from '@/features/curriculum/components/lesson/LessonContentSections';
 
 export interface LessonDetailPageProps {
   lessonId: string;
@@ -163,7 +163,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] font-heading font-semibold text-xs">
@@ -194,7 +194,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
       <div className="space-y-10">
         <LessonContentSections lesson={lesson} />
 
-        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-5 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
               <QuizIcon className="w-7 h-7" />

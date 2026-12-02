@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Calendar } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
+import { Button } from '@/shared/ui/forms/Button';
 import { type AcademicSemesterId } from '@/lib/academicTermPolicy';
 
 interface AccessSemesterCardProps {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, Clock, Edit2, FileText, HelpCircle, Plus, Trash2 } from 'lucide-react';
 import { Lesson, Unit } from '@/shared/types';
-import { Button } from '@/shared/ui/Button';
+import { Button } from '@/shared/ui/forms/Button';
 
 interface AdminUnitAccordionCardProps {
   unit: Unit;
@@ -26,10 +26,7 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
 }) => (
   <div className="bg-[var(--surface)] rounded-2xl border border-brand-border overflow-hidden shadow-soft transition-all">
     <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-surface border-b border-brand-border/60">
-      <div
-        onClick={() => onToggleExpand(isExpanded ? '' : unit.id)}
-        className="flex items-center gap-3 cursor-pointer flex-1"
-      >
+      <div className="flex items-center gap-3 flex-1">
         <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary font-bold text-sm flex items-center justify-center shrink-0">
           {unit.unitNumber}
         </div>
@@ -55,23 +52,28 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
 
         <button
           onClick={() => onEditUnit(unit)}
-          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors"
+          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
           title="تعديل بيانات الوحدة"
+          aria-label="تعديل بيانات الوحدة"
         >
           <Edit2 className="w-4 h-4" />
         </button>
 
         <button
           onClick={() => onDeleteUnit(unit)}
-          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors"
+          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--danger)]/40"
           title="حذف الوحدة"
+          aria-label="حذف الوحدة"
         >
           <Trash2 className="w-4 h-4" />
         </button>
 
         <button
           onClick={() => onToggleExpand(isExpanded ? '' : unit.id)}
-          className={`p-1.5 rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-alt)] transition-transform duration-200 ${
+          aria-expanded={isExpanded}
+          aria-controls={`admin-unit-panel-${unit.id}`}
+          aria-label={isExpanded ? 'طي الوحدة' : 'توسيع الوحدة'}
+          className={`p-1.5 rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-alt)] transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 ${
             isExpanded ? 'rotate-180' : ''
           }`}
         >
@@ -81,7 +83,7 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
     </div>
 
     {isExpanded && (
-      <div className="p-4 sm:p-6 bg-[var(--bg-alt)]/60 divide-y divide-brand-border/60">
+      <div id={`admin-unit-panel-${unit.id}`} className="p-4 sm:p-6 bg-[var(--bg-alt)]/60 divide-y divide-brand-border/60">
         {unit.lessons.length === 0 ? (
           <p className="text-xs text-textMuted text-center py-4">
             لا توجد دروس مضافة في هذه الوحدة بعد. انقر على &quot;إضافة درس&quot; لإضافة الدرس الأول.
@@ -118,16 +120,18 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
               <div className="flex items-center gap-1.5 self-end sm:self-center">
                 <button
                   onClick={() => onEditLesson(unit, lesson)}
-                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors"
+                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
                   title="تعديل الدرس"
+                  aria-label={`تعديل الدرس: ${lesson.title}`}
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
 
                 <button
                   onClick={() => onDeleteLesson(lesson)}
-                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors"
+                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--danger)]/40"
                   title="حذف الدرس"
+                  aria-label={`حذف الدرس: ${lesson.title}`}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

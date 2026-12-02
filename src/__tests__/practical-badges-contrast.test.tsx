@@ -39,7 +39,15 @@ vi.mock('@/features/auth', () => ({
   useAuth: () => authState,
 }));
 
-import { PracticalCurriculumPage } from '@/features/programming/pages/PracticalCurriculumPage';
+// NOTE: vitest runs with `isolate: false`, so the component module can
+// already sit in the shared module registry (bound to the real
+// `useCurriculum`) from another test file. Import it dynamically after
+// `vi.resetModules()` so this file's mocks apply.
+async function loadPage() {
+  vi.resetModules();
+  const mod = await import('@/features/programming/pages/PracticalCurriculumPage');
+  return mod.PracticalCurriculumPage;
+}
 
 function relativeLuminance(hex: string): number {
   const channels = [1, 3, 5].map((idx) => {
@@ -56,7 +64,8 @@ function contrastRatio(fgHex: string, bgHex: string): number {
 }
 
 describe('PracticalCurriculumPage WCAG AA badge contrast (V6-04)', () => {
-  it('renders accessible contrast colors for Python, Scratch, HTML, and JS badges', () => {
+  it('renders accessible contrast colors for Python, Scratch, HTML, and JS badges', async () => {
+    const PracticalCurriculumPage = await loadPage();
     const html = renderToStaticMarkup(
       <PracticalCurriculumPage onNavigate={vi.fn()} onSelectLanguage={vi.fn()} />,
     );

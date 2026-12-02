@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CheckoutModal } from '@/features/billing/components/CheckoutModal';
+import { CheckoutModal } from '@/features/billing/components/checkout/CheckoutModal';
 import { RootProviders } from '@/shell/providers';
 
 vi.mock('next/navigation', () => ({

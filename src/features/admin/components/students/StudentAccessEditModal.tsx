@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { AlertCircle, Check, CheckCircle2, GraduationCap, Loader2 } from 'lucide-react';
-import { Modal } from '@/shared/ui/Modal';
-import { Button } from '@/shared/ui/Button';
+import { Modal } from '@/shared/ui/feedback/Modal';
+import { Button } from '@/shared/ui/forms/Button';
 import { GRADE_PRICING, PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 import { GRADE_NAMES, StudentUser } from '@/features/admin/lib/studentFormatters';
 

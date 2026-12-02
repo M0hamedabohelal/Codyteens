@@ -13,18 +13,6 @@ export interface User {
   subscribedUnitIds?: string[];
 }
 
-export interface StudentProfile {
-  id: string;
-  name: string;
-  email: string;
-  gradeId: string;
-  nationalId?: string;
-  schoolName?: string;
-  governorate?: string;
-  studentPhone?: string;
-  parentPhone?: string;
-}
-
 export interface Grade {
   id: string;
   name: string;

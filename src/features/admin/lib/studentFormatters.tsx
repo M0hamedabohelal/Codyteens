@@ -1,4 +1,4 @@
-import { Badge } from '@/shared/ui/Badge';
+import { Badge } from '@/shared/ui/display/Badge';
 import { GRADE_PRICING, PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 
 export interface StudentUser {

@@ -3,7 +3,7 @@
 import React from 'react';
 import { BookOpen, Lock, Unlock } from 'lucide-react';
 import { mockGrades } from '@/features/curriculum';
-import { Badge } from '@/shared/ui/Badge';
+import { Badge } from '@/shared/ui/display/Badge';
 import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTermPolicy';
 import { type AccessControlPolicy, type AccessOverrideMode } from '@/lib/accessControlPolicy';
 import { Unit } from '@/shared/types';

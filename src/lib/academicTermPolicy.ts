@@ -6,10 +6,6 @@ export function normalizeSemester(val: unknown): AcademicSemesterId {
   return val === 'sem-2' ? 'sem-2' : 'sem-1';
 }
 
-export function isGradeWithTerms(gradeId?: string): boolean {
-  return gradeId === 'grade-1';
-}
-
 /**
  * Grade 1 is split into Term 1 (sem-1) and Term 2 (sem-2).
  * When the active academic semester is Term 1 ('sem-1'), everything in Term 2

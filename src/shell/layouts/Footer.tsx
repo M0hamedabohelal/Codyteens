@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Code2, ShieldCheck } from 'lucide-react';
-import { COPYRIGHT_YEAR } from './navConfig';
+import { COPYRIGHT_YEAR } from './navbar/navConfig';
 
 const footerLinkFocus =
   'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]';

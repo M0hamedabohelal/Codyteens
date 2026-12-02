@@ -45,7 +45,7 @@ export function HeroSection() {
 
             {/* 3 Quick Visual Summary Chips */}
             <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5 pt-1 max-w-md">
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-start transition-transform hover:scale-[1.02]">
+              <div className="p-2.5 rounded-xl bg-[var(--gold)]/10 border border-[var(--gold)]/25 text-start transition-transform hover:scale-[1.02]">
                 <span className="text-xs font-bold text-[var(--ink)] block font-heading">
                   نواتج التعلم
                 </span>

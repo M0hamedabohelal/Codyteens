@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth';
-import { Button } from '@/shared/ui/Button';
-import { ThemeToggle } from '@/shell/layouts/ThemeToggle';
+import { Button } from '@/shared/ui/forms/Button';
+import { ThemeToggle } from '@/shell/layouts/navbar/ThemeToggle';
 import {
   LayoutDashboard,
   BookOpen,

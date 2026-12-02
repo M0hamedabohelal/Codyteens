@@ -2,10 +2,10 @@ import React from 'react';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
 import { useCurriculum, mockGrades } from '@/features/curriculum';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { ProgressBar } from '@/shared/ui/ProgressBar';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { ProgressBar } from '@/shared/ui/display/ProgressBar';
 import { Play, BookOpen, Code2, ArrowLeft, ChevronLeft, Crown } from 'lucide-react';
 
 export interface StudentDashboardPageProps {
@@ -52,7 +52,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 animate-fade-in">
       {/* 1. Welcome & Greeting Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-[var(--primary)]">
@@ -75,7 +75,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
               <button
                 type="button"
                 onClick={() => onNavigate('/pricing')}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/12 text-[var(--gold-ink)] border border-amber-500/25 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--gold)]/10 text-[var(--gold-ink)] border border-[var(--gold)]/25 hover:bg-[var(--gold)]/20 transition-colors cursor-pointer"
               >
                 <Crown className="w-3 h-3" />
                 <span>حساب مجاني • ترقية الباقة</span>

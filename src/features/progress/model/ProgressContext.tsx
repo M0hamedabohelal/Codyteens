@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { StudentProgress, ExamResult } from '@/shared/types';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
@@ -9,32 +9,9 @@ import { type AcademicSemesterId } from '@/lib/academicTermPolicy';
 import {
   type AccessControlEntry,
   type AccessControlPolicy,
-  getExamAccessOverride,
-  getTrackAccessOverride,
-  getUnitAccessOverride,
-  isEntryAdminLocked,
-  isEntryFreePreview,
-  isExamEffectiveTermLocked,
-  isTrackEffectiveTermLocked,
-  isUnitEffectiveTermLocked,
 } from '@/lib/accessControlPolicy';
-import {
-  isUnitTermLocked as checkUnitTermLocked,
-  isPracticalTrackTermLocked as checkTrackTermLocked,
-  isLessonLocked as checkLessonLocked,
-  isLessonCompleted as checkLessonCompleted,
-  isUnitExamLocked as checkUnitExamLocked,
-  isUnitExamCompleted as checkUnitExamCompleted,
-  isCumulativeExamLocked as checkCumulativeExamLocked,
-  isCumulativeExamCompleted as checkCumulativeExamCompleted,
-  isTopicLocked as checkTopicLocked,
-  isTopicCompleted as checkTopicCompleted,
-  isTopicCumulativeLocked as checkTopicCumulativeLocked,
-  isTopicCumulativeCompleted as checkTopicCumulativeCompleted,
-  getTheoreticalProgress as calcTheoreticalProgress,
-  getPracticalProgress as calcPracticalProgress,
-} from '../lib/progressRules';
 import { isDevEnv, useProgressSync } from './useProgressSync';
+import { useProgressDerived } from './useProgressDerived';
 
 export { sanitizeCachedDisplayProgress } from './progressStorage';
 
@@ -98,183 +75,138 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     toggleDemoUnlockAll,
   } = useProgressSync(user, isReady);
 
-  const getUnitOverride = (unitId: string) => getUnitAccessOverride(accessPolicy, unitId);
-  const getTrackOverride = (languageId: string) => getTrackAccessOverride(accessPolicy, languageId);
-  const getExamOverride = (examId: string) => getExamAccessOverride(accessPolicy, examId);
-
-  const isUnitAdminLocked = (unitId: string) => isEntryAdminLocked(getUnitOverride(unitId));
-  const isUnitFreePreview = (unitId: string) => isEntryFreePreview(getUnitOverride(unitId));
-  const isTrackAdminLocked = (languageId: string) =>
-    isEntryAdminLocked(getTrackOverride(languageId));
-  const isTrackFreePreview = (languageId: string) =>
-    isEntryFreePreview(getTrackOverride(languageId));
-  const isExamAdminLocked = (examId: string) => isEntryAdminLocked(getExamOverride(examId));
-  const isExamFreePreview = (examId: string) => isEntryFreePreview(getExamOverride(examId));
-
-  const isUnitTermLocked = (unitId: string) =>
-    checkUnitTermLocked(
-      units.find((u) => u.id === unitId),
-      activeSemester,
-      accessPolicy,
-    );
-  const isExamTermLocked = (examId: string) =>
-    isExamEffectiveTermLocked(
-      cumulativeExams.find((e) => e.id === examId),
-      activeSemester,
-      accessPolicy,
-    );
-  const isTrackTermLocked = (languageId: string) =>
-    checkTrackTermLocked(
-      programmingLanguages.find((l) => l.id === languageId),
-      activeSemester,
-      accessPolicy,
-    );
-
   const effectiveDemoUnlock = isDevEnv && demoUnlockAll;
+  const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
 
-  const isLessonLocked = (lessonId: string, unitId: string) =>
-    checkLessonLocked(
+  // Memoized selectors (see useProgressDerived): without them, every provider
+  // render handed every consumer a new value object and ~30 new function
+  // identities, re-rendering the whole app. Destructured (not `derived.*`) so
+  // the value below only changes when a selector identity actually changes.
+  const {
+    getUnitOverride,
+    getTrackOverride,
+    getExamOverride,
+    isUnitAdminLocked,
+    isUnitFreePreview,
+    isTrackAdminLocked,
+    isTrackFreePreview,
+    isExamAdminLocked,
+    isExamFreePreview,
+    isUnitTermLocked,
+    isExamTermLocked,
+    isTrackTermLocked,
+    isLessonLocked,
+    isLessonCompleted,
+    isUnitExamLocked,
+    isUnitExamCompleted,
+    isCumulativeExamLocked,
+    isCumulativeExamCompleted,
+    isTopicLocked,
+    isTopicCompleted,
+    isTopicCumulativeLocked,
+    isTopicCumulativeCompleted,
+    getTheoreticalProgress,
+    getPracticalProgress,
+    getOverallProgress,
+    recentResults,
+    isUnitPurchased,
+  } = useProgressDerived({
+    progress,
+    units,
+    cumulativeExams,
+    programmingLanguages,
+    activeSemester,
+    accessPolicy,
+    effectiveDemoUnlock,
+    activeGradeId,
+  });
+
+  const value = useMemo<ProgressContextType>(
+    () => ({
       progress,
-      lessonId,
-      unitId,
-      units,
-      effectiveDemoUnlock,
+      isHydrated,
       activeSemester,
+      isTerm2Locked,
       accessPolicy,
-    );
-  const isLessonCompleted = (lessonId: string) => checkLessonCompleted(progress, lessonId);
-  const isUnitExamLocked = (unitId: string) =>
-    checkUnitExamLocked(progress, unitId, units, effectiveDemoUnlock, activeSemester, accessPolicy);
-  const isUnitExamCompleted = (unitId: string) => checkUnitExamCompleted(progress, unitId);
-  const isCumulativeExamLocked = (examId: string) =>
-    checkCumulativeExamLocked(
+      getUnitOverride,
+      getTrackOverride,
+      getExamOverride,
+      isUnitAdminLocked,
+      isUnitFreePreview,
+      isTrackAdminLocked,
+      isTrackFreePreview,
+      isExamAdminLocked,
+      isExamFreePreview,
+      setSelectedGradeId,
+      isUnitTermLocked,
+      isExamTermLocked,
+      isTrackTermLocked,
+      isLessonLocked,
+      isLessonCompleted,
+      isUnitExamLocked,
+      isUnitExamCompleted,
+      isCumulativeExamLocked,
+      isCumulativeExamCompleted,
+      isTopicLocked,
+      isTopicCompleted,
+      isTopicCumulativeLocked,
+      isTopicCumulativeCompleted,
+      refreshProgress,
+      applyServerProgress,
+      setLastActive,
+      resetProgress,
+      demoUnlockAll: effectiveDemoUnlock,
+      toggleDemoUnlockAll,
+      getTheoreticalProgress,
+      getPracticalProgress,
+      getOverallProgress,
+      recentResults,
+      isUnitPurchased,
+    }),
+    [
       progress,
-      examId,
-      cumulativeExams,
-      effectiveDemoUnlock,
+      isHydrated,
       activeSemester,
+      isTerm2Locked,
       accessPolicy,
-    );
-  const isCumulativeExamCompleted = (examId: string) =>
-    checkCumulativeExamCompleted(progress, examId);
-  const isTopicLocked = (topicId: string, languageId: string) =>
-    checkTopicLocked(
-      progress,
-      topicId,
-      languageId,
-      programmingLanguages,
+      getUnitOverride,
+      getTrackOverride,
+      getExamOverride,
+      isUnitAdminLocked,
+      isUnitFreePreview,
+      isTrackAdminLocked,
+      isTrackFreePreview,
+      isExamAdminLocked,
+      isExamFreePreview,
+      setSelectedGradeId,
+      isUnitTermLocked,
+      isExamTermLocked,
+      isTrackTermLocked,
+      isLessonLocked,
+      isLessonCompleted,
+      isUnitExamLocked,
+      isUnitExamCompleted,
+      isCumulativeExamLocked,
+      isCumulativeExamCompleted,
+      isTopicLocked,
+      isTopicCompleted,
+      isTopicCumulativeLocked,
+      isTopicCumulativeCompleted,
+      refreshProgress,
+      applyServerProgress,
+      setLastActive,
+      resetProgress,
       effectiveDemoUnlock,
-      activeSemester,
-      accessPolicy,
-    );
-  const isTopicCompleted = (topicId: string) => checkTopicCompleted(progress, topicId);
-  const isTopicCumulativeLocked = (topicId: string, languageId: string) =>
-    checkTopicCumulativeLocked(
-      progress,
-      topicId,
-      languageId,
-      programmingLanguages,
-      effectiveDemoUnlock,
-      activeSemester,
-      accessPolicy,
-    );
-  const isTopicCumulativeCompleted = (topicId: string) =>
-    checkTopicCumulativeCompleted(progress, topicId);
-
-  const getTheoreticalProgress = (): number => {
-    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
-    const gradeUnits = units.filter(
-      (u) =>
-        u.gradeId === activeGradeId &&
-        !isUnitEffectiveTermLocked(u, activeSemester, accessPolicy) &&
-        !isUnitAdminLocked(u.id),
-    );
-    const gradeExams = cumulativeExams.filter(
-      (e) =>
-        e.gradeId === activeGradeId &&
-        !isExamEffectiveTermLocked(e, activeSemester, accessPolicy) &&
-        !isExamAdminLocked(e.id),
-    );
-    return calcTheoreticalProgress(
-      progress,
-      gradeUnits.length > 0 ? gradeUnits : units,
-      gradeExams,
-    );
-  };
-
-  const getPracticalProgress = (): number => {
-    const activeGradeId = user?.gradeId || progress.selectedGradeId || 'grade-2';
-    const gradeLanguages = programmingLanguages.filter(
-      (l) =>
-        l.gradeId === activeGradeId &&
-        !isTrackEffectiveTermLocked(l, activeSemester, accessPolicy) &&
-        !isTrackAdminLocked(l.id),
-    );
-    return calcPracticalProgress(
-      progress,
-      gradeLanguages.length > 0 ? gradeLanguages : programmingLanguages,
-    );
-  };
-
-  const getOverallProgress = (): number =>
-    Math.round((getTheoreticalProgress() + getPracticalProgress()) / 2);
-
-  const recentResults = Object.values(progress.examResults || {}).sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      toggleDemoUnlockAll,
+      getTheoreticalProgress,
+      getPracticalProgress,
+      getOverallProgress,
+      recentResults,
+      isUnitPurchased,
+    ],
   );
 
-  const isUnitPurchased = (unitId: string): boolean =>
-    effectiveDemoUnlock ||
-    progress.subscriptionType === 'term' ||
-    (progress.subscribedUnitIds || []).includes(unitId);
-
-  return (
-    <ProgressContext.Provider
-      value={{
-        progress,
-        isHydrated,
-        activeSemester,
-        isTerm2Locked,
-        accessPolicy,
-        getUnitOverride,
-        getTrackOverride,
-        getExamOverride,
-        isUnitAdminLocked,
-        isUnitFreePreview,
-        isTrackAdminLocked,
-        isTrackFreePreview,
-        isExamAdminLocked,
-        isExamFreePreview,
-        setSelectedGradeId,
-        isUnitTermLocked,
-        isExamTermLocked,
-        isTrackTermLocked,
-        isLessonLocked,
-        isLessonCompleted,
-        isUnitExamLocked,
-        isUnitExamCompleted,
-        isCumulativeExamLocked,
-        isCumulativeExamCompleted,
-        isTopicLocked,
-        isTopicCompleted,
-        isTopicCumulativeLocked,
-        isTopicCumulativeCompleted,
-        refreshProgress,
-        applyServerProgress,
-        setLastActive,
-        resetProgress,
-        demoUnlockAll: effectiveDemoUnlock,
-        toggleDemoUnlockAll,
-        getTheoreticalProgress,
-        getPracticalProgress,
-        getOverallProgress,
-        recentResults,
-        isUnitPurchased,
-      }}
-    >
-      {children}
-    </ProgressContext.Provider>
-  );
+  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 };
 
 export const useOptionalProgress = () => useContext(ProgressContext);

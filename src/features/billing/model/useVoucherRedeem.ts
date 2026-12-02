@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { apiFetch } from '@/lib/client/api';
 import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
 import { useOptionalProgress } from '@/features/progress';
@@ -61,17 +62,15 @@ export function useVoucherRedeem({
 
     setVoucherLoading(true);
     try {
-      const res = await fetch('/api/subscription', {
+      const res = await apiFetch('/api/subscription', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
+        body: {
           action: 'redeem',
           code: cleanCode,
           plan: selectedPlan,
           unitId: selectedItems[0]?.id,
           unitIds: selectedUnits,
-        }),
+        },
       });
       const data = await res.json();
       setVoucherLoading(false);

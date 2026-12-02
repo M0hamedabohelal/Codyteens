@@ -3,14 +3,14 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
-import { TopicConceptSections } from '@/features/programming/components/TopicConceptSections';
-import { TopicPracticeMedia } from '@/features/programming/components/TopicPracticeMedia';
+import { TopicConceptSections } from '@/features/programming/components/topic/TopicConceptSections';
+import { TopicPracticeMedia } from '@/features/programming/components/topic/TopicPracticeMedia';
 
 export interface ProgrammingTopicPageProps {
   topicId: string;
@@ -134,7 +134,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
         onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
       />
 
-      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="purple" size="sm">
@@ -181,7 +181,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
           onIdeOpenChange={handleIdeOpenChange}
         />
 
-        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
+        <div className="rounded-card bg-[var(--surface)] border border-[var(--line)] p-5 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all hover:border-[var(--primary)]/50">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shadow-lg shadow-[var(--primary)]/20 shrink-0">
               <QuizIcon className="w-7 h-7" />

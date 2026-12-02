@@ -20,7 +20,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
   <div
     className={`p-7 rounded-card bg-[var(--surface)] border-2 flex flex-col justify-between relative transition-all ${
       isTerm2Locked
-        ? 'border-dashed border-slate-300 dark:border-slate-700 opacity-75'
+        ? 'border-dashed border-[var(--line)] opacity-75'
         : 'border-emerald-500/40 shadow-soft hover:border-emerald-500'
     }`}
   >
@@ -29,7 +29,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
         <div
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
             isTerm2Locked
-              ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              ? 'bg-[var(--bg-alt)] text-[var(--ink-muted)]'
               : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
           }`}
         >
@@ -37,7 +37,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
           الترم الثاني
         </div>
         {isTerm2Locked && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--gold)]/10 text-[var(--gold-ink)]">
             <Lock className="w-3 h-3" />
             مغلق حالياً
           </span>
@@ -55,7 +55,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
       <div className="mb-6">
         <div className="flex items-baseline gap-2">
           <span
-            className={`text-4xl font-bold ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+            className={`text-4xl font-bold ${isTerm2Locked ? 'text-[var(--ink-muted)]' : 'text-emerald-600'}`}
           >
             {gradePricing.term2Plan?.price ?? 110}
           </span>
@@ -69,19 +69,19 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
       <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
         <li className="flex items-center gap-2">
           <Check
-            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-[var(--ink-muted)]' : 'text-emerald-600'}`}
           />
           <span>الوحدة 3: تصميم صفحات الويب بلغة HTML</span>
         </li>
         <li className="flex items-center gap-2">
           <Check
-            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-[var(--ink-muted)]' : 'text-emerald-600'}`}
           />
           <span>الوحدة 4: الأمن الرقمي والأخلاقيات والـ AI</span>
         </li>
         <li className="flex items-center gap-2">
           <Check
-            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+            className={`w-3.5 h-3.5 shrink-0 ${isTerm2Locked ? 'text-[var(--ink-muted)]' : 'text-emerald-600'}`}
           />
           <span>كويزات الدروس الفورية + اختبار تراكمي بعد كل وحدة</span>
         </li>
@@ -92,7 +92,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
       <button
         type="button"
         disabled
-        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed flex items-center justify-center gap-1.5"
+        className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)] cursor-not-allowed flex items-center justify-center gap-1.5"
       >
         <Lock className="w-3.5 h-3.5" />
         <span>مغلق حالياً (يفتح في الترم الثاني)</span>

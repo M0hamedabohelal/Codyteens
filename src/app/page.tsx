@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { AnimatedBackground } from '@/shared/ui/AnimatedBackground';
-import { Navbar } from '@/shell/layouts/Navbar';
+import { AnimatedBackground } from '@/shared/ui/display/AnimatedBackground';
+import { Navbar } from '@/shell/layouts/navbar/Navbar';
 import { Footer } from '@/shell/layouts/Footer';
 
 export const revalidate = 300;

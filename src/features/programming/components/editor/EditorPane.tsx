@@ -113,7 +113,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"
-          className="flex-1 w-full bg-transparent text-emerald-200 placeholder:text-slate-600 font-mono text-xs sm:text-sm p-3 leading-6 resize-none focus:outline-none border-none selection:bg-emerald-500/30 overflow-y-auto ide-dark-scroll"
+          className="flex-1 w-full bg-transparent text-emerald-200 placeholder:text-slate-600 font-mono text-xs sm:text-sm p-3 leading-6 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]/50 border-none selection:bg-emerald-500/30 overflow-y-auto ide-dark-scroll"
           placeholder={`Write ${currentLang.nameEn} code here...`}
         />
       </div>

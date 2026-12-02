@@ -1,8 +1,8 @@
 import React from 'react';
 import { Lock, Unlock } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import type { AcademicSemesterId } from '@/lib/academicTermPolicy';
 
 interface AdminTermControlCardProps {

@@ -7,11 +7,12 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Save, CheckCircle2, Wallet, Loader2, Tag } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { GRADE_PRICING, type GradePricing } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
+import { apiFetch } from '@/lib/client/api';
 
 interface DraftGrade {
   perUnitPrice: string;
@@ -100,11 +101,9 @@ export const AdminPricingPage: React.FC = () => {
         body[gradeId] = { perUnitPrice: perUnit, termPrice: term, itemPrices };
       }
 
-      const res = await fetch('/api/admin/pricing', {
+      const res = await apiFetch('/api/admin/pricing', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify(body),
+        body,
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));

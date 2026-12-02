@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { QuestionModal } from '@/features/admin/components/QuestionModal';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { QuestionModal } from '@/features/admin/components/modals/QuestionModal';
 import { Plus, HelpCircle, Clock, CheckCircle2, Trash2 } from 'lucide-react';
 
 export const AdminExamsPage: React.FC = () => {

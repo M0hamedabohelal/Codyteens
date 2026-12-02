@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
+import { apiFetch } from '@/lib/client/api';
 
 export interface VoucherItem {
   code: string;
@@ -47,8 +48,8 @@ export function useAdminVouchers() {
     setError(null);
     try {
       const [vRes, gRes] = await Promise.all([
-        fetch('/api/admin/vouchers', { credentials: 'same-origin', cache: 'no-store' }),
-        fetch('/api/payments/orders', { credentials: 'same-origin', cache: 'no-store' }),
+        apiFetch('/api/admin/vouchers', { cache: 'no-store' }),
+        apiFetch('/api/payments/orders', { cache: 'no-store' }),
       ]);
       if (!vRes.ok) throw new Error('failed_vouchers');
       const vData = await vRes.json();
@@ -85,18 +86,16 @@ export function useAdminVouchers() {
     setNotice(null);
 
     try {
-      const res = await fetch('/api/admin/vouchers', {
+      const res = await apiFetch('/api/admin/vouchers', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
+        body: {
           count: Number(count),
           prefix,
           plan,
           gradeId: gradeId === 'all' ? null : gradeId,
           unitIds: plan === 'unit' ? selectedUnits : [],
           maxUses: Number(maxUses),
-        }),
+        },
       });
       const data = await res.json();
       if (!res.ok) {
@@ -119,11 +118,9 @@ export function useAdminVouchers() {
     setTogglingCode(voucher.code);
     setError(null);
     try {
-      const res = await fetch('/api/admin/vouchers', {
+      const res = await apiFetch('/api/admin/vouchers', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ code: voucher.code, isActive: !voucher.isActive }),
+        body: { code: voucher.code, isActive: !voucher.isActive },
       });
       const data = await res.json();
       if (!res.ok) {

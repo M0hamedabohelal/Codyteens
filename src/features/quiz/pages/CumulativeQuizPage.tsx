@@ -1,16 +1,28 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import { useAuth } from '@/features/auth';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
-import { QuizEngine } from '@/features/quiz/components/QuizEngine';
-import { ResultCard } from '@/features/quiz/components/ResultCard';
+import { HeavyLoadFallback } from '@/shared/ui/feedback/HeavyLoadFallback';
+import { ResultCard } from '@/features/quiz/components/results/ResultCard';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { ExamResult, StudentProgress } from '@/shared/types';
-import { Badge } from '@/shared/ui/Badge';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Button } from '@/shared/ui/Button';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { Badge } from '@/shared/ui/display/Badge';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { Button } from '@/shared/ui/forms/Button';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
 import { Sparkles } from 'lucide-react';
 import React, { useState } from 'react';
+
+// Heavy client-only chunk: split out of the quiz page bundle, fetched on demand.
+const QuizEngine = dynamic(
+  () => import('@/features/quiz/components/session/QuizEngine').then((m) => m.QuizEngine),
+  {
+    ssr: false,
+    loading: () => <HeavyLoadFallback label="جاري تحميل الاختبار..." height="420px" />,
+  },
+);
 
 export interface CumulativeQuizPageProps {
   topicId: string;
@@ -84,7 +96,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({ topicId,
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
       <Breadcrumb
         items={[
           { label: 'المسار العملي', onClick: () => onNavigate('/programming') },

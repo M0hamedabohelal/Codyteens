@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { apiFetch } from '@/lib/client/api';
 
 export const SettingsPasswordCard: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -27,14 +28,12 @@ export const SettingsPasswordCard: React.FC = () => {
 
     setPasswordBusy(true);
     try {
-      const res = await fetch('/api/auth/password', {
+      const res = await apiFetch('/api/auth/password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
+        body: {
           currentPassword: currentPassword.trim(),
           newPassword: newPassword.trim(),
-        }),
+        },
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

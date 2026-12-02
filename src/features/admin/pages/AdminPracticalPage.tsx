@@ -4,10 +4,10 @@ import { useCurriculum } from '@/features/curriculum';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { Topic } from '@/shared/types';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { TopicModal } from '@/features/admin/components/TopicModal';
-import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { TopicModal } from '@/features/admin/components/modals/TopicModal';
+import { ConfirmationDialog } from '@/shared/ui/feedback/ConfirmationDialog';
 import { AdminPracticalLanguageCard } from '@/features/admin/components/practical/AdminPracticalLanguageCard';
 
 const TERM_LABELS: Record<string, string> = {

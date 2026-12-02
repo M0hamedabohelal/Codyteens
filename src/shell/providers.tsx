@@ -6,7 +6,7 @@ import { AuthProvider } from '@/features/auth';
 import { PricingProvider } from '@/features/billing/model/PricingContext';
 import { CurriculumProvider } from '@/features/curriculum';
 import { ProgressProvider } from '@/features/progress';
-import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
+import { ErrorBoundary } from '@/shared/ui/feedback/ErrorBoundary';
 
 /**
  * Global providers mounted in the root layout (`src/app/layout.tsx`) on

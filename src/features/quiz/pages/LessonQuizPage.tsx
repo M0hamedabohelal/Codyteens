@@ -1,16 +1,28 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import { useAuth } from '@/features/auth';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
-import { QuizEngine } from '@/features/quiz/components/QuizEngine';
-import { ResultCard } from '@/features/quiz/components/ResultCard';
+import { HeavyLoadFallback } from '@/shared/ui/feedback/HeavyLoadFallback';
+import { ResultCard } from '@/features/quiz/components/results/ResultCard';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { ExamResult, StudentProgress } from '@/shared/types';
-import { Badge } from '@/shared/ui/Badge';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Button } from '@/shared/ui/Button';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { Badge } from '@/shared/ui/display/Badge';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { Button } from '@/shared/ui/forms/Button';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
 import { BookOpen } from 'lucide-react';
 import React, { useState } from 'react';
+
+// Heavy client-only chunk: split out of the quiz page bundle, fetched on demand.
+const QuizEngine = dynamic(
+  () => import('@/features/quiz/components/session/QuizEngine').then((m) => m.QuizEngine),
+  {
+    ssr: false,
+    loading: () => <HeavyLoadFallback label="جاري تحميل الاختبار..." height="420px" />,
+  },
+);
 
 export interface LessonQuizPageProps {
   lessonId: string;
@@ -100,7 +112,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
   const subtitle = `الوحدة ${unit.unitNumber}: ${unit.title} • ${lesson.questions.length} أسئلة`;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
@@ -128,7 +140,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
       ) : (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-5 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="purple" size="sm">

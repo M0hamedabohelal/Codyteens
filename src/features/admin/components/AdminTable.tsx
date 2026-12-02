@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Plus } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
-import { EmptyState } from '@/shared/ui/EmptyState';
+import { Button } from '@/shared/ui/forms/Button';
+import { EmptyState } from '@/shared/ui/feedback/EmptyState';
 
 export interface Column<T> {
   header: string;

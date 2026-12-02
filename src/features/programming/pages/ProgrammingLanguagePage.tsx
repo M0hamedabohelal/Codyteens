@@ -2,13 +2,13 @@ import React from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { TopicCard } from '@/features/programming/components/TopicCard';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { ProgressBar } from '@/shared/ui/ProgressBar';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
+import { TopicCard } from '@/features/programming/components/topic/TopicCard';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { ProgressBar } from '@/shared/ui/display/ProgressBar';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { Terminal, Lock, Sparkles } from 'lucide-react';
 
@@ -100,7 +100,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
       </div>
 
       {/* Language Header */}
-      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+      <div className="p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">

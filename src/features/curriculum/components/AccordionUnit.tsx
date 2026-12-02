@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Unit, Lesson, ExamResult } from '@/shared/types';
 import { CheckCircle2, ChevronDown, FileText, Lock, Play } from 'lucide-react';
 import { UnitIcon } from './UnitIcon';
-import { LessonRow } from './LessonRow';
-import { UnitExamCard } from './UnitExamCard';
+import { LessonRow } from './lesson/LessonRow';
+import { UnitExamCard } from './exam/UnitExamCard';
 
 export interface AccordionUnitProps {
   unit: Unit;
@@ -24,7 +24,7 @@ export interface AccordionUnitProps {
   onStartUnitExam: (unit: Unit) => void;
 }
 
-export const AccordionUnit: React.FC<AccordionUnitProps> = ({
+export const AccordionUnit: React.FC<AccordionUnitProps> = memo(({
   unit,
   defaultExpanded = true,
   forceExpanded = false,
@@ -44,12 +44,17 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
   const [expanded, setExpanded] = useState(defaultExpanded && !adminLocked);
   const isExpanded = forceExpanded || expanded;
 
-  const completedLessonsCount = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
-  const totalLessons = unit.lessons.length;
+  const { completedLessonsCount, totalLessons, progressPercent } = useMemo(() => {
+    const done = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
+    const total = unit.lessons.length;
+    return {
+      completedLessonsCount: done,
+      totalLessons: total,
+      progressPercent: total > 0 ? Math.round((done / total) * 100) : 0,
+    };
+  }, [unit.lessons, isLessonCompleted]);
   const examDone = isUnitExamCompleted(unit.id);
   const examLocked = isUnitExamLocked(unit.id);
-  const progressPercent =
-    totalLessons > 0 ? Math.round((completedLessonsCount / totalLessons) * 100) : 0;
 
   const panelId = `unit-panel-${unit.id}`;
 
@@ -57,7 +62,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
     <div
       className={`rounded-panel border border-[var(--line)] bg-[var(--surface)] shadow-nile-1 overflow-hidden transition-all duration-300 border-s-4 ${
         adminLocked
-          ? 'border-s-amber-500/60 opacity-90'
+          ? 'border-s-[var(--gold)]/60 opacity-90'
           : examDone
             ? 'border-s-[var(--success)]'
             : !examLocked
@@ -113,7 +118,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
             {adminLocked ? (
               <span
                 title={adminLockReason}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs"
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[var(--gold)]/10 text-[var(--gold-ink)] border border-[var(--gold)]/30 font-bold text-xs"
               >
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>مغلق من الإدارة</span>
@@ -186,4 +191,4 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
       )}
     </div>
   );
-};
+});

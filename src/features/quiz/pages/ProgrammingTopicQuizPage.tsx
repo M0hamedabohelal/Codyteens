@@ -1,13 +1,25 @@
+'use client';
+
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { QuizEngine } from '@/features/quiz/components/QuizEngine';
-import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { HeavyLoadFallback } from '@/shared/ui/feedback/HeavyLoadFallback';
+import { ResultCard } from '@/features/quiz/components/results/ResultCard';
+import { LockedNotice } from '@/shared/ui/feedback/LockedNotice';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
 import { ExamResult, StudentProgress } from '@/shared/types';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
+
+// Heavy client-only chunk: split out of the quiz page bundle, fetched on demand.
+const QuizEngine = dynamic(
+  () => import('@/features/quiz/components/session/QuizEngine').then((m) => m.QuizEngine),
+  {
+    ssr: false,
+    loading: () => <HeavyLoadFallback label="جاري تحميل الاختبار..." height="420px" />,
+  },
+);
 
 export interface ProgrammingTopicQuizPageProps {
   topicId: string;

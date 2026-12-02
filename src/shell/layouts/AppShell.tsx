@@ -2,7 +2,7 @@
 
 import React, { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Navbar } from './Navbar';
+import { Navbar } from './navbar/Navbar';
 import { Footer } from './Footer';
 
 export interface AppShellProps {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StudentProgress } from '@/shared/types';
 import { logger } from '@/shared/lib/logger';
+import { apiFetch } from '@/lib/client/api';
 import { emptyProgress, migrateProgress } from '../lib/progressRules';
 import {
   readProgressCache,
@@ -34,7 +35,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
   const refreshProgress = useCallback(async (): Promise<StudentProgress | null> => {
     if (!user) return null;
     try {
-      const res = await fetch('/api/progress', { credentials: 'same-origin', cache: 'no-store' });
+      const res = await apiFetch('/api/progress', { cache: 'no-store' });
       if (!res.ok) return null;
       const data = (await res.json()) as { progress?: StudentProgress };
       if (!data.progress) return null;
@@ -72,7 +73,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
 
     (async () => {
       try {
-        const res = await fetch('/api/progress', { credentials: 'same-origin', cache: 'no-store' });
+        const res = await apiFetch('/api/progress', { cache: 'no-store' });
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { progress?: StudentProgress };
         if (cancelled || !data.progress) return;
@@ -115,11 +116,9 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
     }) => {
       if (!user) return;
       try {
-        const res = await fetch('/api/progress/sync', {
+        const res = await apiFetch('/api/progress/sync', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify(updates),
+          body: updates,
         });
         if (!res.ok) return;
         const data = (await res.json()) as { progress?: StudentProgress };
@@ -135,11 +134,14 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
     [user, storageKey],
   );
 
-  const setSelectedGradeId = (gradeId: string) => {
-    if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
-    setProgress((prev) => ({ ...prev, selectedGradeId: gradeId }));
-    void syncPreferencesToServer({ selectedGradeId: gradeId });
-  };
+  const setSelectedGradeId = useCallback(
+    (gradeId: string) => {
+      if (gradeId !== 'grade-1' && gradeId !== 'grade-2') return;
+      setProgress((prev) => ({ ...prev, selectedGradeId: gradeId }));
+      void syncPreferencesToServer({ selectedGradeId: gradeId });
+    },
+    [syncPreferencesToServer],
+  );
 
   const applyServerProgress = useCallback(
     (serverProgress?: StudentProgress | null) => {
@@ -172,7 +174,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
     [user, syncPreferencesToServer],
   );
 
-  const resetProgress = () => {
+  const resetProgress = useCallback(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem(storageKey);
@@ -181,9 +183,9 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
       }
     }
     setProgress(sanitizeCachedDisplayProgress(null, user));
-  };
+  }, [storageKey, user]);
 
-  const toggleDemoUnlockAll = () => {
+  const toggleDemoUnlockAll = useCallback(() => {
     if (!isDevEnv) return;
     setDemoUnlockAll((prev) => {
       const next = !prev;
@@ -196,7 +198,7 @@ export function useProgressSync(user: AuthUserSummary | null, isReady: boolean) 
       }
       return next;
     });
-  };
+  }, []);
 
   return {
     progress,

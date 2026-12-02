@@ -1,8 +1,8 @@
 import React from 'react';
 import { BadgeCheck } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { Card } from '@/shared/ui/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { Card } from '@/shared/ui/layout/Card';
 import { AdminTab } from '@/features/admin/components/AdminLayout';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 

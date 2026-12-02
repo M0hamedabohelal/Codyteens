@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, GraduationCap, Layers, Lock, Search, X } from 'lucide-react';
-import { Badge } from '@/shared/ui/Badge';
-import { ProgressBar } from '@/shared/ui/ProgressBar';
+import { Badge } from '@/shared/ui/display/Badge';
+import { ProgressBar } from '@/shared/ui/display/ProgressBar';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { Grade } from '@/shared/types';
 
@@ -125,7 +125,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
               {isTerm2Locked && <Lock className="w-3.5 h-3.5" />}
               <span>الترم الثاني (الوحدتان 3 و 4)</span>
               {isTerm2Locked && (
-                <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[var(--gold-ink)] font-bold">
+                <span className="text-xs px-1.5 py-0.5 rounded-full bg-[var(--gold)]/20 text-[var(--gold-ink)] font-bold">
                   مغلق
                 </span>
               )}
@@ -147,7 +147,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
         </div>
 
         {isTerm2Locked && (
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-[var(--ink)] font-bold">
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[var(--gold)]/10 border border-[var(--gold)]/25 text-xs text-[var(--ink)] font-bold">
             <Lock className="w-4 h-4 text-[var(--gold-ink)] shrink-0" />
             <span>
               نحن الآن في الفصل الدراسي الأول — محتوى واختبارات الترم الثاني مقفولة بالكامل حتى

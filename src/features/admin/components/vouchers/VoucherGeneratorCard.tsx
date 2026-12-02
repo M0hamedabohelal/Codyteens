@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { Download, Loader2, Plus, ShieldCheck, Ticket } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
 import { PricingItem } from '@/features/billing/data/pricingPlans';
 
 interface VoucherGeneratorCardProps {

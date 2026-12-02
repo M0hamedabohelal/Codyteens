@@ -2,11 +2,11 @@ import React from 'react';
 import { useCurriculum, mockGrades } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { ProgressBar } from '@/shared/ui/ProgressBar';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { ProgressBar } from '@/shared/ui/display/ProgressBar';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { Sparkles, Terminal, GraduationCap, Lock, Layers, Calendar } from 'lucide-react';
 
@@ -105,7 +105,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
       </div>
 
       {/* Playground Quick Launch Hero Card */}
-      <div className="p-6 sm:p-7 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all">
+      <div className="p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 transition-all">
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-heading font-bold text-[var(--primary)] flex items-center gap-1.5">

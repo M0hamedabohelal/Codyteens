@@ -2,9 +2,9 @@ import React from 'react';
 import { useAuth } from '@/features/auth';
 import { useProgress } from '@/features/progress';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { ArrowLeft, BookOpen, Calendar, Layers, CheckCircle2, Sparkles } from 'lucide-react';
 
 export interface GradeSelectionPageProps {

@@ -15,7 +15,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import { mockGrades } from '@/features/curriculum';
-import { Button } from '@/shared/ui/Button';
+import { Button } from '@/shared/ui/forms/Button';
 import { useAdminAccess } from '@/features/admin/model/useAdminAccess';
 import { AccessSemesterCard } from '@/features/admin/components/access/AccessSemesterCard';
 import { AccessUnitsSection } from '@/features/admin/components/access/AccessUnitsSection';

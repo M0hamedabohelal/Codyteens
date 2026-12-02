@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import NextImage from 'next/image';
 import { useAuth } from '@/features/auth';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { Camera, RotateCcw, CheckCircle2, Mail, User as UserIcon } from 'lucide-react';
 import { SettingsPasswordCard } from '@/features/settings/components/SettingsPasswordCard';
 
@@ -101,7 +101,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       />
 
       {/* Page Header */}
-      <div className="p-6 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
+      <div className="p-5 sm:p-8 rounded-card bg-[var(--surface)] border border-[var(--line)] shadow-nile-1">
         <Badge variant="primary" size="sm">
           تخصيص حسابك
         </Badge>

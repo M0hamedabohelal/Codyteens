@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   Mail,
@@ -16,11 +15,7 @@ import {
 } from 'lucide-react';
 import { useSignUpForm } from '@/features/auth/model/useSignUpForm';
 import { SignUpBrandPanel } from '@/features/auth/components/SignUpBrandPanel';
-
-const GRADES_OPTIONS = [
-  { id: 'grade-1', name: 'الصف الأول الثانوي' },
-  { id: 'grade-2', name: 'الصف الثاني الثانوي' },
-];
+import { SignUpGradeSelector } from '@/features/auth/components/SignUpGradeSelector';
 
 function SignUpFormContent() {
   const searchParams = useSearchParams();
@@ -73,11 +68,11 @@ function SignUpFormContent() {
                     value={form.name}
                     onChange={(e) => form.setName(e.target.value)}
                     placeholder="مثال: يوسف أحمد محمود"
-                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors"
+                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors"
                     required
                   />
                   <UserIcon
-                    className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                    className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-3.5 pointer-events-none"
                     aria-hidden="true"
                   />
                 </div>
@@ -97,11 +92,11 @@ function SignUpFormContent() {
                     value={form.email}
                     onChange={(e) => form.setEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                    className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                     required
                   />
                   <Mail
-                    className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                    className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-3.5 pointer-events-none"
                     aria-hidden="true"
                   />
                 </div>
@@ -123,11 +118,11 @@ function SignUpFormContent() {
                       onChange={(e) => form.setStudentPhone(e.target.value)}
                       placeholder="01012345678"
                       maxLength={11}
-                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                     <Phone
-                      className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                      className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-3.5 pointer-events-none"
                       aria-hidden="true"
                     />
                   </div>
@@ -151,11 +146,11 @@ function SignUpFormContent() {
                       onChange={(e) => form.setParentPhone(e.target.value)}
                       placeholder="01187654321"
                       maxLength={11}
-                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                     <Phone
-                      className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5 pointer-events-none"
+                      className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-3.5 pointer-events-none"
                       aria-hidden="true"
                     />
                   </div>
@@ -165,43 +160,7 @@ function SignUpFormContent() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
-                  الصف الدراسي <span className="text-red-500">*</span>
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {GRADES_OPTIONS.map((opt) => {
-                    const isSelected = form.gradeId === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => form.setGradeId(opt.id)}
-                        className={`p-3 rounded-xl border-2 text-start transition-all flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
-                          isSelected
-                            ? 'border-[var(--primary)] bg-[var(--primary-soft)]/60 shadow-xs ring-1 ring-[var(--primary)]/30'
-                            : 'border-[var(--line)] bg-[var(--surface)] hover:border-slate-300 dark:hover:border-slate-700'
-                        }`}
-                      >
-                        <span
-                          className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
-                            isSelected
-                              ? 'border-[var(--primary)] bg-[var(--primary)]'
-                              : 'border-slate-300 dark:border-slate-600'
-                          }`}
-                        >
-                          {isSelected && <CheckCircle2 className="w-3 h-3 text-white" />}
-                        </span>
-                        <span
-                          className={`text-xs font-bold ${isSelected ? 'text-[var(--primary)]' : 'text-[var(--ink)]'}`}
-                        >
-                          {opt.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <SignUpGradeSelector gradeId={form.gradeId} onSelectGrade={form.setGradeId} />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
@@ -218,14 +177,14 @@ function SignUpFormContent() {
                       value={form.password}
                       onChange={(e) => form.setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                     <button
                       type="button"
                       aria-label={form.showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                       onClick={() => form.setShowPassword(!form.showPassword)}
-                      className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute start-1 top-1 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                      className="w-9 h-9 flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] absolute start-1 top-1 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                     >
                       {form.showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -250,7 +209,7 @@ function SignUpFormContent() {
                       value={form.confirmPassword}
                       onChange={(e) => form.setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                      className="w-full h-11 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                       required
                     />
                   </div>

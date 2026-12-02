@@ -21,7 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import { AdminTable, Column } from '@/features/admin/components/AdminTable';
-import { Button } from '@/shared/ui/Button';
+import { Button } from '@/shared/ui/forms/Button';
 import { buildWhatsAppParentUrl } from '@/features/admin/lib/parentReport';
 import {
   formatDateTime,

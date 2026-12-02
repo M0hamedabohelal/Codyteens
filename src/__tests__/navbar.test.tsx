@@ -36,8 +36,8 @@ vi.mock('@/shared/context', () => ({
   useNotifications: () => notificationsState,
 }));
 
-import { Navbar } from '@/shell/layouts/Navbar';
-import { NotificationPopover } from '@/shell/layouts/NotificationPopover';
+import { Navbar } from '@/shell/layouts/navbar/Navbar';
+import { NotificationPopover } from '@/shell/layouts/navbar/NotificationPopover';
 
 describe('Navbar desktop and role navigation rendering', () => {
   beforeEach(() => {

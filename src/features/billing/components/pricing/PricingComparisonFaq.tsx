@@ -63,14 +63,14 @@ export const PricingComparisonFaq: React.FC<PricingComparisonFaqProps> = ({
                   {row.unit ? (
                     <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                   ) : (
-                    <X className="w-5 h-5 text-slate-300 mx-auto" />
+                    <X className="w-5 h-5 text-[var(--ink-muted)]/50 mx-auto" />
                   )}
                 </td>
                 <td className="py-3.5 sm:py-4 px-2.5 sm:px-6 text-center text-xs">
                   {row.term ? (
                     <Check className="w-5 h-5 text-[var(--primary)] mx-auto" />
                   ) : (
-                    <X className="w-5 h-5 text-slate-300 mx-auto" />
+                    <X className="w-5 h-5 text-[var(--ink-muted)]/50 mx-auto" />
                   )}
                 </td>
               </tr>

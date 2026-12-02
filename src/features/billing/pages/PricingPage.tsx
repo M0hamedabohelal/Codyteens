@@ -9,16 +9,17 @@ import { PricingComparisonFaq } from '@/features/billing/components/pricing/Pric
 import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { Navbar } from '@/shell/layouts/Navbar';
+import { Navbar } from '@/shell/layouts/navbar/Navbar';
 import { Footer } from '@/shell/layouts/Footer';
 import { usePricing } from '@/features/billing/model/PricingContext';
+import { usePricingCheckout } from '@/features/billing/model/usePricingCheckout';
 import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControlPolicy';
 
 const CheckoutModal = dynamic(
-  () => import('@/features/billing/components/CheckoutModal').then((m) => m.CheckoutModal),
+  () => import('@/features/billing/components/checkout/CheckoutModal').then((m) => m.CheckoutModal),
   { ssr: false },
 );
-import { mockGrades } from '@/features/curriculum/grades';
+import { mockGrades } from '@/features/curriculum/data/grades';
 import { useAuth } from '@/features/auth';
 
 const COMPARISON_ROWS = [
@@ -55,7 +56,7 @@ const FAQS = [
 
 export function PricingPage() {
   const router = useRouter();
-  const { user, isAuthenticated, isReady } = useAuth();
+  const { user, isReady } = useAuth();
   const {
     gradePricingFor,
     isTerm2Locked,
@@ -67,22 +68,13 @@ export function PricingPage() {
 
   // Secondary Curriculum Settings
   const [selectedGradeId, setSelectedGradeId] = useState<string>(user?.gradeId || 'grade-1');
-  const [] = useState<'term' | 'unit'>('term');
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
     const first = gradePricingFor(user?.gradeId || 'grade-1').individualItems[0];
     return first ? [first.id] : [];
   });
-  const [, setItemsOpen] = useState(false);
 
-  // Modal checkout state
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [modalConfig, setModalConfig] = useState<{
-    initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
-    initialUnitIds?: string[];
-    gradeId?: string;
-    customTitle?: string;
-    customPrice?: number;
-  }>({});
+  // Checkout modal state lives in usePricingCheckout (open/config + auth guard).
+  const { checkoutOpen, modalConfig, openCheckout, closeCheckout } = usePricingCheckout();
 
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -97,7 +89,6 @@ export function PricingPage() {
   useEffect(() => {
     const first = gradePricingFor(selectedGradeId).individualItems[0];
     setSelectedIds(first ? [first.id] : []);
-    setItemsOpen(false);
   }, [selectedGradeId, gradePricingFor]);
 
   const gradePricing = gradePricingFor(selectedGradeId);
@@ -135,23 +126,6 @@ export function PricingPage() {
         ? 'وحدتين'
         : `${pickedItems.length} وحدات`;
 
-  const handleOpenCheckout = (config: {
-    initialPlan?: 'unit' | 'term' | 'bundle' | 'term-1' | 'term-2';
-    initialUnitIds?: string[];
-    gradeId?: string;
-    customTitle?: string;
-    customPrice?: number;
-  }) => {
-    // Wait for session hydration before deciding whether to open checkout or redirect to signup
-    if (!isReady) return;
-    if (!isAuthenticated) {
-      router.push(`/signup?next=/pricing`);
-      return;
-    }
-    setModalConfig(config);
-    setCheckoutOpen(true);
-  };
-
   return (
     <div className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col relative">
       <Navbar variant="marketing" />
@@ -182,7 +156,7 @@ export function PricingPage() {
                   ownsTerm1={ownsTerm1}
                   ownsFullYear={ownsFullYear}
                   isReady={isReady}
-                  onOpenCheckout={handleOpenCheckout}
+                  onOpenCheckout={openCheckout}
                 />
               ) : (
                 <PricingGrade2Plans
@@ -195,12 +169,12 @@ export function PricingPage() {
                   accessPolicy={accessPolicy}
                   isReady={isReady}
                   onToggleItem={toggleItem}
-                  onOpenCheckout={handleOpenCheckout}
+                  onOpenCheckout={openCheckout}
                 />
               )}
 
               {/* Secondary Curriculum Independent Notice */}
-              <div className="max-w-3xl mx-auto p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-xs leading-relaxed text-center font-semibold">
+              <div className="max-w-3xl mx-auto p-4 rounded-xl bg-[var(--gold)]/5 border border-[var(--gold)]/25 text-[var(--gold-ink)] text-xs leading-relaxed text-center font-semibold">
                 🔔 <strong>تأكيد هام:</strong> اشتراكات المنهج الثانوي مخصصة لدروس المناهج الدراسية
                 الوزارية وكويزات الدروس ونماذج امتحانات التابلت المدرسية، ومفصولة تماماً عن مسارات
                 تعليم لغات البرمجة دون أي إلزام أو تكاليف إضافية.
@@ -216,7 +190,7 @@ export function PricingPage() {
               ownsFullYear={ownsFullYear}
               ownedUnits={ownedUnits}
               isReady={isReady}
-              onOpenCheckout={handleOpenCheckout}
+              onOpenCheckout={openCheckout}
             />
           )}
 
@@ -238,7 +212,7 @@ export function PricingPage() {
       {checkoutOpen && (
         <CheckoutModal
           isOpen={checkoutOpen}
-          onClose={() => setCheckoutOpen(false)}
+          onClose={closeCheckout}
           initialPlan={modalConfig.initialPlan || 'term'}
           initialUnitIds={modalConfig.initialUnitIds || effectiveIds}
           gradeId={modalConfig.gradeId || selectedGradeId}

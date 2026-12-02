@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { AdminTab } from '@/features/admin/components/AdminLayout';
+import { apiFetch } from '@/lib/client/api';
 import { ArrowLeft, Banknote, BookOpen, Code2, FileCheck2, ShieldCheck, Users } from 'lucide-react';
 import {
   AdminStats,
@@ -25,8 +26,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/api/admin/data', {
-          credentials: 'same-origin',
+        const res = await apiFetch('/api/admin/data', {
           cache: 'no-store',
         });
         if (!res.ok) return;
@@ -96,7 +96,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-brand-border shadow-soft">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 rounded-xl bg-[var(--surface)] border border-brand-border shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">
             لوحة التحكم الإدارية

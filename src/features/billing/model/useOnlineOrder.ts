@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/client/api';
 
 export type OnlinePaymentProvider = 'paymob' | 'fawry';
 
@@ -37,7 +38,7 @@ export function useOnlineOrder(isOpen: boolean) {
     setOrderError(null);
     setCreatedOrder(null);
 
-    fetch('/api/payments/orders', { credentials: 'same-origin', cache: 'no-store' })
+    apiFetch('/api/payments/orders', { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) return null;
         return (await res.json()) as OnlineGatewayReadiness;
@@ -71,15 +72,13 @@ export function useOnlineOrder(isOpen: boolean) {
       setOrderError(null);
       setOrderLoading(true);
       try {
-        const res = await fetch('/api/payments/orders', {
+        const res = await apiFetch('/api/payments/orders', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({
+          body: {
             provider,
             plan: options.plan,
             unitIds: options.plan === 'unit' ? options.unitIds : [],
-          }),
+          },
         });
         const data = (await res.json().catch(() => ({}))) as {
           order?: CreatedPaymentOrder;

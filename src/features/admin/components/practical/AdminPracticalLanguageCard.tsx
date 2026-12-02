@@ -1,8 +1,8 @@
 import React from 'react';
 import { Clock, Code2, Edit2, Layers, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { ProgrammingLanguage, Topic } from '@/shared/types';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
 
 interface AdminPracticalLanguageCardProps {
   language: ProgrammingLanguage;

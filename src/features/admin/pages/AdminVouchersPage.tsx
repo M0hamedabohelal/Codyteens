@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { CreditCard } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Badge } from '@/shared/ui/display/Badge';
 import { useAdminVouchers } from '@/features/admin/model/useAdminVouchers';
 import { VoucherGeneratorCard } from '@/features/admin/components/vouchers/VoucherGeneratorCard';
 import { VouchersRegistryTable } from '@/features/admin/components/vouchers/VouchersRegistryTable';

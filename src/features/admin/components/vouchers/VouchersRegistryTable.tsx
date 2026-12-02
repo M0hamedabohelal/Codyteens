@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { Check, Copy, Loader2, Power, RefreshCw, Search } from 'lucide-react';
-import { Card } from '@/shared/ui/Card';
-import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
+import { Card } from '@/shared/ui/layout/Card';
+import { Button } from '@/shared/ui/forms/Button';
+import { Badge } from '@/shared/ui/display/Badge';
 import { GRADE_PRICING } from '@/features/billing/data/pricingPlans';
 import { VoucherItem } from '@/features/admin/model/useAdminVouchers';
 

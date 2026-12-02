@@ -1,58 +1,31 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, Mail } from 'lucide-react';
-import { useAuth } from '@/features/auth';
+import { useLoginForm } from '@/features/auth/model/useLoginForm';
 import { LoginBrandPanel } from '@/features/auth/components/LoginBrandPanel';
-import { getSafeRedirectPath } from '@/lib/session';
 
 function LoginFormContent() {
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
-  const safeNext = getSafeRedirectPath(nextParam, '/dashboard');
-
-  const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const errorParam = searchParams.get('error');
-  const [error, setError] = useState<string | null>(
-    errorParam === 'admin_required'
-      ? 'هذه الصفحة مخصصة للمشرفين فقط. يرجى تسجيل الدخول بحساب المشرف للمتابعة.'
-      : null,
-  );
-  const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-
-    const trimmedEmail = email.trim().toLowerCase();
-    const trimmedPass = password.trim();
-
-    if (!trimmedEmail || !trimmedPass) {
-      setError('يرجى إدخال البريد الإلكتروني وكلمة المرور.');
-      setLoading(false);
-      return;
-    }
-
-    const signedIn = await login(trimmedEmail, trimmedPass);
-    if (!signedIn) {
-      setError('بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.');
-      setLoading(false);
-      return;
-    }
-
-    if (signedIn.role === 'admin') {
-      window.location.assign(safeNext.startsWith('/admin') ? safeNext : '/admin');
-    } else {
-      window.location.assign(safeNext);
-    }
-  };
+  // Form state + submit logic live in useLoginForm (mirrors useSignUpForm).
+  const {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    error,
+    loading,
+    notice,
+    setNotice,
+    handleSubmit,
+  } = useLoginForm(nextParam, errorParam);
 
   return (
     <main className="min-h-screen bg-transparent text-[var(--ink)] font-body flex flex-col lg:flex-row">
@@ -103,9 +76,9 @@ function LoginFormContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="student@motafawweq.edu.eg"
-                    className="w-full h-12 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                    className="w-full h-12 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                   />
-                  <Mail className="w-4 h-4 text-slate-400 absolute start-3.5 top-4 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 top-4 pointer-events-none" />
                 </div>
               </div>
 
@@ -136,13 +109,13 @@ function LoginFormContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full h-12 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
+                    className="w-full h-12 px-4 ps-10 rounded-field bg-[var(--surface)] border border-[var(--line)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-colors text-start"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-[var(--ink)] absolute start-1 top-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg"
+                    className="w-10 h-10 flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] absolute start-1 top-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>

@@ -305,7 +305,6 @@ export const ALL_PRICING_ITEMS: PricingItem[] = [
 
 // Backward compatibility defaults
 export const INDIVIDUAL_ITEMS: PricingItem[] = GRADE_PRICING['grade-2'].individualItems;
-export const FULL_TERM_PLAN: FullTermPlan = GRADE_PRICING['grade-2'].fullTermPlan;
 
 export const getItemById = (id: string, gradeId?: string): PricingItem => {
   if (gradeId && GRADE_PRICING[gradeId]) {

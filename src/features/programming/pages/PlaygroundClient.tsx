@@ -2,11 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
 
 const UniversalCodeEditor = dynamic(
   () =>
-    import('@/features/programming/components/UniversalCodeEditor').then(
+    import('@/features/programming/components/editor/UniversalCodeEditor').then(
       (m) => m.UniversalCodeEditor,
     ),
   {

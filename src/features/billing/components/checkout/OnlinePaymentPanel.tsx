@@ -124,7 +124,7 @@ export const OnlinePaymentPanel: React.FC<OnlinePaymentPanelProps> = ({
   if (!gatewayReadiness?.anyOnlineGatewayEnabled) {
     return (
       <div className="space-y-3 animate-fade-in text-center p-5 bg-[var(--surface)] rounded-lg border border-[var(--line)]">
-        <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+        <div className="w-10 h-10 rounded-full bg-[var(--gold)]/10 text-[var(--gold-ink)] flex items-center justify-center mx-auto">
           <CreditCard className="w-5 h-5" />
         </div>
         <h4 className="text-sm font-bold text-[var(--ink)]">

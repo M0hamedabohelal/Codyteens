@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { useAuth } from '@/features/auth';
 import { AccordionUnit } from '@/features/curriculum/components/AccordionUnit';
 import { CurriculumFiltersBar } from '@/features/curriculum/components/CurriculumFiltersBar';
-import { CumulativeExamCard } from '@/features/curriculum/components/CumulativeExamCard';
-import { Button } from '@/shared/ui/Button';
-import { Breadcrumb } from '@/shared/ui/Breadcrumb';
+import { CumulativeExamCard } from '@/features/curriculum/components/exam/CumulativeExamCard';
+import { Button } from '@/shared/ui/forms/Button';
+import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
 import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 
@@ -59,11 +59,39 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
   const gradeExams = cumulativeExams.filter((e) => e.gradeId === activeGradeId);
   const currentGrade = mockGrades.find((g) => g.id === activeGradeId) || mockGrades[0];
 
-  const handleGradeChange = (newGradeId: string) => {
-    setSelectedGradeId(newGradeId);
-    setGrade(newGradeId);
-    setSelectedSemester('sem-1');
-  };
+  const handleGradeChange = useCallback(
+    (newGradeId: string) => {
+      setSelectedGradeId(newGradeId);
+      setGrade(newGradeId);
+      setSelectedSemester('sem-1');
+    },
+    [setSelectedGradeId, setGrade],
+  );
+
+  // Stable row callbacks: AccordionUnit/LessonRow are memoized, so these must
+  // keep their identity across renders (search typing, semester switches).
+  const handleSelectLesson = useCallback(
+    (lesson: { id: string }) => onSelectLesson(lesson.id),
+    [onSelectLesson],
+  );
+  const handleSelectLessonQuiz = useCallback(
+    (lesson: { id: string }) =>
+      onSelectLessonQuiz
+        ? onSelectLessonQuiz(lesson.id)
+        : onNavigate(`/curriculum/quiz/${lesson.id}`),
+    [onSelectLessonQuiz, onNavigate],
+  );
+  const handleSelectLessonPdf = useCallback(
+    (lesson: { id: string }) =>
+      onSelectLessonPdf
+        ? onSelectLessonPdf(lesson.id)
+        : onNavigate(`/curriculum/lesson/${lesson.id}?section=pdf`),
+    [onSelectLessonPdf, onNavigate],
+  );
+  const handleStartUnitExam = useCallback(
+    (u: { id: string }) => onSelectUnitExam(u.id),
+    [onSelectUnitExam],
+  );
 
   const effectiveSemester =
     isGrade1 && isTerm2Locked && selectedSemester === 'all' ? 'sem-1' : selectedSemester;
@@ -189,18 +217,10 @@ export const TheoreticalCurriculumPage: React.FC<TheoreticalCurriculumPageProps>
                   isUnitExamLocked={isUnitExamLocked}
                   isUnitExamCompleted={isUnitExamCompleted}
                   examResults={progress.examResults}
-                  onSelectLesson={(lesson) => onSelectLesson(lesson.id)}
-                  onSelectLessonQuiz={(lesson) =>
-                    onSelectLessonQuiz
-                      ? onSelectLessonQuiz(lesson.id)
-                      : onNavigate(`/curriculum/quiz/${lesson.id}`)
-                  }
-                  onSelectLessonPdf={(lesson) =>
-                    onSelectLessonPdf
-                      ? onSelectLessonPdf(lesson.id)
-                      : onNavigate(`/curriculum/lesson/${lesson.id}?section=pdf`)
-                  }
-                  onStartUnitExam={(u) => onSelectUnitExam(u.id)}
+                  onSelectLesson={handleSelectLesson}
+                  onSelectLessonQuiz={handleSelectLessonQuiz}
+                  onSelectLessonPdf={handleSelectLessonPdf}
+                  onStartUnitExam={handleStartUnitExam}
                 />
 
                 {associatedCumulativeExam && (

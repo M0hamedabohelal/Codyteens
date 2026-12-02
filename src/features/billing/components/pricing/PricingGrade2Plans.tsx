@@ -153,7 +153,7 @@ export const PricingGrade2Plans: React.FC<PricingGrade2PlansProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {adminLocked ? (
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--gold)]/10 text-[var(--gold-ink)]">
                       مغلقة من الإدارة
                     </span>
                   ) : (
