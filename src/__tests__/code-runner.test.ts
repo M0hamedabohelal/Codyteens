@@ -1,25 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/programming/lib/sandboxRunner', () => ({
   runInSandboxedIframe: vi.fn(),
 }));
-vi.mock('@/features/programming/lib/workerFallback', () => ({
-  runJavaScriptWorkerFallback: vi.fn(),
-  runPythonWorkerFallback: vi.fn(),
-}));
 
 describe('code runner routing', () => {
-  const originalRunner = process.env.NEXT_PUBLIC_RUNNER;
-
   beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();
-    delete process.env.NEXT_PUBLIC_RUNNER;
-  });
-
-  afterEach(() => {
-    if (originalRunner === undefined) delete process.env.NEXT_PUBLIC_RUNNER;
-    else process.env.NEXT_PUBLIC_RUNNER = originalRunner;
   });
 
   it('uses the sandboxed iframe by default for Python and JavaScript with their default timeouts', async () => {
@@ -52,21 +40,29 @@ describe('code runner routing', () => {
     expect(sandbox.runInSandboxedIframe).toHaveBeenCalledWith('python', 'print(2)', 9000);
   });
 
-  it('routes Python and JavaScript to the worker fallback when configured', async () => {
+  it('ignores NEXT_PUBLIC_RUNNER=worker and still uses the sandboxed iframe', async () => {
+    // The same-origin worker fallback was removed: it inherits the page
+    // origin and defeats sandboxing. The env var must have no effect.
     process.env.NEXT_PUBLIC_RUNNER = 'worker';
-    const fallback = await import('@/features/programming/lib/workerFallback');
-    const pythonResult = { lines: ['python worker'], ok: true, ms: 20 };
-    const jsResult = { lines: ['js worker'], ok: true, ms: 10 };
-    vi.mocked(fallback.runPythonWorkerFallback).mockResolvedValue(pythonResult);
-    vi.mocked(fallback.runJavaScriptWorkerFallback).mockResolvedValue(jsResult);
+    const sandbox = await import('@/features/programming/lib/sandboxRunner');
+    vi.mocked(sandbox.runInSandboxedIframe).mockResolvedValue({ lines: [], ok: true, ms: 1 });
+    const runner = await import('@/features/programming/lib/codeRunner');
 
+    await runner.runJavaScriptInWorker('console.log(3)', 8000);
+    expect(sandbox.runInSandboxedIframe).toHaveBeenCalledWith(
+      'javascript',
+      'console.log(3)',
+      8000,
+    );
+    delete process.env.NEXT_PUBLIC_RUNNER;
+  });
+
+  it('rejects code over 50KB without posting it to the sandbox', async () => {
     const sandbox = await import('@/features/programming/lib/sandboxRunner');
     const runner = await import('@/features/programming/lib/codeRunner');
 
-    await expect(runner.runPythonInWorker('print(3)', 7000)).resolves.toEqual(pythonResult);
-    await expect(runner.runJavaScriptInWorker('console.log(3)', 8000)).resolves.toEqual(jsResult);
-    expect(fallback.runPythonWorkerFallback).toHaveBeenCalledWith('print(3)', 7000);
-    expect(fallback.runJavaScriptWorkerFallback).toHaveBeenCalledWith('console.log(3)', 8000);
+    const result = await runner.runPythonInWorker(`# ${'x'.repeat(60 * 1024)}`);
+    expect(result.ok).toBe(false);
     expect(sandbox.runInSandboxedIframe).not.toHaveBeenCalled();
   });
 });

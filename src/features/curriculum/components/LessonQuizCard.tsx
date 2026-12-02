@@ -36,8 +36,8 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
           isCompleted
             ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20'
             : isCurrent
-              ? 'border-brand-purple/50 dark:border-purple-800/60 ring-2 ring-brand-purple/15 bg-white dark:bg-slate-900 shadow-soft-sm'
-              : 'opacity-70 bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
+              ? 'border-brand-purple/50 dark:border-purple-800/60 ring-2 ring-brand-purple/15 bg-[var(--surface)] shadow-soft-sm'
+              : 'opacity-70 bg-[var(--bg-alt)]/70 border-[var(--line)]'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1">
@@ -50,7 +50,7 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                   <QuizIcon className="w-6 h-6" />
                 </div>
               ) : isLocked ? (
-                <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[var(--bg-alt)] text-[var(--ink-muted)] dark:bg-[var(--bg-alt)] dark:text-[var(--ink-muted)] flex items-center justify-center">
                   <Lock className="w-4 h-4" />
                 </div>
               ) : (
@@ -78,8 +78,8 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                   isLocked
                     ? 'text-textMuted'
                     : isCompleted
-                      ? 'text-brand-navy dark:text-slate-200'
-                      : 'text-brand-navy dark:text-slate-100 hover:text-brand-purple'
+                      ? 'text-[var(--ink)]'
+                      : 'text-[var(--ink)] hover:text-brand-purple'
                 }`}
               >
                 اختبار المفاهيم الأساسية: {lesson.title}
@@ -107,7 +107,7 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                 disabled
                 fullWidth
                 icon={<Lock className="w-3.5 h-3.5" />}
-                className="sm:w-auto text-xs py-1.5 text-slate-400"
+                className="sm:w-auto text-xs py-1.5 text-[var(--ink-muted)]"
               >
                 أكمل الدرس أولاً
               </Button>

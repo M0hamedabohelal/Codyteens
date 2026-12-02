@@ -19,11 +19,11 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
 }) => (
   <Card
     padding="lg"
-    className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4"
+    className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
   >
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border dark:border-slate-800">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
       <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-xl bg-purple-100 text-brand-purple font-mono font-black text-xs flex items-center justify-center shrink-0">
+        <span className="w-10 h-10 rounded-xl bg-purple-100 text-brand-purple font-mono font-bold text-xs flex items-center justify-center shrink-0">
           {language.name === 'Python'
             ? 'Py'
             : language.name === 'JavaScript'
@@ -36,7 +36,7 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
           <h4 className="text-sm sm:text-base font-bold text-brand-navy dark:text-white">
             مسار {language.nameAr}
           </h4>
-          <p className="text-[11px] text-textMuted line-clamp-1 max-w-lg">{language.description}</p>
+          <p className="text-xs text-textMuted line-clamp-1 max-w-lg">{language.description}</p>
         </div>
       </div>
       <Button
@@ -51,16 +51,16 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
 
     {language.topics.length === 0 ? (
       <div className="py-8 text-center space-y-2">
-        <Code2 className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+        <Code2 className="w-8 h-8 text-[var(--ink-muted)] mx-auto" />
         <p className="text-xs font-bold text-textSecondary">لا توجد موضوعات بعد في هذا المسار</p>
-        <p className="text-[11px] text-textMuted">ابدأ بإضافة أول موضوع برمجي لهذا الترم</p>
+        <p className="text-xs text-textMuted">ابدأ بإضافة أول موضوع برمجي لهذا الترم</p>
       </div>
     ) : (
       <div className="divide-y divide-brand-border/60">
         {language.topics.map((topic, index) => (
           <div
             key={topic.id}
-            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 p-3 rounded-xl transition-colors"
+            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--bg-alt)]/70 p-3 rounded-xl transition-colors"
           >
             <div className="flex items-start gap-3.5">
               <span className="w-8 h-8 rounded-xl bg-purple-100 text-brand-purple font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
@@ -81,7 +81,7 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
 
                 <div className="flex items-center gap-4 text-xs text-textMuted pt-1">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-slate-400" />
+                    <Clock className="w-3 h-3 text-[var(--ink-muted)]" />
                     {topic.durationMinutes} دقيقة
                   </span>
                   <span className="flex items-center gap-1">
@@ -99,7 +99,7 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
               <button
                 onClick={() => onEditTopic(language.id, topic)}
-                className="p-2 rounded-xl text-slate-500 hover:text-brand-purple hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors"
+                className="p-2 rounded-xl text-[var(--ink-muted)] hover:text-brand-purple hover:bg-purple-50 dark:hover:bg-[var(--bg-alt)] transition-colors"
                 title="تعديل الموضوع"
               >
                 <Edit2 className="w-4 h-4" />
@@ -107,7 +107,7 @@ export const AdminPracticalLanguageCard: React.FC<AdminPracticalLanguageCardProp
 
               <button
                 onClick={() => onDeleteTopic(topic)}
-                className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 transition-colors"
+                className="p-2 rounded-xl text-[var(--ink-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors"
                 title="حذف الموضوع"
               >
                 <Trash2 className="w-4 h-4" />

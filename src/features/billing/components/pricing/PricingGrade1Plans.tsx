@@ -61,7 +61,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               </span>
             )}
           </div>
-          <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+          <h3 className="text-xl font-extrabold font-heading text-[var(--ink)] mb-1">
             باقة الترم الأول (الوحدتان 1 و 2)
           </h3>
           <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
@@ -70,7 +70,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
           <div className="mb-6">
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-black text-[var(--primary)]">
+              <span className="text-4xl font-bold text-[var(--primary)]">
                 {gradePricing.term1Plan?.price ?? 110}
               </span>
               <span className="text-xs text-[var(--ink-muted)]">ج.م / للفصل الدراسي الأول</span>
@@ -123,7 +123,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
       {/* Full Year Featured Plan */}
       <div className="p-7 rounded-card bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
-        <div className="absolute -top-3 end-6 bg-brand-purple text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+        <div className="absolute -top-3 end-6 bg-brand-purple text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <Crown className="w-3 h-3 text-amber-300" />
           <span>الأكثر توفيراً للعام كاملاً</span>
         </div>
@@ -141,7 +141,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               </span>
             )}
           </div>
-          <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+          <h3 className="text-xl font-extrabold font-heading text-[var(--ink)] mb-1">
             باقة العام كاملاً (أولى ثانوي)
           </h3>
           <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
@@ -152,7 +152,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
           <div className="mb-6">
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-black text-brand-purple">
+              <span className="text-4xl font-bold text-brand-purple">
                 {gradePricing.fullTermPlan.price}
               </span>
               <span className="text-xs text-[var(--ink-muted)]">ج.م / للعام الدراسي كاملاً</span>

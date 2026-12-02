@@ -50,7 +50,7 @@ export function PricingSection() {
                     جنيه مصري / للوحدة (تانية ثانوي)
                   </span>
                 </div>
-                <p className="text-[11px] text-ink-muted mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   وللصف الأول الثانوي: {grade1Pricing.perUnitPrice} ج.م للوحدة
                 </p>
               </div>

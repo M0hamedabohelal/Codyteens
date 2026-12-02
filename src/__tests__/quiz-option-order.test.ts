@@ -61,18 +61,41 @@ describe('server quiz option order', () => {
     expect(verifyQuizOptionOrder('quiz-a', 'student-b', [question], token)).toBeNull();
   });
 
-  it('reuses a valid order token for a saved quiz draft', () => {
+  it('never reuses an order token: every prepare issues a fresh shuffle and token', () => {
     const question: Question = { id: 'q', text: 'Q', options: ['a', 'b', 'c', 'd'] };
     const first = prepareQuizOptionOrder('quiz-a', 'student-a', [question]);
-    const restored = prepareQuizOptionOrder(
+    // Even when the previous token is handed back, a fresh shuffle + token
+    // is issued — reusing one would let a student map revealed answers from
+    // a previous attempt onto the next attempt's layout.
+    const second = prepareQuizOptionOrder(
       'quiz-a',
       'student-a',
       [question],
       first.optionOrderToken,
     );
 
-    expect(restored.optionOrderToken).toBe(first.optionOrderToken);
-    expect(restored.questions).toEqual(first.questions);
+    expect(second.optionOrderToken).not.toBe(first.optionOrderToken);
+    // Both tokens still verify independently against their own shuffle.
+    const firstOrders = verifyQuizOptionOrder(
+      'quiz-a',
+      'student-a',
+      [question],
+      first.optionOrderToken,
+    );
+    const secondOrders = verifyQuizOptionOrder(
+      'quiz-a',
+      'student-a',
+      [question],
+      second.optionOrderToken,
+    );
+    expect(firstOrders).not.toBeNull();
+    expect(secondOrders).not.toBeNull();
+    expect(second.questions[0].options).toEqual(
+      secondOrders!['q'].map((index) => question.options[index]),
+    );
+    expect(first.questions[0].options).toEqual(
+      firstOrders!['q'].map((index) => question.options[index]),
+    );
   });
 
   it('distributes displayed correct-answer positions instead of exposing the source-bank position bias', () => {
@@ -107,7 +130,20 @@ describe('server quiz option order', () => {
       answerCount += 1;
     }
     expect(answerCount).toBe(119);
-    expect(positions[0]).toBeLessThan(answerCount / 2);
-    expect(positions.filter((count) => count > 0).length).toBeGreaterThan(1);
+    // NOTE: this asserts the SHUFFLED display distribution — the positions
+    // users actually see after prepareQuizOptionOrder shuffles each question's
+    // options — NOT the raw bank. The raw bank is still heavily biased
+    // (78/119 correct answers sit at index 0); the shuffle is what hides
+    // that bias at display time, so the tight band below applies to the
+    // shuffled positions only.
+    expect(positions.reduce((sum, count) => sum + count, 0)).toBe(answerCount);
+    // Tight band: with a uniform shuffle each of the 4 positions expects
+    // 119/4 ≈ 29.75 (σ ≈ 4.7), so 15–45 is roughly a ±3σ band per position.
+    for (const count of positions) {
+      expect(count).toBeGreaterThanOrEqual(15);
+      expect(count).toBeLessThanOrEqual(45);
+    }
+    // Every position must actually occur — in particular the last one.
+    expect(positions[3]).toBeGreaterThan(0);
   });
 });

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
+  ADMIN_SESSION_MAX_AGE,
   SESSION_COOKIE,
   SESSION_MAX_AGE,
+  getAdminEmails,
+  getAdminEpoch,
   signSession,
   toPublicUser,
   type SessionPayload,
@@ -29,13 +32,13 @@ export interface AuthBody {
   parentPhone?: string;
 }
 
-export function sessionCookieOptions() {
+export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: SESSION_MAX_AGE,
+    maxAge,
   };
 }
 
@@ -84,18 +87,23 @@ export async function handleAdminLogin(params: {
   clearRateLimit(emailRateLimitKey);
   clearRateLimit(ipRateLimitKey);
 
+  // Admin grade is fixed server-side: the client must never choose it.
+  // The epoch ties this token to the current admin credential; changing
+  // ADMIN_PASSWORD_HASH / ADMIN_PASSWORD invalidates it.
+  const adminEpoch = await getAdminEpoch();
   const payload: SessionPayload = {
     id: `admin-${email}`,
     email,
     role: 'admin',
     name: (body.name || '').trim() || 'مشرف المنصة',
-    gradeId: body.gradeId || 'grade-2',
-    exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE,
+    gradeId: 'grade-2',
+    adminEpoch: adminEpoch ?? undefined,
+    exp: Math.floor(Date.now() / 1000) + ADMIN_SESSION_MAX_AGE,
   };
 
   const token = await signSession(payload, secret);
   const response = NextResponse.json({ user: toPublicUser(payload) });
-  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(ADMIN_SESSION_MAX_AGE));
   return response;
 }
 
@@ -120,6 +128,19 @@ export async function handleStudentSignup(params: {
         )} دقيقة.`,
       },
       { status: 429, headers: { 'Retry-After': String(signupLimit.retryAfter || 60) } },
+    );
+  }
+
+  // An admin email must never be registered as a student, even if ADMIN_EMAILS
+  // was empty when the check in the session route ran. Enforced here in the
+  // handler itself (and again inside createUser) so no caller order can bypass it.
+  if (getAdminEmails().includes(email.trim().toLowerCase())) {
+    return NextResponse.json(
+      {
+        error: 'email_reserved_admin',
+        message: 'هذا البريد مخصص لحساب مشرف ولا يمكن تسجيله كطالب.',
+      },
+      { status: 409 },
     );
   }
 
@@ -172,15 +193,36 @@ export async function handleStudentSignup(params: {
     );
   }
 
-  const newUser = createUser({
-    name: studentName,
-    email,
-    password,
-    gradeId: body.gradeId === 'grade-2' ? 'grade-2' : 'grade-1',
-    studentPhone,
-    parentPhone,
-    role: 'student',
-  });
+  let newUser;
+  try {
+    newUser = createUser({
+      name: studentName,
+      email,
+      password,
+      gradeId: body.gradeId === 'grade-2' ? 'grade-2' : 'grade-1',
+      studentPhone,
+      parentPhone,
+      role: 'student',
+    });
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    if (code === 'admin_email_forbidden') {
+      return NextResponse.json(
+        {
+          error: 'email_reserved_admin',
+          message: 'هذا البريد مخصص لحساب مشرف ولا يمكن تسجيله كطالب.',
+        },
+        { status: 409 },
+      );
+    }
+    if (code === 'invalid_grade_id') {
+      return NextResponse.json(
+        { error: 'invalid_grade_id', message: 'الصف الدراسي المحدد غير صحيح.' },
+        { status: 400 },
+      );
+    }
+    throw err;
+  }
 
   clearRateLimit(emailRateLimitKey);
   clearRateLimit(ipRateLimitKey);

@@ -84,32 +84,28 @@ function isValidOrder(order: unknown, optionCount: number): order is number[] {
   );
 }
 
+/**
+ * Issues a fresh option shuffle for an attempt. Option-order tokens are
+ * NEVER reused across attempts: reusing one would let a student map the
+ * revealed answers from a previous attempt onto the next attempt's layout.
+ * The `reusableToken` parameter is accepted for call-site compatibility but
+ * is deliberately ignored.
+ */
 export function prepareQuizOptionOrder(
   quizId: string,
   userKey: string,
   questions: Question[],
-  reusableToken?: string | null,
+  _reusableToken?: string | null,
 ): { questions: Question[]; optionOrderToken: string } {
-  const reusable = reusableToken ? decodeToken(reusableToken) : null;
-  const canReuse =
-    reusable?.quizId === quizId &&
-    reusable.userKey === userKey &&
-    Object.keys(reusable.orders).length === questions.length &&
-    questions.every((question) =>
-      isValidOrder(reusable.orders[question.id], question.options.length),
-    );
-
-  const payload: QuizOptionOrderPayload = canReuse
-    ? reusable
-    : {
-        version: 1,
-        quizId,
-        userKey,
-        expiresAt: Date.now() + TOKEN_LIFETIME_MS,
-        orders: Object.fromEntries(
-          questions.map((question) => [question.id, shuffleIndexes(question.options.length)]),
-        ),
-      };
+  const payload: QuizOptionOrderPayload = {
+    version: 1,
+    quizId,
+    userKey,
+    expiresAt: Date.now() + TOKEN_LIFETIME_MS,
+    orders: Object.fromEntries(
+      questions.map((question) => [question.id, shuffleIndexes(question.options.length)]),
+    ),
+  };
 
   return {
     questions: questions.map(({ id, text, options }) => ({
@@ -117,7 +113,7 @@ export function prepareQuizOptionOrder(
       text,
       options: payload.orders[id].map((index) => options[index]),
     })),
-    optionOrderToken: canReuse ? reusableToken! : encodeToken(payload),
+    optionOrderToken: encodeToken(payload),
   };
 }
 

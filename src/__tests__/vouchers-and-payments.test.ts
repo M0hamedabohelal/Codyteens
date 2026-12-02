@@ -242,7 +242,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
       integration_id: 123,
       is_3d_secure: true,
       is_auth: false,
-      is_capture: false,
+      is_capture: true,
       is_refunded: false,
       is_standalone_payment: true,
       is_voided: false,
@@ -333,6 +333,7 @@ describe('Admin Vouchers CRUD & Payment Gateway Webhook Verification', () => {
       orderStatus: 'PAID',
       paymentMethod: 'PAYATFAWRY',
       paymentRefrenceNumber: 'REF123',
+      currency: 'EGP',
     };
     const sig = computeFawrySignature(basePayload, process.env.FAWRY_SECURITY_KEY);
 

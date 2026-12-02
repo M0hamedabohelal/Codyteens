@@ -183,7 +183,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
     </form>
 
     {error && (
-      <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">
+      <div className="mt-4 p-3 rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] text-xs font-bold">
         {error}
       </div>
     )}
@@ -199,7 +199,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
             <button
               type="button"
               onClick={() => onCopy(recentCodes.join('\n'))}
-              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer"
             >
               نسخ الدفعة كلها
             </button>
@@ -210,7 +210,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
             {recentCodes.map((c) => (
               <span
                 key={c}
-                className="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-emerald-300"
+                className="px-2 py-1 rounded bg-[var(--surface)] border border-emerald-300"
               >
                 {c}
               </span>

@@ -67,7 +67,7 @@ export const AdminStudentsPage: React.FC = () => {
       render: (s) => (
         <div>
           <span className="font-bold text-brand-navy dark:text-white block">{s.name}</span>
-          <span className="text-[11px] text-textMuted font-mono block mt-0.5" dir="ltr">
+          <span className="text-xs text-textMuted font-mono block mt-0.5" dir="ltr">
             {s.email}
           </span>
         </div>
@@ -88,11 +88,11 @@ export const AdminStudentsPage: React.FC = () => {
       header: 'أرقام الهاتف',
       render: (s) => (
         <div className="space-y-0.5">
-          <span className="text-[11px] text-textMuted font-mono block" dir="ltr">
+          <span className="text-xs text-textMuted font-mono block" dir="ltr">
             <Phone className="w-3 h-3 inline me-1" aria-hidden="true" />
             {s.studentPhone || '—'}
           </span>
-          <span className="text-[11px] text-textMuted font-mono block" dir="ltr">
+          <span className="text-xs text-textMuted font-mono block" dir="ltr">
             ولي الأمر: {s.parentPhone || '—'}
           </span>
         </div>
@@ -105,7 +105,7 @@ export const AdminStudentsPage: React.FC = () => {
     {
       header: 'تاريخ التسجيل',
       render: (s) => (
-        <span className="text-[11px] text-textMuted flex items-center gap-1">
+        <span className="text-xs text-textMuted flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {formatDateTime(s.createdAt)}
         </span>
@@ -114,7 +114,7 @@ export const AdminStudentsPage: React.FC = () => {
     {
       header: 'آخر دخول',
       render: (s) => (
-        <span className="text-[11px] text-textMuted">{formatDateTime(s.lastLoginAt)}</span>
+        <span className="text-xs text-textMuted">{formatDateTime(s.lastLoginAt)}</span>
       ),
     },
   ];
@@ -122,7 +122,7 @@ export const AdminStudentsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {loadError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-2">
+        <div className="p-3.5 rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] text-xs font-semibold flex items-center justify-between gap-2">
           <span>{loadError}</span>
           <Button variant="outline" size="sm" onClick={loadStudents}>
             إعادة المحاولة
@@ -170,7 +170,7 @@ export const AdminStudentsPage: React.FC = () => {
             <div className="flex items-center gap-1">
               <button
                 onClick={() => handleCopyParentReport(s)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="نسخ رسالة متابعة ولي الأمر"
               >
                 {copiedEmail === s.email ? (
@@ -199,7 +199,7 @@ export const AdminStudentsPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setSelectedStudent(s)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-brand-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="عرض الملف الكامل"
               >
                 <Eye className="w-4 h-4" />

@@ -5,7 +5,7 @@ import {
   AcademicSemesterId,
   DEFAULT_ACTIVE_SEMESTER,
   isTermLockedForGrade,
-} from '@/lib/academicTerm';
+} from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
@@ -14,7 +14,7 @@ import {
   getUnitAccessOverride,
   isEntryAdminLocked,
   resolveAdminLockReason,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import type { QuizDefinition } from './quizCatalog';
 
 export interface UserAuthContext {

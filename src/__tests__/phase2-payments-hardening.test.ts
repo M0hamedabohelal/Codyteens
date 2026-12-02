@@ -1,11 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as postPaymentOrder } from '@/app/api/payments/orders/route';
+import { POST as postSubscriptionRoute } from '@/app/api/subscription/route';
 import { POST as postPaymentWebhook } from '@/app/api/webhooks/payments/[provider]/route';
 import { signSession, SESSION_COOKIE } from '@/lib/session';
 import {
   createUser,
   createVoucherBatch,
+  getDb,
+  getUserByEmail,
   getUserById,
   getVoucher,
   redeemVoucherTransaction,
@@ -65,6 +68,152 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
     expect(stored.used_count).toBeLessThanOrEqual(stored.max_uses);
   });
 
+  it('2.2: redeeming a voucher with an orphan/unknown session creates no user and grants nothing', async () => {
+    // A real, redeemable voucher exists, so the only reason redemption can
+    // fail here is the orphan session itself.
+    const [voucher] = createVoucherBatch({
+      count: 1,
+      prefix: 'ORPHAN',
+      plan: 'unit',
+      gradeId: 'grade-2',
+      unitIds: ['unit-1'],
+      maxUses: 5,
+    });
+    const usersBefore = (
+      getDb().prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number }
+    ).cnt;
+
+    // A correctly signed session token for a user id / email that does not
+    // exist in the DB (e.g. deleted after login, or forged from a leaked id).
+    const ghostToken = await signSession(
+      {
+        id: 'ghost-user-does-not-exist',
+        email: 'ghost-orphan@example.com',
+        role: 'student',
+        name: 'Ghost',
+        gradeId: 'grade-2',
+        sessionVersion: 1,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret,
+    );
+
+    const res = await postSubscriptionRoute(
+      new NextRequest('http://localhost:3000/api/subscription', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'sec-fetch-site': 'same-origin',
+          'sec-fetch-mode': 'cors',
+          cookie: `${SESSION_COOKIE}=${ghostToken}`,
+        },
+        body: JSON.stringify({ action: 'redeem', code: voucher.code }),
+      }),
+    );
+    expect(res.status).toBe(401);
+    expect((await res.json()).error).toBe('unauthorized');
+
+    // No account was auto-created for the ghost session, and the voucher is untouched.
+    expect(getUserById('ghost-user-does-not-exist')).toBeNull();
+    expect(getUserByEmail('ghost-orphan@example.com')).toBeNull();
+    expect(
+      (getDb().prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number }).cnt,
+    ).toBe(usersBefore);
+    expect(getVoucher(voucher.code)?.used_count).toBe(0);
+
+    // Same orphan at the transaction layer: 404 user_not_found, no grant.
+    const direct = redeemVoucherTransaction(voucher.code, 'ghost-user-does-not-exist', 'grade-2');
+    expect(direct.success).toBe(false);
+    expect(direct.status).toBe(404);
+    expect(direct.error).toBe('user_not_found');
+
+    // Control: the same voucher redeems fine for a real student, proving the
+    // voucher itself was valid and only the orphan session was rejected.
+    const student = createUser({
+      name: 'طالب يتيم',
+      email: `orphan_control_${Date.now()}@example.com`,
+      password: 'ValidPassword123!',
+      gradeId: 'grade-2',
+    });
+    const control = redeemVoucherTransaction(voucher.code, student.id, 'grade-2');
+    expect(control.success).toBe(true);
+  });
+
+  it('2.3: pending:true Paymob delivery grants nothing and leaves the order pending', async () => {
+    const student = createUser({
+      name: 'طالب دفع معلق',
+      email: `pending_wh_${Date.now()}@example.com`,
+      password: 'ValidPassword123!',
+      gradeId: 'grade-2',
+    });
+
+    const order = createPaymentOrder({
+      userId: student.id,
+      provider: 'paymob',
+      plan: 'unit',
+      gradeId: 'grade-2',
+      unitIds: ['unit-1'],
+      amountPiasters: 7500,
+    });
+
+    // A Paymob transaction that is still pending (authorised / in-flight):
+    // success=true but pending=true must be ignored, not fulfilled.
+    const pendingObj = {
+      id: 555001,
+      amount_cents: 7500,
+      created_at: '2026-12-01T12:00:00Z',
+      currency: 'EGP',
+      error_occured: false,
+      has_parent_card: false,
+      integration_id: 123,
+      is_3d_secure: true,
+      is_auth: false,
+      is_capture: false,
+      is_refunded: false,
+      is_standalone_payment: true,
+      is_voided: false,
+      order: { id: 777, merchant_order_id: order.id },
+      owner: 1,
+      pending: true,
+      source_data: { pan: '2346', sub_type: 'MasterCard', type: 'card' },
+      success: true,
+    };
+    const pendingHmac = computePaymobHmac(pendingObj, process.env.PAYMOB_HMAC_SECRET!);
+    const pendingRes = await postPaymentWebhook(
+      new NextRequest(`http://localhost:3000/api/webhooks/payments/paymob?hmac=${pendingHmac}`, {
+        method: 'POST',
+        body: JSON.stringify({ obj: pendingObj }),
+      }),
+      { params: Promise.resolve({ provider: 'paymob' }) },
+    );
+    expect(pendingRes.status).toBe(200);
+    const pendingBody = await pendingRes.json();
+    expect(pendingBody.ignored).toBe(true);
+    expect(pendingBody.reason).toBe('not_paid');
+
+    // No grant and the order stays pending.
+    expect(getPaymentOrderById(order.id)?.status).toBe('pending');
+    expect(getUserById(student.id)?.subscription_type).toBe('none');
+    expect(getUserById(student.id)?.subscribed_unit_ids).toBe('[]');
+
+    // The ignored pending delivery must not poison the order: a later
+    // settled delivery (different tx id) for the same order still fulfils it.
+    const settledObj = { ...pendingObj, id: 555002, pending: false, is_capture: true };
+    const settledHmac = computePaymobHmac(settledObj, process.env.PAYMOB_HMAC_SECRET!);
+    const settledRes = await postPaymentWebhook(
+      new NextRequest(`http://localhost:3000/api/webhooks/payments/paymob?hmac=${settledHmac}`, {
+        method: 'POST',
+        body: JSON.stringify({ obj: settledObj }),
+      }),
+      { params: Promise.resolve({ provider: 'paymob' }) },
+    );
+    expect(settledRes.status).toBe(200);
+    expect(getPaymentOrderById(order.id)?.status).toBe('paid');
+    expect(getUserById(student.id)?.subscription_type).toBe('unit');
+  });
+
   it('2.3: second webhook event with different event_id for an already paid order never grants subscription twice', async () => {
     const student = createUser({
       name: 'طالب طلب مدفوع',
@@ -93,7 +242,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         integration_id: 123,
         is_3d_secure: true,
         is_auth: false,
-        is_capture: false,
+        is_capture: true,
         is_refunded: false,
         is_standalone_payment: true,
         is_voided: false,
@@ -163,7 +312,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
       integration_id: 123,
       is_3d_secure: true,
       is_auth: false,
-      is_capture: false,
+      is_capture: true,
       is_refunded: false,
       is_standalone_payment: true,
       is_voided: false,
@@ -174,9 +323,27 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
       success: true,
     };
 
+    // Refunded / voided deliveries revoke (200, order closed as refunded)
+    // instead of granting; error and non-EGP deliveries are rejected 400.
     for (const override of [
       { id: 777002, is_refunded: true },
       { id: 777003, is_voided: true },
+    ]) {
+      const candidate = { ...baseObj, ...override };
+      const hmac = computePaymobHmac(candidate, process.env.PAYMOB_HMAC_SECRET!);
+      const res = await postPaymentWebhook(
+        new NextRequest(`http://localhost:3000/api/webhooks/payments/paymob?hmac=${hmac}`, {
+          method: 'POST',
+          body: JSON.stringify({ obj: candidate }),
+        }),
+        { params: Promise.resolve({ provider: 'paymob' }) },
+      );
+      expect(res.status).toBe(200);
+      expect((await res.json()).revoked).toBe(true);
+    }
+    expect(getPaymentOrderById(order.id)?.status).toBe('refunded');
+
+    for (const override of [
       { id: 777004, error_occured: true },
       { id: 777005, currency: 'USD' },
     ]) {
@@ -192,8 +359,9 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
       expect(res.status).toBe(400);
     }
 
-    // Order must still be pending and student still unsubscribed
-    expect(getPaymentOrderById(order.id)?.status).toBe('pending');
+    // The refunded deliveries closed the never-paid order as refunded
+    // (no grant); the student is still unsubscribed.
+    expect(getPaymentOrderById(order.id)?.status).toBe('refunded');
     expect(getUserById(student.id)?.subscription_type).toBe('none');
 
     // Fawry non-EGP currency rejected when provided
@@ -254,7 +422,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
         integration_id: 123,
         is_3d_secure: true,
         is_auth: false,
-        is_capture: false,
+        is_capture: true,
         is_refunded: false,
         is_standalone_payment: true,
         is_voided: false,
@@ -318,6 +486,36 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
       secret,
     );
 
+    const ordersBefore = (
+      getDb().prepare('SELECT COUNT(*) as cnt FROM payment_orders').get() as { cnt: number }
+    ).cnt;
+
+    // Each forged field on its own must be rejected — none of them may be
+    // accepted, ignored-silently-and-processed, or used to price/bind the order.
+    const forgedFields: Array<Record<string, unknown>> = [
+      { merchant_order_id: 'ord_forged_victim_id' },
+      { orderId: 'ord_forged_victim_id' },
+      { userId: 'some-other-user-id' },
+      { amountPiasters: 1 },
+    ];
+    for (const forged of forgedFields) {
+      const res = await postPaymentOrder(
+        new NextRequest('http://localhost:3000/api/payments/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            host: 'localhost:3000',
+            origin: 'http://localhost:3000',
+            cookie: `${SESSION_COOKIE}=${token}`,
+          },
+          body: JSON.stringify({ provider: 'paymob', plan: 'term', ...forged }),
+        }),
+      );
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe('forbidden_order_override');
+    }
+
+    // All four forged fields at once must be rejected as well.
     const hijackRes = await postPaymentOrder(
       new NextRequest('http://localhost:3000/api/payments/orders', {
         method: 'POST',
@@ -331,11 +529,20 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
           provider: 'paymob',
           plan: 'term',
           merchant_order_id: 'ord_forged_victim_id',
+          orderId: 'ord_forged_victim_id',
+          userId: 'some-other-user-id',
+          amountPiasters: 1,
         }),
       }),
     );
     expect(hijackRes.status).toBe(400);
     expect((await hijackRes.json()).error).toBe('forbidden_order_override');
+
+    // No order was created by any of the rejected attempts.
+    expect(
+      (getDb().prepare('SELECT COUNT(*) as cnt FROM payment_orders').get() as { cnt: number })
+        .cnt,
+    ).toBe(ordersBefore);
 
     // Webhook without ord_ prefix in merchant_order_id (only numeric Paymob order.id) must be rejected
     const objNoMerchantId = {
@@ -348,7 +555,7 @@ describe('Phase 2 Payment, Voucher & Webhook Hardening', () => {
       integration_id: 123,
       is_3d_secure: true,
       is_auth: false,
-      is_capture: false,
+      is_capture: true,
       is_refunded: false,
       is_standalone_payment: true,
       is_voided: false,

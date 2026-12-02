@@ -4,8 +4,8 @@ import React from 'react';
 import { BookOpen, Lock, Unlock } from 'lucide-react';
 import { mockGrades } from '@/features/curriculum';
 import { Badge } from '@/shared/ui/Badge';
-import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTerm';
-import { type AccessControlPolicy, type AccessOverrideMode } from '@/lib/accessControl';
+import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTermPolicy';
+import { type AccessControlPolicy, type AccessOverrideMode } from '@/lib/accessControlPolicy';
 import { Unit } from '@/shared/types';
 import { AccessModeButtons } from './AccessModeButtons';
 
@@ -30,7 +30,7 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
 }) => (
   <section className="space-y-3">
     <div className="flex items-center justify-between">
-      <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
+      <h2 className="text-base sm:text-lg font-extrabold text-[var(--ink)] flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-[var(--primary)]" />
         <span>الوحدات الدراسية (المنهج النظري)</span>
         <Badge variant="muted" size="sm">
@@ -102,7 +102,7 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
 
             {mode === 'locked' && (
               <div className="pt-2 border-t border-[var(--line)]/60">
-                <label className="block text-[11px] font-bold text-[var(--ink-muted)] mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-muted)] mb-1">
                   رسالة الإغلاق التي تظهر للطالب (اختياري):
                 </label>
                 <input
@@ -111,7 +111,7 @@ export const AccessUnitsSection: React.FC<AccessUnitsSectionProps> = ({
                   onChange={(e) => onChangeReason('units', unit.id, e.target.value)}
                   maxLength={240}
                   placeholder="مثال: هذه الوحدة مغلقة مؤقتاً لحين مراجعة الدروس الأسبوع القادم."
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 />
               </div>
             )}

@@ -15,6 +15,8 @@ describe('payment order API', () => {
     process.env.SESSION_SECRET = secret;
     process.env.PAYMOB_API_KEY = 'test-paymob-api-key';
     process.env.PAYMOB_HMAC_SECRET = 'test-paymob-hmac-secret';
+    process.env.PAYMOB_INTEGRATION_ID = '1234567';
+    process.env.PAYMOB_IFRAME_ID = '7654321';
     resetTestDbForTesting();
   });
 

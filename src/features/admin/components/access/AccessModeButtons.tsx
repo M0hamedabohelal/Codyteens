@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { type AccessOverrideMode } from '@/lib/accessControl';
+import { type AccessOverrideMode } from '@/lib/accessControlPolicy';
 
 const MODE_OPTIONS: Array<{
   mode: AccessOverrideMode;

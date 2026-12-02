@@ -143,10 +143,37 @@ const migration003SessionSecurity: Migration = {
   },
 };
 
+const migration004PaymentExpiryAndRevocation: Migration = {
+  version: 4,
+  name: '004_payment_order_expiry_and_revoked_jtis',
+  up: (db) => {
+    const orderColumns = db.prepare('PRAGMA table_info(payment_orders)').all() as Array<{
+      name: string;
+    }>;
+    const orderColNames = new Set(orderColumns.map((c) => c.name));
+    if (!orderColNames.has('expires_at')) {
+      db.exec('ALTER TABLE payment_orders ADD COLUMN expires_at INTEGER;');
+    }
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_payment_orders_pending_reuse
+        ON payment_orders(user_id, provider, plan, status);
+
+      CREATE TABLE IF NOT EXISTS session_revoked_jtis (
+        jti TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        revoked_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_session_revoked_jtis_user
+        ON session_revoked_jtis(user_id);
+    `);
+  },
+};
+
 const MIGRATIONS: Migration[] = [
   migration001Initial,
   migration002ProgressAndAttempts,
   migration003SessionSecurity,
+  migration004PaymentExpiryAndRevocation,
 ];
 
 /** Applies all pending versioned SQLite schema migrations atomically. */

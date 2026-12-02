@@ -3,7 +3,7 @@ import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { ExamResult, StudentProgress } from '@/shared/types';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
@@ -112,7 +112,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({ topicId,
             <Badge variant="purple" size="md" icon={<Sparkles className="w-3.5 h-3.5" />}>
               تقييم تراكمي برمجي
             </Badge>
-            <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">{title}</h1>
           </div>
 
           <QuizEngine

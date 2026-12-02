@@ -132,15 +132,32 @@ export async function POST(request: NextRequest) {
   // When no password is supplied, generate a strong temporary password and
   // return it once so the admin can hand it to the student (P2-3).
   const temporaryPassword = providedPassword || crypto.randomBytes(9).toString('hex');
-  const newUser = createUser({
-    name,
-    email,
-    password: temporaryPassword,
-    gradeId,
-    studentPhone: studentPhone || undefined,
-    parentPhone: parentPhone || undefined,
-    role: 'student',
-  });
+  let newUser;
+  try {
+    newUser = createUser({
+      name,
+      email,
+      password: temporaryPassword,
+      gradeId,
+      studentPhone: studentPhone || undefined,
+      parentPhone: parentPhone || undefined,
+      role: 'student',
+    });
+  } catch (e) {
+    if (e instanceof Error && e.message === 'admin_email_forbidden') {
+      return NextResponse.json(
+        { error: 'email_reserved_admin', message: 'هذا البريد محجوز لحساب مشرف.' },
+        { status: 409 },
+      );
+    }
+    if (e instanceof Error && e.message === 'invalid_grade_id') {
+      return NextResponse.json(
+        { error: 'invalid_grade_id', message: 'الصف غير صالح.' },
+        { status: 400 },
+      );
+    }
+    throw e;
+  }
 
   return NextResponse.json({
     success: true,

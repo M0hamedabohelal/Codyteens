@@ -82,7 +82,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       <button
         type="button"
         onClick={() => onIdeOpenChange?.(!ideOpen)}
-        className="absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold backdrop-blur-sm transition-colors cursor-pointer"
+        className="absolute top-4 start-4 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold backdrop-blur-sm transition-colors cursor-pointer"
         title="محرر الأكواد"
       >
         <Terminal className="w-4 h-4 text-emerald-400" />
@@ -152,7 +152,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`rounded-[24px] border border-[var(--line)] bg-slate-950 overflow-hidden shadow-xl ${className} ${
+      className={`rounded-card border border-[var(--line)] bg-slate-950 overflow-hidden shadow-xl ${className} ${
         isFullscreen ? 'rounded-none border-0' : ''
       }`}
     >
@@ -225,7 +225,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     className="p-1.5 rounded-lg hover:bg-white/20 transition-colors"
                   >
                     {isMuted ? (
-                      <VolumeX className="w-5 h-5 text-rose-400" />
+                      <VolumeX className="w-5 h-5 text-[var(--danger)]" />
                     ) : (
                       <Volume2 className="w-5 h-5" />
                     )}

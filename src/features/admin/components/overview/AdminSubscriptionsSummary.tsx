@@ -47,7 +47,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
   const gradeStats = stats?.gradeSubs?.[selectedGrade];
 
   return (
-    <Card padding="lg" className="border border-brand-border bg-white space-y-4">
+    <Card padding="lg" className="border border-brand-border bg-[var(--surface)] space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-brand-border">
         <div className="flex items-center gap-2.5">
           <BadgeCheck className="w-5 h-5 text-brand-green" />
@@ -62,14 +62,14 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+        <div className="flex items-center gap-1 bg-[var(--bg-alt)] p-1 rounded-xl text-xs font-semibold">
           {Object.values(GRADE_PRICING).map((grade) => (
             <button
               key={grade.gradeId}
               onClick={() => onSelectGrade(grade.gradeId as 'grade-1' | 'grade-2')}
               className={`px-3.5 py-1.5 rounded-lg transition-all ${
                 selectedGrade === grade.gradeId
-                  ? 'bg-white dark:bg-slate-900 text-brand-primary shadow-xs font-black'
+                  ? 'bg-[var(--surface)] text-brand-primary shadow-xs font-bold'
                   : 'text-textSecondary hover:text-brand-navy dark:hover:text-white'
               }`}
             >
@@ -79,7 +79,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         </div>
 
         {gradeStats && (
-          <p className="text-[11px] font-bold text-textSecondary">
+          <p className="text-xs font-bold text-textSecondary">
             إجمالي طلاب الصف: {gradeStats.students.toLocaleString('ar-EG')} — المدفوع:{' '}
             {(gradeStats.term + gradeStats.unit).toLocaleString('ar-EG')} (
             {gradeStats.students > 0
@@ -107,10 +107,10 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         ].map((item) => (
           <div
             key={item.label}
-            className="p-3.5 rounded-xl bg-slate-50 border border-brand-border text-center"
+            className="p-3.5 rounded-xl bg-[var(--bg-alt)] border border-brand-border text-center"
           >
-            <span className={`text-2xl font-black block ${item.tone}`}>{item.value}</span>
-            <span className="text-[11px] font-bold text-textSecondary mt-1 block">
+            <span className={`text-2xl font-bold block ${item.tone}`}>{item.value}</span>
+            <span className="text-xs font-bold text-textSecondary mt-1 block">
               {item.label}
             </span>
           </div>
@@ -122,12 +122,12 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
           <h4 className="text-xs font-bold text-textSecondary">
             مشتريات محددة — عدد الطلاب الذين اشتروا كل وحدة أو لغة برمجة (مشتركي الباقات الجزئية)
           </h4>
-          <div className="p-3.5 rounded-xl border border-brand-border dark:border-slate-700 space-y-2.5">
+          <div className="p-3.5 rounded-xl border border-[var(--line)] space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-brand-navy dark:text-white">
+              <span className="text-xs font-bold text-brand-navy dark:text-white">
                 {GRADE_PRICING[selectedGrade]?.gradeName}
               </span>
-              <span className="text-[11px] text-textMuted">
+              <span className="text-xs text-textMuted">
                 {stats.byGrade[selectedGrade] || 0} طلاب مسجلين في هذا الصف
               </span>
             </div>
@@ -138,11 +138,11 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-brand-border dark:border-slate-700"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--bg-alt)] border border-[var(--line)]"
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span
-                        className={`text-xs font-black px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-xs font-bold px-1.5 py-0.5 rounded shrink-0 ${
                           isTheoretical
                             ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                             : 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
@@ -155,7 +155,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                       </span>
                     </span>
                     <span
-                      className={`text-sm font-black shrink-0 ${count > 0 ? 'text-brand-green' : 'text-textMuted'}`}
+                      className={`text-sm font-bold shrink-0 ${count > 0 ? 'text-brand-green' : 'text-textMuted'}`}
                     >
                       {count}
                     </span>
@@ -182,7 +182,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
             {Object.entries(voucherUsage).map(([code, usage]) => (
               <div
                 key={code}
-                className="p-3 rounded-xl bg-slate-50 border border-brand-border flex items-center justify-between text-xs"
+                className="p-3 rounded-xl bg-[var(--bg-alt)] border border-brand-border flex items-center justify-between text-xs"
               >
                 <span className="font-mono font-bold text-brand-navy" dir="ltr">
                   {code}
@@ -200,7 +200,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-brand-border text-xs">
+        <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[var(--bg-alt)] border border-brand-border text-xs">
           <span className="font-semibold text-textMuted">
             لم تُنشأ أكواد شحن بعد في قاعدة البيانات.
           </span>

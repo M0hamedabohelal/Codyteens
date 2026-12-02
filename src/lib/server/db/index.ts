@@ -15,6 +15,7 @@ export {
   updateUserSubscription,
 } from './users';
 export { getSetting, setSetting } from './settings';
+export { revokeSessionJti, isSessionJtiRevoked } from './sessionRevocations';
 export { resolveSubscriptionEntitlements } from './entitlements';
 export {
   getVoucher,

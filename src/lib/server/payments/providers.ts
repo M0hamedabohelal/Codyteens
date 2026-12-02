@@ -9,8 +9,14 @@ export interface GatewayReadiness {
 }
 
 export function getPaymentGatewayReadiness(): GatewayReadiness {
+  // Paymob needs the full hand-off set: API key + HMAC (webhook) +
+  // integration id + iframe id (hosted payment URL). A partial set must not
+  // present the gateway as enabled.
   const paymobEnabled = Boolean(
-    process.env.PAYMOB_API_KEY?.trim() && process.env.PAYMOB_HMAC_SECRET?.trim(),
+    process.env.PAYMOB_API_KEY?.trim() &&
+      process.env.PAYMOB_HMAC_SECRET?.trim() &&
+      process.env.PAYMOB_INTEGRATION_ID?.trim() &&
+      process.env.PAYMOB_IFRAME_ID?.trim(),
   );
   const fawryEnabled = Boolean(
     process.env.FAWRY_MERCHANT_CODE?.trim() && process.env.FAWRY_SECURITY_KEY?.trim(),
@@ -133,17 +139,17 @@ export async function verifyPaymobTransactionWithApi(
     const isRefunded = tx.is_refunded === true || tx.is_refunded === 'true';
     const isVoided = tx.is_voided === true || tx.is_voided === 'true';
     const hasError = tx.error_occured === true || tx.error_occured === 'true';
-    const currency = String(tx.currency || '')
-      .trim()
-      .toUpperCase();
-    const merchantOrderId = String(tx.order?.merchant_order_id || '').trim();
+    // Auth-only transactions (is_auth=true, is_capture=false) never moved
+    // money: they must not grant a subscription.
+    const isCapture = tx.is_capture === true || tx.is_capture === 'true';
 
-    if (!isSuccess || isPending || isRefunded || isVoided || hasError) {
+    if (!isSuccess || isPending || isRefunded || isVoided || hasError || !isCapture) {
       return { verified: false, reason: 'paymob_tx_not_settled' };
     }
-    if (currency !== 'EGP') {
+    if (tx.currency !== 'EGP') {
       return { verified: false, reason: 'invalid_currency' };
     }
+    const merchantOrderId = tx.order?.merchant_order_id;
     if (merchantOrderId && merchantOrderId !== expectedOrderId) {
       return { verified: false, reason: 'merchant_order_id_mismatch' };
     }

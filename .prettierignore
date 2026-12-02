@@ -1,7 +1,7 @@
 node_modules/
 .next/
 .data/
-data/
+/data/
 coverage/
 playwright-report/
 test-results/

@@ -7,6 +7,27 @@
 - Set `CODYTEENS_DATA_DIR` to a persistent volume when the default project `data/` directory is not appropriate.
 - Payment gateways are enabled only when their provider credentials are configured. Do not put test credentials in a production environment.
 
+## Payment gateways
+
+- Paymob requires all four variables: `PAYMOB_API_KEY`, `PAYMOB_HMAC_SECRET` (webhook HMAC), `PAYMOB_INTEGRATION_ID`, and `PAYMOB_IFRAME_ID`. If any is missing, the gateway reports as not enabled and `POST /api/payments/orders` returns `501 gateway_not_configured`.
+- Fawry requires `FAWRY_MERCHANT_CODE` and `FAWRY_SECURITY_KEY`.
+- `PAYMOB_VERIFY_VIA_API`: Paymob transaction confirmation via the Paymob API is **on by default** in production. Set it to exactly `false` to disable it (not recommended). Unit tests skip the live lookup.
+- Pending orders expire 24h after creation (`payment_orders.expires_at`); an expired pending order cannot be fulfilled and a fresh checkout creates a new one. Stale pending orders can be purged with `purgeExpiredPendingOrders()` in `src/lib/server/payments/orders.ts` (run it from a maintenance script/job, not from a request handler).
+- No live gateway credentials exist in this repo: the Paymob/Fawry hand-off is implemented in code only and has not been verified against a live gateway. Before enabling a gateway in production, verify the Paymob intention/payment-key flow and the Fawry charge signature field order against the providers' live documentation, and test with the providers' sandbox/test credentials.
+
+## TRUST_PROXY
+
+`TRUST_PROXY` controls how `getClientIp` (in `src/lib/server/security.ts`) reads the client IP used for rate limiting, including the webhook signature-failure limiter:
+
+| Value | Meaning |
+| ----- | ------- |
+| `false` (default) | Ignore all forwarding headers; use the runtime IP or `127.0.0.1`. |
+| `cloudflare` | Trust `cf-connecting-ip` only when `CF-Ray` is present. |
+| `nginx` | Trust `x-real-ip` from the reverse proxy. |
+| `vercel` | Trust `x-forwarded-for` with one trusted hop. |
+
+Set it to match the proxy actually in front of the app. With the default `false` behind a proxy, every webhook failure keys on the single fallback IP `127.0.0.1`, so 10 failed signatures from anywhere rate-limit all legitimate webhooks for 15 minutes. Never enable a proxy mode unless that proxy is really deployed — trusting `X-Forwarded-For` from the open internet lets attackers rotate IPs and dodge rate limits. Any other value falls back to `false`.
+
 ## Application and quality checks
 
 ```sh

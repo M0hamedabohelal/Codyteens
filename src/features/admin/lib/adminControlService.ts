@@ -1,5 +1,5 @@
-import type { AcademicSemesterId } from '@/lib/academicTerm';
-import type { AccessControlPolicy } from '@/lib/accessControl';
+import type { AcademicSemesterId } from '@/lib/academicTermPolicy';
+import type { AccessControlPolicy } from '@/lib/accessControlPolicy';
 
 export interface AdminStudentRecord {
   id: string;

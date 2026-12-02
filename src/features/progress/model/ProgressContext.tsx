@@ -5,7 +5,7 @@ import { StudentProgress, ExamResult } from '@/shared/types';
 import { useCurriculum } from '@/features/curriculum';
 import { useAuth } from '@/features/auth';
 import { usePricing } from '@/features/billing/model/PricingContext';
-import { type AcademicSemesterId } from '@/lib/academicTerm';
+import { type AcademicSemesterId } from '@/lib/academicTermPolicy';
 import {
   type AccessControlEntry,
   type AccessControlPolicy,
@@ -17,7 +17,7 @@ import {
   isExamEffectiveTermLocked,
   isTrackEffectiveTermLocked,
   isUnitEffectiveTermLocked,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import {
   isUnitTermLocked as checkUnitTermLocked,
   isPracticalTrackTermLocked as checkTrackTermLocked,

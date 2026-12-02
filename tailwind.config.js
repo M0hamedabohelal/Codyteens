@@ -9,6 +9,7 @@ export default {
         'bg-alt': 'var(--bg-alt)',
         surface: 'var(--surface)',
         ink: 'var(--ink)',
+        'ink-2': 'var(--ink-2)',
         'ink-muted': 'var(--ink-muted)',
         line: 'var(--line)',
         primary: {

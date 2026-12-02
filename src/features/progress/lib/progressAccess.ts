@@ -1,5 +1,5 @@
 import { StudentProgress, Unit, CumulativeExam, ProgrammingLanguage } from '@/shared/types';
-import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER } from '@/lib/academicTerm';
+import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER } from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
@@ -10,7 +10,7 @@ import {
   isEntryFreePreview,
   isTrackEffectiveTermLocked,
   isUnitEffectiveTermLocked,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 
 export function isUnitTermLocked(
   unit: Pick<Unit, 'id' | 'gradeId' | 'semesterId'> | undefined,

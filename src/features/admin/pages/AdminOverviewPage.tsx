@@ -89,19 +89,19 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
         ? `اشتراكات مفعلة: ${stats.termSubs.toLocaleString('ar-EG')} ترم كامل • ${stats.unitSubs.toLocaleString('ar-EG')} وحدات/لغات`
         : 'جاري حساب الإيرادات...',
       icon: <Banknote className="w-6 h-6 text-brand-yellow" />,
-      bg: 'bg-amber-50',
+      bg: 'bg-[var(--gold)]/10',
       action: () => onTabChange('pricing'),
     },
   ];
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-white border border-brand-border shadow-soft">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-brand-border shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">
             لوحة التحكم الإدارية
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-black text-brand-navy">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
             نظرة عامة على النظام والمناهج
           </h1>
         </div>
@@ -132,7 +132,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
             padding="md"
             hoverable
             onClick={kpi.action}
-            className="cursor-pointer border border-brand-border bg-white transition-all space-y-3"
+            className="cursor-pointer border border-brand-border bg-[var(--surface)] transition-all space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className={`w-12 h-12 rounded-2xl ${kpi.bg} flex items-center justify-center`}>
@@ -145,9 +145,9 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
             </div>
 
             <div>
-              <span className="text-2xl font-black text-brand-navy block">{kpi.value}</span>
+              <span className="text-2xl font-bold text-brand-navy block">{kpi.value}</span>
               <h4 className="text-xs font-bold text-textSecondary mt-0.5">{kpi.label}</h4>
-              <p className="text-[11px] text-textMuted mt-1">{kpi.sub}</p>
+              <p className="text-xs text-textMuted mt-1">{kpi.sub}</p>
             </div>
           </Card>
         ))}

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import confetti from 'canvas-confetti';
 import { useNotifications } from '@/shared/context';
 import { useAuth } from '@/features/auth';
 import { useOptionalProgress } from '@/features/progress';
@@ -15,9 +14,10 @@ import {
   DEFAULT_ACCESS_CONTROL_POLICY,
   getUnitAccessOverride,
   isUnitEffectiveTermLocked,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import { PaymentTab } from '@/features/billing/components/checkout/PaymentMethodTabs';
 import { useOnlineOrder } from '@/features/billing/model/useOnlineOrder';
+import { useVoucherRedeem } from '@/features/billing/model/useVoucherRedeem';
 
 interface UseCheckoutModalArgs {
   isOpen: boolean;
@@ -40,7 +40,7 @@ export function useCheckoutModal({
   customPrice,
   onSuccess,
 }: UseCheckoutModalArgs) {
-  const { user, updateUser, refreshSession } = useAuth();
+  const { user, refreshSession } = useAuth();
   const { addNotification } = useNotifications();
   const progressCtx = useOptionalProgress();
   const refreshProgress = progressCtx?.refreshProgress;
@@ -91,36 +91,7 @@ export function useCheckoutModal({
   const [selectedUnits, setSelectedUnits] = useState<string[]>(resolveInitialIds);
   const [activeTab, setActiveTab] = useState<PaymentTab>('wallets');
   const [copiedType, setCopiedType] = useState<string | null>(null);
-  const [voucherCode, setVoucherCode] = useState('');
-  const [voucherLoading, setVoucherLoading] = useState(false);
-  const [voucherError, setVoucherError] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
   const onlineOrder = useOnlineOrder(isOpen);
-
-  const initialUnitIdsKey = (initialUnitIds || []).join('|');
-  const wasOpenRef = useRef(false);
-
-  useEffect(() => {
-    if (!isOpen) {
-      wasOpenRef.current = false;
-      return;
-    }
-    if (wasOpenRef.current) return;
-    wasOpenRef.current = true;
-    setSelectedPlan(isTermLike ? 'term' : 'unit');
-    setSelectedUnits(resolveInitialIds());
-    setIsSuccess(false);
-    setVoucherError(null);
-    setVoucherCode('');
-    setCopiedType(null);
-  }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId]);
-
-  const toggleUnit = (id: string) => {
-    setSelectedUnits((prev) =>
-      prev.includes(id) ? (prev.length > 1 ? prev.filter((x) => x !== id) : prev) : [...prev, id],
-    );
-  };
 
   const selectedItems: PricingItem[] = (() => {
     const picks = selectedUnits
@@ -164,78 +135,49 @@ export function useCheckoutModal({
       ? planInfo.title
       : `${selectedItems.map((i) => i.shortName).join(' + ')} (${unitTotal} ج.م)`;
 
+  const {
+    voucherCode,
+    setVoucherCode,
+    voucherLoading,
+    voucherError,
+    isSuccess,
+    successMessage,
+    resetVoucherState,
+    handleVoucherRedeem,
+  } = useVoucherRedeem({
+    selectedPlan,
+    selectedItems,
+    selectedUnits,
+    currentPlanTitle,
+    onSuccess,
+  });
+
+  const initialUnitIdsKey = (initialUnitIds || []).join('|');
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (wasOpenRef.current) return;
+    wasOpenRef.current = true;
+    setSelectedPlan(isTermLike ? 'term' : 'unit');
+    setSelectedUnits(resolveInitialIds());
+    resetVoucherState();
+    setCopiedType(null);
+  }, [isOpen, initialPlan, initialUnitId, initialUnitIdsKey, activeGradeId]);
+
+  const toggleUnit = (id: string) => {
+    setSelectedUnits((prev) =>
+      prev.includes(id) ? (prev.length > 1 ? prev.filter((x) => x !== id) : prev) : [...prev, id],
+    );
+  };
+
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 2500);
-  };
-
-  const handleVoucherRedeem = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setVoucherError(null);
-
-    const cleanCode = voucherCode.trim().toUpperCase();
-    if (!cleanCode) {
-      setVoucherError('يرجى كتابة كود الشحن أو كود السنتر.');
-      return;
-    }
-    if (cleanCode.length < 5) {
-      setVoucherError('كود الشحن المدخل غير مكتمل (يجب أن يكون 5 خانات على الأقل).');
-      return;
-    }
-
-    setVoucherLoading(true);
-    try {
-      const res = await fetch('/api/subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          action: 'redeem',
-          code: cleanCode,
-          plan: selectedPlan,
-          unitId: selectedItems[0]?.id,
-          unitIds: selectedUnits,
-        }),
-      });
-      const data = await res.json();
-      setVoucherLoading(false);
-
-      if (!res.ok) {
-        setVoucherError(data.message || 'كود الشحن المدخل غير صالح أو منتهي الصلاحية.');
-        return;
-      }
-
-      if (data.user) {
-        updateUser(data.user);
-      }
-
-      setSuccessMessage(
-        `تم التحقق بنجاح من الكود الأكاديمي (${cleanCode})! تم تفعيل "${currentPlanTitle}" لحسابك.`,
-      );
-      setIsSuccess(true);
-      void refreshSession()
-        .then(() => refreshProgress?.())
-        .catch(() => {});
-
-      try {
-        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-      } catch {
-        // ignore
-      }
-
-      addNotification({
-        title: 'تم تفعيل الاشتراك بنجاح!',
-        message: `تم تفعيل ${currentPlanTitle} لحسابك بواسطة كود الشحن. جميع المواد والميزات متاحة الآن.`,
-        type: 'achievement',
-        link: selectedItems[0]?.category === 'practical' ? '/programming' : '/curriculum',
-      });
-
-      if (onSuccess) onSuccess(currentPlanTitle);
-    } catch {
-      setVoucherLoading(false);
-      setVoucherError('تعذر الاتصال بالخادم للتحقق من الكود. يرجى المحاولة مرة أخرى.');
-    }
   };
 
   const handleWhatsAppConfirm = () => {

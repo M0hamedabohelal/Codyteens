@@ -88,7 +88,11 @@ export const UniversalCodeEditor: React.FC<UniversalCodeEditorProps> = ({
     if (typeof window === 'undefined') return;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(editorStorageKey(storageKey, selectedLang), codes[selectedLang]);
+        // Never persist oversized code: it would exceed the 50KB runner cap
+        // and risks blowing the localStorage quota.
+        if (new TextEncoder().encode(codes[selectedLang]).length <= 50 * 1024) {
+          localStorage.setItem(editorStorageKey(storageKey, selectedLang), codes[selectedLang]);
+        }
         setSavedNotice(true);
       } catch {}
     }, 350);

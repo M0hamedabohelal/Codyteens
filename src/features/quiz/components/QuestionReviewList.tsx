@@ -68,7 +68,7 @@ export const QuestionReviewList: React.FC<QuestionReviewListProps> = ({ question
                   className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${optClasses}`}
                 >
                   <span>{opt}</span>
-                  <span className="shrink-0 flex items-center gap-1 font-semibold text-[11px]">
+                  <span className="shrink-0 flex items-center gap-1 font-semibold text-xs">
                     {isTheRightOne && (
                       <span className="text-[var(--success)] flex items-center gap-0.5">
                         <Check className="w-3.5 h-3.5" /> الإجابة النموذجية

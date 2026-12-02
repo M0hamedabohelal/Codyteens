@@ -79,7 +79,7 @@ export const PdfDocumentSheet: React.FC<PdfDocumentSheetProps> = ({
       </div>
     </div>
 
-    <div className="mt-12 pt-4 border-t border-[var(--line)] flex items-center justify-between text-[11px] text-[var(--ink-muted)] font-mono">
+    <div className="mt-12 pt-4 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--ink-muted)] font-mono">
       <span>منصة CodyTeens التعليمية • كتيب المفاهيم المعتمد</span>
       <span>
         الصفحة {currentPage} من {pagesCount}

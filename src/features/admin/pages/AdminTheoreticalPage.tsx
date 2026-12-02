@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarRange, Layers, Lock, Plus, Unlock } from 'lucide-react';
+import { CalendarRange, Layers, Lock, Plus } from 'lucide-react';
 import { useCurriculum } from '@/features/curriculum';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { Lesson, Unit } from '@/shared/types';
@@ -10,6 +10,7 @@ import { UnitModal } from '@/features/admin/components/UnitModal';
 import { LessonModal } from '@/features/admin/components/LessonModal';
 import { ConfirmationDialog } from '@/shared/ui/ConfirmationDialog';
 import { AdminUnitAccordionCard } from '@/features/admin/components/theoretical/AdminUnitAccordionCard';
+import { AdminTermControlCard } from '@/features/admin/components/theoretical/AdminTermControlCard';
 
 const TERM_SECTIONS: Array<{ id: string; label: string }> = [
   { id: 'sem-1', label: 'الترم الأول' },
@@ -120,7 +121,7 @@ export const AdminTheoreticalPage: React.FC = () => {
           <Badge variant="primary" size="sm">
             إدارة المحتوى النظري
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-black text-brand-navy">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">
             المنهج النظري (الوحدات والدروس)
           </h1>
           <p className="text-xs text-textSecondary">
@@ -174,45 +175,12 @@ export const AdminTheoreticalPage: React.FC = () => {
 
       {selectedGradeId === 'grade-1' ? (
         <div className="space-y-6">
-          <Card
-            padding="md"
-            className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <Badge variant={isTerm2Locked ? 'warning' : 'success'} size="sm">
-                  {isTerm2Locked
-                    ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)'
-                    : 'الوضع الحالي: الترم الثاني مفتوح'}
-                </Badge>
-                <p className="text-xs text-textSecondary">
-                  {isTerm2Locked
-                    ? 'جميع وحدات ودروس وامتحانات الترم الثاني والمسار العملي للترم الثاني مقفولة تلقائياً عن طلاب الصف الأول.'
-                    : 'جميع وحدات وامتحانات الترم الثاني متاحة حالياً للطلاب المشتركين.'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant={activeSemester === 'sem-1' ? 'primary' : 'outline'}
-                  size="sm"
-                  disabled={termSaving}
-                  icon={<Lock className="w-3.5 h-3.5" />}
-                  onClick={() => handleSwitchActiveSemester('sem-1')}
-                >
-                  الترم الأول (قفل التاني)
-                </Button>
-                <Button
-                  variant={activeSemester === 'sem-2' ? 'primary' : 'outline'}
-                  size="sm"
-                  disabled={termSaving}
-                  icon={<Unlock className="w-3.5 h-3.5" />}
-                  onClick={() => handleSwitchActiveSemester('sem-2')}
-                >
-                  الترم الثاني (فتح التاني)
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <AdminTermControlCard
+            isTerm2Locked={isTerm2Locked}
+            activeSemester={activeSemester}
+            termSaving={termSaving}
+            onSwitchSemester={handleSwitchActiveSemester}
+          />
 
           {filteredUnits.length === 0 ? (
             <Card padding="lg" className="border border-brand-border text-center py-10">
@@ -226,7 +194,7 @@ export const AdminTheoreticalPage: React.FC = () => {
               return (
                 <div key={term.id} className="space-y-3">
                   <div className="flex items-center justify-between px-1">
-                    <h3 className="text-base font-black text-brand-navy flex items-center gap-2">
+                    <h3 className="text-base font-extrabold text-brand-navy flex items-center gap-2">
                       <CalendarRange className="w-4.5 h-4.5 text-brand-primary" />
                       <span>{term.label}</span>
                       {termClosed && (

@@ -8,7 +8,7 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { TopicConceptSections } from '@/features/programming/components/TopicConceptSections';
 import { TopicPracticeMedia } from '@/features/programming/components/TopicPracticeMedia';
 
@@ -147,7 +147,7 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
               </Badge>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)]">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[var(--ink)]">
             {topic.titleAr}
           </h1>
         </div>

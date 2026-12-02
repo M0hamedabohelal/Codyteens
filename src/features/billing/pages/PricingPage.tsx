@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import { Navbar } from '@/shell/layouts/Navbar';
 import { Footer } from '@/shell/layouts/Footer';
 import { usePricing } from '@/features/billing/model/PricingContext';
-import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControl';
+import { DEFAULT_ACCESS_CONTROL_POLICY } from '@/lib/accessControlPolicy';
 
 const CheckoutModal = dynamic(
   () => import('@/features/billing/components/CheckoutModal').then((m) => m.CheckoutModal),

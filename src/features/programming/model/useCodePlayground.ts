@@ -44,7 +44,11 @@ export function useCodePlayground(initialCode: string, language: string, storage
     if (!storageKey || typeof window === 'undefined') return;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(codeStorageKey(storageKey, language), code);
+        // Never persist oversized code: it would exceed the 50KB runner cap
+        // and risks blowing the localStorage quota.
+        if (new TextEncoder().encode(code).length <= 50 * 1024) {
+          localStorage.setItem(codeStorageKey(storageKey, language), code);
+        }
       } catch {
         // ignore quota errors
       }

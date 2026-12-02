@@ -143,7 +143,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                       <Badge variant={v.plan === 'term' ? 'success' : 'purple'} size="sm">
                         {v.plan === 'term' ? 'ترم كامل' : 'وحدات'}
                       </Badge>
-                      <span className="text-[11px] font-semibold text-[var(--ink-muted)]">
+                      <span className="text-xs font-semibold text-[var(--ink-muted)]">
                         {v.gradeId === 'grade-1'
                           ? 'أولى ثانوي'
                           : v.gradeId === 'grade-2'
@@ -183,9 +183,9 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                       type="button"
                       disabled={togglingCode === v.code}
                       onClick={() => onToggleActive(v)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-[11px] transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
                         v.isActive
-                          ? 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/20'
+                          ? 'bg-[var(--danger)]/10 text-[var(--danger)] hover:bg-[var(--danger)]/20'
                           : 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
                       }`}
                     >

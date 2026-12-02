@@ -63,7 +63,43 @@ export const OnlinePaymentPanel: React.FC<OnlinePaymentPanelProps> = ({
             <span className="text-[var(--ink-muted)]">الحالة:</span>
             <span className="font-mono text-[var(--gold-ink)]">{createdOrder.status}</span>
           </div>
+          {createdOrder.paymentReference && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[var(--ink-muted)]">مرجع الدفع (Fawry):</span>
+              <span className="font-mono font-bold text-[var(--ink)]">
+                {createdOrder.paymentReference}
+              </span>
+            </div>
+          )}
+          {createdOrder.expiresAt && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[var(--ink-muted)]">ينتهي الطلب في:</span>
+              <span className="font-bold text-[var(--ink)]">
+                {new Date(createdOrder.expiresAt).toLocaleString('ar-EG')}
+              </span>
+            </div>
+          )}
         </div>
+        {createdOrder.paymentUrl ? (
+          <a
+            href={createdOrder.paymentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+          >
+            <CreditCard className="w-4 h-4" />
+            <span>ادفع الآن</span>
+          </a>
+        ) : createdOrder.paymentReference ? (
+          <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+            ادفع باستخدام مرجع Fawry أعلاه من أي منفذ فوري أو عبر تطبيق Fawry، ثم اضغط «تحديث
+            حالة الاشتراك» بعد إتمام الدفع.
+          </p>
+        ) : (
+          <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+            لم يصل رابط الدفع بعد. أعد المحاولة بإنشاء طلب جديد.
+          </p>
+        )}
         <div className="flex flex-col sm:flex-row items-center gap-2 pt-1 text-xs">
           <button
             type="button"

@@ -60,7 +60,7 @@ export const AdminAccessPage: React.FC = () => {
             <ShieldCheck className="w-4 h-4" />
             <span>صلاحيات المحتوى والتحكم المباشر</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-[var(--ink)]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--ink)]">
             التحكم في القفل والفتح والإتاحة المجانية
           </h1>
           <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-2xl leading-relaxed">
@@ -125,7 +125,7 @@ export const AdminAccessPage: React.FC = () => {
             <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               التخصيصات النشطة
             </span>
-            <span className="text-2xl font-black text-[var(--ink)]">{overrideCounts.total}</span>
+            <span className="text-2xl font-bold text-[var(--ink)]">{overrideCounts.total}</span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
             <SlidersHorizontal className="w-5 h-5" />
@@ -137,11 +137,11 @@ export const AdminAccessPage: React.FC = () => {
             <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               مقفول يدوياً من الإدارة
             </span>
-            <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
+            <span className="text-2xl font-bold text-[var(--gold-ink)]">
               {overrideCounts.locked}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[var(--gold)]/10 text-[var(--gold-ink)] flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
         </div>
@@ -151,7 +151,7 @@ export const AdminAccessPage: React.FC = () => {
             <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               مفتوح مجاناً للجميع
             </span>
-            <span className="text-2xl font-black text-[var(--success)]">
+            <span className="text-2xl font-bold text-[var(--success)]">
               {overrideCounts.freePreview}
             </span>
           </div>
@@ -224,7 +224,7 @@ export const AdminAccessPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="بحث باسم الوحدة أو المسار..."
-            className="w-full ps-9 pe-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)]"
+            className="w-full ps-9 pe-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           />
         </div>
       </div>

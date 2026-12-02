@@ -8,13 +8,13 @@ import {
   PROGRAMMING_PRICING_ITEMS,
 } from '@/features/billing/data/pricingPlans';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
-import { AcademicSemesterId } from '@/lib/academicTerm';
+import { AcademicSemesterId } from '@/lib/academicTermPolicy';
 import {
   AccessControlPolicy,
   getTrackAccessOverride,
   getUnitAccessOverride,
   isUnitEffectiveTermLocked,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 
 interface GradePricingSummary {
   hasTerms?: boolean;
@@ -76,14 +76,14 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                     ? 'الباقة البرمجية الشاملة'
                     : 'باقة العام كاملاً'}
             </span>
-            <span className="px-1.5 py-0.5 rounded text-xs font-black bg-[var(--primary)] text-white">
+            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-white">
               {gradePricing.fullTermPlan.discountPercentage
                 ? `وفر ${gradePricing.fullTermPlan.discountPercentage}`
                 : 'الأوفر'}
             </span>
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-lg font-black text-[var(--primary)]">{planInfoPrice}</span>
+            <span className="text-lg font-bold text-[var(--primary)]">{planInfoPrice}</span>
             <span className="text-xs font-bold text-[var(--ink-muted)]">
               {!gradePricing.hasTerms
                 ? 'ج.م / المنهج كاملاً'
@@ -112,7 +112,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
             </span>
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-lg font-black text-[var(--ink)]">
+            <span className="text-lg font-bold text-[var(--ink)]">
               {selectedItems.length > 1 ? unitTotal : selectedItems[0]?.price}
             </span>
             <span className="text-xs font-bold text-[var(--ink-muted)]">
@@ -133,7 +133,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           <label className="block text-xs font-bold text-[var(--ink)]">
             اختر ما تريد تفعيله — يمكنك تحديد أكثر من عنصر:
           </label>
-          <span className="px-2 py-0.5 rounded text-xs font-black bg-[var(--primary)] text-white">
+          <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-white">
             {unitTotal} ج.م
           </span>
         </div>
@@ -264,7 +264,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           })}
         </div>
 
-        <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed ps-1">
+        <p className="text-xs text-[var(--ink-muted)] leading-relaxed ps-1">
           {selectedItems.length === 1
             ? selectedItems[0].description
             : `تم اختيار ${selectedItems.length} عناصر بإجمالي ${unitTotal} ج.م — سيتم تفعيلها جميعاً بعد تأكيد الدفع.`}

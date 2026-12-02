@@ -85,7 +85,10 @@ describe('QuizEngine interactions', () => {
     expect(await screen.findByText('Which color is first?')).toBeTruthy();
   });
 
-  it('restores a draft only when the server reuses the same option-order token', async () => {
+  it('never restores a saved draft: every prepare starts fresh with a new option-order token', async () => {
+    // A stale draft from a previous attempt sits in sessionStorage. Its
+    // answers were recorded against a different option shuffle, so restoring
+    // them would map to the wrong options — the engine must ignore it.
     sessionStorage.setItem(
       'codyteens_quiz_draft_quiz-test',
       JSON.stringify({
@@ -96,49 +99,24 @@ describe('QuizEngine interactions', () => {
       }),
     );
     const fetchMock = mockFetch();
-    const props = {
-      title: 'Colors',
-      questions,
+    render(
+      <QuizEngine
+        title="Colors"
+        questions={questions}
+        quizId="quiz-test"
+        quizType="lesson"
+        onComplete={vi.fn()}
+      />,
+    );
+
+    // Fresh attempt: first question, no restored answers or flags, and the
+    // prepare request carries no orderToken (the server always issues a
+    // fresh shuffle + token).
+    expect(await screen.findByText('Which color is first?')).toBeTruthy();
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       quizId: 'quiz-test',
-      quizType: 'lesson' as const,
-      onComplete: vi.fn(),
-    };
-    const firstRender = render(<QuizEngine {...props} />);
-
-    expect(await screen.findByText('Which color is second?')).toBeTruthy();
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).orderToken).toBe('old-order-token');
-    fireEvent.click(screen.getByRole('button', { name: 'السؤال السابق' }));
-    expect(await screen.findByText('Which color is first?')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: /Red/ }).getAttribute('aria-checked')).toBe('true');
-
-    firstRender.unmount();
-    fetchMock.mockImplementation(async (input, init) => {
-      const url = String(input);
-      if (url === '/api/curriculum/quiz/prepare') {
-        return {
-          ok: true,
-          status: 200,
-          json: async () => ({ questions: preparedQuestions, optionOrderToken: 'new-order-token' }),
-        } as Response;
-      }
-      if (url === '/api/curriculum/quiz/evaluate') {
-        return { ok: true, status: 200, json: async () => successResult } as Response;
-      }
-      throw new Error(`Unexpected fetch: ${url} ${init?.method || 'GET'}`);
     });
-
-    render(<QuizEngine {...props} />);
-    expect(await screen.findByText('Which color is first?')).toBeTruthy();
-    await waitFor(() => {
-      const saved = JSON.parse(sessionStorage.getItem('codyteens_quiz_draft_quiz-test') || '{}');
-      expect(saved).toMatchObject({
-        answers: {},
-        flaggedIds: {},
-        currentIndex: 0,
-        optionOrderToken: 'new-order-token',
-      });
-    });
-    expect(screen.getByRole('radio', { name: /Blue/ }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getAllByRole('radio').every((radio) => radio.getAttribute('aria-checked') === 'false')).toBe(true);
   });
 
   it('submits the selected display indexes with the signed option-order token', async () => {

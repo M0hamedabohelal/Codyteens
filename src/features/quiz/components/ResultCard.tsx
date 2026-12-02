@@ -77,7 +77,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-black text-[var(--ink)] mb-1">{result.title}</h2>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--ink)] mb-1">{result.title}</h2>
 
         <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-md mx-auto mb-6">
           {isPassed
@@ -88,11 +88,11 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         {/* Score Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto mb-6">
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               النسبة المئوية
             </span>
             <span
-              className={`text-2xl font-black ${
+              className={`text-2xl font-bold ${
                 isPassed ? 'text-[var(--success)]' : 'text-[var(--danger)]'
               }`}
             >
@@ -101,10 +101,10 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               الدرجة المحققة
             </span>
-            <span className="text-2xl font-black text-[var(--ink)]">
+            <span className="text-2xl font-bold text-[var(--ink)]">
               {correctCount}{' '}
               <span className="text-xs text-[var(--ink-muted)] font-normal">
                 / {result.totalQuestions}
@@ -113,17 +113,17 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               إجابات صحيحة
             </span>
-            <span className="text-2xl font-black text-[var(--success)]">{correctCount}</span>
+            <span className="text-2xl font-bold text-[var(--success)]">{correctCount}</span>
           </div>
 
           <div className="p-3 bg-[var(--bg-alt)]/70 rounded-xl border border-[var(--line)]">
-            <span className="text-[11px] font-semibold text-[var(--ink-muted)] block">
+            <span className="text-xs font-semibold text-[var(--ink-muted)] block">
               إجابات خاطئة
             </span>
-            <span className="text-2xl font-black text-[var(--danger)]">{wrongCount}</span>
+            <span className="text-2xl font-bold text-[var(--danger)]">{wrongCount}</span>
           </div>
         </div>
 
@@ -182,7 +182,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-4">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[var(--ink-muted)] mt-4">
           <Calendar className="w-3.5 h-3.5" />
           <span>تاريخ التقييم: {result.date}</span>
         </div>

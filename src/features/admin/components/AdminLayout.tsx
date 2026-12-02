@@ -156,7 +156,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 <h2 className="text-base font-bold font-heading text-[var(--ink)] leading-tight">
                   بوابة إدارة المناهج
                 </h2>
-                <span className="text-[11px] text-[var(--primary)] font-semibold">
+                <span className="text-xs text-[var(--primary)] font-semibold">
                   نظام التحكم الأكاديمي
                 </span>
               </div>
@@ -172,7 +172,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleTabClick(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-right cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-start cursor-pointer ${
                     isActive
                       ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -248,7 +248,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleTabClick(item.id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-right ${
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-start ${
                   isActive
                     ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
                     : 'text-[var(--ink-muted)] hover:bg-[var(--bg-alt)]'

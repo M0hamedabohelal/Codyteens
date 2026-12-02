@@ -82,16 +82,16 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
               </button>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
             أهلاً، {user?.name || 'بك'}
           </h1>
         </div>
 
         {/* Overall Progress Badge Ring */}
         <div className="flex items-center gap-4 bg-[var(--bg-alt)] p-4 rounded-xl border border-[var(--line)] shrink-0">
-          <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex flex-col items-center justify-center font-black shadow-md shadow-[var(--primary)]/20">
+          <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex flex-col items-center justify-center font-bold shadow-md shadow-[var(--primary)]/20">
             <span className="text-lg leading-none">{overallPercent}%</span>
-            <span className="text-[11px] font-normal opacity-90 mt-0.5">الإنجاز</span>
+            <span className="text-xs font-normal opacity-90 mt-0.5">الإنجاز</span>
           </div>
           <div>
             <span className="text-xs font-bold text-[var(--ink)] block">المستوى العام</span>
@@ -119,7 +119,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                   {progress.lastActiveItem ? 'جاهز للمتابعة' : 'ابدأ الآن'}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-[var(--ink)]">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[var(--ink)]">
                 {progress.lastActiveItem?.title || 'ابدأ مسارك التعليمي'}
               </h2>
               <p className="text-xs text-[var(--ink-muted)]">
@@ -281,7 +281,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
                 </div>
 
                 <div className="flex items-center justify-end text-xs text-[var(--ink-muted)] pt-2 border-t border-[var(--line)]/60">
-                  <span className="font-mono text-[11px]">{res.date.split(' ')[0]}</span>
+                  <span className="font-mono text-xs">{res.date.split(' ')[0]}</span>
                 </div>
               </Card>
             ))}

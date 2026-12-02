@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ArrowLeft, Check, Crown } from 'lucide-react';
-import { AccessControlPolicy } from '@/lib/accessControl';
+import { AccessControlPolicy } from '@/lib/accessControlPolicy';
 import { CheckoutTriggerConfig, GradePricingView } from './PricingGrade1Plans';
 
 interface PricingGrade2PlansProps {
@@ -52,11 +52,11 @@ export const PricingGrade2Plans: React.FC<PricingGrade2PlansProps> = ({
 
         <div className="mb-6">
           <div className="flex items-baseline gap-2.5 flex-wrap mb-1">
-            <span className="text-5xl font-black font-heading text-[var(--primary)]">
+            <span className="text-5xl font-extrabold font-heading text-[var(--primary)]">
               {gradePricing.fullTermPlan.price}
             </span>
             <span className="text-sm text-[var(--ink-muted)]">ج.م / للمقرر كاملاً</span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--danger)] text-white text-xs font-black shadow-xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--danger)] text-white text-xs font-bold shadow-xs">
               وفر 20%
             </span>
           </div>

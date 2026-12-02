@@ -7,7 +7,7 @@ import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Button } from '@/shared/ui/Button';
 import { QuizIcon } from '@/shared/icons/QuizIcon';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { LessonContentSections } from '@/features/curriculum/components/LessonContentSections';
 
 export interface LessonDetailPageProps {

@@ -11,7 +11,7 @@
 2. **طبقة الأعمال والخادم (`src/lib/server/`)**:
    - محظور استيراد أي ملف من `@/lib/server/*` داخل `src/features/`, `src/shell/`, `src/shared/` عبر قاعدة ESLint `no-restricted-imports`.
    - `db/`: حزمة مقسمة إلى وحدات صغيرة (`connection.ts`, `schema.ts`, `migrations/index.ts`, `users.ts`, `vouchers.ts`, `students.ts`, `progress.ts`, `rateLimit.ts`, `entitlements.ts`, `settings.ts`).
-   - `accessControlStore.ts` و`academicTermStore.ts`: قراءة وكتابة إعدادات القفل/الفتح والفصل الدراسي في SQLite (مفصولة بالاسم عن دوال السياسة النقية للعميل في `src/lib/accessControl.ts` و`src/lib/academicTerm.ts`).
+   - `accessControlStore.ts` و`academicTermStore.ts`: قراءة وكتابة إعدادات القفل/الفتح والفصل الدراسي في SQLite (مفصولة بالاسم عن دوال السياسة النقية للعميل في `src/lib/accessControlPolicy.ts` و`src/lib/academicTermPolicy.ts`).
    - `quizCatalog.ts`, `quizAuthorization.ts`, `masterQuizBank.ts`: فهرس الاختبارات، فحص الصلاحيات والتسلسل على الخادم، والتصحيح الحصري.
    - `payments/`: تسعير الطلبات (`orders.ts`)، محوّلات البوابات والتحقق من التوقيع (`providers.ts`).
 3. **طبقة الهيكل والتشغيل (`src/shell/`)**:
@@ -36,14 +36,22 @@
 ### ب) الدفع الإلكتروني عبر Paymob / Fawry (`merchant_order_id`)
 1. **إنشاء الطلب (`POST /api/payments/orders`)**:
    - يتحقق من الطالب من قاعدة البيانات (`auth.user.id` و`auth.user.grade_id`) ويرفض أي محاولة من العميل لتمرير `merchant_order_id` أو `orderId` أو `userId` أو `amountPiasters`.
-   - يحسب الخادم السعر بالقرش (`amount_piasters`) من `getMergedPricing()` ويولد معرف طلب عشوائياً حصرياً على الخادم بصيغة `ord_<UUID>` (`payment_orders.id`) بحالة ابتدائية `pending`.
-   - هذا المعرف `ord_<UUID>` هو وحده الذي يُرسل للبوابة كـ `merchant_order_id` (Paymob) أو `merchantRefNumber` (Fawry).
-2. **معالجة الـ Webhook (`POST /api/webhooks/payments/[provider]`)**:
-   - يحد معدل محاولات التوقيع الفاشلة (`webhook:sig-fail:*`) دون التأثير على الطلبات الموقعة الصحيحة.
+   - يحسب الخادم السعر بالقرش (`amount_piasters`) من `getMergedPricing()` ويولد معرف طلب عشوائياً حصرياً على الخادم بصيغة `ord_<UUID>` (`payment_orders.id`) بحالة ابتدائية `pending` و`expires_at` بعد 24 ساعة.
+   - إذا وُجد طلب `pending` ساري لنفس المستخدم والبوابة والخطة والوحدات يُعاد استخدامه بدلاً من إنشاء طلب مكرر (`findFreshPendingOrder`).
+   - الطلبات المعلّقة المنتهية لا تُنفَّذ (`order_expired`) ويمكن حذفها دورياً عبر `purgeExpiredPendingOrders`.
+2. **تسليم البوابة (server-side hand-off)** — يتم في نفس طلب الإنشاء، ولا يُعرض إنشاء الطلب كنجاح بدونه:
+   - **Paymob**: `auth token` ← `POST /api/auth/tokens` بـ `PAYMOB_API_KEY`، ثم intention عبر `POST /api/acceptance/payment_keys` (`amount_cents` بالقرش، `currency: EGP`، `order_id` = `ord_…`، و`integration_id` من `PAYMOB_INTEGRATION_ID`)، ثم رابط الدفع المستضاف `https://accept.paymob.com/api/acceptance/iframes/{PAYMOB_IFRAME_ID}?payment_token=…` ويُرجع كـ `paymentUrl`. استدعاءات البوابة تمر عبر `gatewayClient.ts` بدالة `fetch` قابلة للحقن لتسهيل اختبارها.
+   - **Fawry**: إنشاء charge عبر `POST /ECommerceWeb/Fawry/payments/charge` (`merchantRefNumber` = `ord_…`، و`merchantCode` من `FAWRY_MERCHANT_CODE`، وتوقيع SHA-256 بمفتاح `FAWRY_SECURITY_KEY`) ويُرجع `fawryRefNumber` كـ `paymentReference` يدفع به الطالب من منافذ فوري (لا يوجد رابط استضافه لهذه الطريقة).
+   - عند غياب متغيرات البوابة يرجع `501 gateway_not_configured`، وعند فشل الاتصال بالبوابة يرجع `502 gateway_error` والطلب يبقى `pending` قابلاً لإعادة المحاولة. لا توجد بيانات اعتماد حية للبوابات في الريبو، والتدفق منفَّذ كودياً فقط دون تحقق حي.
+3. **معالجة الـ Webhook (`POST /api/webhooks/payments/[provider]`)**:
+   - يحد معدل محاولات التوقيع الفاشلة (`webhook:sig-fail:*`) دون التأثير على الطلبات الموقعة الصحيحة. مفتاح الحد يعتمد على IP العميل من `getClientIp`، لذا يجب ضبط `TRUST_PROXY` حسب بيئة النشر الحقيقية (Cloudflare/Nginx/Vercel) وإلا انهار المفتاح على `127.0.0.1` — انظر `docs/ops.md`.
    - يتحقق من توقيع HMAC-SHA512 (Paymob) أو SHA-256 (Fawry).
-   - يرفض المعاملات المستردة أو الملغاة أو الخاطئة (`is_refunded`, `is_voided`, `error_occured`) ويتحقق من `currency === 'EGP'`.
-   - يشترط وجود `merchant_order_id` بصيغة `ord_*`، وعند تفعيل `PAYMOB_VERIFY_VIA_API=true` يؤكد حالة المعاملة عبر Paymob API قبل المنح.
-   - داخل معاملة ذرية (`fulfillPaymentWebhook`): يتحقق من عدم تكرار `event_id` في `payment_webhook_events`، ويشترط `status = 'pending'` عبر `UPDATE payment_orders SET status = 'paid' ... WHERE id = ? AND status = 'pending'`، ثم يحدث جدولي `users` و`progress` معاً.
+   - يرفض المعاملات المستردة أو الملغاة أو الخاطئة (`is_refunded`, `is_voided`, `error_occured`) ويتحقق من `currency === 'EGP'` (فحص عملة Fawry غير مشروط: غياب العملة مرفوض).
+   - يشترط `is_capture` الحقيقي في Paymob: معاملة `is_auth` دون capture لا تمنح اشتراكاً، سواء في فحص الـ Webhook أو في التأكيد عبر API.
+   - تأكيد حالة المعاملة عبر Paymob API مفعّل افتراضياً في الإنتاج، ويُعطَّل صراحة فقط بـ `PAYMOB_VERIFY_VIA_API=false`.
+   - المعاملة المستردة/الملغاة الموثقة (Paymob `is_refunded`/`is_voided` أو Fawry `REFUNDED`/`CHARGEBACK`) تستدعي `revokePaymentOrder`: الطلب يتحول إلى `refunded` وتُلغى الوحدات الممنوحة، ويُسجَّل الحدث بدلاً من إسقاطه.
+   - يشترط وجود `merchant_order_id` بصيغة `ord_*`.
+   - داخل معاملة ذرية (`fulfillPaymentWebhook`): يتحقق من عدم تكرار `event_id` في `payment_webhook_events`، ويشترط `status = 'pending'` عبر `UPDATE payment_orders SET status = 'paid' ... WHERE id = ? AND status = 'pending'` (صفوف متأثرة صفراً تعني `409 order_not_pending`، وليست نجاحاً صامتاً)، وتسليم `paid` مكرر يُسجَّل كصف تدقيق ثم يُرجع `idempotent: true` دون إعادة منح، ثم يحدث جدولي `users` و`progress` معاً (صف `progress` يُنشأ عند غيابه عبر `INSERT ... ON CONFLICT DO UPDATE`).
 
 ## 3. أين يعيش المحتوى والتقييم؟
 

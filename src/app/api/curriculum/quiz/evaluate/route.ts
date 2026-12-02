@@ -117,15 +117,17 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = getClientIp(request);
-  const rateChecks = [
+
+  // Pre-authorization IP flood gate: the IP bucket is checked and consumed
+  // for every request, before authorization, so anonymous flooding from one
+  // IP is stopped at 30 evaluations / 15 min. The per-user bucket below is
+  // consumed only after authorization, so rejected requests do not burn a
+  // signed-in user's own allowance.
+  const ipRateResult = consumeRateLimits([
     { key: `quiz-eval:ip:${clientIp}`, maxAttempts: 30, windowSeconds: 15 * 60 },
-    ...(userContext
-      ? [{ key: `quiz-eval:user:${userContext.id}`, maxAttempts: 30, windowSeconds: 15 * 60 }]
-      : []),
-  ];
-  const rateResult = consumeRateLimits(rateChecks);
-  if (!rateResult.allowed) {
-    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
+  ]);
+  if (!ipRateResult.allowed) {
+    const retryAfter = Math.max(1, ipRateResult.retryAfter || 60);
     return NextResponse.json(
       {
         error: 'rate_limited',
@@ -172,6 +174,26 @@ export async function POST(request: NextRequest) {
         message: `لقد استنفدت الحد الأقصى للمحاولات المسموحة لهذا الاختبار (${MAX_QUIZ_ATTEMPTS} محاولات).`,
       },
       { status: 429 },
+    );
+  }
+
+  // Per-user rate limiting is consumed only now — after authorization,
+  // token verification, and the attempt-cap check — so requests that would
+  // be rejected 401/403/400 do not burn one of the user's 30 grading
+  // attempts. (The shared IP bucket was already consumed above, before
+  // authorization, as the anonymous flood gate.)
+  const rateChecks = userContext
+    ? [{ key: `quiz-eval:user:${userContext.id}`, maxAttempts: 30, windowSeconds: 15 * 60 }]
+    : [];
+  const rateResult = consumeRateLimits(rateChecks);
+  if (!rateResult.allowed) {
+    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
+    return NextResponse.json(
+      {
+        error: 'rate_limited',
+        message: `تم تجاوز الحد المسموح لطلبات التصحيح. يرجى الانتظار ${Math.ceil(retryAfter / 60)} دقيقة.`,
+      },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
     );
   }
 
@@ -223,17 +245,26 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // The answer key is revealed only on a pass or on the last allowed
+  // attempt (remainingAttempts === 0). Before that, each explanation carries
+  // only `isCorrect`, so a student cannot harvest the full key from an
+  // early attempt and score 100% on the next one. Admins (who bypass the
+  // attempt cap) always see the key for review purposes.
+  const revealAnswers =
+    evaluation.passed || recorded.remainingAttempts === 0 || isAdmin;
   const displayExplanations = Object.fromEntries(
     Object.entries(evaluation.explanations).map(([questionId, explanation]) => [
       questionId,
-      {
-        ...explanation,
-        correctOptionIndex:
-          typeof explanation.correctOptionIndex === 'number'
-            ? (optionOrders[questionId]?.indexOf(explanation.correctOptionIndex) ??
-              explanation.correctOptionIndex)
-            : undefined,
-      },
+      revealAnswers
+        ? {
+            ...explanation,
+            correctOptionIndex:
+              typeof explanation.correctOptionIndex === 'number'
+                ? (optionOrders[questionId]?.indexOf(explanation.correctOptionIndex) ??
+                  explanation.correctOptionIndex)
+                : undefined,
+          }
+        : { isCorrect: explanation.isCorrect },
     ]),
   );
 

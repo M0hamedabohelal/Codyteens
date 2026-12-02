@@ -7,7 +7,7 @@ import { ResultCard } from '@/features/quiz/components/ResultCard';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ExamResult, StudentProgress } from '@/shared/types';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 
 export interface ProgrammingTopicQuizPageProps {
   topicId: string;

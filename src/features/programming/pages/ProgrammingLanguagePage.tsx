@@ -9,7 +9,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 import { LockedNotice } from '@/shared/ui/LockedNotice';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { Terminal, Lock, Sparkles } from 'lucide-react';
 
 export interface ProgrammingLanguagePageProps {
@@ -104,7 +104,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
                 موضوعات مسار: {language.nameAr}
               </h1>
               {trackFreePreview && (

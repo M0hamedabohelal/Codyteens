@@ -3,7 +3,7 @@ import { useCurriculum } from '@/features/curriculum';
 import { useProgress } from '@/features/progress';
 import { QuizEngine } from '@/features/quiz/components/QuizEngine';
 import { ResultCard } from '@/features/quiz/components/ResultCard';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 import { ExamResult, StudentProgress } from '@/shared/types';
 import { Badge } from '@/shared/ui/Badge';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
@@ -128,7 +128,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
       ) : (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="purple" size="sm">
@@ -142,7 +142,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-black text-brand-navy">{title}</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">{title}</h1>
             </div>
 
             <Button

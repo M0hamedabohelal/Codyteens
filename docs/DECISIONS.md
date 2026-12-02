@@ -30,3 +30,38 @@
 - `npm run lint`: نجح (`exit 0`).
 - `npm test`: نجح (`19` ملف اختبار، `107` اختباراً).
 - نسخة احتياطية لقاعدة البيانات: محفوظة خارج المستودع في `e:/codyteens-backups/2026-12-01/codyteens-backup.db`.
+- **تحديث 2026-12-02 (الفرع `fix/phase-5-tooling`، الالتزام `062f655`):** عدد ملفات الاختبار الحالي `26` ملفاً في `src/__tests__/` (عدا `helpers/loadSeedDb.ts`، وهو ملف مساعد لا اختبار)، وعدد حالات الاختبار `135` حالة (`134` من `it()` وواحدة من `test()`) بعدّها من نصوص الملفات مباشرةً، من غير تشغيل الاختبارات. نتيجة تشغيل الاختبارات (نجاح/فشل) لم تُتحقق في هذه المهمة وتحتاج إلى تشغيل تحقق مستقل.
+
+## 5. سقف `max-lines` الثاني وبنك الأسئلة — قرار المرحلة 5 (هيكلة)
+
+- **القرار:** لا يُقسَّم `src/lib/server/masterQuizBank.ts` (543 سطراً)؛ فريق آخر يملك دالة التقييم فيه. بدلاً من ذلك أُزيل استثناؤه من قاعدة `max-lines` في `eslint.config.mjs`، وأُضيف سقف ثانٍ أعلى (`600` سطر، مع تخطي السطور الفارغة والتعليقات) يطبَّق على `src/**/data/**` و`src/**/__tests__/**` و`masterQuizBank.ts`، فلا يبقى أي مسار بلا سقف لنموّه.
+- **التحقق:** أكبر عدد فعّال حالياً تحت السقف الثاني هو `575` سطراً (اختبار `phase1-security-hardening.test.ts`)، و`masterQuizBank.ts` نفسه `537` سطراً فعّالاً — أي أن السقف `600` يحدّ النمو مع إبقاء الملفات الحالية ناجحة.
+- **في المقابل:** قُسِّم `src/features/programming/data/tracks/python.ts` (524 سطراً) إلى ملف لكل موضوع تحت `tracks/python/` (`topic-1.ts` … `topic-5.ts`) مع `index.ts` مجمّع، على غرار `curriculum/data/grade-1/`، وبقي شكل التصدير العام كما هو (`mockProgramming.ts` يعمل دون تغيير، والتحقق من المخطط عند التحميل كما هو).
+
+## 6. شجرتا المزوّدين في `src/shell/providers.tsx` — قرار المرحلة 5 (هيكلة)
+
+- **القرار:** تبقى الشجرتان منفصلتين ولا تُدمجان في شجرة واحدة.
+- `RootProviders` في التخطيط الجذري (`src/app/layout.tsx`) لكل المسارات بما فيها التسويق: حدود الأخطاء، والثيم، والمصادقة، والإشعارات، والأسعار — وبلا حالة منهج أو تقدّم عمداً.
+- `AuthenticatedAppProviders` (الاسم السابق `AppProviders`، وأعيدت تسميته ليوضح النطاق) في تخطيط `(app)` فقط: يحمل `CurriculumProvider` و`ProgressProvider` اللذين يحمّلان المنهج كاملاً والتقدّم الموثّق من الخادم.
+- **لماذا لا يُدمجان:** الدمج كان سيفرض تحميل حالة المنهج والتقدّم على كل زائر لصفحات التسويق والأسعار، وسيكسر الاختبار الذي يؤكد أن `RootProviders` يعمل دون `CurriculumProvider` (`src/__tests__/design-improvements.test.tsx`).
+
+## 7. استثناء تخطيط الميزات أحادية الصفحة — قرار المرحلة 5 (هيكلة)
+
+- **القرار:** الميزات أحادية الصفحة تبقى مسطّحة، ولا تُفرض عليها بنية `pages/components/lib/model` كاملة: `dashboard` و`onboarding` صفحات فقط، و`settings` صفحات ومكوّنات بلا `lib/`/`model/`، و`marketing` مكوّنات فقط، و`design` ملف واحد (`DesignSystemSections.tsx`).
+- تُضاف `lib/` أو `model/` إلى أيٍّ منها عند ظهور صفحة ثانية أو حالة مشتركة تستدعيها؛ التوحيد الكامل الآن كان سيحرّك ملفات دون فائدة سلوكية.
+
+## 8. مجلد `.agents/` في الجذر — قرار المرحلة 5 (هيكلة)
+
+- **القرار:** `.agents/` إعداد أدوات مقصود ومتعقَّب في git (مهارة `llm-council` لـ Claude Code، مع `.gitignore` خاص بها لمخرجات التقارير المولّدة)، وليس ملفات مؤقتة (scratch)؛ لا يُضاف إلى `.gitignore` ولا يُحذف.
+
+## 9. إعادة تسمية ملفات السياسة — قرار المرحلة 5 (هيكلة)
+
+- **القرار:** أُعيدت تسمية ملفي السياسة النقية للعميل `src/lib/accessControl.ts` ← `src/lib/accessControlPolicy.ts` و`src/lib/academicTerm.ts` ← `src/lib/academicTermPolicy.ts` لإنهاء تشابه الاسم الأساسي مع مخزني الخادم `src/lib/server/accessControlStore.ts` و`src/lib/server/academicTermStore.ts`، وحُدِّث كل استيراد في الريبو إلى المسارين الجديدين. ملفا `*Store.ts` بقيا كما هما.
+
+## 10. قاعدة عرضي الحاوية — قرار المرحلة 5 (تصميم)
+
+- **القرار:** عرضان فقط للحاوية، ولا يُعاد تدفق (reflow) أي تخطيط قائم لتوحيدهما:
+  - **`max-w-[1200px]` — الهيكل والتسويق:** الشريط العلوي والتذييل (`Navbar.tsx`، `Footer.tsx`)، وأقسام التسويق (`HeroSection`، `BenefitsSection`، `StepsSection`، `TracksSection`، `PricingSection`، `FinalCtaSection`)، و`PricingPage`، و`StudentDashboardPage`، و`PlaygroundClient`، وصفحة التصميم (`src/app/design/page.tsx`).
+  - **`max-w-5xl` — صفحات القراءة:** صفحات المنهج والتقدّم والإعدادات ذات المحتوى النصي الطويل (`TheoreticalCurriculumPage`، `LessonDetailPage`، `PracticalCurriculumPage`، `ProgrammingLanguagePage`، `ProgrammingTopicPage`، `ProgressReportPage`، `ProgrammingTopicQuizPage`، `SettingsPage`)، وبطاقات خطط الصف الأول (`PricingGrade1Plans.tsx`).
+- **الاستثناء الوحيد:** `PricingProgrammingSection.tsx` يستخدم `max-w-6xl` للبطاقة الداكنة العريضة للباقة الشاملة؛ يُترك كما هو ولا يُعمَّم.
+- لا يوجد `max-w-7xl` في الريبو؛ أي عرض جديد يختار أحد العرضين أعلاه ويُوثَّق هنا إن خرج عنهما.

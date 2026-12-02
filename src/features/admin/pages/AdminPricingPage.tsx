@@ -133,17 +133,17 @@ export const AdminPricingPage: React.FC = () => {
         </div>
       )}
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+        <div className="p-3.5 rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] text-xs font-semibold">
           {error}
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">
             إدارة الاشتراكات
           </Badge>
-          <h1 className="text-2xl font-black text-brand-navy dark:text-white flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
             <Wallet className="w-6 h-6 text-brand-primary" />
             أسعار الاشتراكات
           </h1>
@@ -177,9 +177,9 @@ export const AdminPricingPage: React.FC = () => {
             <Card
               key={gradeId}
               padding="lg"
-              className="border border-brand-border dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5"
+              className="border border-[var(--line)] bg-[var(--surface)] space-y-5"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-brand-border dark:border-slate-800">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
                 <h3 className="text-base font-bold text-brand-navy dark:text-white">
                   {gradeLabel(gradeId)}
                 </h3>
@@ -202,10 +202,10 @@ export const AdminPricingPage: React.FC = () => {
                     min={0}
                     value={draft.perUnitPrice}
                     onChange={(e) => updateField(gradeId, 'perUnitPrice', e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-slate-700 text-sm text-brand-navy dark:text-white bg-white dark:bg-slate-800 font-mono"
+                    className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
                     dir="ltr"
                   />
-                  <p className="text-[11px] text-textMuted mt-1">
+                  <p className="text-xs text-textMuted mt-1">
                     يُطبق على جميع الوحدات النظرية بالتساوي
                   </p>
                 </div>
@@ -220,10 +220,10 @@ export const AdminPricingPage: React.FC = () => {
                     min={0}
                     value={draft.termPrice}
                     onChange={(e) => updateField(gradeId, 'termPrice', e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-slate-700 text-sm text-brand-navy dark:text-white bg-white dark:bg-slate-800 font-mono"
+                    className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
                     dir="ltr"
                   />
-                  <p className="text-[11px] text-textMuted mt-1">
+                  <p className="text-xs text-textMuted mt-1">
                     القيمة قبل الخصم ({preview?.itemsSum ?? 0} ج.م) = مجموع الوحدات
                   </p>
                 </div>
@@ -239,7 +239,7 @@ export const AdminPricingPage: React.FC = () => {
                     {practicalItems.map((item) => (
                       <div
                         key={item.id}
-                        className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-brand-border dark:border-slate-700"
+                        className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]"
                       >
                         <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">
                           {item.name}
@@ -249,7 +249,7 @@ export const AdminPricingPage: React.FC = () => {
                           min={0}
                           value={draft.itemPrices[item.id] ?? ''}
                           onChange={(e) => updateItem(gradeId, item.id, e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-slate-600 text-xs text-brand-navy dark:text-white bg-white dark:bg-slate-800 font-mono"
+                          className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-[var(--line)] text-xs text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
                           dir="ltr"
                         />
                       </div>

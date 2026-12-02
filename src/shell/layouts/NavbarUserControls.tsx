@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CreditCard, LayoutDashboard, LogOut, Settings, User } from 'lucide-react';
 import type { User as AppUser } from '@/shared/types';
@@ -31,6 +31,56 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
   onLogout,
   onStartLearn,
 }) => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  // Set when the trigger opens the menu from the keyboard, so focus can land
+  // on a menuitem once it renders (see the effect below).
+  const focusMenuItemOnOpenRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (userDropdownOpen && focusMenuItemOnOpenRef.current !== null) {
+      const requested = focusMenuItemOnOpenRef.current;
+      const index =
+        requested === -1 ? menuItemRefs.current.length - 1 : requested;
+      menuItemRefs.current[index]?.focus();
+      focusMenuItemOnOpenRef.current = null;
+    }
+  }, [userDropdownOpen]);
+
+  const focusMenuItem = (index: number) => {
+    const items = menuItemRefs.current;
+    if (items.length === 0) return;
+    const target = (index + items.length) % items.length;
+    items[target]?.focus();
+  };
+
+  const handleTriggerKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (userDropdownOpen) {
+        focusMenuItem(e.key === 'ArrowDown' ? 0 : menuItemRefs.current.length - 1);
+      } else {
+        // -1 means "last item"; resolved once the menu renders (see effect above).
+        focusMenuItemOnOpenRef.current = e.key === 'ArrowDown' ? 0 : -1;
+        onToggleDropdown();
+      }
+    }
+  };
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent, index: number) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusMenuItem(index + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusMenuItem(index - 1);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onCloseDropdown();
+      triggerRef.current?.focus();
+    }
+  };
+
   if (isMarketing) {
     if (isAuthenticated) {
       return (
@@ -101,7 +151,9 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
     <div className="relative">
       <button
         type="button"
+        ref={triggerRef}
         onClick={onToggleDropdown}
+        onKeyDown={handleTriggerKeyDown}
         aria-expanded={userDropdownOpen}
         aria-haspopup="menu"
         aria-label="قائمة الحساب"
@@ -128,7 +180,11 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
             <button
               type="button"
               role="menuitem"
+              ref={(el) => {
+                menuItemRefs.current[0] = el;
+              }}
               onClick={() => onNavigate('/dashboard')}
+              onKeyDown={(e) => handleMenuKeyDown(e, 0)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <LayoutDashboard className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
@@ -137,7 +193,11 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
             <button
               type="button"
               role="menuitem"
+              ref={(el) => {
+                menuItemRefs.current[1] = el;
+              }}
               onClick={() => onNavigate('/pricing')}
+              onKeyDown={(e) => handleMenuKeyDown(e, 1)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <CreditCard className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
@@ -146,7 +206,11 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
             <button
               type="button"
               role="menuitem"
+              ref={(el) => {
+                menuItemRefs.current[2] = el;
+              }}
               onClick={() => onNavigate('/settings')}
+              onKeyDown={(e) => handleMenuKeyDown(e, 2)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--bg-alt)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <Settings className="w-4 h-4" aria-hidden="true" />
@@ -155,7 +219,11 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
             <button
               type="button"
               role="menuitem"
+              ref={(el) => {
+                menuItemRefs.current[3] = el;
+              }}
               onClick={onLogout}
+              onKeyDown={(e) => handleMenuKeyDown(e, 3)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger)]/10 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />

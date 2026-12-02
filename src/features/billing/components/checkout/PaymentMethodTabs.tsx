@@ -59,7 +59,7 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-alt)] text-[11px] font-bold">
+      <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-alt)] text-xs font-bold">
         <button
           type="button"
           onClick={() => onSelectTab('wallets')}
@@ -111,7 +111,7 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
           <CreditCard className="w-3.5 h-3.5 shrink-0" />
           <span>فوري / فيزا</span>
           {!onlineOrder.gatewayReadiness?.anyOnlineGatewayEnabled && (
-            <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">
+            <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--gold)]/15 text-[var(--gold-ink)] font-bold">
               قريباً
             </span>
           )}
@@ -127,7 +127,7 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
               <p className="text-xs text-[var(--ink-muted)]">
                 رقم المحفظة الإلكترونية (فودافون كاش / أورنج / وي / اتصالات):
               </p>
-              <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-start mt-0.5">
+              <p className="text-base sm:text-lg font-mono font-bold text-[var(--ink)] tracking-wider dir-ltr text-start mt-0.5">
                 010 2345 6789
               </p>
             </div>
@@ -191,10 +191,10 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
         <div className="space-y-3 animate-fade-in">
           <div className="flex items-center justify-between bg-[var(--surface)] p-3 rounded-lg border border-[var(--line)]">
             <div>
-              <p className="text-[11px] text-[var(--ink-muted)]">
+              <p className="text-xs text-[var(--ink-muted)]">
                 عنوان الدفع اللحظي (InstaPay IPA):
               </p>
-              <p className="text-base sm:text-lg font-mono font-black text-[var(--ink)] tracking-wider dir-ltr text-start mt-0.5">
+              <p className="text-base sm:text-lg font-mono font-bold text-[var(--ink)] tracking-wider dir-ltr text-start mt-0.5">
                 codyteens@instapay
               </p>
             </div>
@@ -246,17 +246,17 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
                 value={voucherCode}
                 onChange={(e) => onChangeVoucherCode(e.target.value)}
                 placeholder="مثال: CW-2026-XXXX أو STUDENT2026"
-                className="w-full p-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-sm font-mono uppercase text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:border-[var(--primary)] tracking-wider"
+                className="w-full p-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-sm font-mono uppercase text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] tracking-wider"
               />
             </div>
-            <p className="text-[11px] text-[var(--ink-muted)]">
+            <p className="text-xs text-[var(--ink-muted)]">
               * يمكنك الحصول على كروت الشحن والأكواد الأكاديمية من السناتر والمكتبات المعتمدة، أو
               التواصل عبر واتساب لتأكيد تفعيل الاشتراك.
             </p>
           </div>
 
           {voucherError && (
-            <div className="flex items-center gap-1.5 p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+            <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] text-xs">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{voucherError}</span>
             </div>

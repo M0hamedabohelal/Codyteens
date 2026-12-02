@@ -45,7 +45,7 @@ export function FaqSection() {
             <details
               key={faq.q}
               open={idx === 0}
-              className="group bg-surface rounded-card border border-line overflow-hidden transition-all text-right"
+              className="group bg-surface rounded-card border border-line overflow-hidden transition-all text-start"
             >
               <summary className="w-full flex items-center justify-between p-5 text-start font-title font-bold text-ink text-sm sm:text-base cursor-pointer hover:bg-bg-alt/50 transition-colors list-none [&::-webkit-details-marker]:hidden">
                 <span className="flex-1 ps-1">{faq.q}</span>

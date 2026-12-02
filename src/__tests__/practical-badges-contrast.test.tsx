@@ -63,17 +63,20 @@ describe('PracticalCurriculumPage WCAG AA badge contrast (V6-04)', () => {
 
     expect(html).toContain('text-[#2B5F8A]');
     expect(html).toContain('text-orange-700');
-    expect(html).toContain('text-rose-700');
+    // The HTML badge now uses the --danger token (light #B4443A) instead of
+    // the off-token rose-700, as part of the design-token sweep.
+    expect(html).toContain('text-[var(--danger)]');
     expect(html).toContain('text-[#856404]');
 
     expect(html).not.toContain('text-[#3776AB]');
     expect(html).not.toContain('text-orange-600');
     expect(html).not.toContain('text-rose-600');
+    expect(html).not.toContain('text-rose-700');
 
     // Verify mathematical WCAG AA (>= 4.5:1) against light surfaces
     expect(contrastRatio('#2B5F8A', '#E1EAF2')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#C2410C', '#FFEDD5')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#BE123C', '#FFE4E6')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#B4443A', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#856404', '#FDF9D2')).toBeGreaterThanOrEqual(4.5);
   });
 });

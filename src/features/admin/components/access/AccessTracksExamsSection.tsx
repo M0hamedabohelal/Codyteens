@@ -4,8 +4,8 @@ import React from 'react';
 import { Code2, FileCheck2 } from 'lucide-react';
 import { mockGrades } from '@/features/curriculum';
 import { Badge } from '@/shared/ui/Badge';
-import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTerm';
-import { type AccessControlPolicy, type AccessOverrideMode } from '@/lib/accessControl';
+import { type AcademicSemesterId, isTermLockedForGrade } from '@/lib/academicTermPolicy';
+import { type AccessControlPolicy, type AccessOverrideMode } from '@/lib/accessControlPolicy';
 import { CumulativeExam, ProgrammingLanguage } from '@/shared/types';
 import { AccessModeButtons } from './AccessModeButtons';
 
@@ -35,7 +35,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
   <>
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-[var(--ink)] flex items-center gap-2">
           <Code2 className="w-5 h-5 text-[var(--accent)]" />
           <span>المسارات العملية ولغات البرمجة</span>
           <Badge variant="muted" size="sm">
@@ -88,7 +88,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
                   )}
                 </div>
 
-                <h3 className="text-base font-black text-[var(--ink)]" dir="ltr">
+                <h3 className="text-base font-extrabold text-[var(--ink)]" dir="ltr">
                   {lang.name}{' '}
                   <span className="text-xs font-normal text-[var(--ink-muted)]">
                     ({lang.topics.length} موضوعات)
@@ -113,7 +113,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
                     onChange={(e) => onChangeReason('tracks', lang.id, e.target.value)}
                     maxLength={240}
                     placeholder="سبب إغلاق المسار (اختياري)..."
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                   />
                 </div>
               )}
@@ -125,7 +125,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
 
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base sm:text-lg font-black text-[var(--ink)] flex items-center gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-[var(--ink)] flex items-center gap-2">
           <FileCheck2 className="w-5 h-5 text-[var(--primary)]" />
           <span>الامتحانات التراكمية</span>
           <Badge variant="muted" size="sm">
@@ -204,7 +204,7 @@ export const AccessTracksExamsSection: React.FC<AccessTracksExamsSectionProps> =
                     onChange={(e) => onChangeReason('exams', exam.id, e.target.value)}
                     maxLength={240}
                     placeholder="سبب إغلاق الاختبار التراكمي (اختياري)..."
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                   />
                 </div>
               )}

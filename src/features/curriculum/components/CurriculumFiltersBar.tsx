@@ -76,7 +76,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
               : 'مقرر العام كاملاً على بعضه (4 وحدات متصلة)'}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
           منهج تكنولوجيا المعلومات والاتصالات — {currentGrade.badge}
         </h1>
       </div>

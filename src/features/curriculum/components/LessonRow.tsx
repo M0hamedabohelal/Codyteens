@@ -36,7 +36,7 @@ export const LessonRow: React.FC<LessonRowProps> = ({
     >
       <div className="flex items-center gap-3 min-w-0">
         {isCurrent ? (
-          <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center text-xs font-black shrink-0 shadow-xs">
+          <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
             {lesson.lessonNumber}
           </div>
         ) : (

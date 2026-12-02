@@ -24,7 +24,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
       <span className="text-xs font-bold text-brand-purple px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800">
         تعليم لغات البرمجة والتطبيق العملي
       </span>
-      <h2 className="text-2xl sm:text-3xl font-black text-brand-navy">
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
         مسارات لغات البرمجة العملية (مستقلة تماماً)
       </h2>
       <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
@@ -34,7 +34,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
     </div>
 
     <div className="max-w-4xl mx-auto p-8 rounded-hero bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden border-2 border-purple-400/40">
-      <div className="absolute top-4 end-6 bg-amber-400 text-slate-950 text-xs font-black px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
+      <div className="absolute top-4 end-6 bg-amber-400 text-slate-950 text-xs font-bold px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
         <Crown className="w-3.5 h-3.5" />
         <span>{PROGRAMMING_PRICING.bundlePlan.badge}</span>
       </div>
@@ -45,7 +45,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
             <Terminal className="w-3.5 h-3.5" />
             وصول شامل لكافة لغات ومسارات البرمجة
           </span>
-          <h3 className="text-2xl sm:text-3xl font-black font-heading leading-tight">
+          <h3 className="text-2xl sm:text-3xl font-extrabold font-heading leading-tight">
             {PROGRAMMING_PRICING.bundlePlan.name}
           </h3>
           <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
@@ -71,7 +71,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
         <div className="shrink-0 flex flex-col items-center sm:items-end space-y-4">
           <div className="text-center sm:text-end">
             <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-black text-amber-300">
+              <span className="text-5xl font-bold text-[var(--gold-ink)]">
                 {PROGRAMMING_PRICING.bundlePlan.price}
               </span>
               <span className="text-xs text-purple-200">ج.م / اشتراك شامل</span>
@@ -96,7 +96,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
                 customPrice: PROGRAMMING_PRICING.bundlePlan.price,
               })
             }
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
           >
             <span>الاشتراك في الباقة الشاملة ({PROGRAMMING_PRICING.bundlePlan.price} ج.م)</span>
             <ArrowLeft className="w-4 h-4 rtl:rotate-0" />
@@ -131,19 +131,19 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
                     مُفعّل
                   </span>
                 ) : !hasReadyTopics ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/12 text-[var(--gold-ink)]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--gold)]/10 text-[var(--gold-ink)]">
                     قريباً
                   </span>
                 ) : null}
               </div>
-              <h3 className="text-base font-black text-[var(--ink)]">{track.shortName}</h3>
+              <h3 className="text-base font-extrabold text-[var(--ink)]">{track.shortName}</h3>
               <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                 {hasReadyTopics
                   ? track.description
                   : 'جاري تجهيز الدروس والتمارين التفاعلية لهذا المسار وسيتاح للاشتراك قريباً.'}
               </p>
               <div className="pt-2">
-                <span className="text-2xl font-black text-[var(--accent)]">{track.price}</span>
+                <span className="text-2xl font-bold text-[var(--accent)]">{track.price}</span>
                 <span className="text-xs text-[var(--ink-muted)] ms-1">ج.م / للمسار كاملاً</span>
               </div>
             </div>

@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-xl sm:text-2xl font-black text-[var(--ink)]">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--ink)]">
                 عذراً، حدث خطأ غير متوقع
               </h1>
               <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">

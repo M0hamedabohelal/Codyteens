@@ -2,7 +2,8 @@ export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { SESSION_COOKIE, getAdminEmails, getSessionSecret, toPublicUser } from '@/lib/session';
+import { SESSION_COOKIE, getAdminEmails, getSessionSecret, toPublicUser, verifySession } from '@/lib/session';
+import { revokeSessionJti } from '@/lib/server/db/sessionRevocations';
 import { checkRateLimit } from '@/lib/server/db';
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import { validateOrigin, getClientIp } from '@/lib/server/security';
@@ -157,7 +158,19 @@ export async function POST(request: NextRequest) {
   return handleStudentLogin({ email, password, secret, emailRateLimitKey, ipRateLimitKey });
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
+  // Revoke the token server-side (not just clear the cookie) so a stolen
+  // token stops working even before its exp.
+  try {
+    const secret = getSessionSecret();
+    const rawToken = request.cookies.get(SESSION_COOKIE)?.value;
+    if (secret && rawToken) {
+      const payload = await verifySession(rawToken, secret);
+      if (payload?.jti && payload?.id) revokeSessionJti(payload.jti, payload.id);
+    }
+  } catch {
+    // Logout must still clear the cookie even if revocation fails.
+  }
   const response = NextResponse.json({ ok: true });
   response.cookies.set(SESSION_COOKIE, '', { ...sessionCookieOptions(), maxAge: 0 });
   return response;

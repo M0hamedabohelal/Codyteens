@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExamResult, Question, StudentProgress } from '@/shared/types';
-import { readQuizDraft } from '@/features/quiz/model/quizDraft';
 import { useQuizKeyboardNavigation } from '@/features/quiz/model/useQuizKeyboardNavigation';
 
 interface UseQuizEngineArgs {
@@ -20,7 +19,6 @@ export function useQuizEngine({
   timeLimitMinutes,
   onComplete,
 }: UseQuizEngineArgs) {
-  const draftKey = `codyteens_quiz_draft_${quizId}`;
   const [displayQuestions, setDisplayQuestions] = useState<Question[]>(questions);
   const [optionOrderToken, setOptionOrderToken] = useState<string | null>(null);
   const [isPreparing, setIsPreparing] = useState(true);
@@ -32,7 +30,6 @@ export function useQuizEngine({
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const draftHydratedRef = useRef(false);
   const submittedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -40,8 +37,6 @@ export function useQuizEngine({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let cancelled = false;
-    const savedDraft = readQuizDraft(draftKey);
-    const reusableOrderToken = savedDraft.optionOrderToken;
     submittedRef.current = false;
     setSubmitResult(null);
     setAnswers({});
@@ -50,18 +45,20 @@ export function useQuizEngine({
     setIsSubmitting(false);
     setShowConfirmSubmit(false);
     setSubmitError(null);
-    draftHydratedRef.current = false;
     setIsPreparing(true);
     setPreparationError(null);
     setOptionOrderToken(null);
     setDisplayQuestions(questions);
 
+    // Every prepare issues a fresh option shuffle + fresh token, so draft
+    // answers from a previous attempt are never restored: they were recorded
+    // against a different shuffle and would map to the wrong options.
     fetch('/api/curriculum/quiz/prepare', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       cache: 'no-store',
-      body: JSON.stringify({ quizId, orderToken: reusableOrderToken }),
+      body: JSON.stringify({ quizId }),
     })
       .then(async (response) => {
         const data = (await response.json()) as {
@@ -81,34 +78,9 @@ export function useQuizEngine({
         if (cancelled) return;
         setDisplayQuestions(data.questions);
         setOptionOrderToken(data.optionOrderToken);
-        if (reusableOrderToken && data.optionOrderToken === reusableOrderToken) {
-          const questionIds = new Set(data.questions.map((question) => question.id));
-          const questionById = new Map(data.questions.map((question) => [question.id, question]));
-          const restoredAnswers = Object.fromEntries(
-            Object.entries(savedDraft.answers).filter(
-              ([questionId, answer]) =>
-                questionIds.has(questionId) &&
-                Number.isInteger(answer) &&
-                answer >= 0 &&
-                answer < (questionById.get(questionId)?.options.length || 0),
-            ),
-          );
-          setAnswers(restoredAnswers);
-          setFlaggedIds(
-            Object.fromEntries(
-              Object.entries(savedDraft.flaggedIds).filter(
-                ([questionId, flagged]) => questionIds.has(questionId) && flagged === true,
-              ),
-            ),
-          );
-          setCurrentIndex(
-            Math.min(Math.max(savedDraft.currentIndex, 0), Math.max(data.questions.length - 1, 0)),
-          );
-        } else {
-          setAnswers({});
-          setFlaggedIds({});
-          setCurrentIndex(0);
-        }
+        setAnswers({});
+        setFlaggedIds({});
+        setCurrentIndex(0);
       })
       .catch((error) => {
         if (cancelled) return;
@@ -116,32 +88,13 @@ export function useQuizEngine({
       })
       .finally(() => {
         if (cancelled) return;
-        draftHydratedRef.current = true;
         setIsPreparing(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [draftKey, quizId, questions]);
-
-  useEffect(() => {
-    if (
-      !draftHydratedRef.current ||
-      isPreparing ||
-      !optionOrderToken ||
-      typeof window === 'undefined'
-    )
-      return;
-    try {
-      sessionStorage.setItem(
-        draftKey,
-        JSON.stringify({ answers, flaggedIds, currentIndex, optionOrderToken }),
-      );
-    } catch {
-      // ignore quota errors
-    }
-  }, [draftKey, answers, flaggedIds, currentIndex, optionOrderToken, isPreparing]);
+  }, [quizId, questions]);
 
   const initialSeconds = timeLimitMinutes && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(initialSeconds);
@@ -183,11 +136,6 @@ export function useQuizEngine({
         data.answers = answers;
         data.displayQuestions = buildReviewQuestions(data.explanations);
         setSubmitResult(data);
-        try {
-          sessionStorage.removeItem(draftKey);
-        } catch {
-          // ignore
-        }
         onCompleteRef.current({ ...data, title: title || data.title });
         return;
       }
@@ -205,7 +153,7 @@ export function useQuizEngine({
         'تعذر الاتصال بالخادم لتقييم الاختبار. يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة.',
       );
     }
-  }, [answers, buildReviewQuestions, draftKey, isPreparing, optionOrderToken, quizId, title]);
+  }, [answers, buildReviewQuestions, isPreparing, optionOrderToken, quizId, title]);
 
   useEffect(() => {
     if (secondsRemaining === null || isPreparing || !optionOrderToken || submitResult) return;

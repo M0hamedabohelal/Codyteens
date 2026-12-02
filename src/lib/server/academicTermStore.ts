@@ -1,5 +1,5 @@
 import { getSetting, setSetting } from '@/lib/server/db';
-import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER, normalizeSemester } from '@/lib/academicTerm';
+import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER, normalizeSemester } from '@/lib/academicTermPolicy';
 
 const ACTIVE_SEMESTER_KEY = 'active_semester';
 

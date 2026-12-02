@@ -1,12 +1,12 @@
 import { StudentProgress, Unit, CumulativeExam, ProgrammingLanguage } from '@/shared/types';
-import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER } from '@/lib/academicTerm';
+import { AcademicSemesterId, DEFAULT_ACTIVE_SEMESTER } from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
   getUnitAccessOverride,
   isEntryAdminLocked,
   isExamEffectiveTermLocked,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import {
   allowDemoUnlock,
   isExamAdminLocked,

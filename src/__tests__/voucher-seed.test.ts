@@ -7,7 +7,15 @@ import { seedVouchersFromScript } from './helpers/loadSeedDb';
 
 describe('Voucher Security & Production Seeding Prevention (P0-C)', () => {
   it('does not seed demo vouchers when NODE_ENV is production, even with SEED_DEMO_VOUCHERS=true', () => {
-    const tempDbPath = path.resolve(process.cwd(), `data/temp_test_prod_${Date.now()}.db`);
+    const tempDbPath = path.resolve(
+      process.cwd(),
+      `data/temp_test_prod_${Date.now()}_${process.pid}_${Math.random().toString(36).slice(2, 8)}.db`,
+    );
+    // The data/ directory may not exist yet when this file runs first (a
+    // fresh checkout / clean worktree), and DatabaseSync throws ENOENT when
+    // its parent directory is missing. Create it first; the path stays
+    // unique per run so parallel test files cannot share one temp DB.
+    fs.mkdirSync(path.dirname(tempDbPath), { recursive: true });
     try {
       const origNodeEnv = process.env.NODE_ENV;
       const origVitest = process.env.VITEST;

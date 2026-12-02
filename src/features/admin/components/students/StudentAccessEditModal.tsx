@@ -96,7 +96,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                   key={plan.id}
                   type="button"
                   onClick={() => onChangeSubType(plan.id)}
-                  className={`p-3 rounded-xl border text-right transition-all cursor-pointer space-y-0.5 ${
+                  className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-0.5 ${
                     active
                       ? 'bg-[var(--primary-soft)] border-[var(--primary)] ring-1 ring-[var(--primary)]/20'
                       : 'bg-[var(--bg-alt)] border-[var(--line)] hover:border-[var(--primary)]/40'
@@ -107,7 +107,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                   >
                     {plan.label}
                   </div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">{plan.desc}</div>
+                  <div className="text-xs text-[var(--ink-muted)]">{plan.desc}</div>
                 </button>
               );
             })}
@@ -126,7 +126,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                   onClick={() =>
                     onAddUnitIds((prev) => Array.from(new Set([...prev, 'g1-unit-1', 'g1-unit-2'])))
                   }
-                  className="text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer"
                 >
                   + تفعيل وحدتي الترم الأول
                 </button>
@@ -134,7 +134,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-[var(--ink-muted)]">
+              <div className="text-xs font-bold text-[var(--ink-muted)]">
                 وحدات {GRADE_NAMES[editGradeId]}:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -145,7 +145,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => onToggleUnit(item.id)}
-                      className={`p-2.5 rounded-xl border text-right text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-start text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
                         checked
                           ? 'bg-[var(--surface)] border-[var(--primary)] text-[var(--ink)] font-bold'
                           : 'bg-[var(--surface)]/50 border-[var(--line)] text-[var(--ink-muted)]'
@@ -168,7 +168,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-[var(--line)]/70">
-              <div className="text-[11px] font-bold text-[var(--ink-muted)]">
+              <div className="text-xs font-bold text-[var(--ink-muted)]">
                 المسارات العملية البرمجية:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -179,7 +179,7 @@ export const StudentAccessEditModal: React.FC<StudentAccessEditModalProps> = ({
                       key={track.id}
                       type="button"
                       onClick={() => onToggleUnit(track.id)}
-                      className={`p-2.5 rounded-xl border text-right text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-start text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
                         checked
                           ? 'bg-[var(--surface)] border-[var(--primary)] text-[var(--ink)] font-bold'
                           : 'bg-[var(--surface)]/50 border-[var(--line)] text-[var(--ink-muted)]'

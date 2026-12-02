@@ -8,7 +8,7 @@ import {
   type PaymobTransactionObj,
   type FawryCallbackPayload,
 } from '@/lib/server/payments/providers';
-import { fulfillPaymentWebhook } from '@/lib/server/payments/orders';
+import { fulfillPaymentWebhook, revokePaymentOrder } from '@/lib/server/payments/orders';
 import { checkRateLimit, recordFailedAttempt } from '@/lib/server/db';
 import { getClientIp } from '@/lib/server/security';
 
@@ -61,7 +61,28 @@ export async function POST(
       return NextResponse.json({ error: 'invalid_signature' }, { status: 401 });
     }
 
-    if (isFlagTrue(obj.is_refunded) || isFlagTrue(obj.is_voided) || isFlagTrue(obj.error_occured)) {
+    if (isFlagTrue(obj.is_refunded) || isFlagTrue(obj.is_voided)) {
+      // Verified refund / void: revoke the granted entitlement instead of
+      // dropping the event. The order must be identifiable to revoke it.
+      const refundOrderId = String(obj.order?.merchant_order_id || '').trim();
+      const refundTxId = String(obj.id || '').trim();
+      if (!refundOrderId.startsWith('ord_') || !refundTxId) {
+        return NextResponse.json({ error: 'invalid_webhook_fields' }, { status: 400 });
+      }
+      const revoked = revokePaymentOrder({
+        eventId: `paymob:refund:${refundTxId}`,
+        provider: 'paymob',
+        orderId: refundOrderId,
+        providerRef: refundTxId,
+        rawPayload: rawBody,
+      });
+      if (!revoked.ok) {
+        return NextResponse.json({ error: revoked.error }, { status: revoked.status });
+      }
+      return NextResponse.json({ ok: true, revoked: true, idempotent: Boolean(revoked.idempotent) });
+    }
+
+    if (isFlagTrue(obj.error_occured)) {
       return NextResponse.json({ error: 'transaction_rejected' }, { status: 400 });
     }
 
@@ -78,6 +99,11 @@ export async function POST(
       return NextResponse.json({ ok: true, ignored: true, reason: 'not_paid' });
     }
 
+    // Auth-only transactions never captured money and must not grant access.
+    if (!isFlagTrue(obj.is_capture)) {
+      return NextResponse.json({ ok: true, ignored: true, reason: 'not_captured' });
+    }
+
     const orderId = String(obj.order?.merchant_order_id || '').trim();
     const txId = String(obj.id || '').trim();
     const amountPiasters = Number(obj.amount_cents || 0);
@@ -87,7 +113,11 @@ export async function POST(
     }
 
     const apiKey = process.env.PAYMOB_API_KEY?.trim();
-    if (process.env.PAYMOB_VERIFY_VIA_API === 'true' && !process.env.VITEST && apiKey) {
+    // Paymob API verification is ON by default in production: it is only
+    // skipped when explicitly disabled (PAYMOB_VERIFY_VIA_API=false) or in
+    // unit tests. See docs/ARCHITECTURE.md and docs/ops.md.
+    const verifyViaApi = process.env.PAYMOB_VERIFY_VIA_API !== 'false';
+    if (verifyViaApi && !process.env.VITEST && apiKey) {
       const apiCheck = await verifyPaymobTransactionWithApi(txId, orderId, apiKey);
       if (!apiCheck.verified) {
         return NextResponse.json(
@@ -124,8 +154,30 @@ export async function POST(
     return NextResponse.json({ error: 'invalid_signature' }, { status: 401 });
   }
 
-  if (fawryPayload.currency && String(fawryPayload.currency).trim().toUpperCase() !== 'EGP') {
+  // Fawry currency is checked unconditionally: a missing currency is
+  // rejected, not treated as "no information".
+  if (String(fawryPayload.currency || '').trim().toUpperCase() !== 'EGP') {
     return NextResponse.json({ error: 'invalid_currency' }, { status: 400 });
+  }
+
+  // A Fawry refund / chargeback revokes the granted entitlement.
+  if (fawryPayload.orderStatus === 'REFUNDED' || fawryPayload.orderStatus === 'CHARGEBACK') {
+    const refundOrderId = String(fawryPayload.merchantRefNumber || '').trim();
+    const refundRef = String(fawryPayload.fawryRefNumber || '').trim();
+    if (!refundOrderId.startsWith('ord_') || !refundRef) {
+      return NextResponse.json({ error: 'invalid_webhook_fields' }, { status: 400 });
+    }
+    const revoked = revokePaymentOrder({
+      eventId: `fawry:refund:${refundRef}`,
+      provider: 'fawry',
+      orderId: refundOrderId,
+      providerRef: refundRef,
+      rawPayload: rawBody,
+    });
+    if (!revoked.ok) {
+      return NextResponse.json({ error: revoked.error }, { status: revoked.status });
+    }
+    return NextResponse.json({ ok: true, revoked: true, idempotent: Boolean(revoked.idempotent) });
   }
 
   if (fawryPayload.orderStatus !== 'PAID') {

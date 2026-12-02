@@ -26,7 +26,7 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
 }) => (
   <div
     ref={containerRef}
-    className={`rounded-[24px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-md ${className} ${
+    className={`rounded-card border border-[var(--line)] bg-[var(--surface)] overflow-hidden shadow-md ${className} ${
       isFullscreen ? 'rounded-none border-0 bg-slate-950' : ''
     }`}
   >
@@ -47,7 +47,7 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
             <Video className="w-8 h-8 sm:w-10 sm:h-10" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--gold)]/10 border border-[var(--gold)]/20 text-[var(--gold-ink)] text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>فيديو الشرح المعتمد قيد الإعداد النهائي</span>
           </div>
@@ -76,7 +76,7 @@ export const VideoFallbackView: React.FC<VideoFallbackViewProps> = ({
           <button
             type="button"
             onClick={onToggleFullscreen}
-            className="absolute bottom-4 left-4 z-10 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors cursor-pointer"
+            className="absolute bottom-4 start-4 z-10 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors cursor-pointer"
             title={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
             aria-label={isFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
           >

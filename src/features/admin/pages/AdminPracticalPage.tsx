@@ -60,12 +60,12 @@ export const AdminPracticalPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-white dark:bg-slate-900 border border-brand-border dark:border-slate-800 shadow-soft">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">
             إدارة المسار العملي
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-black text-brand-navy dark:text-white">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy dark:text-white">
             المسار العملي (اللغات والموضوعات)
           </h1>
           <p className="text-xs text-textSecondary">
@@ -79,7 +79,7 @@ export const AdminPracticalPage: React.FC = () => {
         </Button>
       </div>
 
-      <div className="flex items-center gap-1 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-brand-border dark:border-slate-800 w-fit text-xs font-bold">
+      <div className="flex items-center gap-1 p-1.5 bg-[var(--surface)] rounded-2xl border border-[var(--line)] w-fit text-xs font-bold">
         {Object.values(GRADE_PRICING).map((grade) => (
           <button
             key={grade.gradeId}
@@ -105,7 +105,7 @@ export const AdminPracticalPage: React.FC = () => {
           return (
             <div key={termId} className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <h3 className="text-base font-black text-brand-navy dark:text-white flex items-center gap-2">
+                <h3 className="text-base font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
                   <CalendarRange className="w-4.5 h-4.5 text-brand-purple" />
                   <span>{TERM_LABELS[termId]}</span>
                   {termClosed && (
@@ -114,7 +114,7 @@ export const AdminPracticalPage: React.FC = () => {
                     </Badge>
                   )}
                 </h3>
-                <span className="text-[11px] font-bold text-textMuted">
+                <span className="text-xs font-bold text-textMuted">
                   {termLanguages.length > 0
                     ? `${termLanguages.map((l) => l.name).join(' + ')} — ${termTopics} موضوعات`
                     : 'لا توجد مسارات في هذا الترم'}
@@ -132,7 +132,7 @@ export const AdminPracticalPage: React.FC = () => {
                   />
                 ))
               ) : (
-                <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
+                <div className="p-6 rounded-xl border border-dashed border-[var(--line)] text-center">
                   <p className="text-xs text-textMuted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
                 </div>
               )}
@@ -157,7 +157,7 @@ export const AdminPracticalPage: React.FC = () => {
               />
             ))
           ) : (
-            <div className="p-6 rounded-xl border border-dashed border-brand-border dark:border-slate-700 text-center">
+            <div className="p-6 rounded-xl border border-dashed border-[var(--line)] text-center">
               <p className="text-xs text-textMuted">لا توجد مسارات برمجية مسجلة لهذا الصف</p>
             </div>
           )}

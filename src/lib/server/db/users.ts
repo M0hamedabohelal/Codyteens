@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { getAdminEmails } from '@/lib/session';
 import { getDb } from './connection';
 import type { UserRecord } from './schema';
 
@@ -50,6 +51,14 @@ export function createUser(data: {
   const db = getDb();
   const id = `usr_${crypto.randomUUID()}`;
   const normalizedEmail = data.email.trim().toLowerCase();
+  // Defence in depth: no caller may create a student row with an admin email,
+  // and an invalid grade is rejected instead of silently coerced to grade-1.
+  if (getAdminEmails().includes(normalizedEmail)) {
+    throw new Error('admin_email_forbidden');
+  }
+  if (data.gradeId !== undefined && data.gradeId !== 'grade-1' && data.gradeId !== 'grade-2') {
+    throw new Error('invalid_grade_id');
+  }
   const passwordHash = hashPassword(data.password);
   const now = Date.now();
   const gradeId = data.gradeId === 'grade-2' ? 'grade-2' : 'grade-1';

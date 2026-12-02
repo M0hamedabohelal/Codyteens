@@ -2,11 +2,17 @@ import type { NextRequest } from 'next/server';
 import {
   SESSION_COOKIE,
   getAdminEmails,
+  getAdminEpoch,
   getSessionSecret,
   verifySession,
   type SessionPayload,
 } from '@/lib/session';
-import { getUserByEmail, getUserById, type UserRecord } from '@/lib/server/db';
+import {
+  getUserByEmail,
+  getUserById,
+  isSessionJtiRevoked,
+  type UserRecord,
+} from '@/lib/server/db';
 
 export type AuthenticatedSession =
   | {
@@ -23,7 +29,9 @@ export type AuthenticatedSession =
 /**
  * Resolves and validates the active session against live server state:
  * - Verifies HMAC signature, expiry, `jti`, and `iat`.
- * - Checks `role === 'admin'` BEFORE student DB lookup, re-verifying `ADMIN_EMAILS`.
+ * - Rejects tokens whose `jti` was revoked (see `session_revoked_jtis`).
+ * - For admins, re-verifies `ADMIN_EMAILS` and the admin credential epoch:
+ *   changing ADMIN_PASSWORD_HASH / ADMIN_PASSWORD invalidates old tokens.
  * - For students, loads the live DB user and enforces `session_version` + `password_changed_at`.
  */
 export async function resolveAuthenticatedSession(
@@ -36,9 +44,17 @@ export async function resolveAuthenticatedSession(
   const payload = await verifySession(token, secret);
   if (!payload) return null;
 
+  if (payload.jti && isSessionJtiRevoked(payload.jti)) {
+    return null;
+  }
+
   if (payload.role === 'admin') {
     const adminEmails = getAdminEmails();
     if (!adminEmails.includes(payload.email.trim().toLowerCase())) {
+      return null;
+    }
+    const currentEpoch = await getAdminEpoch();
+    if (!currentEpoch || payload.adminEpoch !== currentEpoch) {
       return null;
     }
     return {

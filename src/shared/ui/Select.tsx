@@ -32,7 +32,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <select
             ref={ref}
             id={selectId}
-            className={`w-full h-12 px-4 pe-10 rounded-field bg-[var(--surface)] border text-sm text-[var(--ink)] focus:outline-none appearance-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full h-12 px-4 pe-10 rounded-field bg-[var(--surface)] border text-sm text-[var(--ink)] focus:outline-none focus-visible:ring-2 appearance-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               error
                 ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-1 focus:ring-[var(--danger)]'
                 : 'border-[var(--line)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]'

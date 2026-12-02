@@ -72,7 +72,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-brand-navy mb-1.5">
-            نص السؤال <span className="text-rose-500">*</span>
+            نص السؤال <span className="text-[var(--danger)]">*</span>
           </label>
           <textarea
             rows={2}
@@ -87,7 +87,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
         <div>
           <label className="block text-xs font-bold text-brand-navy mb-2">
             خيارات الإجابة المتعددة (حدد الإجابة الصحيحة بالدائرة){' '}
-            <span className="text-rose-500">*</span>
+            <span className="text-[var(--danger)]">*</span>
           </label>
           <div className="space-y-2">
             {options.map((opt, idx) => (
@@ -108,7 +108,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   className={`w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm text-brand-navy transition-colors ${
                     correctOptionIndex === idx
                       ? 'border-brand-primary bg-brand-primary/5 font-semibold'
-                      : 'border-brand-border bg-white'
+                      : 'border-brand-border bg-[var(--surface)]'
                   }`}
                 />
               </div>

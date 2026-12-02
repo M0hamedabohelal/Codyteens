@@ -36,7 +36,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
         <Badge variant="primary" size="md">
           تخصيص المنهج الدراسي
         </Badge>
-        <h1 className="text-3xl sm:text-4xl font-black text-[var(--ink)]">اختار صفك الدراسي</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[var(--ink)]">اختار صفك الدراسي</h1>
         <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-xl mx-auto">
           اختر مرحلتك الدراسية للوصول الفوري إلى المنهج المخصص لك — الصف الأول بنظام الفصلين
           الدراسيين، أو الصف الثاني بمقرر العام الشامل بالوحدات.
@@ -72,7 +72,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
               <div className="space-y-5">
                 <div className="flex items-center gap-3.5">
                   <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shrink-0 shadow-sm ${
+                    className={`w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl shrink-0 shadow-sm ${
                       isGrade1 ? 'bg-[var(--primary)] text-white' : 'bg-[var(--accent)] text-white'
                     }`}
                   >
@@ -83,7 +83,7 @@ export const GradeSelectionPage: React.FC<GradeSelectionPageProps> = ({ onNaviga
                     <span className="text-xs font-bold text-[var(--ink-muted)] block">
                       المرحلة الثانوية العامة
                     </span>
-                    <h2 className="text-xl font-black text-[var(--ink)] mt-0.5">{grade.name}</h2>
+                    <h2 className="text-xl font-extrabold text-[var(--ink)] mt-0.5">{grade.name}</h2>
                   </div>
                 </div>
 

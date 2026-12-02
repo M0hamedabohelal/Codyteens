@@ -105,7 +105,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
         <Badge variant="primary" size="sm">
           تخصيص حسابك
         </Badge>
-        <h1 className="text-2xl sm:text-3xl font-black text-[var(--ink)] mt-2">الإعدادات</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)] mt-2">الإعدادات</h1>
       </div>
 
       {/* Account Section */}
@@ -129,7 +129,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                   className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[var(--primary)]/15 shrink-0"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-black ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white flex items-center justify-center text-2xl font-bold ring-4 ring-[var(--primary)]/15 shrink-0 shadow-sm select-none">
                   {user?.role === 'admin' ? 'أ.د' : user?.name ? user.name.slice(0, 2) : 'ط'}
                 </div>
               )}
@@ -188,14 +188,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                     setName(e.target.value);
                     if (nameError) setNameError(null);
                   }}
-                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border text-[var(--ink)] focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border text-[var(--ink)] focus:outline-none focus:ring-2 focus-visible:ring-2 transition-all ${
                     nameError
-                      ? 'border-rose-400 focus:ring-rose-300/50'
+                      ? 'border-[var(--danger)]/60 focus:ring-[var(--danger)]/50'
                       : 'border-[var(--line)] focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]/50'
                   }`}
                   placeholder="اكتب اسمك هنا"
                 />
-                {nameError && <p className="text-[11px] text-rose-600">{nameError}</p>}
+                {nameError && <p className="text-xs text-[var(--danger)]">{nameError}</p>}
               </div>
 
               <Button
@@ -229,7 +229,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                   className="w-full px-4 py-2.5 ps-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
                 />
               </div>
-              <p className="text-[11px] text-textMuted">
+              <p className="text-xs text-textMuted">
                 البريد الإلكتروني مرتبط بحسابك الدراسي ولا يمكن تعديله
               </p>
             </div>

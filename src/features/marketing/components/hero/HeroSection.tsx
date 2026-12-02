@@ -7,8 +7,8 @@ export function HeroSection() {
     <section className="relative pt-6 sm:pt-12 pb-16 sm:pb-24 overflow-hidden">
       {/* Background Subtle Ambient Aura & Grid */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-1/4 end-[5%] w-64 h-64 sm:w-[500px] sm:h-[500px] rounded-full bg-[var(--primary)]/10 blur-[100px] animate-soft-pulse" />
-        <div className="absolute top-1/3 start-[5%] w-60 h-60 sm:w-[450px] sm:h-[450px] rounded-full bg-[var(--gold)]/10 blur-[110px] animate-soft-pulse [animation-delay:2.5s]" />
+        <div className="absolute top-1/4 end-[5%] w-64 h-64 sm:w-[380px] sm:h-[380px] rounded-full bg-[var(--primary)]/10 blur-[100px] animate-soft-pulse" />
+        <div className="absolute top-1/3 start-[5%] w-60 h-60 sm:w-[340px] sm:h-[340px] rounded-full bg-[var(--gold)]/10 blur-[110px] animate-soft-pulse [animation-delay:2.5s]" />
         {/* Subtle grid texture for eye-pleasing depth */}
         <div
           className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05]"

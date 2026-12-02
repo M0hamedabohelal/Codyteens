@@ -317,32 +317,52 @@ describe('Phase 1 Security & Progress Integrity Hardening', () => {
   });
 
   it('1.3: rejects the 31st quiz evaluation request within 15 minutes atomically with 429', async () => {
-    const answers = { [getQuizDefinition('u1-l1')!.questionIds[0]]: 0 };
-    for (let i = 1; i <= 30; i++) {
-      // Use a dedicated quizId with invalid/valid? We can rotate valid unit-1 access or hit rate limit across quizzes
-      const targetQuizId = i <= 3 ? 'u1-l1' : 'u1-l2';
-      const res = await evaluateQuizRoute(
-        makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
-          body: {
-            quizId: targetQuizId,
-            answers:
-              targetQuizId === 'u1-l1'
-                ? answers
-                : { [getQuizDefinition('u1-l2')!.questionIds[0]]: 0 },
-          },
-        }),
-      );
-      expect([200, 401]).toContain(res.status);
-    }
-
-    const res31 = await evaluateQuizRoute(
-      makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
-        body: { quizId: 'u1-l1', answers },
+    // 31 CONCURRENT authenticated evaluations (Promise.all). An admin token is
+    // used deliberately: admins bypass the 3-attempts-per-quiz cap
+    // (bypassAttemptLimit), so all 30 allowed requests genuinely reach grading
+    // and return 200. A student token could not do this — only 4 quizzes are
+    // free-preview and each caps at 3 attempts, so a student run would hit
+    // 429 max_attempts_exceeded long before the rate limit, polluting the
+    // count. Under concurrency exactly one request — whichever consumes the
+    // 31st slot — must be rejected, so the assertions are count-based, not
+    // positional: Promise.all preserves array order, not consumption order.
+    const adminToken = await signSession(
+      {
+        id: 'admin-admin@codyteens.com',
+        email: 'admin@codyteens.com',
+        role: 'admin',
+        name: 'Admin',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      },
+      secret,
+    );
+    const firstQId = getQuizDefinition('u1-l1')!.questionIds[0];
+    const outcomes = await Promise.all(
+      Array.from({ length: 31 }, async () => {
+        const res = await evaluateQuizRoute(
+          makeReq('http://localhost:3000/api/curriculum/quiz/evaluate', {
+            token: adminToken,
+            body: { quizId: 'u1-l1', answers: { [firstQId]: 0 } },
+          }),
+        );
+        return {
+          status: res.status,
+          retryAfter: res.headers.get('Retry-After'),
+          body: res.status === 429 ? ((await res.json()) as { error?: string }) : null,
+        };
       }),
     );
-    expect(res31.status).toBe(429);
-    expect((await res31.json()).error).toBe('rate_limited');
-    expect(res31.headers.get('Retry-After')).toBeTruthy();
+
+    expect(outcomes.filter((o) => o.status === 200)).toHaveLength(30);
+    const limited = outcomes.filter((o) => o.status === 429);
+    expect(limited).toHaveLength(1);
+    expect(limited[0].body?.error).toBe('rate_limited');
+    expect(limited[0].retryAfter).toBeTruthy();
+    const retryAfterSeconds = Number(limited[0].retryAfter);
+    expect(Number.isFinite(retryAfterSeconds)).toBe(true);
+    expect(retryAfterSeconds).toBeGreaterThan(0);
+    expect(retryAfterSeconds).toBeLessThanOrEqual(15 * 60);
+    expect(outcomes.filter((o) => o.status !== 200 && o.status !== 429)).toHaveLength(0);
   });
 
   it('1.4: client locks fail closed on missing unit/lesson/language/exam and cumulative requires term', () => {

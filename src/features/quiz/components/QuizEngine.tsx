@@ -127,7 +127,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <button
             type="button"
             onClick={() => setSubmitError(null)}
-            className="underline text-[11px] shrink-0 cursor-pointer"
+            className="underline text-xs shrink-0 cursor-pointer"
           >
             إخفاء
           </button>

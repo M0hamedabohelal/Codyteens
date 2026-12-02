@@ -3,7 +3,7 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { type AcademicSemesterId } from '@/lib/academicTerm';
+import { type AcademicSemesterId } from '@/lib/academicTermPolicy';
 
 interface AccessSemesterCardProps {
   activeSemester: AcademicSemesterId;
@@ -21,7 +21,7 @@ export const AccessSemesterCard: React.FC<AccessSemesterCardProps> = ({
   <div className="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] space-y-4">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="space-y-1">
-        <div className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
+        <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
           <Calendar className="w-4 h-4 text-[var(--primary)]" />
           <span>الفصل الدراسي المفعل (للصف الأول الثانوي)</span>
         </div>
@@ -63,7 +63,7 @@ export const AccessSemesterCard: React.FC<AccessSemesterCardProps> = ({
       <button
         type="button"
         onClick={() => onApplyPreset('lock_g1_sem2')}
-        className="px-3 py-1.5 rounded-xl bg-[var(--bg-alt)] hover:bg-amber-500/15 text-xs font-bold text-[var(--ink)] border border-[var(--line)] transition-colors cursor-pointer"
+        className="px-3 py-1.5 rounded-xl bg-[var(--bg-alt)] hover:bg-[var(--gold)]/15 text-xs font-bold text-[var(--ink)] border border-[var(--line)] transition-colors cursor-pointer"
       >
         قفل يدوي لوحدات الترم الثاني (أولى)
       </button>

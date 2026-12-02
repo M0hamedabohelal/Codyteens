@@ -250,9 +250,22 @@ export function redeemVoucherTransaction(
       `UPDATE users SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE id = ?`,
     ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
 
+    // Upsert (never a bare UPDATE): a user without a progress row must still
+    // end up with the granted subscription recorded.
     db.prepare(
-      `UPDATE progress SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ? WHERE user_id = ?`,
-    ).run(resolved.newSubscriptionType, unitsJson, now, user.id);
+      `INSERT INTO progress (user_id, selected_grade_id, subscription_type, subscribed_unit_ids, updated_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         subscription_type = excluded.subscription_type,
+         subscribed_unit_ids = excluded.subscribed_unit_ids,
+         updated_at = excluded.updated_at`,
+    ).run(
+      user.id,
+      effectiveGradeId,
+      resolved.newSubscriptionType,
+      unitsJson,
+      now,
+    );
 
     db.exec('COMMIT;');
     return {

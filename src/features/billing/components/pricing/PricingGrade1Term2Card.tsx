@@ -43,7 +43,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
           </span>
         )}
       </div>
-      <h3 className="text-xl font-black font-heading text-[var(--ink)] mb-1">
+      <h3 className="text-xl font-extrabold font-heading text-[var(--ink)] mb-1">
         باقة الترم الثاني (الوحدتان 3 و 4)
       </h3>
       <p className="text-xs text-[var(--ink-muted)] mb-5 leading-relaxed">
@@ -55,7 +55,7 @@ export const PricingGrade1Term2Card: React.FC<PricingGrade1Term2CardProps> = ({
       <div className="mb-6">
         <div className="flex items-baseline gap-2">
           <span
-            className={`text-4xl font-black ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
+            className={`text-4xl font-bold ${isTerm2Locked ? 'text-slate-400' : 'text-emerald-600'}`}
           >
             {gradePricing.term2Plan?.price ?? 110}
           </span>

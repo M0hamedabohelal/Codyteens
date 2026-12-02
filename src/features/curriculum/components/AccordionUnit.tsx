@@ -88,7 +88,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
                 )}
               </span>
 
-              <span className="block text-sm sm:text-base lg:text-lg font-black text-[var(--ink)] truncate sm:whitespace-normal">
+              <span className="block text-sm sm:text-base lg:text-lg font-bold text-[var(--ink)] truncate sm:whitespace-normal">
                 {unit.title}
               </span>
 
@@ -133,7 +133,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = ({
               </span>
             ) : (
               <span className="flex flex-col items-start gap-1">
-                <span className="text-xs sm:text-sm font-black text-[var(--ink)]">
+                <span className="text-xs sm:text-sm font-bold text-[var(--ink)]">
                   {progressPercent}%
                 </span>
                 <span className="block w-24 sm:w-32 md:w-36 h-2 bg-[var(--bg-alt)] rounded-full overflow-hidden border border-[var(--line)]">

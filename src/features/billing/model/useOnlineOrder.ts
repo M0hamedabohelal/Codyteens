@@ -16,6 +16,12 @@ export interface CreatedPaymentOrder {
   plan: 'unit' | 'term';
   amountPiasters: number;
   status: string;
+  expiresAt?: number;
+  reused?: boolean;
+  /** Hosted Paymob payment URL returned with the order, if any. */
+  paymentUrl?: string;
+  /** Fawry reference number returned with the order, if any. */
+  paymentReference?: string;
 }
 
 export function useOnlineOrder(isOpen: boolean) {
@@ -77,13 +83,20 @@ export function useOnlineOrder(isOpen: boolean) {
         });
         const data = (await res.json().catch(() => ({}))) as {
           order?: CreatedPaymentOrder;
+          paymentUrl?: string;
+          paymentReference?: string;
           message?: string;
         };
         if (!res.ok || !data.order) {
           setOrderError(data.message || 'تعذر إنشاء طلب الدفع الإلكتروني. يرجى المحاولة مرة أخرى.');
           return null;
         }
-        setCreatedOrder(data.order);
+        setCreatedOrder({
+          ...data.order,
+          paymentUrl: typeof data.paymentUrl === 'string' ? data.paymentUrl : undefined,
+          paymentReference:
+            typeof data.paymentReference === 'string' ? data.paymentReference : undefined,
+        });
         return data.order;
       } catch {
         setOrderError('تعذر الاتصال بالخادم لإنشاء طلب الدفع.');

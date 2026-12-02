@@ -139,7 +139,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                   <button
                     type="button"
                     onClick={markAllAsRead}
-                    className="text-[11px] font-heading font-semibold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-heading font-semibold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3 h-3" />
                     <span>تحديد الكل كمقروء</span>
@@ -193,7 +193,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                 <p className="text-xs font-heading font-bold text-[var(--ink)]">
                   {filter === 'unread' ? 'لا توجد إشعارات غير مقروءة' : 'لا توجد إشعارات حالياً'}
                 </p>
-                <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed max-w-xs mx-auto">
+                <p className="text-xs text-[var(--ink-muted)] leading-relaxed max-w-xs mx-auto">
                   أنت مطلع على أحدث الدروس والتنبيهات والتقييمات أولاً بأول!
                 </p>
               </div>
@@ -227,7 +227,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                     </p>
 
                     {item.link && (
-                      <div className="pt-1 flex items-center gap-1 text-[11px] font-heading font-semibold text-[var(--primary)] group-hover:underline">
+                      <div className="pt-1 flex items-center gap-1 text-xs font-heading font-semibold text-[var(--primary)] group-hover:underline">
                         <span>انتقل إلى المحتوى</span>
                         <ExternalLink className="w-3 h-3 rtl:rotate-0" />
                       </div>

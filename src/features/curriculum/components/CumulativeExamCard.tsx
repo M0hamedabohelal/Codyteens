@@ -80,7 +80,7 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = ({
               )}
             </div>
 
-            <h2 className="text-base sm:text-lg font-black text-[var(--ink)]">{exam.title}</h2>
+            <h2 className="text-base sm:text-lg font-extrabold text-[var(--ink)]">{exam.title}</h2>
 
             {exam.description && exam.description.trim() !== '' && (
               <p className="text-xs text-[var(--ink-muted)] max-w-xl leading-relaxed">

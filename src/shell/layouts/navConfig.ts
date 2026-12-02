@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, Code2, CreditCard, HelpCircle, Terminal } from 'lucide-react';
 
-export const COPYRIGHT_YEAR = 2026;
+export const COPYRIGHT_YEAR = new Date().getFullYear();
 
 export interface NavItemConfig {
   href: string;

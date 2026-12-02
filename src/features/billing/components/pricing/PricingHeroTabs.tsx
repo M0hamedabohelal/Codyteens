@@ -43,7 +43,7 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
           <button
             type="button"
             onClick={() => onSelectCategory('secondary')}
-            className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'secondary'
                 ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
@@ -55,7 +55,7 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
           <button
             type="button"
             onClick={() => onSelectCategory('programming')}
-            className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'programming'
                 ? 'bg-brand-purple text-white shadow-xs'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'

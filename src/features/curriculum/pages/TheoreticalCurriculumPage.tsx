@@ -8,7 +8,7 @@ import { CumulativeExamCard } from '@/features/curriculum/components/CumulativeE
 import { Button } from '@/shared/ui/Button';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
-import { resolveAdminLockReason } from '@/lib/accessControl';
+import { resolveAdminLockReason } from '@/lib/accessControlPolicy';
 
 export interface TheoreticalCurriculumPageProps {
   onNavigate: (path: string, param?: string) => void;

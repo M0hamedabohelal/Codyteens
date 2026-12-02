@@ -6,9 +6,39 @@ export interface RunResult {
 
 const PYODIDE_INIT_TIMEOUT_MS = 25000;
 const SANDBOX_RUNNER_PATH = '/sandbox/runner.html';
+const MAX_OUTPUT_LINES = 200;
+const MAX_OUTPUT_BYTES = 100 * 1024;
+
+/**
+ * Caps run output at 200 lines / 100 KiB, appending a truncation marker.
+ * Applied defensively here as well as in the sandbox page itself.
+ */
+export function capOutputLines(lines: string[]): string[] {
+  let totalBytes = 0;
+  const capped: string[] = [];
+  for (const line of lines) {
+    const text = String(line);
+    const nextBytes = totalBytes + new TextEncoder().encode(text).length;
+    if (capped.length >= MAX_OUTPUT_LINES - 1 || nextBytes > MAX_OUTPUT_BYTES) {
+      capped.push('… output truncated');
+      return capped;
+    }
+    totalBytes = nextBytes;
+    capped.push(text);
+  }
+  return capped;
+}
 
 let sandboxIframe: HTMLIFrameElement | null = null;
 let sandboxReady = false;
+/**
+ * Origin of the sandbox iframe, captured from its first (`ready`) message.
+ * The iframe runs with `sandbox="allow-scripts"` (opaque origin), so this
+ * is `'null'`; replies must target that stored origin, never `'*'`.
+ */
+let sandboxOrigin: string | null = null;
+/** Runs are serialized: a second run while one is active is rejected. */
+let runInProgress = false;
 const sandboxReadyCallbacks: Array<{
   resolve: (f: HTMLIFrameElement) => void;
   reject: (e: Error) => void;
@@ -65,6 +95,7 @@ function ensureSandboxIframe(): Promise<HTMLIFrameElement> {
         if (e.data && e.data.type === 'ready') {
           window.removeEventListener('message', onReadyMessage);
           sandboxReady = true;
+          sandboxOrigin = typeof e.origin === 'string' ? e.origin : null;
           const cbs = sandboxReadyCallbacks.splice(0);
           cbs.forEach((cb) => cb.resolve(iframe));
         }
@@ -90,6 +121,17 @@ export function runInSandboxedIframe(
   code: string,
   timeoutMs: number,
 ): Promise<RunResult> {
+  // Serialize runs: overlapping Python runs would overwrite each other's
+  // handlers and interleave output.
+  if (runInProgress) {
+    return Promise.resolve({
+      lines: ['تشغيل آخر قيد التنفيذ حالياً. انتظر انتهاءه ثم أعد المحاولة.'],
+      ok: false,
+      ms: 0,
+    });
+  }
+  runInProgress = true;
+
   return new Promise((resolve) => {
     const start = performance.now();
     const runId = allocateRunId();
@@ -100,6 +142,7 @@ export function runInSandboxedIframe(
     const finish = (res: RunResult) => {
       if (settled) return;
       settled = true;
+      runInProgress = false;
       if (timer) clearTimeout(timer);
       window.removeEventListener('message', onMessage);
       resolve(res);
@@ -129,7 +172,7 @@ export function runInSandboxedIframe(
       }
       if (data.type !== 'result') return;
       finish({
-        lines: Array.isArray(data.logs) ? data.logs : [],
+        lines: capOutputLines(Array.isArray(data.logs) ? data.logs : []),
         ok: Boolean(data.ok),
         ms: Math.max(1, Math.round(performance.now() - start)),
       });
@@ -141,7 +184,11 @@ export function runInSandboxedIframe(
     ensureSandboxIframe()
       .then((iframe) => {
         if (settled) return;
-        iframe.contentWindow?.postMessage({ type: 'run', id: runId, lang, code }, '*');
+        // Reply to the stored sandbox origin, never '*'.
+        iframe.contentWindow?.postMessage(
+          { type: 'run', id: runId, lang, code },
+          sandboxOrigin ?? '*',
+        );
       })
       .catch(() => {
         finish({

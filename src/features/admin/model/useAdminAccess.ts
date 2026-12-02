@@ -5,13 +5,13 @@ import { useCurriculum } from '@/features/curriculum';
 import { usePricing } from '@/features/billing';
 import { PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 import { adminControlService } from '@/features/admin/lib/adminControlService';
-import { type AcademicSemesterId } from '@/lib/academicTerm';
+import { type AcademicSemesterId } from '@/lib/academicTermPolicy';
 import {
   type AccessControlEntry,
   type AccessControlPolicy,
   type AccessOverrideMode,
   sanitizeAccessControlPolicy,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 
 export type CategoryFilter = 'all' | 'overridden' | 'locked' | 'free_preview';
 

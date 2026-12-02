@@ -77,6 +77,20 @@ export function validateOrigin(request: NextRequest): boolean {
  *   cloudflare      — Trust cf-connecting-ip only when CF-Ray is present.
  *   nginx           — Trust x-real-ip from reverse proxy.
  *   vercel          — Trust x-forwarded-for rightmost entry with 1 hop.
+ *
+ * DEPLOYMENT WARNING (webhook rate limiting): with TRUST_PROXY=false the
+ * webhook signature-failure rate limit keys on a single fallback IP
+ * (127.0.0.1), so 10 failed signatures from anywhere can 429 every
+ * legitimate webhook for 15 minutes. Set TRUST_PROXY to match your real
+ * deployment (see docs/ops.md "TRUST_PROXY" and docs/ARCHITECTURE.md):
+ * behind Cloudflare use `cloudflare`, behind a single Nginx reverse proxy
+ * use `nginx`, on Vercel use `vercel`. Never enable a proxy mode unless the
+ * named proxy is actually in front of the app — trusting X-Forwarded-For
+ * from the open internet lets attackers rotate IPs and dodge rate limits.
+ * Only the documented modes above are honoured; anything else falls back
+ * to `false`. There is no provider-IP allowlist: the proxy-mode check
+ * (CF-Ray presence for Cloudflare, the single trusted hop for Vercel/Nginx)
+ * is the allowlist.
  */
 type TrustProxy = 'false' | 'cloudflare' | 'nginx' | 'vercel';
 

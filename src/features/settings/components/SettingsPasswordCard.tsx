@@ -82,7 +82,7 @@ export const SettingsPasswordCard: React.FC = () => {
               dir="ltr"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
+              className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               required
             />
           </div>
@@ -101,7 +101,7 @@ export const SettingsPasswordCard: React.FC = () => {
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
+              className="w-full px-4 py-2.5 rounded-xl text-sm bg-[var(--bg-alt)]/70 border border-[var(--line)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               required
             />
           </div>

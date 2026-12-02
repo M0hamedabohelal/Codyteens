@@ -17,12 +17,12 @@ import {
   type AcademicSemesterId,
   DEFAULT_ACTIVE_SEMESTER,
   normalizeSemester,
-} from '@/lib/academicTerm';
+} from '@/lib/academicTermPolicy';
 import {
   type AccessControlPolicy,
   DEFAULT_ACCESS_CONTROL_POLICY,
   sanitizeAccessControlPolicy,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 
 type PricingMap = Record<string, GradePricing>;
 

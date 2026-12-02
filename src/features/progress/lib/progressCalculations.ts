@@ -12,7 +12,7 @@ export function recordExamResult(prev: StudentProgress, result: ExamResult): Stu
   if (existing) {
     if (existing.passed && !result.passed) {
       bestResult = existing;
-    } else if (existing.passed === result.passed && existing.percentage > result.percentage) {
+    } else if (existing.passed === result.passed && existing.percentage >= result.percentage) {
       bestResult = existing;
     }
   }

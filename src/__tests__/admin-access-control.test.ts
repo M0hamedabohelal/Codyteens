@@ -5,7 +5,7 @@ import {
   DEFAULT_ADMIN_LOCK_REASON,
   isUnitEffectiveTermLocked,
   type AccessControlPolicy,
-} from '@/lib/accessControl';
+} from '@/lib/accessControlPolicy';
 import {
   isLessonLocked,
   isUnitExamLocked,
