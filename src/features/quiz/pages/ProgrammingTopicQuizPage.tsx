@@ -47,10 +47,10 @@ export const ProgrammingTopicQuizPage: React.FC<ProgrammingTopicQuizPageProps> =
   if (!topicData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">اختبار الموضوع البرمجي غير موجود</h2>
+        <h2 className="text-xl font-bold text-ink">اختبار الموضوع البرمجي غير موجود</h2>
         <button
           onClick={() => onNavigate('/programming')}
-          className="text-brand-primary font-bold hover:underline"
+          className="text-primary font-bold hover:underline"
         >
           العودة للمسار العملي
         </button>

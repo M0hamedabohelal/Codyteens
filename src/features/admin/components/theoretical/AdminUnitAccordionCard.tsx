@@ -24,18 +24,18 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
   onEditLesson,
   onDeleteLesson,
 }) => (
-  <div className="bg-[var(--surface)] rounded-2xl border border-brand-border overflow-hidden shadow-soft transition-all">
-    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-surface border-b border-brand-border/60">
+  <div className="bg-[var(--surface)] rounded-2xl border border-line overflow-hidden shadow-soft transition-all">
+    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border-b border-line/60">
       <div className="flex items-center gap-3 flex-1">
-        <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary font-bold text-sm flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">
           {unit.unitNumber}
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-brand-primary">الوحدة {unit.unitNumber}</span>
-            <span className="text-xs text-textMuted">• {unit.lessons.length} دروس</span>
+            <span className="text-xs font-bold text-primary">الوحدة {unit.unitNumber}</span>
+            <span className="text-xs text-ink-muted">• {unit.lessons.length} دروس</span>
           </div>
-          <h3 className="text-base font-bold text-brand-navy">{unit.title}</h3>
+          <h3 className="text-base font-bold text-ink">{unit.title}</h3>
         </div>
       </div>
 
@@ -52,7 +52,7 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
 
         <button
           onClick={() => onEditUnit(unit)}
-          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
+          className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
           title="تعديل بيانات الوحدة"
           aria-label="تعديل بيانات الوحدة"
         >
@@ -83,9 +83,9 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
     </div>
 
     {isExpanded && (
-      <div id={`admin-unit-panel-${unit.id}`} className="p-4 sm:p-6 bg-[var(--bg-alt)]/60 divide-y divide-brand-border/60">
+      <div id={`admin-unit-panel-${unit.id}`} className="p-4 sm:p-6 bg-[var(--bg-alt)]/60 divide-y divide-line/60">
         {unit.lessons.length === 0 ? (
-          <p className="text-xs text-textMuted text-center py-4">
+          <p className="text-xs text-ink-muted text-center py-4">
             لا توجد دروس مضافة في هذه الوحدة بعد. انقر على &quot;إضافة درس&quot; لإضافة الدرس الأول.
           </p>
         ) : (
@@ -99,18 +99,18 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
                   {lesson.lessonNumber}
                 </span>
                 <div>
-                  <h4 className="text-sm font-bold text-brand-navy">{lesson.title}</h4>
-                  <div className="flex items-center gap-3 text-xs text-textMuted mt-1">
+                  <h4 className="text-sm font-bold text-ink">{lesson.title}</h4>
+                  <div className="flex items-center gap-3 text-xs text-ink-muted mt-1">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3 text-[var(--ink-muted)]" />
                       {lesson.durationMinutes} دقيقة
                     </span>
                     <span className="flex items-center gap-1 truncate max-w-xs">
-                      <FileText className="w-3 h-3 text-brand-purple" />
+                      <FileText className="w-3 h-3 text-accent" />
                       {lesson.pdfTitle}
                     </span>
                     <span className="flex items-center gap-1">
-                      <HelpCircle className="w-3 h-3 text-brand-yellow" />
+                      <HelpCircle className="w-3 h-3 text-gold" />
                       {lesson.questions.length} أسئلة
                     </span>
                   </div>
@@ -120,7 +120,7 @@ export const AdminUnitAccordionCard: React.FC<AdminUnitAccordionCardProps> = ({
               <div className="flex items-center gap-1.5 self-end sm:self-center">
                 <button
                   onClick={() => onEditLesson(unit, lesson)}
-                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
+                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-primary hover:bg-[var(--bg-alt)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
                   title="تعديل الدرس"
                   aria-label={`تعديل الدرس: ${lesson.title}`}
                 >

@@ -88,7 +88,7 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
           href="/dashboard"
           prefetch={false}
           aria-label="لوحة الطالب"
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 whitespace-nowrap shrink-0 ${focusRingClass}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-[var(--bg)] font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-[var(--ink)]/20 whitespace-nowrap shrink-0 ${focusRingClass}`}
         >
           <LayoutDashboard className="w-4 h-4 sm:hidden" aria-hidden="true" />
           <span className="hidden sm:inline">لوحة الطالب</span>
@@ -112,7 +112,7 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
           href="/signup"
           prefetch={false}
           aria-label="إنشاء حساب"
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-slate-950 font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-emerald-950/20 cursor-pointer select-none whitespace-nowrap shrink-0 ${focusRingClass}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-95 text-white dark:text-[var(--bg)] font-heading font-bold text-xs sm:text-sm transition-all shadow-sm shadow-[var(--ink)]/20 cursor-pointer select-none whitespace-nowrap shrink-0 ${focusRingClass}`}
         >
           <User className="w-4 h-4 sm:hidden" aria-hidden="true" />
           <span className="hidden sm:inline">إنشاء حساب</span>
@@ -138,7 +138,7 @@ export const NavbarUserControls: React.FC<NavbarUserControlsProps> = ({
           type="button"
           onClick={onStartLearn}
           aria-label="ابدأ التعلم الآن"
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0 ${focusRingClass}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] font-bold text-xs shadow-xs transition-colors cursor-pointer shrink-0 ${focusRingClass}`}
         >
           <span className="hidden sm:inline">ابدأ التعلم الآن</span>
           <ArrowLeft className="w-3.5 h-3.5 ltr:rotate-180" aria-hidden="true" />

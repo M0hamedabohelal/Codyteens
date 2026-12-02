@@ -53,9 +53,9 @@ export function AdminTable<T>({
       {/* Table Header Bar */}
       <div className="p-5 sm:p-6 border-b border-[var(--line)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-brand-navy dark:text-white">{title}</h3>
+          <h3 className="text-lg font-bold text-ink dark:text-white">{title}</h3>
           {subtitle && (
-            <p className="text-xs text-textMuted dark:text-[var(--ink-muted)] mt-0.5">{subtitle}</p>
+            <p className="text-xs text-ink-muted dark:text-[var(--ink-muted)] mt-0.5">{subtitle}</p>
           )}
         </div>
 
@@ -72,7 +72,7 @@ export function AdminTable<T>({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full ps-10 pe-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg-alt)] text-xs focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-brand-navy dark:text-white"
+                className="w-full ps-10 pe-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg-alt)] text-xs focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-ink dark:text-white"
               />
             </div>
           )}
@@ -86,8 +86,8 @@ export function AdminTable<T>({
                   onClick={() => onFilterChange(opt.value)}
                   className={`px-3 py-1 rounded-lg transition-colors ${
                     activeFilter === opt.value
-                      ? 'bg-[var(--surface)] text-brand-primary dark:text-sky-400 shadow-sm'
-                      : 'text-textMuted dark:text-[var(--ink-muted)] hover:text-textPrimary dark:hover:text-white'
+                      ? 'bg-[var(--surface)] text-primary dark:text-primary shadow-sm'
+                      : 'text-ink-muted dark:text-[var(--ink-muted)] hover:text-ink dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -122,7 +122,7 @@ export function AdminTable<T>({
         <div className="overflow-x-auto">
           <table className="w-full text-start border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-[var(--bg-alt)]/50 text-textMuted dark:text-[var(--ink-muted)] font-bold border-b border-[var(--line)]">
+              <tr className="bg-[var(--bg-alt)]/50 text-ink-muted dark:text-[var(--ink-muted)] font-bold border-b border-[var(--line)]">
                 {columns.map((col, idx) => (
                   <th key={idx} className={`p-4 ${col.className || ''}`}>
                     {col.header}
@@ -131,11 +131,11 @@ export function AdminTable<T>({
                 {actionsRender && <th className="p-4 text-end">إجراءات</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-border/60 dark:divide-[var(--line)]">
+            <tbody className="divide-y divide-line/60 dark:divide-[var(--line)]">
               {filteredData.map((item) => (
                 <tr
                   key={keyExtractor(item)}
-                  className="hover:bg-brand-secondaryBg/30 dark:hover:bg-[var(--bg-alt)]/50 transition-colors"
+                  className="hover:bg-bg-alt/30 dark:hover:bg-[var(--bg-alt)]/50 transition-colors"
                 >
                   {columns.map((col, idx) => (
                     <td key={idx} className={`p-4 ${col.className || ''}`}>
@@ -161,7 +161,7 @@ export function AdminTable<T>({
       )}
 
       {/* Table Footer Count */}
-      <div className="p-4 bg-[var(--bg)]/60 border-t border-[var(--line)] flex items-center justify-between text-xs text-textMuted dark:text-[var(--ink-muted)]">
+      <div className="p-4 bg-[var(--bg)]/60 border-t border-[var(--line)] flex items-center justify-between text-xs text-ink-muted dark:text-[var(--ink-muted)]">
         <span>إجمالي السجلات: {filteredData.length}</span>
         <span>مزامنة فورية مع الذاكرة المحلية (localStorage)</span>
       </div>

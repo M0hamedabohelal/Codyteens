@@ -47,7 +47,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({ topicId,
   if (!topicData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">الموضوع البرمجي غير موجود</h2>
+        <h2 className="text-xl font-bold text-ink">الموضوع البرمجي غير موجود</h2>
         <Button variant="primary" onClick={() => onNavigate('/programming')}>
           العودة للمسار العملي
         </Button>
@@ -124,7 +124,7 @@ export const CumulativeQuizPage: React.FC<CumulativeQuizPageProps> = ({ topicId,
             <Badge variant="purple" size="md" icon={<Sparkles className="w-3.5 h-3.5" />}>
               تقييم تراكمي برمجي
             </Badge>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">{title}</h1>
           </div>
 
           <QuizEngine

@@ -87,7 +87,7 @@ export const AccordionUnit: React.FC<AccordionUnitProps> = memo(({
                   الوحدة {unit.unitNumber}
                 </span>
                 {!adminLocked && freePreview && (
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-[var(--success)] border border-emerald-500/25 text-xs font-bold">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-success/10 text-[var(--success)] border border-success/25 text-xs font-bold">
                     متاح مجاناً للجميع
                   </span>
                 )}

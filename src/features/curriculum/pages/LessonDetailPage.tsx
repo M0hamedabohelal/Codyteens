@@ -178,7 +178,7 @@ export const LessonDetailPage: React.FC<LessonDetailPageProps> = ({
               {lesson.durationMinutes} دقيقة
             </span>
             {completed && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 font-heading font-semibold text-xs border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-success/10 text-success font-heading font-semibold text-xs border border-success/20">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 تم اجتياز اختبار الدرس ({quizResult?.percentage || 100}%)
               </span>

@@ -32,7 +32,7 @@ export const Card: React.FC<CardProps> = ({
   const { onClick, onKeyDown, role, tabIndex, ...divProps } = props;
   const isInteractive = hoverable && typeof onClick === 'function';
   const hoverClass = hoverable
-    ? 'transition-all duration-200 hover:shadow-md hover:-translate-y-0.5'
+    ? 'group transition-all duration-200 hover:shadow-nile-2 hover:border-[var(--primary)]/40 hover:-translate-y-0.5 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:-translate-y-0.5'
     : 'shadow-xs';
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (event) => {

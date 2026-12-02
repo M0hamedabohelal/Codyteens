@@ -34,9 +34,9 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
         hoverable={!isLocked}
         className={`transition-all duration-200 border ${
           isCompleted
-            ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20'
+            ? 'border-success/25 dark:border-success/30 bg-success/10 dark:bg-success/10'
             : isCurrent
-              ? 'border-brand-purple/50 dark:border-purple-800/60 ring-2 ring-brand-purple/15 bg-[var(--surface)] shadow-soft-sm'
+              ? 'border-accent/50 dark:border-accent/30 ring-2 ring-accent/15 bg-[var(--surface)] shadow-soft-sm'
               : 'opacity-70 bg-[var(--bg-alt)]/70 border-[var(--line)]'
         }`}
       >
@@ -46,7 +46,7 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
             {/* Status Icon */}
             <div className="shrink-0">
               {isCompleted ? (
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-success/10 text-success dark:bg-success/15 flex items-center justify-center">
                   <QuizIcon className="w-6 h-6" />
                 </div>
               ) : isLocked ? (
@@ -65,9 +65,9 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                 <Badge variant={isCompleted ? 'success' : isCurrent ? 'purple' : 'muted'} size="sm">
                   اختبار درس {lesson.lessonNumber}
                 </Badge>
-                <span className="text-xs text-textMuted">{lesson.questions.length} أسئلة</span>
+                <span className="text-xs text-ink-muted">{lesson.questions.length} أسئلة</span>
                 {isCompleted && examResult && (
-                  <span className="text-xs font-bold text-brand-green">
+                  <span className="text-xs font-bold text-success">
                     النتيجة: {examResult.percentage}%
                   </span>
                 )}
@@ -76,10 +76,10 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
               <h4
                 className={`text-xs sm:text-sm font-bold transition-colors ${
                   isLocked
-                    ? 'text-textMuted'
+                    ? 'text-ink-muted'
                     : isCompleted
                       ? 'text-[var(--ink)]'
-                      : 'text-[var(--ink)] hover:text-brand-purple'
+                      : 'text-[var(--ink)] hover:text-accent'
                 }`}
               >
                 اختبار المفاهيم الأساسية: {lesson.title}
@@ -119,7 +119,7 @@ export const LessonQuizCard: React.FC<LessonQuizCardProps> = ({
                 icon={<ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />}
                 iconPosition="end"
                 onClick={() => onSelect(lesson)}
-                className="sm:w-auto text-xs py-1.5 bg-brand-purple hover:bg-brand-purple/90 border-transparent shadow-sm"
+                className="sm:w-auto text-xs py-1.5 bg-accent hover:bg-accent/90 border-transparent shadow-sm"
               >
                 بدء اختبار الدرس
               </Button>

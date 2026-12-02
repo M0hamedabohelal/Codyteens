@@ -45,7 +45,7 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
             onClick={() => onSelectCategory('secondary')}
             className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'secondary'
-                ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
             }`}
           >
@@ -57,7 +57,7 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
             onClick={() => onSelectCategory('programming')}
             className={`px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'programming'
-                ? 'bg-brand-purple text-white shadow-xs'
+                ? 'bg-accent text-white shadow-xs'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
             }`}
           >
@@ -85,14 +85,14 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
                 onClick={() => onSelectGrade(grade.id)}
                 className={`px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   isSelected
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                    ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)]'
                 }`}
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>{grade.name}</span>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-[var(--bg-alt)] text-[var(--ink-2)]'}`}
+                  className={`text-xs px-2 py-0.5 rounded-full font-normal ${isSelected ? 'bg-white/20 text-white dark:bg-[var(--bg)]/15 dark:text-[var(--bg)]' : 'bg-[var(--bg-alt)] text-[var(--ink-2)]'}`}
                 >
                   {isG1 ? 'ترمين' : 'بالوحدات'}
                 </span>
@@ -111,8 +111,8 @@ export const PricingHeroTabs: React.FC<PricingHeroTabsProps> = ({
               </span>
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-2">
-              <Layers className="w-4 h-4 text-purple-600 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-accent-soft dark:bg-accent-soft border border-accent/25 dark:border-accent/30 text-accent dark:text-accent text-xs font-bold flex items-center justify-center gap-2">
+              <Layers className="w-4 h-4 text-accent shrink-0" />
               <span>
                 الصف الثاني الثانوي مقرر العام الدراسي كاملاً على بعضه (مقسم بالوحدات المباشرة فقط من
                 الوحدة 1 إلى 4).

@@ -79,7 +79,7 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
           onHomeClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/')}
         />
 
-        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-alt)] rounded-2xl w-fit overflow-x-auto border border-brand-border/60">
+        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-alt)] rounded-2xl w-fit overflow-x-auto border border-line/60">
           {mockGrades.map((g) => {
             const isSelected = g.id === activeGradeId;
             const isEnrolled = user?.gradeId === g.id;
@@ -90,14 +90,14 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
                 onClick={() => handleGradeChange(g.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer select-none ${
                   isSelected
-                    ? 'bg-[var(--surface)] text-brand-primary shadow-xs'
-                    : 'text-[var(--ink-muted)] hover:text-brand-navy'
+                    ? 'bg-[var(--surface)] text-primary shadow-xs'
+                    : 'text-[var(--ink-muted)] hover:text-ink'
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>{g.name}</span>
                 {isEnrolled && (
-                  <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <span className="text-xs px-1.5 py-0.5 rounded-full bg-success/10 dark:bg-success/15 text-success font-semibold">
                     صفك المسجل
                   </span>
                 )}
@@ -148,8 +148,8 @@ export const PracticalCurriculumPage: React.FC<PracticalCurriculumPageProps> = (
           </div>
         )
       ) : (
-        <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
-          <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-accent-soft dark:bg-accent-soft border border-accent/25 dark:border-accent/30 text-xs text-accent dark:text-accent font-bold">
+          <Layers className="w-4 h-4 text-accent dark:text-accent shrink-0" />
           <span>
             المسار العملي للصف الثاني الثانوي متصل على بعضه طوال العام (Python و JavaScript).
           </span>

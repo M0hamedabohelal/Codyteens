@@ -36,7 +36,7 @@ export const LessonRow: React.FC<LessonRowProps> = memo(({
     >
       <div className="flex items-center gap-3 min-w-0">
         {isCurrent ? (
-          <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
+          <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-white dark:text-[var(--bg)] flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
             {lesson.lessonNumber}
           </div>
         ) : (
@@ -108,7 +108,7 @@ export const LessonRow: React.FC<LessonRowProps> = memo(({
             {isCurrent ? (
               <button
                 onClick={() => onSelectLesson(lesson)}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] text-xs font-bold transition-all shadow-sm cursor-pointer"
               >
                 <span>متابعة</span>
                 {hasRealVideo ? (

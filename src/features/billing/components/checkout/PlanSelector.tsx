@@ -194,7 +194,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                       مغلق — الترم الثاني
                     </span>
                   ) : freePreview ? (
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                    <span className="text-xs font-bold text-success shrink-0">
                       مفتوح مجاناً
                     </span>
                   ) : (
@@ -256,7 +256,7 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
                 ) : !trackReady ? (
                   <span className="text-xs font-bold text-[var(--gold-ink)] shrink-0">قريباً</span>
                 ) : freePreview ? (
-                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                  <span className="text-xs font-bold text-success shrink-0">
                     مفتوح مجاناً
                   </span>
                 ) : (

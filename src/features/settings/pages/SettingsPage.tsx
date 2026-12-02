@@ -135,8 +135,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
               )}
 
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-brand-navy">الصورة الشخصية</h3>
-                <p className="text-xs text-textMuted">
+                <h3 className="text-sm font-bold text-ink">الصورة الشخصية</h3>
+                <p className="text-xs text-ink-muted">
                   بصيغة JPG أو PNG، يتم اقتصاصها تلقائياً إلى مربع
                 </p>
                 <div className="flex items-center gap-2.5 pt-1">
@@ -161,7 +161,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                     size="sm"
                     icon={<RotateCcw className="w-3.5 h-3.5" />}
                     onClick={handleAvatarReset}
-                    className="text-textMuted"
+                    className="text-ink-muted"
                   >
                     الصورة الافتراضية
                   </Button>
@@ -229,7 +229,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
                   className="w-full px-4 py-2.5 ps-11 rounded-xl text-sm bg-[var(--bg-alt)] border border-[var(--line)] text-[var(--ink-muted)] cursor-not-allowed"
                 />
               </div>
-              <p className="text-xs text-textMuted">
+              <p className="text-xs text-ink-muted">
                 البريد الإلكتروني مرتبط بحسابك الدراسي ولا يمكن تعديله
               </p>
             </div>
@@ -237,7 +237,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
             {/* Saved flash */}
             <div className="flex justify-end min-h-[20px]">
               {savedFlash && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green animate-fade-in">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success animate-fade-in">
                   <CheckCircle2 className="w-4 h-4" />
                   تم حفظ التغييرات بنجاح
                 </span>

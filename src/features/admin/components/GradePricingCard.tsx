@@ -59,7 +59,7 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
       className="border border-[var(--line)] bg-[var(--surface)] space-y-5"
     >
       <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
-        <h3 className="text-base font-bold text-brand-navy dark:text-white">{gradeLabel}</h3>
+        <h3 className="text-base font-bold text-ink dark:text-white">{gradeLabel}</h3>
         {preview && (
           <Badge variant="success" size="sm">
             {hasTerms ? 'العام كاملاً' : 'المنهج كاملاً'} ={' '}
@@ -70,7 +70,7 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
+          <label className="block text-xs font-bold text-ink dark:text-white mb-1.5">
             سعر الوحدة الدراسية (ج.م)
           </label>
           <input
@@ -78,13 +78,13 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
             min={0}
             value={draft.perUnitPrice}
             onChange={(e) => onFieldChange('perUnitPrice', e.target.value)}
-            className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+            className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-ink dark:text-white bg-[var(--surface)] font-mono"
             dir="ltr"
           />
-          <p className="text-xs text-textMuted mt-1">يُطبق على جميع الوحدات النظرية بالتساوي</p>
+          <p className="text-xs text-ink-muted mt-1">يُطبق على جميع الوحدات النظرية بالتساوي</p>
         </div>
         <div>
-          <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
+          <label className="block text-xs font-bold text-ink dark:text-white mb-1.5">
             {hasTerms ? 'سعر باقة العام كاملاً — الترمين (ج.م)' : 'سعر باقة المنهج كاملاً (ج.م)'}
           </label>
           <input
@@ -92,10 +92,10 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
             min={0}
             value={draft.termPrice}
             onChange={(e) => onFieldChange('termPrice', e.target.value)}
-            className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+            className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-ink dark:text-white bg-[var(--surface)] font-mono"
             dir="ltr"
           />
-          <p className="text-xs text-textMuted mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             القيمة قبل الخصم ({preview?.itemsSum ?? 0} ج.م) = مجموع الوحدات
           </p>
         </div>
@@ -104,7 +104,7 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
       {hasTerms && gradePricing.term1Plan && gradePricing.term2Plan && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
+            <label className="block text-xs font-bold text-ink dark:text-white mb-1.5">
               سعر باقة الترم الأول (ج.م)
             </label>
             <input
@@ -112,13 +112,13 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
               min={0}
               value={draft.term1Price}
               onChange={(e) => onFieldChange('term1Price', e.target.value)}
-              className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+              className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-ink dark:text-white bg-[var(--surface)] font-mono"
               dir="ltr"
             />
-            <p className="text-xs text-textMuted mt-1">الوحدتان 1 و 2</p>
+            <p className="text-xs text-ink-muted mt-1">الوحدتان 1 و 2</p>
           </div>
           <div>
-            <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
+            <label className="block text-xs font-bold text-ink dark:text-white mb-1.5">
               سعر باقة الترم الثاني (ج.م)
             </label>
             <input
@@ -126,18 +126,18 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
               min={0}
               value={draft.term2Price}
               onChange={(e) => onFieldChange('term2Price', e.target.value)}
-              className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+              className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-ink dark:text-white bg-[var(--surface)] font-mono"
               dir="ltr"
             />
-            <p className="text-xs text-textMuted mt-1">الوحدتان 3 و 4</p>
+            <p className="text-xs text-ink-muted mt-1">الوحدتان 3 و 4</p>
           </div>
         </div>
       )}
 
       {practicalItems.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-xs font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-brand-purple" />
+          <h4 className="text-xs font-bold text-ink dark:text-white flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 text-accent" />
             المسارات العملية (لكل مسار سعر مستقل)
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -146,7 +146,7 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
                 key={item.id}
                 className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]"
               >
-                <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">
+                <span className="text-xs font-bold text-ink dark:text-white block mb-1.5">
                   {item.name}
                 </span>
                 <input
@@ -154,7 +154,7 @@ export const GradePricingCard: React.FC<GradePricingCardProps> = ({
                   min={0}
                   value={draft.itemPrices[item.id] ?? ''}
                   onChange={(e) => onItemChange(item.id, e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-[var(--line)] text-xs text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+                  className="w-full px-3 py-1.5 rounded-lg border border-line dark:border-[var(--line)] text-xs text-ink dark:text-white bg-[var(--surface)] font-mono"
                   dir="ltr"
                 />
               </div>

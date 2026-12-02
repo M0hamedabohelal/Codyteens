@@ -104,7 +104,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
-            <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex items-center justify-center shadow-lg shadow-[var(--primary)]/25 shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-[var(--bg)] flex items-center justify-center shadow-lg shadow-[var(--primary)]/25 shrink-0">
               <Play className="w-7 h-7 fill-current ms-0.5" aria-hidden="true" />
             </div>
 

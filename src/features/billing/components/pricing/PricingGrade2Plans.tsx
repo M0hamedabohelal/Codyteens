@@ -92,7 +92,7 @@ export const PricingGrade2Plans: React.FC<PricingGrade2PlansProps> = ({
             customPrice: gradePricing.fullTermPlan.price,
           })
         }
-        className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
+        className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
       >
         <span>الاشتراك في منهج الصف الثاني كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
         <ArrowLeft className="w-4 h-4 rtl:rotate-0" />

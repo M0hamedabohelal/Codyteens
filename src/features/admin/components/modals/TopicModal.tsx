@@ -93,7 +93,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-1.5">
               عنوان الموضوع (بالعربية) <span className="text-[var(--danger)]">*</span>
             </label>
             <input
@@ -102,12 +102,12 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               value={titleAr}
               onChange={(e) => setTitleAr(e.target.value)}
               placeholder="مثال: القوائم وهياكل البيانات"
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-1.5">
               العنوان التقني (بالإنجليزية)
             </label>
             <input
@@ -115,14 +115,14 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Lists and Data Structures"
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               dir="ltr"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             المدة المقدرة للدراسة والتطبيق (دقيقة)
           </label>
           <input
@@ -131,12 +131,12 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             max="180"
             value={durationMinutes}
             onChange={(e) => setDurationMinutes(Number(e.target.value))}
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             وصف الموضوع وأهميته البرمجية
           </label>
           <textarea
@@ -144,12 +144,12 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="شرح أهداف الموضوع البرمجي وتطبيقاته العملية..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-brand-navy resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-ink resize-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             مثال الكود البرمجي الرئيسي
           </label>
           <textarea
@@ -157,12 +157,12 @@ export const TopicModal: React.FC<TopicModalProps> = ({
             value={codeSnippet}
             onChange={(e) => setCodeSnippet(e.target.value)}
             placeholder="# Write Python code example here..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs font-mono bg-slate-900 text-emerald-300 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs font-mono bg-slate-900 text-emerald-300 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             dir="ltr"
           />
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-brand-border">
+        <div className="flex items-center gap-3 pt-3 border-t border-line">
           <Button type="submit" variant="primary" fullWidth>
             {initialTopic ? 'حفظ التعديلات' : 'إضافة الموضوع'}
           </Button>

@@ -65,10 +65,10 @@ export const AdminPracticalPage: React.FC = () => {
           <Badge variant="purple" size="sm">
             إدارة المسار العملي
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy dark:text-white">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink dark:text-white">
             المسار العملي (اللغات والموضوعات)
           </h1>
-          <p className="text-xs text-textSecondary">
+          <p className="text-xs text-ink-muted">
             الهيكلية: الصف الدراسي ← الترم ← لغة البرمجة ← الموضوعات البرمجية ← أمثلة الكود ←
             الأسئلة التراكمية
           </p>
@@ -86,8 +86,8 @@ export const AdminPracticalPage: React.FC = () => {
             onClick={() => setSelectedGrade(grade.gradeId)}
             className={`px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
               selectedGrade === grade.gradeId
-                ? 'bg-brand-purple text-white shadow-sm'
-                : 'text-textMuted hover:text-brand-navy dark:hover:text-white'
+                ? 'bg-accent text-white shadow-sm'
+                : 'text-ink-muted hover:text-ink dark:hover:text-white'
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5" />
@@ -105,8 +105,8 @@ export const AdminPracticalPage: React.FC = () => {
           return (
             <div key={termId} className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <h3 className="text-base font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
-                  <CalendarRange className="w-[18px] h-[18px] text-brand-purple" />
+                <h3 className="text-base font-extrabold text-ink dark:text-white flex items-center gap-2">
+                  <CalendarRange className="w-[18px] h-[18px] text-accent" />
                   <span>{TERM_LABELS[termId]}</span>
                   {termClosed && (
                     <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>
@@ -114,7 +114,7 @@ export const AdminPracticalPage: React.FC = () => {
                     </Badge>
                   )}
                 </h3>
-                <span className="text-xs font-bold text-textMuted">
+                <span className="text-xs font-bold text-ink-muted">
                   {termLanguages.length > 0
                     ? `${termLanguages.map((l) => l.name).join(' + ')} — ${termTopics} موضوعات`
                     : 'لا توجد مسارات في هذا الترم'}
@@ -133,7 +133,7 @@ export const AdminPracticalPage: React.FC = () => {
                 ))
               ) : (
                 <div className="p-6 rounded-xl border border-dashed border-[var(--line)] text-center">
-                  <p className="text-xs text-textMuted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
+                  <p className="text-xs text-ink-muted">لم يتم تعيين مسار برمجي لهذا الترم بعد</p>
                 </div>
               )}
             </div>
@@ -141,8 +141,8 @@ export const AdminPracticalPage: React.FC = () => {
         })
       ) : (
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
-            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-accent-soft dark:bg-accent-soft border border-accent/25 dark:border-accent/30 text-xs text-accent dark:text-accent font-bold">
+            <Layers className="w-4 h-4 text-accent dark:text-accent shrink-0" />
             <span>مسارات الصف الثاني الثانوي متصلة على بعضها طوال العام (بدون تقسيم ترمين).</span>
           </div>
 
@@ -158,7 +158,7 @@ export const AdminPracticalPage: React.FC = () => {
             ))
           ) : (
             <div className="p-6 rounded-xl border border-dashed border-[var(--line)] text-center">
-              <p className="text-xs text-textMuted">لا توجد مسارات برمجية مسجلة لهذا الصف</p>
+              <p className="text-xs text-ink-muted">لا توجد مسارات برمجية مسجلة لهذا الصف</p>
             </div>
           )}
         </div>

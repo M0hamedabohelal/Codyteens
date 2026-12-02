@@ -36,25 +36,24 @@ export function TracksSection() {
                   المنهج النظري والامتحانات
                 </h3>
                 <p className="text-sm text-ink-muted leading-relaxed mt-2">
-                  شرح كامل لموضوعات الحاسب الآلي وتكنولوجيا المعلومات: أنظمة التشغيل، الشبكات،
-                  التفكير الحوسبي، والذكاء الاصطناعي مع نماذج امتحانات التابلت.
+                  شرح كامل للمنهج الوزاري مع امتحانات تابلت محاكية.
                 </p>
               </div>
 
-              <ul className="space-y-3 text-sm text-ink font-title pt-2">
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>دروس منظمة تغطي نواتج التعلم الوزارية</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>تدريب فوري بعد كل درس مع تفسير الإجابات</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>اختبارات وحدات وامتحانات تراكمية محاكية للتابلت</span>
-                </li>
-              </ul>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                  نواتج التعلم الوزارية
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                  تصحيح فوري للإجابات
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                  امتحانات وحدات تراكمية
+                </span>
+              </div>
             </div>
 
             <Link
@@ -84,25 +83,24 @@ export function TracksSection() {
                   المسار العملي وكتابة الكود
                 </h3>
                 <p className="text-sm text-ink-muted leading-relaxed mt-2">
-                  تدريب تفاعلي ممتع على أساسيات البرمجة، المتغيرات، الجمل الشرطية، التكرار، ودوال
-                  Python عبر محرر كود مدمج وسريع لا يحتاج أي تثبيت.
+                  برمجة تفاعلية بالمتغيرات والشروط والتكرار عبر محرر مدمج.
                 </p>
               </div>
 
-              <ul className="space-y-3 text-sm text-ink font-title pt-2">
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
-                  <span>محرر كود فوري في المتصفح والتابلت</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
-                  <span>تطبيقات حية على الخوارزميات وخرائط التدفق</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
-                  <span>تحديات برمجية وتصحيح تلقائي فوري</span>
-                </li>
-              </ul>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
+                  محرر كود فوري
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
+                  خوارزميات وخرائط تدفق
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-alt text-xs font-title font-bold text-ink">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
+                  تحديات وتصحيح تلقائي
+                </span>
+              </div>
             </div>
 
             <Link

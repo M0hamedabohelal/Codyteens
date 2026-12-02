@@ -38,7 +38,7 @@ export const UnitExamCard: React.FC<UnitExamCardProps> = memo(({
               examDone
                 ? 'bg-[var(--success)]/15 text-[var(--success)]'
                 : !examLocked
-                  ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-sm'
+                  ? 'bg-[var(--accent)] text-white dark:text-[var(--bg)] shadow-sm'
                   : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
             }`}
           >

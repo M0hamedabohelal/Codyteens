@@ -66,8 +66,8 @@ export const AdminStudentsPage: React.FC = () => {
       header: 'اسم الطالب والبريد الإلكتروني',
       render: (s) => (
         <div>
-          <span className="font-bold text-brand-navy dark:text-white block">{s.name}</span>
-          <span className="text-xs text-textMuted font-mono block mt-0.5" dir="ltr">
+          <span className="font-bold text-ink dark:text-white block">{s.name}</span>
+          <span className="text-xs text-ink-muted font-mono block mt-0.5" dir="ltr">
             {s.email}
           </span>
         </div>
@@ -77,8 +77,8 @@ export const AdminStudentsPage: React.FC = () => {
       header: 'الصف الدراسي',
       render: (s) => (
         <div className="flex items-center gap-1.5">
-          <GraduationCap className="w-3.5 h-3.5 text-brand-primary" />
-          <span className="font-semibold text-brand-navy dark:text-white">
+          <GraduationCap className="w-3.5 h-3.5 text-primary" />
+          <span className="font-semibold text-ink dark:text-white">
             {gradeName(s.gradeId)}
           </span>
         </div>
@@ -88,11 +88,11 @@ export const AdminStudentsPage: React.FC = () => {
       header: 'أرقام الهاتف',
       render: (s) => (
         <div className="space-y-0.5">
-          <span className="text-xs text-textMuted font-mono block" dir="ltr">
+          <span className="text-xs text-ink-muted font-mono block" dir="ltr">
             <Phone className="w-3 h-3 inline me-1" aria-hidden="true" />
             {s.studentPhone || '—'}
           </span>
-          <span className="text-xs text-textMuted font-mono block" dir="ltr">
+          <span className="text-xs text-ink-muted font-mono block" dir="ltr">
             ولي الأمر: {s.parentPhone || '—'}
           </span>
         </div>
@@ -105,7 +105,7 @@ export const AdminStudentsPage: React.FC = () => {
     {
       header: 'تاريخ التسجيل',
       render: (s) => (
-        <span className="text-xs text-textMuted flex items-center gap-1">
+        <span className="text-xs text-ink-muted flex items-center gap-1">
           <Calendar className="w-3 h-3" />
           {formatDateTime(s.createdAt)}
         </span>
@@ -114,7 +114,7 @@ export const AdminStudentsPage: React.FC = () => {
     {
       header: 'آخر دخول',
       render: (s) => (
-        <span className="text-xs text-textMuted">{formatDateTime(s.lastLoginAt)}</span>
+        <span className="text-xs text-ink-muted">{formatDateTime(s.lastLoginAt)}</span>
       ),
     },
   ];
@@ -134,7 +134,7 @@ export const AdminStudentsPage: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 ${
             editFeedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--success)]'
+              ? 'bg-success/10 border-success/30 text-[var(--success)]'
               : 'bg-red-500/10 border-red-500/30 text-[var(--danger)]'
           }`}
         >
@@ -170,11 +170,11 @@ export const AdminStudentsPage: React.FC = () => {
             <div className="flex items-center gap-1">
               <button
                 onClick={() => handleCopyParentReport(s)}
-                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="نسخ رسالة متابعة ولي الأمر"
               >
                 {copiedEmail === s.email ? (
-                  <Check className="w-4 h-4 text-emerald-600" />
+                  <Check className="w-4 h-4 text-success" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
@@ -184,7 +184,7 @@ export const AdminStudentsPage: React.FC = () => {
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                  className="p-1.5 rounded-lg text-success hover:bg-success/10 dark:hover:bg-success/15 transition-colors"
                   title="إرسال متابعة لولي الأمر عبر واتساب"
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -199,7 +199,7 @@ export const AdminStudentsPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setSelectedStudent(s)}
-                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-brand-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-primary hover:bg-[var(--bg-alt)] transition-colors cursor-pointer"
                 title="عرض الملف الكامل"
               >
                 <Eye className="w-4 h-4" />
@@ -210,10 +210,10 @@ export const AdminStudentsPage: React.FC = () => {
       />
 
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-bold text-textSecondary flex items-center gap-1.5">
-          <Users className="w-4 h-4 text-brand-primary" />
+        <span className="text-xs font-bold text-ink-muted flex items-center gap-1.5">
+          <Users className="w-4 h-4 text-primary" />
           {loading ? 'جاري تحميل السجل...' : `${students.length} حساب طالب مسجل فعلياً على الخادم`}
-          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-primary" />}
+          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
         </span>
         <Button
           variant="outline"

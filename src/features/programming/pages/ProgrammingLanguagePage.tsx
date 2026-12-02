@@ -47,7 +47,7 @@ export const ProgrammingLanguagePage: React.FC<ProgrammingLanguagePageProps> = (
   if (!language) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">لغة البرمجة غير موجودة</h2>
+        <h2 className="text-xl font-bold text-ink">لغة البرمجة غير موجودة</h2>
         <Button variant="primary" onClick={() => onNavigate('/programming')}>
           العودة للمسار العملي
         </Button>

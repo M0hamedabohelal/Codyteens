@@ -189,7 +189,7 @@ export const AdminPricingPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {notice && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-success/10 dark:bg-success/15 border border-success/25 dark:border-success/30 text-success text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -205,11 +205,11 @@ export const AdminPricingPage: React.FC = () => {
           <Badge variant="purple" size="sm">
             إدارة الاشتراكات
           </Badge>
-          <h1 className="text-2xl font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-brand-primary" />
+          <h1 className="text-2xl font-extrabold text-ink dark:text-white flex items-center gap-2">
+            <Wallet className="w-6 h-6 text-primary" />
             أسعار الاشتراكات
           </h1>
-          <p className="text-xs sm:text-sm text-textSecondary">
+          <p className="text-xs sm:text-sm text-ink-muted">
             حدد سعر الوحدة الدراسية والمسارات العملية وباقة الترم الكامل لكل صف — تُطبق فوراً على كل
             صفحات المنصة.
           </p>

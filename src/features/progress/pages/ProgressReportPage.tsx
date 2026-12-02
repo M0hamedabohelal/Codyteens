@@ -119,9 +119,9 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
               <Badge variant="primary" size="sm">
                 ملف الإنجاز الأكاديمي
               </Badge>
-              <span className="text-xs text-textMuted">• الطالب: {user?.name || 'أحمد مصطفى'}</span>
+              <span className="text-xs text-ink-muted">• الطالب: {user?.name || 'أحمد مصطفى'}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
               تقرير التقدم ومؤشرات الأداء
             </h1>
           </div>
@@ -131,7 +131,7 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
             size="sm"
             icon={<RotateCcw className="w-4 h-4" />}
             onClick={() => setShowResetConfirm(true)}
-            className="self-start sm:self-center shrink-0 text-textMuted hover:text-[var(--danger)]"
+            className="self-start sm:self-center shrink-0 text-ink-muted hover:text-[var(--danger)]"
           >
             إعادة ضبط التقدم (للتجربة)
           </Button>
@@ -147,8 +147,8 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         >
           <ProgressRing value={overallPercent} size={64} label="الإنجاز الإجمالي" />
           <div>
-            <h3 className="text-base font-bold text-brand-navy">الإنجاز الإجمالي</h3>
-            <p className="text-xs text-textMuted">المتوسط الموزون بين النظري والعملي</p>
+            <h3 className="text-base font-bold text-ink">الإنجاز الإجمالي</h3>
+            <p className="text-xs text-ink-muted">المتوسط الموزون بين النظري والعملي</p>
           </div>
         </Card>
 
@@ -159,8 +159,8 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         >
           <ProgressRing value={theoPercent} size={64} label="المنهج النظري" />
           <div>
-            <h3 className="text-base font-bold text-brand-navy">المنهج النظري</h3>
-            <p className="text-xs text-textMuted">
+            <h3 className="text-base font-bold text-ink">المنهج النظري</h3>
+            <p className="text-xs text-ink-muted">
               {completedLessonsCount} من {totalLessons} دروس مكتملة
             </p>
           </div>
@@ -173,8 +173,8 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
         >
           <ProgressRing value={pracPercent} size={64} color="purple" label="المسار العملي" />
           <div>
-            <h3 className="text-base font-bold text-brand-navy">المسار العملي</h3>
-            <p className="text-xs text-textMuted">
+            <h3 className="text-base font-bold text-ink">المسار العملي</h3>
+            <p className="text-xs text-ink-muted">
               {completedTopicsCount} من {totalTopics} موضوعات منجزة
             </p>
           </div>
@@ -189,40 +189,40 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
         >
           <div className="flex items-center gap-3 pb-3 border-b border-[var(--line)]">
-            <div className="w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-brand-navy">تفاصيل المنهج النظري</h3>
-              <p className="text-xs text-textMuted">تكنولوجيا المعلومات والاتصالات</p>
+              <h3 className="text-base font-bold text-ink">تفاصيل المنهج النظري</h3>
+              <p className="text-xs text-ink-muted">تكنولوجيا المعلومات والاتصالات</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
-              <span className="text-textMuted block">الوحدات المكتملة</span>
-              <span className="text-lg font-bold text-brand-navy">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-line/60">
+              <span className="text-ink-muted block">الوحدات المكتملة</span>
+              <span className="text-lg font-bold text-ink">
                 {completedUnitExamsCount}{' '}
-                <span className="text-xs font-normal text-textMuted">/ {totalUnits}</span>
+                <span className="text-xs font-normal text-ink-muted">/ {totalUnits}</span>
               </span>
             </div>
 
-            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
-              <span className="text-textMuted block">الدروس المنجزة</span>
-              <span className="text-lg font-bold text-brand-navy">
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-line/60">
+              <span className="text-ink-muted block">الدروس المنجزة</span>
+              <span className="text-lg font-bold text-ink">
                 {completedLessonsCount}{' '}
-                <span className="text-xs font-normal text-textMuted">/ {totalLessons}</span>
+                <span className="text-xs font-normal text-ink-muted">/ {totalLessons}</span>
               </span>
             </div>
 
-            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
-              <span className="text-textMuted block">اختبارات الوحدات المجتازة</span>
-              <span className="text-lg font-bold text-brand-green">{completedUnitExamsCount}</span>
+            <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-line/60">
+              <span className="text-ink-muted block">اختبارات الوحدات المجتازة</span>
+              <span className="text-lg font-bold text-success">{completedUnitExamsCount}</span>
             </div>
 
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
-              <span className="text-textMuted block">متوسط درجات النظري</span>
-              <span className="text-lg font-bold text-brand-primary">
+              <span className="text-ink-muted block">متوسط درجات النظري</span>
+              <span className="text-lg font-bold text-primary">
                 {theoAverage !== null ? `${theoAverage}%` : '—'}
               </span>
             </div>
@@ -235,39 +235,39 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
         >
           <div className="flex items-center gap-3 pb-3 border-b border-[var(--line)]">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-accent-soft dark:bg-accent-soft text-accent flex items-center justify-center">
               <Code2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-brand-navy">تفاصيل المسار العملي</h3>
-              <p className="text-xs text-textMuted">البرمجة التطبيقية والتفكير الحوسبي</p>
+              <h3 className="text-base font-bold text-ink">تفاصيل المسار العملي</h3>
+              <p className="text-xs text-ink-muted">البرمجة التطبيقية والتفكير الحوسبي</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
-              <span className="text-textMuted block">لغات البرمجة النشطة</span>
-              <span className="text-lg font-bold text-brand-navy">2 (Python & JS)</span>
+              <span className="text-ink-muted block">لغات البرمجة النشطة</span>
+              <span className="text-lg font-bold text-ink">2 (Python & JS)</span>
             </div>
 
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
-              <span className="text-textMuted block">الموضوعات المكتملة</span>
-              <span className="text-lg font-bold text-brand-navy">
+              <span className="text-ink-muted block">الموضوعات المكتملة</span>
+              <span className="text-lg font-bold text-ink">
                 {completedTopicsCount}{' '}
-                <span className="text-xs font-normal text-textMuted">/ {totalTopics}</span>
+                <span className="text-xs font-normal text-ink-muted">/ {totalTopics}</span>
               </span>
             </div>
 
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
-              <span className="text-textMuted block">حزم الأسئلة التراكمية</span>
-              <span className="text-lg font-bold text-brand-purple">
+              <span className="text-ink-muted block">حزم الأسئلة التراكمية</span>
+              <span className="text-lg font-bold text-accent">
                 {progress.completedTopicCumulative.length}
               </span>
             </div>
 
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-[var(--line)]/60">
-              <span className="text-textMuted block">متوسط درجات البرمجة</span>
-              <span className="text-lg font-bold text-brand-purple">
+              <span className="text-ink-muted block">متوسط درجات البرمجة</span>
+              <span className="text-lg font-bold text-accent">
                 {pracAverage !== null ? `${pracAverage}%` : '—'}
               </span>
             </div>

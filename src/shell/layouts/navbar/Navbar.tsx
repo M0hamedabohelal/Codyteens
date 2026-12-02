@@ -103,6 +103,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         <span className="text-base sm:text-xl lg:text-2xl font-bold text-[var(--ink)] tracking-tight font-heading group-hover:text-[var(--primary)] transition-colors leading-none block">
           CodyTeens
         </span>
+        <span className="text-[11px] sm:text-xs font-semibold text-[var(--gold-ink)] block mt-1 leading-none">
+          منصة المتفوق
+        </span>
       </div>
     </>
   );

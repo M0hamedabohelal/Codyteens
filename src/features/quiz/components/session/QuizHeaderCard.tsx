@@ -111,7 +111,7 @@ export const QuizHeaderCard: React.FC<QuizHeaderCardProps> = ({
                   : isFlagged
                     ? 'bg-[var(--gold)]/15 text-[var(--gold-ink)] border border-[var(--gold)]/50'
                     : isAnswered
-                      ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                      ? 'bg-success/10 dark:bg-success/15 text-success border border-success/30 dark:border-success/30'
                       : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] hover:bg-[var(--line)]'
               }`}
             >

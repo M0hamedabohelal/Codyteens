@@ -48,7 +48,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
   if (!lessonData) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-brand-navy">الدرس غير موجود</h2>
+        <h2 className="text-xl font-bold text-ink">الدرس غير موجود</h2>
         <Button variant="primary" onClick={() => onNavigate('/curriculum')}>
           العودة للمنهج النظري
         </Button>
@@ -146,7 +146,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
                 <Badge variant="purple" size="sm">
                   اختبار درس {lesson.lessonNumber}
                 </Badge>
-                <span className="text-xs text-textMuted">• الوحدة {unit.unitNumber}</span>
+                <span className="text-xs text-ink-muted">• الوحدة {unit.unitNumber}</span>
                 {isLessonCompleted(lesson.id) && (
                   <Badge variant="success" size="sm">
                     تم اجتياز هذا الاختبار سابقاً ✓
@@ -154,7 +154,7 @@ export const LessonQuizPage: React.FC<LessonQuizPageProps> = ({ lessonId, onNavi
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">{title}</h1>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-ink">{title}</h1>
             </div>
 
             <Button

@@ -107,7 +107,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               customPrice: gradePricing.term1Plan?.price ?? 110,
             })
           }
-          className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
+          className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
         >
           <span>الاشتراك في الترم الأول ({gradePricing.term1Plan?.price ?? 110} ج.م)</span>
           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
@@ -122,8 +122,8 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
       />
 
       {/* Full Year Featured Plan */}
-      <div className="p-7 rounded-card bg-[var(--surface)] border-2 border-brand-purple shadow-lg ring-2 ring-brand-purple/20 flex flex-col justify-between relative">
-        <div className="absolute -top-3 end-6 bg-brand-purple text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+      <div className="p-7 rounded-card bg-[var(--surface)] border-2 border-accent shadow-lg ring-2 ring-accent/20 flex flex-col justify-between relative">
+        <div className="absolute -top-3 end-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <Crown className="w-3 h-3 text-amber-300" />
           <span>الأكثر توفيراً للعام كاملاً</span>
         </div>
@@ -152,7 +152,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
           <div className="mb-6">
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-brand-purple">
+              <span className="text-4xl font-bold text-accent">
                 {gradePricing.fullTermPlan.price}
               </span>
               <span className="text-xs text-[var(--ink-muted)]">ج.م / للعام الدراسي كاملاً</span>
@@ -169,15 +169,15 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
 
           <ul className="space-y-2.5 text-xs text-[var(--ink)] font-semibold mb-6">
             <li className="flex items-center gap-2">
-              <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+              <Check className="w-3.5 h-3.5 text-accent shrink-0" />
               <span>كافة وحدات الصف الأول الأربع (ترم أول + ترم ثانٍ)</span>
             </li>
             <li className="flex items-center gap-2">
-              <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+              <Check className="w-3.5 h-3.5 text-accent shrink-0" />
               <span>اختبار تراكمي بعد كل وحدة + محاكاة التابلت</span>
             </li>
             <li className="flex items-center gap-2">
-              <Check className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+              <Check className="w-3.5 h-3.5 text-accent shrink-0" />
               <span>أعلى توفير دون الحاجة للدفع في كل ترم</span>
             </li>
           </ul>
@@ -194,7 +194,7 @@ export const PricingGrade1Plans: React.FC<PricingGrade1PlansProps> = ({
               customPrice: gradePricing.fullTermPlan.price,
             })
           }
-          className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-brand-purple hover:bg-brand-purple/90 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
+          className="w-full py-3 px-4 rounded-xl font-bold text-xs bg-accent hover:bg-accent/90 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-1.5"
         >
           <span>الاشتراك في العام كاملاً ({gradePricing.fullTermPlan.price} ج.م)</span>
           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />

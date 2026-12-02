@@ -36,9 +36,6 @@ export function PricingSection() {
                 <h3 className="text-xl font-title font-bold text-ink mt-2">
                   اشتراك الوحدة الواحدة
                 </h3>
-                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-                  مناسب لمراجعة وحدة محددة قبل امتحان الشهر أو مراجعة ليلة الامتحان.
-                </p>
               </div>
 
               <div className="pt-2 pb-1 border-y border-line">
@@ -96,9 +93,6 @@ export function PricingSection() {
                 <h3 className="text-xl font-title font-bold text-ink mt-2">
                   باقة المنهج الدراسي كاملاً
                 </h3>
-                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-                  وصول كامل لكافة وحدات المنهج وبنك الأسئلة التراكمي ونماذج امتحانات التابلت.
-                </p>
               </div>
 
               <div className="pt-2 pb-1 border-y border-line">
@@ -152,7 +146,7 @@ export function PricingSection() {
             prefetch={false}
             className="inline-flex items-center gap-1.5 text-xs font-title font-semibold text-primary hover:underline"
           >
-            <span>استعراض جدول المقارنة الكامل وطرق الدفع (فودافون كاش / بطاقة)</span>
+            <span>مقارنة الباقات وطرق الدفع</span>
             <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
           </Link>
         </div>

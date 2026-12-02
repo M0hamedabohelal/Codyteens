@@ -38,8 +38,8 @@ export const AdminExamsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {saveSuccessNotice && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2 animate-fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-success/10 dark:bg-success/15 border border-success/25 dark:border-success/30 text-success text-xs font-semibold flex items-center gap-2 animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
           <span>{saveSuccessNotice}</span>
         </div>
       )}
@@ -50,10 +50,10 @@ export const AdminExamsPage: React.FC = () => {
           <Badge variant="cyan" size="sm">
             بنك الأسئلة والتقييمات التراكمية
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink">
             إدارة الامتحانات التراكمية والشاملة
           </h1>
-          <p className="text-xs text-textSecondary">
+          <p className="text-xs text-ink-muted">
             ضبط معايير الاختبارات التراكمية التي تجمع نواتج تعلم وحدات متعددة وأسئلة نهاية المنهج
           </p>
         </div>
@@ -81,8 +81,8 @@ export const AdminExamsPage: React.FC = () => {
               onClick={() => setSelectedExamId(exam.id)}
               className={`cursor-pointer transition-all border-2 ${
                 isSelected
-                  ? 'border-brand-primary ring-2 ring-brand-primary/10 shadow-soft-lg bg-[var(--surface)]'
-                  : 'border-[var(--line)] hover:border-brand-primary/30 bg-[var(--surface)]'
+                  ? 'border-primary ring-2 ring-primary/10 shadow-soft-lg bg-[var(--surface)]'
+                  : 'border-[var(--line)] hover:border-primary/30 bg-[var(--surface)]'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -96,14 +96,14 @@ export const AdminExamsPage: React.FC = () => {
                 )}
               </div>
 
-              <h3 className="text-sm font-bold text-brand-navy line-clamp-1">{exam.title}</h3>
-              <p className="text-xs text-textSecondary mt-1 line-clamp-2 leading-relaxed">
+              <h3 className="text-sm font-bold text-ink line-clamp-1">{exam.title}</h3>
+              <p className="text-xs text-ink-muted mt-1 line-clamp-2 leading-relaxed">
                 {exam.description}
               </p>
 
-              <div className="flex items-center justify-between text-xs text-textMuted pt-3 mt-3 border-t border-brand-border/60">
+              <div className="flex items-center justify-between text-xs text-ink-muted pt-3 mt-3 border-t border-line/60">
                 <span className="flex items-center gap-1">
-                  <HelpCircle className="w-3.5 h-3.5 text-brand-yellow" />
+                  <HelpCircle className="w-3.5 h-3.5 text-gold" />
                   {exam.questions.length} أسئلة
                 </span>
                 <span className="flex items-center gap-1">
@@ -122,14 +122,14 @@ export const AdminExamsPage: React.FC = () => {
           padding="lg"
           className="border border-[var(--line)] bg-[var(--surface)] space-y-4"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-brand-border">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h3 className="text-base font-bold text-brand-navy">أسئلة: {activeExam.title}</h3>
-              <p className="text-xs text-textMuted">
+              <h3 className="text-base font-bold text-ink">أسئلة: {activeExam.title}</h3>
+              <p className="text-xs text-ink-muted">
                 نسبة النجاح المشروطة: {activeExam.passingScorePercentage}%
               </p>
             </div>
-            <span className="text-xs font-bold text-brand-green bg-emerald-50 px-2.5 py-1 rounded-lg">
+            <span className="text-xs font-bold text-success bg-success/10 px-2.5 py-1 rounded-lg">
               {activeExam.questions.length} أسئلة معتمدة
             </span>
           </div>
@@ -138,15 +138,15 @@ export const AdminExamsPage: React.FC = () => {
             {activeExam.questions.map((q, idx) => (
               <div
                 key={q.id || idx}
-                className="p-4 rounded-xl border border-brand-border bg-[var(--bg-alt)]/50 space-y-2 text-xs"
+                className="p-4 rounded-xl border border-line bg-[var(--bg-alt)]/50 space-y-2 text-xs"
               >
-                <div className="flex items-center justify-between font-bold text-brand-navy text-sm">
+                <div className="flex items-center justify-between font-bold text-ink text-sm">
                   <span>
                     س {idx + 1}: {q.text}
                   </span>
                   <button
                     onClick={() => handleDeleteQuestion(q.id)}
-                    className="p-1.5 text-textMuted hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 rounded-lg transition-colors"
+                    className="p-1.5 text-ink-muted hover:text-[var(--danger)] hover:bg-[var(--danger)]/10 rounded-lg transition-colors"
                     title="حذف هذا السؤال"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -161,8 +161,8 @@ export const AdminExamsPage: React.FC = () => {
                         key={oIdx}
                         className={`p-2 rounded-lg border text-xs flex items-center justify-between ${
                           isRight
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
-                            : 'bg-[var(--surface)] border-[var(--line)] text-textSecondary'
+                            ? 'bg-success/10 border-success/30 text-success font-bold'
+                            : 'bg-[var(--surface)] border-[var(--line)] text-ink-muted'
                         }`}
                       >
                         <span>{opt}</span>

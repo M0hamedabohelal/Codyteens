@@ -148,7 +148,7 @@ export const PaymentMethodTabs: React.FC<PaymentMethodTabsProps> = ({
             >
               {copiedType === 'instapay' ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-success" />
                   <span>تم النسخ!</span>
                 </>
               ) : (

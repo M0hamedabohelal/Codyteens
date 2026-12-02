@@ -31,7 +31,7 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = memo(({
       padding="lg"
       className={`border-2 transition-all duration-300 ${
         completed
-          ? 'border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/20'
+          ? 'border-success/40 bg-success/10 dark:bg-success/10'
           : !locked
             ? 'border-[var(--accent)]/50 bg-[var(--surface)] ring-2 ring-[var(--accent)]/15 shadow-soft'
             : 'border-dashed border-[var(--line)] bg-[var(--bg-alt)]/60 opacity-75'
@@ -42,9 +42,9 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = memo(({
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
               completed
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                ? 'bg-success/10 text-success dark:bg-success/15'
                 : !locked
-                  ? 'bg-[var(--accent)] text-white dark:text-slate-950 shadow-md shadow-[var(--accent)]/20'
+                  ? 'bg-[var(--accent)] text-white dark:text-[var(--bg)] shadow-md shadow-[var(--accent)]/20'
                   : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border border-[var(--line)]'
             }`}
           >
@@ -76,7 +76,7 @@ export const CumulativeExamCard: React.FC<CumulativeExamCardProps> = memo(({
                 </Badge>
               )}
               {completed && (
-                <span className="text-xs text-brand-green font-bold">تم الاجتياز بنجاح ✓</span>
+                <span className="text-xs text-success font-bold">تم الاجتياز بنجاح ✓</span>
               )}
             </div>
 

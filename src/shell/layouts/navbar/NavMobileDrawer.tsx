@@ -36,7 +36,7 @@ export const NavMobileDrawer: React.FC<NavMobileDrawerProps> = (props) => {
   if (props.variant === 'marketing') {
     const { pathname, activeHash, isAuthenticated, onSelectHash, onClose } = props;
     return (
-      <div className="lg:hidden mt-3 p-3 sm:p-3.5 bg-[var(--surface)]/95 dark:bg-[#0F1B17]/95 backdrop-blur-xl rounded-2xl border border-[var(--line)] shadow-2xl shadow-emerald-950/10 space-y-2 font-heading animate-fade-in">
+      <div className="lg:hidden mt-3 p-3 sm:p-3.5 bg-[var(--surface)]/95 dark:bg-[#0F1B17]/95 backdrop-blur-xl rounded-2xl border border-[var(--line)] shadow-2xl shadow-[var(--ink)]/10 space-y-2 font-heading animate-fade-in">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {MARKETING_NAV_LINKS.map((item, idx) => {
             const active = isMarketingRouteActive(pathname, item.href, activeHash);
@@ -106,7 +106,7 @@ export const NavMobileDrawer: React.FC<NavMobileDrawerProps> = (props) => {
               href="/signup"
               prefetch={false}
               onClick={onClose}
-              className="text-center py-2.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
+              className="text-center py-2.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] text-xs font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             >
               إنشاء حساب جديد
             </Link>
@@ -174,7 +174,7 @@ export const NavMobileDrawer: React.FC<NavMobileDrawerProps> = (props) => {
                 aria-current={isAdminActive ? 'page' : undefined}
                 className={`w-full text-start px-4 py-2.5 rounded-xl font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 cursor-pointer ${
                   isAdminActive
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 font-bold'
+                    ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] font-bold'
                     : 'text-[var(--primary)] hover:bg-[var(--primary-soft)]'
                 }`}
               >

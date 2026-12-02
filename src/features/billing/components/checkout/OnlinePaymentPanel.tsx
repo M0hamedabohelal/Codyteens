@@ -85,7 +85,7 @@ export const OnlinePaymentPanel: React.FC<OnlinePaymentPanelProps> = ({
             href={createdOrder.paymentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-[var(--bg)] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
           >
             <CreditCard className="w-4 h-4" />
             <span>ادفع الآن</span>
@@ -104,7 +104,7 @@ export const OnlinePaymentPanel: React.FC<OnlinePaymentPanelProps> = ({
           <button
             type="button"
             onClick={onRefreshSubscription}
-            className="w-full sm:flex-1 py-2 px-3 rounded-lg bg-[var(--primary)] text-white dark:text-slate-950 font-bold hover:bg-[var(--primary-hover)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full sm:flex-1 py-2 px-3 rounded-lg bg-[var(--primary)] text-white dark:text-[var(--bg)] font-bold hover:bg-[var(--primary-hover)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>تحديث حالة الاشتراك</span>
@@ -198,7 +198,7 @@ export const OnlinePaymentPanel: React.FC<OnlinePaymentPanelProps> = ({
         type="button"
         disabled={orderLoading}
         onClick={onCreateOrder}
-        className="w-full py-2.5 px-4 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-60 text-white dark:text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+        className="w-full py-2.5 px-4 rounded-btn bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-60 text-white dark:text-[var(--bg)] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
       >
         <CreditCard className="w-4 h-4" />
         <span>{orderLoading ? 'جارٍ إنشاء الطلب...' : `إنشاء طلب الدفع (${currentPrice} ج.م)`}</span>

@@ -83,7 +83,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             عنوان الدرس <span className="text-[var(--danger)]">*</span>
           </label>
           <input
@@ -92,13 +92,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: مبادئ التشفير المتماثل"
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-brand-navy"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-ink"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-1.5">
               رقم الدرس في الوحدة
             </label>
             <input
@@ -107,12 +107,12 @@ export const LessonModal: React.FC<LessonModalProps> = ({
               max="20"
               value={lessonNumber}
               onChange={(e) => setLessonNumber(Number(e.target.value))}
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-brand-navy mb-1.5">
+            <label className="block text-xs font-bold text-ink mb-1.5">
               المدة التقديرية (دقيقة)
             </label>
             <input
@@ -121,13 +121,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({
               max="120"
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             رابط الفيديو التعليمي (Video URL)
           </label>
           <input
@@ -135,13 +135,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="https://..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             dir="ltr"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             اسم ملف الملخص (PDF Summary)
           </label>
           <input
@@ -149,12 +149,12 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             value={pdfTitle}
             onChange={(e) => setPdfTitle(e.target.value)}
             placeholder="ملخص الدرس.pdf"
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             شرح تفصيلي وملاحظات الدرس
           </label>
           <textarea
@@ -162,11 +162,11 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="وصف مختصر لمحتوى الدرس وأهم نقاطه..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-brand-navy resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus-visible:ring-2 focus-visible:ring-[var(--primary)] text-ink resize-none"
           />
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-brand-border">
+        <div className="flex items-center gap-3 pt-3 border-t border-line">
           <Button type="submit" variant="primary" fullWidth>
             {initialLesson ? 'حفظ التعديلات' : 'إضافة الدرس'}
           </Button>

@@ -18,7 +18,7 @@ export const CheckoutSuccessView: React.FC<CheckoutSuccessViewProps> = ({
   onNavigate,
 }) => (
   <div className="text-center py-6 space-y-4 animate-fade-in">
-    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-sm">
+    <div className="w-16 h-16 rounded-full bg-success/10 dark:bg-success/15 text-success flex items-center justify-center mx-auto shadow-sm">
       <CheckCircle2 className="w-9 h-9" />
     </div>
     <div className="space-y-1.5">

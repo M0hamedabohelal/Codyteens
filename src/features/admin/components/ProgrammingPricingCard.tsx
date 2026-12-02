@@ -31,7 +31,7 @@ export const ProgrammingPricingCard: React.FC<ProgrammingPricingCardProps> = ({
 }) => (
   <Card padding="lg" className="border border-[var(--line)] bg-[var(--surface)] space-y-5">
     <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
-      <h3 className="text-base font-bold text-brand-navy dark:text-white">
+      <h3 className="text-base font-bold text-ink dark:text-white">
         المسارات البرمجية والباقة الشاملة
       </h3>
       <Badge variant="purple" size="sm">
@@ -41,7 +41,7 @@ export const ProgrammingPricingCard: React.FC<ProgrammingPricingCardProps> = ({
 
     <div className="grid grid-cols-2 gap-4">
       <div>
-        <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
+        <label className="block text-xs font-bold text-ink dark:text-white mb-1.5">
           سعر الباقة البرمجية الشاملة (ج.م)
         </label>
         <input
@@ -49,16 +49,16 @@ export const ProgrammingPricingCard: React.FC<ProgrammingPricingCardProps> = ({
           min={0}
           value={draft.bundlePrice}
           onChange={(e) => onBundlePriceChange(e.target.value)}
-          className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+          className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-ink dark:text-white bg-[var(--surface)] font-mono"
           dir="ltr"
         />
-        <p className="text-xs text-textMuted mt-1">كافة لغات ومسارات البرمجة معاً</p>
+        <p className="text-xs text-ink-muted mt-1">كافة لغات ومسارات البرمجة معاً</p>
       </div>
     </div>
 
     <div className="space-y-3">
-      <h4 className="text-xs font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
-        <Tag className="w-3.5 h-3.5 text-brand-purple" />
+      <h4 className="text-xs font-bold text-ink dark:text-white flex items-center gap-1.5">
+        <Tag className="w-3.5 h-3.5 text-accent" />
         المسارات البرمجية (لكل مسار سعر مستقل)
       </h4>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -67,7 +67,7 @@ export const ProgrammingPricingCard: React.FC<ProgrammingPricingCardProps> = ({
             key={track.id}
             className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]"
           >
-            <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">
+            <span className="text-xs font-bold text-ink dark:text-white block mb-1.5">
               {track.shortName}
             </span>
             <input
@@ -75,7 +75,7 @@ export const ProgrammingPricingCard: React.FC<ProgrammingPricingCardProps> = ({
               min={0}
               value={draft.trackPrices[track.id] ?? ''}
               onChange={(e) => onTrackPriceChange(track.id, e.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-[var(--line)] text-xs text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
+              className="w-full px-3 py-1.5 rounded-lg border border-line dark:border-[var(--line)] text-xs text-ink dark:text-white bg-[var(--surface)] font-mono"
               dir="ltr"
             />
           </div>

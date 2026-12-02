@@ -123,10 +123,10 @@ export const AdminTheoreticalPage: React.FC = () => {
           <Badge variant="primary" size="sm">
             إدارة المحتوى النظري
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink">
             المنهج النظري (الوحدات والدروس)
           </h1>
-          <p className="text-xs text-textSecondary">
+          <p className="text-xs text-ink-muted">
             هيكلية المنهج: الصف الدراسي ← الفصل ← الوحدات الأربعة ← الدروس ومواد الـ PDF والفيديو
           </p>
         </div>
@@ -163,8 +163,8 @@ export const AdminTheoreticalPage: React.FC = () => {
             onClick={() => setSelectedGradeId(gId)}
             className={`px-4 py-2 rounded-xl transition-all ${
               selectedGradeId === gId
-                ? 'bg-brand-primary text-white shadow-sm'
-                : 'text-textMuted hover:text-brand-navy'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             {label}
@@ -182,8 +182,8 @@ export const AdminTheoreticalPage: React.FC = () => {
           />
 
           {filteredUnits.length === 0 ? (
-            <Card padding="lg" className="border border-brand-border text-center py-10">
-              <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
+            <Card padding="lg" className="border border-line text-center py-10">
+              <p className="text-sm text-ink-muted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
             </Card>
           ) : (
             TERM_SECTIONS.map((term) => {
@@ -193,8 +193,8 @@ export const AdminTheoreticalPage: React.FC = () => {
               return (
                 <div key={term.id} className="space-y-3">
                   <div className="flex items-center justify-between px-1">
-                    <h3 className="text-base font-extrabold text-brand-navy flex items-center gap-2">
-                      <CalendarRange className="w-[18px] h-[18px] text-brand-primary" />
+                    <h3 className="text-base font-extrabold text-ink flex items-center gap-2">
+                      <CalendarRange className="w-[18px] h-[18px] text-primary" />
                       <span>{term.label}</span>
                       {termClosed && (
                         <Badge variant="warning" size="sm" icon={<Lock className="w-3 h-3" />}>
@@ -202,7 +202,7 @@ export const AdminTheoreticalPage: React.FC = () => {
                         </Badge>
                       )}
                     </h3>
-                    <span className="text-[11px] font-bold text-textMuted">
+                    <span className="text-[11px] font-bold text-ink-muted">
                       {termUnits.length > 0 ? `${termUnits.length} وحدات دراسية` : 'لا توجد وحدات'}
                     </span>
                   </div>
@@ -210,8 +210,8 @@ export const AdminTheoreticalPage: React.FC = () => {
                   {termUnits.length > 0 ? (
                     termUnits.map(renderCard)
                   ) : (
-                    <div className="p-6 rounded-xl border border-dashed border-brand-border text-center">
-                      <p className="text-xs text-textMuted">
+                    <div className="p-6 rounded-xl border border-dashed border-line text-center">
+                      <p className="text-xs text-ink-muted">
                         لا توجد وحدات في هذا الترم — أضف وحدة جديدة واختر الفصل الدراسي المناسب.
                       </p>
                     </div>
@@ -223,16 +223,16 @@ export const AdminTheoreticalPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 font-bold">
-            <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-accent-soft dark:bg-accent-soft border border-accent/25 dark:border-accent/30 text-xs text-accent dark:text-accent font-bold">
+            <Layers className="w-4 h-4 text-accent dark:text-accent shrink-0" />
             <span>
               منهج الصف الثاني الثانوي كاملاً (على بعضه بالوحدات المتصلة — بدون تقسيم فصول دراسية).
             </span>
           </div>
 
           {filteredUnits.length === 0 ? (
-            <Card padding="lg" className="border border-brand-border text-center py-10">
-              <p className="text-sm text-textMuted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
+            <Card padding="lg" className="border border-line text-center py-10">
+              <p className="text-sm text-ink-muted">لا توجد وحدات دراسية مسجلة لهذا الصف حالياً.</p>
             </Card>
           ) : (
             <div className="space-y-3">{filteredUnits.map(renderCard)}</div>

@@ -106,7 +106,7 @@ export const AdminAccessPage: React.FC = () => {
         <div
           className={`flex items-center gap-2.5 p-3.5 rounded-xl border text-xs sm:text-sm font-bold ${
             feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--success)]'
+              ? 'bg-success/10 border-success/30 text-[var(--success)]'
               : 'bg-red-500/10 border-red-500/30 text-[var(--danger)]'
           }`}
         >
@@ -155,7 +155,7 @@ export const AdminAccessPage: React.FC = () => {
               {overrideCounts.freePreview}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/12 text-[var(--success)] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-success/10 text-[var(--success)] flex items-center justify-center">
             <Unlock className="w-5 h-5" />
           </div>
         </div>
@@ -180,7 +180,7 @@ export const AdminAccessPage: React.FC = () => {
                 onClick={() => setGradeFilter(g)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                   gradeFilter === g
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 border-transparent'
+                    ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] border-transparent'
                     : 'bg-[var(--bg-alt)] text-[var(--ink-muted)] border-[var(--line)] hover:text-[var(--ink)]'
                 }`}
               >

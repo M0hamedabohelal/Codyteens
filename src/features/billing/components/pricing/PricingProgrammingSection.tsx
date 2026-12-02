@@ -25,10 +25,10 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
   return (
   <div className="space-y-12 animate-fade-in">
     <div className="text-center max-w-2xl mx-auto space-y-2">
-      <span className="text-xs font-bold text-brand-purple px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800">
+      <span className="text-xs font-bold text-accent px-3 py-1 rounded-full bg-accent-soft dark:bg-accent-soft border border-accent/25 dark:border-accent/30">
         تعليم لغات البرمجة والتطبيق العملي
       </span>
-      <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
         مسارات لغات البرمجة العملية (مستقلة تماماً)
       </h2>
       <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
@@ -37,22 +37,22 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
       </p>
     </div>
 
-    <div className="max-w-4xl mx-auto p-8 rounded-hero bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden border-2 border-purple-400/40">
-      <div className="absolute top-4 end-6 bg-amber-400 text-slate-950 text-xs font-bold px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
+    <div className="max-w-4xl mx-auto p-8 rounded-hero bg-gradient-to-r from-[#07241B] via-[#0E3A2E] to-[#051A13] text-white shadow-xl relative overflow-hidden border-2 border-[var(--gold)]/40">
+      <div className="absolute top-4 end-6 bg-amber-400 text-[#17211D] text-xs font-bold px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5">
         <Crown className="w-3.5 h-3.5" />
         <span>{PROGRAMMING_PRICING.bundlePlan.badge}</span>
       </div>
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
         <div className="space-y-3 max-w-xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-purple-200 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white/80 backdrop-blur-sm">
             <Terminal className="w-3.5 h-3.5" />
             وصول شامل لكافة لغات ومسارات البرمجة
           </span>
           <h3 className="text-2xl sm:text-3xl font-extrabold font-heading leading-tight">
             {PROGRAMMING_PRICING.bundlePlan.name}
           </h3>
-          <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
+          <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
             {PROGRAMMING_PRICING.bundlePlan.description}
           </p>
 
@@ -78,13 +78,13 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
               <span className="text-5xl font-bold text-amber-300">
                 {PROGRAMMING_PRICING.bundlePlan.price}
               </span>
-              <span className="text-xs text-purple-200">ج.م / اشتراك شامل</span>
+              <span className="text-xs text-white/70">ج.م / اشتراك شامل</span>
             </div>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-sm text-purple-300 line-through">
+              <span className="text-sm text-white/50 line-through">
                 {PROGRAMMING_PRICING.bundlePlan.originalPrice} ج.م
               </span>
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30">
+              <span className="text-xs font-bold text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/30">
                 وفر {PROGRAMMING_PRICING.bundlePlan.discountPercentage}
               </span>
             </div>
@@ -100,7 +100,7 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
                 customPrice: PROGRAMMING_PRICING.bundlePlan.price,
               })
             }
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition-transform hover:scale-105 cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-[#17211D] shadow-lg transition-transform hover:scale-105 cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
           >
             <span>الاشتراك في الباقة الشاملة ({PROGRAMMING_PRICING.bundlePlan.price} ج.م)</span>
             <ArrowLeft className="w-4 h-4 rtl:rotate-0" />

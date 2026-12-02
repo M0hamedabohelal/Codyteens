@@ -54,10 +54,6 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                   CodyTeens
                 </span>
               </Link>
-              <p className="text-xs text-ink-muted leading-relaxed font-body">
-                المنصة الأكاديمية المتخصصة لطلاب الصفين الأول والثاني الثانوي لتدريس الحاسب والبرمجة
-                والتفكير الحوسبي.
-              </p>
             </div>
 
             <div className="space-y-2.5">
@@ -96,10 +92,6 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
 
             <div className="space-y-2.5">
               <h2 className="font-bold text-ink text-sm">الدعم الأكاديمي</h2>
-              <p className="text-xs leading-relaxed font-body">
-                فريق الإشراف الأكاديمي متواجد للإجابة على استفسارات الطلاب وأولياء الأمور طوال العام
-                الدراسي.
-              </p>
               <span className="inline-block px-2.5 py-1 rounded-field bg-bg-alt text-ink font-mono text-xs">
                 support@codyteens.com
               </span>
@@ -160,12 +152,6 @@ export const Footer: React.FC<FooterProps> = ({ variant = 'app', onNavigate }) =
                 </span>
               </div>
             </button>
-
-            <p className="text-sm text-[var(--ink-muted)] max-w-md leading-relaxed">
-              منصة تعليمية متكاملة لطلاب المرحلة الثانوية في جمهورية مصر العربية، تجمع بين الفهم
-              الأكاديمي لمناهج تكنولوجيا المعلومات، التطبيق البرمجي العملي بالكود، واجتياز
-              الامتحانات بتفوق.
-            </p>
 
             <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)] pt-2">
               <ShieldCheck className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />

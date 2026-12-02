@@ -33,7 +33,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-[var(--primary)] text-white dark:text-slate-950 font-bold hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]/40 shadow-xs active:scale-[0.99]',
+      'bg-[var(--primary)] text-white dark:text-[var(--bg)] font-bold hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]/40 shadow-xs active:scale-[0.99]',
     secondary:
       'bg-[var(--bg-alt)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--line)]/50 focus-visible:ring-[var(--primary)]/30 active:scale-[0.99]',
     outline:
@@ -41,11 +41,11 @@ export const Button: React.FC<ButtonProps> = ({
     ghost:
       'bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-alt)] focus-visible:ring-[var(--primary)]/30',
     danger:
-      'bg-[var(--danger)] text-white dark:text-slate-950 font-bold hover:opacity-90 focus-visible:ring-[var(--danger)]/40 shadow-xs',
+      'bg-[var(--danger)] text-white dark:text-[var(--bg)] font-bold hover:opacity-90 focus-visible:ring-[var(--danger)]/40 shadow-xs',
     accent:
-      'bg-[var(--accent)] text-white dark:text-slate-950 font-bold hover:opacity-90 focus-visible:ring-[var(--accent)]/40 shadow-xs',
+      'bg-[var(--accent)] text-white dark:text-[var(--bg)] font-bold hover:opacity-90 focus-visible:ring-[var(--accent)]/40 shadow-xs',
     success:
-      'bg-[var(--success)] text-white dark:text-slate-950 font-bold hover:opacity-90 focus-visible:ring-[var(--success)]/40 shadow-xs',
+      'bg-[var(--success)] text-white dark:text-[var(--bg)] font-bold hover:opacity-90 focus-visible:ring-[var(--success)]/40 shadow-xs',
   };
 
   const widthClass = fullWidth ? 'w-full' : '';

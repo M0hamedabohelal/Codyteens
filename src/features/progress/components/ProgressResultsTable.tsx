@@ -20,12 +20,12 @@ export const ProgressResultsTable: React.FC<ProgressResultsTableProps> = ({
   recentResults,
 }) => (
   <div className="space-y-4">
-    <h3 className="text-lg font-bold text-brand-navy">سجل نتائج الاختبارات الموثقة</h3>
+    <h3 className="text-lg font-bold text-ink">سجل نتائج الاختبارات الموثقة</h3>
 
     {recentResults.length === 0 ? (
       <Card
         padding="md"
-        className="border border-[var(--line)] text-center text-xs text-textMuted py-8"
+        className="border border-[var(--line)] text-center text-xs text-ink-muted py-8"
       >
         لم تسجل أي نتائج حتى الآن.
       </Card>
@@ -34,7 +34,7 @@ export const ProgressResultsTable: React.FC<ProgressResultsTableProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-start border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-[var(--bg-alt)]/60 text-textMuted font-bold border-b border-[var(--line)]">
+              <tr className="bg-[var(--bg-alt)]/60 text-ink-muted font-bold border-b border-[var(--line)]">
                 <th className="p-4">اسم التقييم / الاختبار</th>
                 <th className="p-4">النوع</th>
                 <th className="p-4">الدرجة</th>
@@ -42,22 +42,22 @@ export const ProgressResultsTable: React.FC<ProgressResultsTableProps> = ({
                 <th className="p-4">التاريخ والوقت</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-border/60">
+            <tbody className="divide-y divide-line/60">
               {recentResults.map((r, idx) => (
-                <tr key={idx} className="hover:bg-brand-secondaryBg/20">
-                  <td className="p-4 font-bold text-brand-navy">{r.title}</td>
-                  <td className="p-4 text-textMuted">
+                <tr key={idx} className="hover:bg-bg-alt/20">
+                  <td className="p-4 font-bold text-ink">{r.title}</td>
+                  <td className="p-4 text-ink-muted">
                     {RESULT_TYPE_LABELS[r.type] || 'تقييم برمجي'}
                   </td>
-                  <td className="p-4 font-bold text-brand-navy">
+                  <td className="p-4 font-bold text-ink">
                     {r.score} / {r.totalQuestions}
                   </td>
                   <td className="p-4 font-bold">
-                    <span className={r.passed ? 'text-brand-green' : 'text-[var(--danger)]'}>
+                    <span className={r.passed ? 'text-success' : 'text-[var(--danger)]'}>
                       {r.percentage}%
                     </span>
                   </td>
-                  <td className="p-4 text-textMuted font-mono text-xs">{r.date}</td>
+                  <td className="p-4 text-ink-muted font-mono text-xs">{r.date}</td>
                 </tr>
               ))}
             </tbody>

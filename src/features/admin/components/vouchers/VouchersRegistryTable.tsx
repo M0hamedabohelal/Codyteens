@@ -131,7 +131,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                         title="نسخ الكود"
                       >
                         {copiedCode === v.code ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-success" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -186,7 +186,7 @@ export const VouchersRegistryTable: React.FC<VouchersRegistryTableProps> = ({
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
                         v.isActive
                           ? 'bg-[var(--danger)]/10 text-[var(--danger)] hover:bg-[var(--danger)]/20'
-                          : 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                          : 'bg-success/10 text-success hover:bg-success/15'
                       }`}
                     >
                       <Power className="w-3.5 h-3.5" />

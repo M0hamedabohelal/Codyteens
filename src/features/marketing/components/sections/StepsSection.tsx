@@ -5,23 +5,20 @@ export function StepsSection() {
     {
       num: '01',
       title: 'افهم نواتج التعلم',
-      desc: 'شروحات نظرية مركّزة تغطي نواتج التعلم الوزارية المقررة، مع أسئلة تفاعلية لترسيخ الفهم وقياس مستواك أولاً بأول.',
+      desc: 'شروحات مركّزة تغطي نواتج التعلم الوزارية مع أسئلة تفاعلية.',
       icon: BookOpen,
-      tag: 'شرح مبسّط',
     },
     {
       num: '02',
       title: 'طبّق كود بيدك',
-      desc: 'محرر Python وJavaScript تفاعلي يعمل مباشرة داخل المتصفح، لتجربة الكود وحل التحديات البرمجية خطوة بخطوة.',
+      desc: 'محرر Python وJavaScript داخل المتصفح لتجربة الكود وحل التحديات.',
       icon: Code2,
-      tag: 'تدريب عملي',
     },
     {
       num: '03',
       title: 'تدرّب على التابلت',
-      desc: 'نماذج امتحانات تفاعلية تحاكي منصة امتحان التابلت المدرسي ونظام كتيب المفاهيم لضمان حصولك على الدرجة النهائية.',
+      desc: 'امتحانات تحاكي منصة التابلت المدرسي مع مؤقت وتصحيح فوري.',
       icon: Trophy,
-      tag: 'تقييم شامل',
     },
   ];
 
@@ -54,7 +51,7 @@ export function StepsSection() {
                 className="relative z-10 bg-surface rounded-card p-8 border border-line shadow-nile-1 hover:shadow-nile-2 transition-all space-y-4 text-start"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-3xl font-title font-bold text-accent font-mono">
+                  <span className="text-5xl sm:text-6xl font-title font-bold text-accent font-mono">
                     {step.num}
                   </span>
                   <div className="w-11 h-11 rounded-field bg-primary-soft text-primary flex items-center justify-center font-bold">
@@ -65,12 +62,6 @@ export function StepsSection() {
                 <div className="space-y-2">
                   <h3 className="text-lg font-title font-bold text-ink">{step.title}</h3>
                   <p className="text-sm text-ink-muted leading-[1.8]">{step.desc}</p>
-                </div>
-
-                <div className="pt-2">
-                  <span className="inline-block text-[11px] font-title font-semibold px-2.5 py-0.5 rounded-field bg-bg-alt text-ink-muted">
-                    {step.tag}
-                  </span>
                 </div>
               </div>
             );

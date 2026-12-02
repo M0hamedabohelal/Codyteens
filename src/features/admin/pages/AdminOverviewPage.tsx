@@ -52,24 +52,24 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
       label: 'إجمالي الوحدات النظرية',
       value: units.length,
       sub: `${totalLessons} درساً مسجلاً`,
-      icon: <BookOpen className="w-6 h-6 text-brand-primary" />,
-      bg: 'bg-brand-primary/10',
+      icon: <BookOpen className="w-6 h-6 text-primary" />,
+      bg: 'bg-primary/10',
       action: () => onTabChange('theoretical'),
     },
     {
       label: 'الموضوعات البرمجية',
       value: totalTopics,
       sub: `${programmingLanguages.length} مسارات عملية عبر الصفين`,
-      icon: <Code2 className="w-6 h-6 text-brand-purple" />,
-      bg: 'bg-purple-50',
+      icon: <Code2 className="w-6 h-6 text-accent" />,
+      bg: 'bg-accent-soft',
       action: () => onTabChange('practical'),
     },
     {
       label: 'الامتحانات التراكمية والشاملة',
       value: cumulativeExams.length + units.length,
       sub: 'امتحانات تراكمية ووحدات',
-      icon: <FileCheck2 className="w-6 h-6 text-brand-cyan" />,
-      bg: 'bg-sky-50',
+      icon: <FileCheck2 className="w-6 h-6 text-primary" />,
+      bg: 'bg-primary-soft',
       action: () => onTabChange('exams'),
     },
     {
@@ -78,8 +78,8 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
       sub: stats
         ? `${stats.paidStudents.toLocaleString('ar-EG')} طالب مدفوع من أصل ${totalStudents.toLocaleString('ar-EG')}`
         : 'جاري تحميل بيانات التسجيل...',
-      icon: <Users className="w-6 h-6 text-brand-green" />,
-      bg: 'bg-emerald-50',
+      icon: <Users className="w-6 h-6 text-success" />,
+      bg: 'bg-success/10',
       action: () => onTabChange('students'),
     },
     {
@@ -88,7 +88,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
       sub: stats
         ? `اشتراكات مفعلة: ${stats.termSubs.toLocaleString('ar-EG')} ترم كامل • ${stats.unitSubs.toLocaleString('ar-EG')} وحدات/لغات`
         : 'جاري حساب الإيرادات...',
-      icon: <Banknote className="w-6 h-6 text-brand-yellow" />,
+      icon: <Banknote className="w-6 h-6 text-gold" />,
       bg: 'bg-[var(--gold)]/10',
       action: () => onTabChange('pricing'),
     },
@@ -96,12 +96,12 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 rounded-xl bg-[var(--surface)] border border-brand-border shadow-soft">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 rounded-xl bg-[var(--surface)] border border-line shadow-soft">
         <div className="space-y-1">
           <Badge variant="purple" size="sm">
             لوحة التحكم الإدارية
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
             نظرة عامة على النظام والمناهج
           </h1>
         </div>
@@ -132,22 +132,22 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({ onTabChang
             padding="md"
             hoverable
             onClick={kpi.action}
-            className="cursor-pointer border border-brand-border bg-[var(--surface)] transition-all space-y-3"
+            className="cursor-pointer border border-line bg-[var(--surface)] transition-all space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className={`w-12 h-12 rounded-2xl ${kpi.bg} flex items-center justify-center`}>
                 {kpi.icon}
               </div>
-              <span className="text-xs font-bold text-brand-primary flex items-center gap-0.5">
+              <span className="text-xs font-bold text-primary flex items-center gap-0.5">
                 <span>إدارة</span>
                 <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-0" />
               </span>
             </div>
 
             <div>
-              <span className="text-2xl font-bold text-brand-navy block">{kpi.value}</span>
-              <h4 className="text-xs font-bold text-textSecondary mt-0.5">{kpi.label}</h4>
-              <p className="text-xs text-textMuted mt-1">{kpi.sub}</p>
+              <span className="text-2xl font-bold text-ink block">{kpi.value}</span>
+              <h4 className="text-xs font-bold text-ink-muted mt-0.5">{kpi.label}</h4>
+              <p className="text-xs text-ink-muted mt-1">{kpi.sub}</p>
             </div>
           </Card>
         ))}

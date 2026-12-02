@@ -70,7 +70,7 @@ export const AccessSemesterCard: React.FC<AccessSemesterCardProps> = ({
       <button
         type="button"
         onClick={() => onApplyPreset('open_python_free')}
-        className="px-3 py-1.5 rounded-xl bg-[var(--bg-alt)] hover:bg-emerald-500/15 text-xs font-bold text-[var(--ink)] border border-[var(--line)] transition-colors cursor-pointer"
+        className="px-3 py-1.5 rounded-xl bg-[var(--bg-alt)] hover:bg-success/10 text-xs font-bold text-[var(--ink)] border border-[var(--line)] transition-colors cursor-pointer"
       >
         فتح مسار Python مجاناً
       </button>

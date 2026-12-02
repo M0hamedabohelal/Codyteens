@@ -52,7 +52,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
   <Card padding="lg">
     <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
       <div className="flex items-center gap-2.5">
-        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-success/10 text-success flex items-center justify-center">
           <Ticket className="w-5 h-5" />
         </div>
         <div>
@@ -189,7 +189,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
     )}
 
     {notice && (
-      <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs space-y-2">
+      <div className="mt-4 p-3.5 rounded-xl bg-success/10 dark:bg-success/15 border border-success/25 dark:border-success/30 text-success text-xs space-y-2">
         <div className="flex items-center justify-between">
           <span className="font-bold flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
@@ -199,7 +199,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
             <button
               type="button"
               onClick={() => onCopy(recentCodes.join('\n'))}
-              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-white font-bold text-xs hover:bg-[var(--primary-hover)] cursor-pointer"
             >
               نسخ الدفعة كلها
             </button>
@@ -210,7 +210,7 @@ export const VoucherGeneratorCard: React.FC<VoucherGeneratorCardProps> = ({
             {recentCodes.map((c) => (
               <span
                 key={c}
-                className="px-2 py-1 rounded bg-[var(--surface)] border border-emerald-300"
+                className="px-2 py-1 rounded bg-[var(--surface)] border border-success/30"
               >
                 {c}
               </span>

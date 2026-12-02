@@ -109,8 +109,8 @@ export const NavbarDesktopNav: React.FC<NavbarDesktopNavProps> = ({
           aria-current={isAdminActive ? 'page' : undefined}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors border cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
             isAdminActive
-              ? 'bg-[var(--primary)] text-white dark:text-slate-950 border-[var(--primary)]'
-              : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-slate-950 border-[var(--primary)]/30'
+              ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] border-[var(--primary)]'
+              : 'text-[var(--primary)] bg-[var(--primary-soft)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-[var(--bg)] border-[var(--primary)]/30'
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />

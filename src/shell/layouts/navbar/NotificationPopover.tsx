@@ -126,7 +126,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white dark:text-slate-950 text-[11px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
+            className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 bg-[var(--primary)] text-white dark:text-[var(--bg)] text-[11px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface)] font-mono animate-pulse"
           >
             {unreadCount > 9 ? '+9' : unreadCount}
           </span>
@@ -188,7 +188,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                 aria-pressed={filter === 'all'}
                 className={`flex-1 py-1.5 px-3 rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 ${
                   filter === 'all'
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                    ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -200,7 +200,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({ onNavi
                 aria-pressed={filter === 'unread'}
                 className={`flex-1 py-1.5 px-3 rounded-lg transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 ${
                   filter === 'unread'
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                    ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >

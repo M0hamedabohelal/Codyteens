@@ -154,7 +154,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
                 <Button
                   variant="outline"
                   size="sm"
-                  icon={<Clock className="w-3.5 h-3.5 text-brand-primary" />}
+                  icon={<Clock className="w-3.5 h-3.5 text-primary" />}
                   onClick={() => onQuiz(topic)}
                   className="!rounded-full !px-4"
                 >

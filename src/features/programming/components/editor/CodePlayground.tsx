@@ -46,7 +46,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
 
   return (
     <div
-      className={`rounded-2xl border border-brand-border bg-slate-900 text-slate-100 overflow-hidden shadow-soft-lg flex flex-col h-full ${className}`}
+      className={`rounded-2xl border border-line bg-slate-900 text-slate-100 overflow-hidden shadow-soft-lg flex flex-col h-full ${className}`}
     >
       <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
@@ -151,7 +151,7 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
               }
               aria-label="محرر الكود"
               dir="ltr"
-              className="absolute inset-0 w-full h-full bg-transparent text-emerald-300 placeholder:text-slate-500 font-mono text-xs sm:text-sm resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]/50 border-none selection:bg-brand-primary/40 leading-6 p-4 ide-dark-scroll"
+              className="absolute inset-0 w-full h-full bg-transparent text-emerald-300 placeholder:text-slate-500 font-mono text-xs sm:text-sm resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)]/50 border-none selection:bg-primary/40 leading-6 p-4 ide-dark-scroll"
               spellCheck={false}
             />
           </div>
@@ -163,11 +163,11 @@ export const CodePlayground: React.FC<CodePlaygroundProps> = ({
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           title="اسحب لتغيير حجم الـ Console"
-          className={`group shrink-0 touch-none select-none bg-slate-950 transition-colors hover:bg-brand-cyan/20 flex items-center justify-center ${
+          className={`group shrink-0 touch-none select-none bg-slate-950 transition-colors hover:bg-primary/20 flex items-center justify-center ${
             consolePosition === 'bottom'
               ? 'h-1.5 cursor-row-resize border-y border-slate-800'
               : 'w-1.5 cursor-col-resize border-s border-slate-800'
-          } ${dragging ? 'bg-brand-cyan/30' : ''}`}
+          } ${dragging ? 'bg-primary/30' : ''}`}
         >
           <span
             className={`rounded-full bg-slate-700 group-hover:bg-slate-500 ${

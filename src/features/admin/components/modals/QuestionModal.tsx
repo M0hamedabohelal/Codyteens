@@ -71,7 +71,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             نص السؤال <span className="text-[var(--danger)]">*</span>
           </label>
           <textarea
@@ -80,12 +80,12 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="اكتب نص السؤال بوضوح..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink resize-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-2">
+          <label className="block text-xs font-bold text-ink mb-2">
             خيارات الإجابة المتعددة (حدد الإجابة الصحيحة بالدائرة){' '}
             <span className="text-[var(--danger)]">*</span>
           </label>
@@ -97,7 +97,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   name="correctOption"
                   checked={correctOptionIndex === idx}
                   onChange={() => setCorrectOptionIndex(idx)}
-                  className="w-4 h-4 text-brand-primary accent-brand-primary cursor-pointer shrink-0"
+                  className="w-4 h-4 text-primary accent-primary cursor-pointer shrink-0"
                 />
                 <input
                   type="text"
@@ -105,10 +105,10 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   value={opt}
                   onChange={(e) => handleOptionChange(idx, e.target.value)}
                   placeholder={`الخيار ${idx + 1}`}
-                  className={`w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm text-brand-navy transition-colors ${
+                  className={`w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm text-ink transition-colors ${
                     correctOptionIndex === idx
-                      ? 'border-brand-primary bg-brand-primary/5 font-semibold'
-                      : 'border-brand-border bg-[var(--surface)]'
+                      ? 'border-primary bg-primary/5 font-semibold'
+                      : 'border-line bg-[var(--surface)]'
                   }`}
                 />
               </div>
@@ -117,7 +117,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-brand-navy mb-1.5">
+          <label className="block text-xs font-bold text-ink mb-1.5">
             الشرح والتفسير النموذجي للحل
           </label>
           <textarea
@@ -125,11 +125,11 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
             placeholder="توضيح السبب العلمي للإجابة الصحيحة للطلاب..."
-            className="w-full px-4 py-2.5 rounded-xl border border-brand-border text-xs sm:text-sm text-brand-navy resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-line text-xs sm:text-sm text-ink resize-none"
           />
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-brand-border">
+        <div className="flex items-center gap-3 pt-3 border-t border-line">
           <Button type="submit" variant="primary" fullWidth>
             {initialQuestion ? 'حفظ التعديلات' : 'إضافة السؤال'}
           </Button>

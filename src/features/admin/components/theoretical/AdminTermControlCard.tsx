@@ -34,7 +34,7 @@ export const AdminTermControlCard: React.FC<AdminTermControlCardProps> = ({
             ? 'الوضع الحالي: الترم الأول (الترم الثاني مقفول)'
             : 'الوضع الحالي: الترم الثاني مفتوح'}
         </Badge>
-        <p className="text-xs text-textSecondary">
+        <p className="text-xs text-ink-muted">
           {isTerm2Locked
             ? 'جميع وحدات ودروس وامتحانات الترم الثاني والمسار العملي للترم الثاني مقفولة تلقائياً عن طلاب الصف الأول.'
             : 'جميع وحدات وامتحانات الترم الثاني متاحة حالياً للطلاب المشتركين.'}

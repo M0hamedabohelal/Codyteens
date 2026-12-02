@@ -157,9 +157,9 @@ export const ProgrammingTopicPage: React.FC<ProgrammingTopicPageProps> = ({
             <Button
               variant="secondary"
               size="md"
-              icon={<Sparkles className="w-4 h-4 text-brand-purple" />}
+              icon={<Sparkles className="w-4 h-4 text-accent" />}
               onClick={() => onStartCumulative(topic.id)}
-              className="border border-brand-purple/20 bg-purple-50 dark:bg-purple-950/40 text-brand-purple dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+              className="border border-accent/20 bg-accent-soft dark:bg-accent-soft text-accent dark:text-accent hover:bg-accent-soft dark:hover:bg-accent/15"
             >
               الأسئلة التراكمية (1–{topic.topicNumber})
             </Button>

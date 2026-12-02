@@ -55,7 +55,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
             <GraduationCap className="w-3.5 h-3.5" />
             <span>{g.name}</span>
             {isEnrolled && (
-              <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold">
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-success/10 dark:bg-success/15 text-success font-semibold">
                 صفك المسجل
               </span>
             )}
@@ -100,7 +100,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
               onClick={() => onSelectSemester('sem-1')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 effectiveSemester === 'sem-1'
-                  ? 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                  ? 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                   : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)]'
               }`}
             >
@@ -113,7 +113,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
                 effectiveSemester === 'sem-2'
                   ? isTerm2Locked
                     ? 'bg-[var(--ink)] text-[var(--surface)] shadow-xs'
-                    : 'bg-[var(--primary)] text-white dark:text-slate-950 shadow-xs'
+                    : 'bg-[var(--primary)] text-white dark:text-[var(--bg)] shadow-xs'
                   : 'bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--line)]'
               }`}
             >

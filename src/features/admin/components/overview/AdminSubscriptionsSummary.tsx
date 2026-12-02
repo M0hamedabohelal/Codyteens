@@ -47,15 +47,15 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
   const gradeStats = stats?.gradeSubs?.[selectedGrade];
 
   return (
-    <Card padding="lg" className="border border-brand-border bg-[var(--surface)] space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-brand-border">
+    <Card padding="lg" className="border border-line bg-[var(--surface)] space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-line">
         <div className="flex items-center gap-2.5">
-          <BadgeCheck className="w-5 h-5 text-brand-green" />
-          <h3 className="text-base font-bold text-brand-navy">الاشتراكات وأكواد الشحن</h3>
+          <BadgeCheck className="w-5 h-5 text-success" />
+          <h3 className="text-base font-bold text-ink">الاشتراكات وأكواد الشحن</h3>
         </div>
         <button
           onClick={() => onTabChange('pricing')}
-          className="text-xs font-bold text-brand-primary hover:underline"
+          className="text-xs font-bold text-primary hover:underline"
         >
           تعديل أسعار الاشتراك
         </button>
@@ -69,8 +69,8 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
               onClick={() => onSelectGrade(grade.gradeId as 'grade-1' | 'grade-2')}
               className={`px-3.5 py-1.5 rounded-lg transition-all ${
                 selectedGrade === grade.gradeId
-                  ? 'bg-[var(--surface)] text-brand-primary shadow-xs font-bold'
-                  : 'text-textSecondary hover:text-brand-navy dark:hover:text-white'
+                  ? 'bg-[var(--surface)] text-primary shadow-xs font-bold'
+                  : 'text-ink-muted hover:text-ink dark:hover:text-white'
               }`}
             >
               {grade.gradeName}
@@ -79,7 +79,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
         </div>
 
         {gradeStats && (
-          <p className="text-xs font-bold text-textSecondary">
+          <p className="text-xs font-bold text-ink-muted">
             إجمالي طلاب الصف: {gradeStats.students.toLocaleString('ar-EG')} — المدفوع:{' '}
             {(gradeStats.term + gradeStats.unit).toLocaleString('ar-EG')} (
             {gradeStats.students > 0
@@ -87,7 +87,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
               : 0}
             %) — ترم كامل: {gradeStats.term.toLocaleString('ar-EG')} — وحدات/لغات:{' '}
             {gradeStats.unit.toLocaleString('ar-EG')} — إيرادات الصف:{' '}
-            <span className="text-brand-green">
+            <span className="text-success">
               {gradeStats.revenue.toLocaleString('ar-EG')} ج.م
             </span>
           </p>
@@ -96,21 +96,21 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'طلاب الصف', value: gradeStats?.students ?? 0, tone: 'text-brand-navy' },
-          { label: 'اشتراك ترم كامل', value: gradeStats?.term ?? 0, tone: 'text-brand-green' },
+          { label: 'طلاب الصف', value: gradeStats?.students ?? 0, tone: 'text-ink' },
+          { label: 'اشتراك ترم كامل', value: gradeStats?.term ?? 0, tone: 'text-success' },
           {
             label: 'اشتراك وحدات/لغات محددة',
             value: gradeStats?.unit ?? 0,
-            tone: 'text-brand-cyan',
+            tone: 'text-primary',
           },
-          { label: 'بدون اشتراك', value: gradeStats?.free ?? 0, tone: 'text-textMuted' },
+          { label: 'بدون اشتراك', value: gradeStats?.free ?? 0, tone: 'text-ink-muted' },
         ].map((item) => (
           <div
             key={item.label}
-            className="p-3.5 rounded-xl bg-[var(--bg-alt)] border border-brand-border text-center"
+            className="p-3.5 rounded-xl bg-[var(--bg-alt)] border border-line text-center"
           >
             <span className={`text-2xl font-bold block ${item.tone}`}>{item.value}</span>
-            <span className="text-xs font-bold text-textSecondary mt-1 block">
+            <span className="text-xs font-bold text-ink-muted mt-1 block">
               {item.label}
             </span>
           </div>
@@ -119,15 +119,15 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
 
       {stats?.itemBreakdown && (
         <div className="space-y-3">
-          <h4 className="text-xs font-bold text-textSecondary">
+          <h4 className="text-xs font-bold text-ink-muted">
             مشتريات محددة — عدد الطلاب الذين اشتروا كل وحدة أو لغة برمجة (مشتركي الباقات الجزئية)
           </h4>
           <div className="p-3.5 rounded-xl border border-[var(--line)] space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-brand-navy dark:text-white">
+              <span className="text-xs font-bold text-ink dark:text-white">
                 {GRADE_PRICING[selectedGrade]?.gradeName}
               </span>
-              <span className="text-xs text-textMuted">
+              <span className="text-xs text-ink-muted">
                 {stats.byGrade[selectedGrade] || 0} طلاب مسجلين في هذا الصف
               </span>
             </div>
@@ -145,7 +145,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                         className={`text-xs font-bold px-1.5 py-0.5 rounded shrink-0 ${
                           isTheoretical
                             ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                            : 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
+                            : 'bg-accent/10 text-accent dark:text-accent'
                         }`}
                       >
                         {isTheoretical ? 'وحدة' : 'لغة'}
@@ -155,7 +155,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
                       </span>
                     </span>
                     <span
-                      className={`text-sm font-bold shrink-0 ${count > 0 ? 'text-brand-green' : 'text-textMuted'}`}
+                      className={`text-sm font-bold shrink-0 ${count > 0 ? 'text-success' : 'text-ink-muted'}`}
                     >
                       {count}
                     </span>
@@ -170,7 +170,7 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
       {Object.keys(voucherUsage).length > 0 ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold text-textSecondary">
+            <h4 className="text-xs font-bold text-ink-muted">
               استخدام أكواد الشحن (فعلي — محفوظ على الخادم — كل الصفوف:{' '}
               {stats?.voucherRedemptions ?? 0} عملية شحن)
             </h4>
@@ -182,12 +182,12 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
             {Object.entries(voucherUsage).map(([code, usage]) => (
               <div
                 key={code}
-                className="p-3 rounded-xl bg-[var(--bg-alt)] border border-brand-border flex items-center justify-between text-xs"
+                className="p-3 rounded-xl bg-[var(--bg-alt)] border border-line flex items-center justify-between text-xs"
               >
-                <span className="font-mono font-bold text-brand-navy" dir="ltr">
+                <span className="font-mono font-bold text-ink" dir="ltr">
                   {code}
                 </span>
-                <div className="flex items-center gap-2.5 text-textMuted">
+                <div className="flex items-center gap-2.5 text-ink-muted">
                   <span>
                     {usage.usedCount} / {usage.maxUses} استخدام
                   </span>
@@ -200,8 +200,8 @@ export const AdminSubscriptionsSummary: React.FC<AdminSubscriptionsSummaryProps>
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[var(--bg-alt)] border border-brand-border text-xs">
-          <span className="font-semibold text-textMuted">
+        <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[var(--bg-alt)] border border-line text-xs">
+          <span className="font-semibold text-ink-muted">
             لم تُنشأ أكواد شحن بعد في قاعدة البيانات.
           </span>
           <Button variant="outline" size="sm" onClick={() => onTabChange('vouchers')}>

@@ -147,8 +147,8 @@ export const UnitExamPage: React.FC<UnitExamPageProps> = ({
             <Badge variant="purple" size="md">
               {isCumulative ? 'اختبار تراكمي متعدد الوحدات' : 'اختبار نهاية الوحدة'}
             </Badge>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">{title}</h1>
-            <p className="text-xs sm:text-sm text-textSecondary max-w-lg mx-auto">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">{title}</h1>
+            <p className="text-xs sm:text-sm text-ink-muted max-w-lg mx-auto">
               {subtitle} • {questions.length} أسئلة اختبار اختيار من متعدد. نسبة النجاح المطلوبة{' '}
               {passingPercentage}%.
               {timeLimit && ` • المدة الزمنية: ${timeLimit} دقيقة.`}
