@@ -6,6 +6,7 @@ import { Card } from '@/shared/ui/layout/Card';
 import { Button } from '@/shared/ui/forms/Button';
 import { Badge } from '@/shared/ui/display/Badge';
 import { ProgressBar } from '@/shared/ui/display/ProgressBar';
+import { ProgressRing } from '@/shared/ui/display/ProgressRing';
 import { Play, BookOpen, Code2, ArrowLeft, ChevronLeft, Crown } from 'lucide-react';
 
 export interface StudentDashboardPageProps {
@@ -87,12 +88,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
           </h1>
         </div>
 
-        {/* Overall Progress Badge Ring */}
+        {/* Overall Progress Ring */}
         <div className="flex items-center gap-4 bg-[var(--bg-alt)] p-4 rounded-xl border border-[var(--line)] shrink-0">
-          <div className="w-14 h-14 rounded-xl bg-[var(--primary)] text-white dark:text-slate-950 flex flex-col items-center justify-center font-bold shadow-md shadow-[var(--primary)]/20">
-            <span className="text-lg leading-none">{overallPercent}%</span>
-            <span className="text-xs font-normal opacity-90 mt-0.5">الإنجاز</span>
-          </div>
+          <ProgressRing value={overallPercent} size={64} label="المستوى العام" />
           <div>
             <span className="text-xs font-bold text-[var(--ink)] block">المستوى العام</span>
           </div>

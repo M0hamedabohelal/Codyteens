@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth';
 import { Card } from '@/shared/ui/layout/Card';
 import { Button } from '@/shared/ui/forms/Button';
 import { Badge } from '@/shared/ui/display/Badge';
-import { ProgressBar } from '@/shared/ui/display/ProgressBar';
+import { ProgressRing } from '@/shared/ui/display/ProgressRing';
 import { Breadcrumb } from '@/shared/ui/layout/Breadcrumb';
 import { ConfirmationDialog } from '@/shared/ui/feedback/ConfirmationDialog';
 import { ProgressResultsTable } from '@/features/progress/components/ProgressResultsTable';
@@ -145,14 +145,11 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           padding="lg"
           className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
         >
-          <div className="w-16 h-16 rounded-xl bg-brand-primary text-white mx-auto flex items-center justify-center font-bold text-2xl shadow-lg shadow-brand-primary/20">
-            {overallPercent}%
-          </div>
+          <ProgressRing value={overallPercent} size={64} label="الإنجاز الإجمالي" />
           <div>
             <h3 className="text-base font-bold text-brand-navy">الإنجاز الإجمالي</h3>
             <p className="text-xs text-textMuted">المتوسط الموزون بين النظري والعملي</p>
           </div>
-          <ProgressBar value={overallPercent} color="primary" size="sm" />
         </Card>
 
         {/* Theoretical Card */}
@@ -160,16 +157,13 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           padding="lg"
           className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
         >
-          <div className="w-16 h-16 rounded-xl bg-brand-primary/10 text-brand-primary mx-auto flex items-center justify-center font-bold text-2xl">
-            {theoPercent}%
-          </div>
+          <ProgressRing value={theoPercent} size={64} label="المنهج النظري" />
           <div>
             <h3 className="text-base font-bold text-brand-navy">المنهج النظري</h3>
             <p className="text-xs text-textMuted">
               {completedLessonsCount} من {totalLessons} دروس مكتملة
             </p>
           </div>
-          <ProgressBar value={theoPercent} color="primary" size="sm" />
         </Card>
 
         {/* Practical Card */}
@@ -177,16 +171,13 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
           padding="lg"
           className="border border-[var(--line)] bg-[var(--surface)] text-center space-y-3"
         >
-          <div className="w-16 h-16 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-brand-purple mx-auto flex items-center justify-center font-bold text-2xl">
-            {pracPercent}%
-          </div>
+          <ProgressRing value={pracPercent} size={64} color="purple" label="المسار العملي" />
           <div>
             <h3 className="text-base font-bold text-brand-navy">المسار العملي</h3>
             <p className="text-xs text-textMuted">
               {completedTopicsCount} من {totalTopics} موضوعات منجزة
             </p>
           </div>
-          <ProgressBar value={pracPercent} color="purple" size="sm" />
         </Card>
       </div>
 

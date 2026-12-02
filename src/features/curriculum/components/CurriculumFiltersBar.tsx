@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, GraduationCap, Layers, Lock, Search, X } from 'lucide-react';
+import { Calendar, GraduationCap, Lock, Search, X } from 'lucide-react';
 import { Badge } from '@/shared/ui/display/Badge';
 import { ProgressBar } from '@/shared/ui/display/ProgressBar';
 import { mockGrades } from '@/features/curriculum/data/mockCurriculum';
@@ -70,11 +70,6 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
           <Badge variant="primary" size="sm">
             {currentGrade.name}
           </Badge>
-          <span className="text-xs text-[var(--ink-muted)] font-bold">
-            {isGrade1
-              ? 'مقرر مقسم إلى ترمين (اختبار تراكمي بعد كل وحدة)'
-              : 'مقرر العام كاملاً على بعضه (4 وحدات متصلة)'}
-          </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
           منهج تكنولوجيا المعلومات والاتصالات — {currentGrade.badge}
@@ -92,7 +87,7 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
       </div>
     </div>
 
-    {isGrade1 ? (
+    {isGrade1 && (
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-alt)]/75 border border-[var(--line)]">
           <div className="flex items-center gap-2">
@@ -145,24 +140,6 @@ export const CurriculumFiltersBar: React.FC<CurriculumFiltersBarProps> = ({
             )}
           </div>
         </div>
-
-        {isTerm2Locked && (
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[var(--gold)]/10 border border-[var(--gold)]/25 text-xs text-[var(--ink)] font-bold">
-            <Lock className="w-4 h-4 text-[var(--gold-ink)] shrink-0" />
-            <span>
-              نحن الآن في الفصل الدراسي الأول — محتوى واختبارات الترم الثاني مقفولة بالكامل حتى
-              بداية الترم الثاني.
-            </span>
-          </div>
-        )}
-      </div>
-    ) : (
-      <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[var(--accent-soft)]/50 border border-[var(--accent)]/20 text-xs text-[var(--ink)] font-bold">
-        <Layers className="w-4 h-4 text-[var(--accent)] shrink-0" />
-        <span>
-          مقرر الصف الثاني الثانوي متكامل على بعضه بالوحدات فقط (4 وحدات دراسية متصلة على مدار العام
-          مع امتحاناتها التراكمية).
-        </span>
       </div>
     )}
 

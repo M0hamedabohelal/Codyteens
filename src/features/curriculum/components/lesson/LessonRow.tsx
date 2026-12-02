@@ -68,83 +68,69 @@ export const LessonRow: React.FC<LessonRowProps> = memo(({
 
       <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 self-end md:self-center flex-wrap sm:flex-nowrap">
         {locked ? (
-          <button
-            disabled
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
+          <span
+            title="أكمل الدرس السابق واختباره أولاً لفتح هذا الدرس"
+            aria-label="الدرس مقفل — أكمل الدرس السابق واختباره أولاً لفتح هذا الدرس"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold"
           >
-            <span>حل الأسئلة</span>
-            <HelpCircle className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-          </button>
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>مقفل</span>
+          </span>
         ) : (
-          <button
-            onClick={() =>
-              onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson)
-            }
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
-          >
-            <span>حل الأسئلة</span>
-            <HelpCircle className="w-3.5 h-3.5 text-[var(--primary)]" />
-          </button>
-        )}
-
-        {hasRealPdf &&
-          (locked ? (
+          <>
             <button
-              disabled
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
-            >
-              <span>ملف PDF</span>
-              <Lock className="w-3 h-3 text-[var(--ink-muted)]" />
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                sessionStorage.setItem('scroll_to_section', 'summary-section');
-                if (onSelectLessonPdf) {
-                  onSelectLessonPdf(lesson);
-                } else {
-                  onSelectLesson(lesson);
-                }
-              }}
+              onClick={() =>
+                onSelectLessonQuiz ? onSelectLessonQuiz(lesson) : onSelectLesson(lesson)
+              }
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
             >
-              <span>ملف PDF</span>
-              <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>أسئلة</span>
+              <HelpCircle className="w-3.5 h-3.5 text-[var(--primary)]" />
             </button>
-          ))}
 
-        {locked ? (
-          <button
-            disabled
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--line)]/70 text-[var(--ink-muted)] text-xs font-semibold cursor-not-allowed"
-          >
-            <span>{hasRealVideo ? 'مشاهدة الدرس' : 'فتح الدرس'}</span>
-            <Lock className="w-3 h-3 text-[var(--ink-muted)]" />
-          </button>
-        ) : isCurrent ? (
-          <button
-            onClick={() => onSelectLesson(lesson)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
-          >
-            <span>متابعة الدرس</span>
-            {hasRealVideo ? (
-              <Play className="w-3.5 h-3.5 fill-current rtl:rotate-180" />
-            ) : (
-              <BookOpen className="w-3.5 h-3.5" />
+            {hasRealPdf && (
+              <button
+                onClick={() => {
+                  sessionStorage.setItem('scroll_to_section', 'summary-section');
+                  if (onSelectLessonPdf) {
+                    onSelectLessonPdf(lesson);
+                  } else {
+                    onSelectLesson(lesson);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 hover:bg-[var(--primary-soft)]/35 text-[var(--ink)] text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              >
+                <span>ملخص</span>
+                <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+              </button>
             )}
-          </button>
-        ) : (
-          <button
-            onClick={() => onSelectLesson(lesson)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 text-[var(--ink)] text-xs font-bold transition-all shadow-xs cursor-pointer"
-          >
-            <span>{hasRealVideo ? 'مشاهدة الدرس' : 'فتح الدرس'}</span>
-            {hasRealVideo ? (
-              <Play className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180" />
+
+            {isCurrent ? (
+              <button
+                onClick={() => onSelectLesson(lesson)}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white dark:text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
+              >
+                <span>متابعة</span>
+                {hasRealVideo ? (
+                  <Play className="w-3.5 h-3.5 fill-current rtl:rotate-180" />
+                ) : (
+                  <BookOpen className="w-3.5 h-3.5" />
+                )}
+              </button>
             ) : (
-              <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <button
+                onClick={() => onSelectLesson(lesson)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--primary)]/50 text-[var(--ink)] text-xs font-bold transition-all shadow-xs cursor-pointer"
+              >
+                <span>{hasRealVideo ? 'شاهد' : 'ابدأ'}</span>
+                {hasRealVideo ? (
+                  <Play className="w-3.5 h-3.5 fill-[var(--primary)] text-[var(--primary)] rtl:rotate-180" />
+                ) : (
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
+                )}
+              </button>
             )}
-          </button>
+          </>
         )}
       </div>
     </div>

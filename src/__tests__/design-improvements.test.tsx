@@ -16,6 +16,28 @@ vi.mock('next/image', () => ({
     React.createElement('img', { src: String(props.src ?? ''), alt: String(props.alt ?? '') }),
 }));
 
+import { ProgressRing } from '@/shared/ui/display/ProgressRing';
+
+describe('ProgressRing (Wave 1)', () => {
+  it('renders the clamped value and exposes progressbar semantics', () => {
+    const html = renderToStaticMarkup(<ProgressRing value={75} label="الإنجاز الإجمالي" />);
+    expect(html).toContain('75%');
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="75"');
+    expect(html).toContain('aria-label="الإنجاز الإجمالي"');
+  });
+
+  it('clamps out-of-range values to 0..100', () => {
+    expect(renderToStaticMarkup(<ProgressRing value={150} />)).toContain('100%');
+    expect(renderToStaticMarkup(<ProgressRing value={-20} />)).toContain('0%');
+  });
+
+  it('renders a purple ring with the accent token', () => {
+    const html = renderToStaticMarkup(<ProgressRing value={40} color="purple" />);
+    expect(html).toContain('stroke="var(--accent)"');
+  });
+});
+
 describe('Design & UX improvements', () => {
   it('accepts external HTTP(S) URLs and /materials/ paths in isValidPdfUrl', () => {
     expect(isValidPdfUrl('https://cdn.example.com/guide.pdf')).toBe(true);
