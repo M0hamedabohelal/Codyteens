@@ -64,9 +64,16 @@ export const QuestionReviewList: React.FC<QuestionReviewListProps> = ({ question
             {q.options.map((opt, oIdx) => {
               const isChosen = studentAnswerIdx === oIdx;
               const isTheRightOne = correctIdx === oIdx;
+              // (E1) When the server withholds the answer key after a
+              // failed attempt, correctIdx is undefined and isTheRightOne
+              // is false for every option — but `isCorrect` (the server's
+              // per-question verdict) is still known. A chosen answer the
+              // server marked correct must never be struck through in red:
+              // it is the student's correct answer, not a wrong one.
+              const isChosenCorrect = isChosen && isCorrect;
 
               let optClasses = 'border-[var(--line)] bg-[var(--bg-alt)]/50 text-[var(--ink-muted)]';
-              if (isTheRightOne) {
+              if (isTheRightOne || isChosenCorrect) {
                 optClasses =
                   'border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--ink)] font-bold';
               } else if (isChosen && !isTheRightOne) {
@@ -86,7 +93,12 @@ export const QuestionReviewList: React.FC<QuestionReviewListProps> = ({ question
                         <Check className="w-3.5 h-3.5" /> الإجابة النموذجية
                       </span>
                     )}
-                    {isChosen && !isTheRightOne && (
+                    {isChosenCorrect && !isTheRightOne && (
+                      <span className="text-[var(--success)] flex items-center gap-0.5">
+                        <Check className="w-3.5 h-3.5" /> إجابتك الصحيحة
+                      </span>
+                    )}
+                    {isChosen && !isTheRightOne && !isCorrect && (
                       <span className="text-[var(--danger)] flex items-center gap-0.5">
                         <X className="w-3.5 h-3.5" /> إجابتك
                       </span>

@@ -118,7 +118,7 @@ describe('phase 4 hardening (4.1, 4.2, 4.4, 4.6)', () => {
     }
   });
 
-  it('4.2: creating an order purges expired pending orders', async () => {
+  it('4.2: creating an order soft-expires expired pending orders (row kept, status expired)', async () => {
     const student = makeStudent(`p42-${Date.now()}@example.test`);
     const expired = createPaymentOrder({
       userId: student.id,
@@ -147,7 +147,10 @@ describe('phase 4 hardening (4.1, 4.2, 4.4, 4.6)', () => {
       }),
     );
     expect(res.status).toBe(201);
-    expect(getPaymentOrderById(expired.id)).toBeNull();
+    // Soft-expire (final consolidation, F1): the row stays so a late
+    // gateway payment still finds it and gets a recoverable 409
+    // order_expired instead of a 404 order_not_found.
+    expect(getPaymentOrderById(expired.id)?.status).toBe('expired');
   });
 
   it('4.4: revoking a jti prunes revocations older than the token lifetime', () => {

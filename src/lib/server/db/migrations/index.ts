@@ -191,12 +191,30 @@ const migration005PaymentGatewayRefs: Migration = {
   },
 };
 
+const migration006PaymobPaymentUrl: Migration = {
+  version: 6,
+  name: '006_paymob_payment_url',
+  up: (db) => {
+    const orderColumns = db.prepare('PRAGMA table_info(payment_orders)').all() as Array<{
+      name: string;
+    }>;
+    const orderColNames = new Set(orderColumns.map((c) => c.name));
+    // Stored Paymob hosted payment URL (E3): a re-opened pending Paymob
+    // checkout returns this URL instead of creating a second Paymob
+    // payment for the same local order.
+    if (!orderColNames.has('gateway_payment_url')) {
+      db.exec('ALTER TABLE payment_orders ADD COLUMN gateway_payment_url TEXT;');
+    }
+  },
+};
+
 const MIGRATIONS: Migration[] = [
   migration001Initial,
   migration002ProgressAndAttempts,
   migration003SessionSecurity,
   migration004PaymentExpiryAndRevocation,
   migration005PaymentGatewayRefs,
+  migration006PaymobPaymentUrl,
 ];
 
 /** Applies all pending versioned SQLite schema migrations atomically. */

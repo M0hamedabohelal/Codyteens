@@ -78,6 +78,20 @@ export function redeemVoucherTransaction(
     }
 
     const voucherUnits = parseJsonStringArray(voucher.unit_ids);
+    // A bundle voucher stores the bundle id; expand it to its tracks so
+    // the allowed-units check below compares tracks against tracks.
+    const expandedVoucherUnits =
+      voucherUnits.includes(PROGRAMMING_PRICING.bundlePlan.id)
+        ? Array.from(
+            new Set(
+              voucherUnits.flatMap((id) =>
+                id === PROGRAMMING_PRICING.bundlePlan.id
+                  ? PROGRAMMING_PRICING.bundlePlan.trackIds
+                  : [id],
+              ),
+            ),
+          )
+        : voucherUnits;
     // The bundle id expands to its four tracks; a single requested id
     // stays a one-element list.
     const requestedUnitIds =
@@ -91,9 +105,9 @@ export function redeemVoucherTransaction(
     // voucher with a unit list only grants its listed units.
     if (
       voucher.plan === 'unit' &&
-      voucherUnits.length > 0 &&
+      expandedVoucherUnits.length > 0 &&
       requestedUnitIds.length > 0 &&
-      !requestedUnitIds.every((id) => voucherUnits.includes(id))
+      !requestedUnitIds.every((id) => expandedVoucherUnits.includes(id))
     ) {
       db.exec('ROLLBACK;');
       return {
@@ -111,7 +125,7 @@ export function redeemVoucherTransaction(
       grantedPlan: voucher.plan === 'term' ? 'term' : 'unit',
       // A voucher with no unit list grants the requested unit(s) (this is
       // how a generic unit voucher redeems a single track or the bundle).
-      grantedUnitIds: voucherUnits.length > 0 ? voucherUnits : requestedUnitIds,
+      grantedUnitIds: expandedVoucherUnits.length > 0 ? expandedVoucherUnits : requestedUnitIds,
       requestedUnitId,
     });
 

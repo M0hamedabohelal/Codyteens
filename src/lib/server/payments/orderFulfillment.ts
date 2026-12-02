@@ -43,6 +43,13 @@ export function fulfillPaymentWebhook(options: {
     return { ok: true, idempotent: true, status: 200 };
   }
 
+  // Soft-expired orders (F1) still exist as rows, so a late payment finds
+  // them and gets a recoverable 409 order_expired instead of a 404
+  // order_not_found with money unaccounted for.
+  if (order.status === 'expired') {
+    return { ok: false, status: 409, error: 'order_expired' };
+  }
+
   if (order.status !== 'pending') {
     return { ok: false, status: 409, error: 'order_not_pending' };
   }
@@ -76,6 +83,10 @@ export function fulfillPaymentWebhook(options: {
       ).run(options.eventId, options.provider, freshOrder.id, now);
       db.exec('COMMIT;');
       return { ok: true, idempotent: true, status: 200 };
+    }
+    if (freshOrder.status === 'expired') {
+      db.exec('ROLLBACK;');
+      return { ok: false, status: 409, error: 'order_expired' };
     }
     if (freshOrder.status !== 'pending') {
       db.exec('ROLLBACK;');

@@ -49,6 +49,21 @@ if (provider === 'paymob') {
       { status: 501 },
     );
   }
+  // A re-opened checkout for the same still-pending order returns the
+  // payment URL created the first time instead of creating a second
+  // Paymob payment for the same local order (E3) — same as the Fawry
+  // charge-reuse below.
+  if (reused && order.gateway_payment_url) {
+    return NextResponse.json(
+      {
+        success: true,
+        order: orderSummary(order, reused),
+        paymentUrl: order.gateway_payment_url,
+        provider: 'paymob',
+      },
+      { status: 201 },
+    );
+  }
   const handoff = await createPaymobPayment({
     apiKey,
     integrationId,
@@ -69,10 +84,15 @@ if (provider === 'paymob') {
       { status: 502 },
     );
   }
-  // Keep the Paymob-side order id on the local order so the payment-keys
-  // request and any later reconciliation can be matched to it.
-  if (typeof handoff.paymobOrderId === 'number') {
-    setPaymentOrderGatewayRefs(order.id, { paymobOrderId: handoff.paymobOrderId });
+  // Keep the Paymob-side order id and the hosted payment URL on the
+  // local order so the payment-keys request, later reconciliation, and
+  // any re-opened checkout can match/reuse them.
+  if (typeof handoff.paymobOrderId === 'number' || handoff.paymentUrl) {
+    setPaymentOrderGatewayRefs(order.id, {
+      paymobOrderId:
+        typeof handoff.paymobOrderId === 'number' ? handoff.paymobOrderId : undefined,
+      gatewayPaymentUrl: handoff.paymentUrl ?? undefined,
+    });
   }
   return NextResponse.json(
     {

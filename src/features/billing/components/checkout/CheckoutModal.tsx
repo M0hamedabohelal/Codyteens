@@ -136,6 +136,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   activeGradeId={checkout.activeGradeId}
                   activeSemester={checkout.activeSemester}
                   accessPolicy={checkout.accessPolicy}
+                  programmingItems={checkout.programmingItems}
+                  programmingTracks={checkout.programming.tracks}
                 />
 
                 <PaymentMethodTabs

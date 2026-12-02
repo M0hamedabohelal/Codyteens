@@ -5,12 +5,14 @@
  * back to the bundled defaults until (or if) the request fails, so every
  * storefront surface always renders valid prices.
  */
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   GRADE_PRICING,
   ALL_PRICING_ITEMS,
+  PROGRAMMING_PRICING,
   type GradePricing,
   type PricingItem,
+  type ProgrammingPricing,
 } from '@/features/billing/data/pricingPlans';
 import {
   type AcademicSemesterId,
@@ -28,6 +30,9 @@ type PricingMap = Record<string, GradePricing>;
 
 interface PricingApi {
   pricing: PricingMap;
+  /** Grade-independent programming catalog (tracks + bundle), admin-merged. */
+  programming: ProgrammingPricing;
+  programmingItems: PricingItem[];
   activeSemester: AcademicSemesterId;
   isTerm2Locked: boolean;
   accessPolicy: AccessControlPolicy;
@@ -41,11 +46,27 @@ const PricingContext = createContext<PricingApi | null>(null);
 
 export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pricing, setPricing] = useState<PricingMap>(GRADE_PRICING);
+  const [programming, setProgramming] = useState<ProgrammingPricing>(PROGRAMMING_PRICING);
   const [activeSemester, setActiveSemester] = useState<AcademicSemesterId>(DEFAULT_ACTIVE_SEMESTER);
   const [accessPolicy, setAccessPolicy] = useState<AccessControlPolicy>(
     DEFAULT_ACCESS_CONTROL_POLICY,
   );
   const [ready, setReady] = useState(false);
+
+  const programmingItems = useMemo(
+    () =>
+      programming.tracks.map((t) => ({
+        id: t.id,
+        category: 'practical' as const,
+        name: t.name,
+        shortName: t.shortName,
+        description: t.description,
+        price: t.price,
+        badge: t.badge,
+        lessonsCount: t.topicsCount,
+      })),
+    [programming],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -53,11 +74,15 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!res.ok) return;
       const data = (await res.json()) as {
         pricing?: PricingMap;
+        programming?: ProgrammingPricing;
         activeSemester?: AcademicSemesterId;
         accessPolicy?: AccessControlPolicy;
       };
       if (data.pricing && Object.keys(data.pricing).length > 0) {
         setPricing(data.pricing);
+      }
+      if (data.programming && data.programming.tracks?.length > 0) {
+        setProgramming(data.programming);
       }
       if (data.activeSemester) {
         setActiveSemester(normalizeSemester(data.activeSemester));
@@ -92,15 +117,19 @@ export const PricingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const match = grade.individualItems.find((i) => i.id === id);
         if (match) return match;
       }
-      return ALL_PRICING_ITEMS.find((i) => i.id === id);
+      return (
+        programmingItems.find((i) => i.id === id) || ALL_PRICING_ITEMS.find((i) => i.id === id)
+      );
     },
-    [pricing],
+    [pricing, programmingItems],
   );
 
   return (
     <PricingContext.Provider
       value={{
         pricing,
+        programming,
+        programmingItems,
         activeSemester,
         isTerm2Locked: activeSemester === 'sem-1',
         accessPolicy,

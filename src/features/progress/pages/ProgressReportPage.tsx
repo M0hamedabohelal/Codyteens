@@ -33,18 +33,51 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
   const pracPercent = getPracticalProgress();
   const overallPercent = getOverallProgress();
 
-  const totalLessons = useMemo(
-    () => units.reduce((acc, u) => acc + u.lessons.length, 0),
-    [units],
+  // (E9) Every count on this page is scoped to the student's own grade.
+  // Units, exams, lessons and topics all carry gradeId (enforced by the
+  // curriculum data schemas), so unfiltered totals used to mix the other
+  // grade's items into this grade's counts.
+  const activeGradeId = user?.gradeId || 'grade-2';
+  const gradeUnits = useMemo(
+    () => units.filter((u) => u.gradeId === activeGradeId),
+    [units, activeGradeId],
   );
-  const completedLessonsCount = progress.completedLessons.length;
-  const completedUnitExamsCount = progress.completedUnitExams.length;
+  const gradeLessonIds = useMemo(
+    () => new Set(gradeUnits.flatMap((u) => u.lessons.map((l) => l.id))),
+    [gradeUnits],
+  );
+  const gradeUnitIds = useMemo(() => new Set(gradeUnits.map((u) => u.id)), [gradeUnits]);
+  const gradeLanguages = useMemo(
+    () => programmingLanguages.filter((l) => l.gradeId === activeGradeId),
+    [programmingLanguages, activeGradeId],
+  );
+  const gradeTopicIds = useMemo(
+    () => new Set(gradeLanguages.flatMap((l) => l.topics.map((t) => t.id))),
+    [gradeLanguages],
+  );
 
-  const totalTopics = useMemo(() => {
-    const python = programmingLanguages.find((p) => p.id === 'python');
-    return python ? python.topics.length : 5;
-  }, [programmingLanguages]);
-  const completedTopicsCount = progress.completedTopics.length;
+  const totalLessons = useMemo(
+    () => gradeUnits.reduce((acc, u) => acc + u.lessons.length, 0),
+    [gradeUnits],
+  );
+  const completedLessonsCount = useMemo(
+    () => progress.completedLessons.filter((id) => gradeLessonIds.has(id)).length,
+    [progress.completedLessons, gradeLessonIds],
+  );
+  const completedUnitExamsCount = useMemo(
+    () => progress.completedUnitExams.filter((id) => gradeUnitIds.has(id)).length,
+    [progress.completedUnitExams, gradeUnitIds],
+  );
+
+  const totalTopics = useMemo(
+    () => gradeLanguages.reduce((acc, l) => acc + l.topics.length, 0),
+    [gradeLanguages],
+  );
+  const completedTopicsCount = useMemo(
+    () => progress.completedTopics.filter((id) => gradeTopicIds.has(id)).length,
+    [progress.completedTopics, gradeTopicIds],
+  );
+  const totalUnits = gradeUnits.length;
 
   // Calculate average scores from real student exam results (T0.8)
   const { theoAverage, pracAverage } = useMemo(() => {
@@ -178,8 +211,8 @@ export const ProgressReportPage: React.FC<ProgressReportPageProps> = ({ onNaviga
             <div className="p-3 bg-[var(--bg-alt)] rounded-xl border border-brand-border/60">
               <span className="text-textMuted block">الوحدات المكتملة</span>
               <span className="text-lg font-bold text-brand-navy">
-                {progress.completedUnitExams.length}{' '}
-                <span className="text-xs font-normal text-textMuted">/ {units.length}</span>
+                {completedUnitExamsCount}{' '}
+                <span className="text-xs font-normal text-textMuted">/ {totalUnits}</span>
               </span>
             </div>
 

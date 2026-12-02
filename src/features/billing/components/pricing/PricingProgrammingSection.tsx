@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { ArrowLeft, Check, Crown, Lock, Terminal } from 'lucide-react';
-import { PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 import { mockProgrammingLanguages } from '@/features/programming/data/mockProgramming';
 import { CheckoutTriggerConfig } from './PricingGrade1Plans';
+import { usePricing } from '@/features/billing/model/PricingContext';
 
 interface PricingProgrammingSectionProps {
   ownsFullYear: boolean;
@@ -18,7 +18,11 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
   ownedUnits,
   isReady,
   onOpenCheckout,
-}) => (
+}) => {
+  // Admin-merged programming catalog from /api/pricing (E8): track and
+  // bundle prices edited in the admin pricing editor show up here.
+  const { programming: PROGRAMMING_PRICING } = usePricing();
+  return (
   <div className="space-y-12 animate-fade-in">
     <div className="text-center max-w-2xl mx-auto space-y-2">
       <span className="text-xs font-bold text-brand-purple px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800">
@@ -182,4 +186,5 @@ export const PricingProgrammingSection: React.FC<PricingProgrammingSectionProps>
       })}
     </div>
   </div>
-);
+  );
+};

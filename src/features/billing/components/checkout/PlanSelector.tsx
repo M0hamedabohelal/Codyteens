@@ -36,6 +36,9 @@ interface PlanSelectorProps {
   activeGradeId: string;
   activeSemester: AcademicSemesterId;
   accessPolicy: AccessControlPolicy;
+  /** Admin-merged programming catalog (E8); defaults to bundled prices. */
+  programmingItems?: PricingItem[];
+  programmingTracks?: Array<{ id: string; languageId: string }>;
 }
 
 export const PlanSelector: React.FC<PlanSelectorProps> = ({
@@ -51,6 +54,8 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
   activeGradeId,
   activeSemester,
   accessPolicy,
+  programmingItems = PROGRAMMING_PRICING_ITEMS,
+  programmingTracks = PROGRAMMING_PRICING.tracks,
 }) => (
   <>
     <div className="space-y-2">
@@ -204,8 +209,8 @@ export const PlanSelector: React.FC<PlanSelectorProps> = ({
           <p className="text-xs font-bold text-[var(--ink-muted)] pt-2">
             مسارات لغات البرمجة (مستقلة):
           </p>
-          {PROGRAMMING_PRICING_ITEMS.map((u) => {
-            const trackMeta = PROGRAMMING_PRICING.tracks.find((t) => t.id === u.id);
+          {programmingItems.map((u) => {
+            const trackMeta = programmingTracks.find((t) => t.id === u.id);
             const langData = trackMeta
               ? mockProgrammingLanguages.find((l) => l.id === trackMeta.languageId)
               : undefined;

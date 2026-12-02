@@ -7,7 +7,6 @@ import { useOptionalProgress } from '@/features/progress';
 import {
   ALL_PRICING_ITEMS,
   PricingItem,
-  PROGRAMMING_PRICING,
 } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import {
@@ -36,8 +35,9 @@ export function useCheckoutModal({
   initialUnitId = 'unit-1',
   initialUnitIds,
   gradeId,
-  customTitle,
-  customPrice,
+  // customTitle/customPrice describe the unit-side item the modal was
+  // opened for; they intentionally play no part in the term price (C2/F2)
+  // and are not destructured here.
   onSuccess,
 }: UseCheckoutModalArgs) {
   const { user, refreshSession } = useAuth();
@@ -47,6 +47,8 @@ export function useCheckoutModal({
   const {
     gradePricingFor,
     itemById,
+    programming,
+    programmingItems,
     activeSemester,
     isTerm2Locked,
     accessPolicy = DEFAULT_ACCESS_CONTROL_POLICY,
@@ -119,22 +121,30 @@ export function useCheckoutModal({
   const unitTotal = selectedItems.reduce((sum, i) => sum + i.price, 0);
 
   const getPlanInfo = () => {
-    if (customPrice !== undefined && customTitle) {
-      return { price: customPrice, title: customTitle };
-    }
-    if (initialPlan === 'term-1' && gradePricing.term1Plan) {
+    // (C2/F2) This is the TERM option's price/title — it is what the
+    // PlanSelector's term button displays and what currentPrice bills in
+    // term mode, so it must always be the term plan's own price. A custom
+    // price belongs to the specific unit/track the modal was opened for
+    // and must never leak into the term option: a track modal opened with
+    // customPrice 120 used to show "120 ج.م / العام كاملاً" while the
+    // server billed the 200 EGP full-term plan. Term pricing follows the
+    // currently selected term plan, not the plan the modal opened with.
+    // (customPrice/customTitle still describe the unit-side item; the
+    // server bills unit mode from the selected unit ids, so they play no
+    // part in the displayed term price.)
+    if (selectedTermPlan === 'term-1' && gradePricing.term1Plan) {
       return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
     }
-    if (initialPlan === 'term-2' && gradePricing.term2Plan && !isTerm2Locked) {
+    if (selectedTermPlan === 'term-2' && gradePricing.term2Plan && !isTerm2Locked) {
       return { price: gradePricing.term2Plan.price, title: gradePricing.term2Plan.name };
     }
-    if (initialPlan === 'term-2' && isTerm2Locked && gradePricing.term1Plan) {
+    if (selectedTermPlan === 'term-2' && isTerm2Locked && gradePricing.term1Plan) {
       return { price: gradePricing.term1Plan.price, title: gradePricing.term1Plan.name };
     }
-    if (initialPlan === 'bundle') {
+    if (selectedTermPlan === 'bundle') {
       return {
-        price: PROGRAMMING_PRICING.bundlePlan.price,
-        title: PROGRAMMING_PRICING.bundlePlan.name,
+        price: programming.bundlePlan.price,
+        title: programming.bundlePlan.name,
       };
     }
     return { price: gradePricing.fullTermPlan.price, title: gradePricing.fullTermPlan.name };
@@ -233,6 +243,8 @@ export function useCheckoutModal({
   return {
     activeGradeId,
     gradePricing,
+    programming,
+    programmingItems,
     activeSemester,
     accessPolicy,
     selectedPlan,

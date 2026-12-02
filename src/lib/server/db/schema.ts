@@ -67,7 +67,7 @@ export interface QuizAttemptRecord {
   created_at: number;
 }
 
-export const VALID_UNIT_OR_TRACK_RE = /^(g1-unit-[1-4]|unit-[1-4]|track-[a-z0-9-]+)$/;
+export const VALID_UNIT_OR_TRACK_RE = /^(g1-unit-[1-4]|unit-[1-4]|prog-bundle-all|track-[a-z0-9-]+)$/;
 
 export function parseJsonStringArray(raw: string | null | undefined): string[] {
   try {

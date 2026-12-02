@@ -33,6 +33,7 @@ export {
   checkRateLimit,
   consumeRateLimits,
   recordFailedAttempt,
+  recordFailedAttemptChecked,
   clearRateLimit,
 } from './rateLimit';
 export { listStudents, updateStudentAdminControls, updateStudentGrade } from './students';

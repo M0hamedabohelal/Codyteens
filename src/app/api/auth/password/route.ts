@@ -11,9 +11,8 @@ import {
 import { resolveAuthenticatedSession } from '@/lib/server/authSession';
 import {
   changeUserPassword,
-  checkRateLimit,
   clearRateLimit,
-  recordFailedAttempt,
+  consumeRateLimits,
   verifyPassword,
 } from '@/lib/server/db';
 import { getClientIp, validateOrigin } from '@/lib/server/security';
@@ -86,10 +85,16 @@ export async function POST(request: NextRequest) {
   const clientIp = getClientIp(request);
   const userRateKey = `pwd-change:user:${auth.user.id}`;
   const ipRateKey = `pwd-change:ip:${clientIp}`;
-  const userLimit = checkRateLimit(userRateKey, 5, 15 * 60);
-  const ipLimit = checkRateLimit(ipRateKey, 20, 15 * 60);
-  if (!userLimit.allowed || !ipLimit.allowed) {
-    const retryAfter = Math.max(userLimit.retryAfter || 60, ipLimit.retryAfter || 60);
+  // Atomic consume (F4): the check and the increment happen in one
+  // IMMEDIATE transaction, so parallel wrong-password attempts cannot all
+  // slip past the 5-attempt cap. A successful change clears both keys
+  // below, so only failed attempts count against the cap.
+  const rateResult = consumeRateLimits([
+    { key: userRateKey, maxAttempts: 5, windowSeconds: 15 * 60 },
+    { key: ipRateKey, maxAttempts: 20, windowSeconds: 15 * 60 },
+  ]);
+  if (!rateResult.allowed) {
+    const retryAfter = Math.max(1, rateResult.retryAfter || 60);
     return NextResponse.json(
       {
         error: 'rate_limited',
@@ -100,8 +105,6 @@ export async function POST(request: NextRequest) {
   }
 
   if (!verifyPassword(currentPassword, auth.user.password_hash)) {
-    recordFailedAttempt(userRateKey, 15 * 60);
-    recordFailedAttempt(ipRateKey, 15 * 60);
     return NextResponse.json(
       { error: 'invalid_credentials', message: 'كلمة المرور الحالية غير صحيحة.' },
       { status: 401 },

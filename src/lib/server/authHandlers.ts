@@ -210,11 +210,30 @@ export async function handleStudentSignup(params: {
     });
   } catch (err) {
     const code = err instanceof Error ? err.message : '';
-    if (code === 'admin_email_forbidden') {
+    // (E5) Two parallel signups with the same email can both pass the
+    // getUserByEmail check above; the UNIQUE constraint on users.email
+    // is the final guard, and its violation must surface as 409
+    // email_exists — not an uncaught 500.
+    const sqliteCode =
+      err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+    if (
+      code === 'admin_email_forbidden' ||
+      sqliteCode === 'SQLITE_CONSTRAINT_UNIQUE' ||
+      code.includes('UNIQUE constraint failed: users.email')
+    ) {
+      if (code === 'admin_email_forbidden') {
+        return NextResponse.json(
+          {
+            error: 'email_reserved_admin',
+            message: 'هذا البريد مخصص لحساب مشرف ولا يمكن تسجيله كطالب.',
+          },
+          { status: 409 },
+        );
+      }
       return NextResponse.json(
         {
-          error: 'email_reserved_admin',
-          message: 'هذا البريد مخصص لحساب مشرف ولا يمكن تسجيله كطالب.',
+          error: 'email_exists',
+          message: 'هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول.',
         },
         { status: 409 },
       );

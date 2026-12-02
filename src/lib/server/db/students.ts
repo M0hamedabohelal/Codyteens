@@ -92,13 +92,21 @@ export function updateStudentAdminControls(
   `,
     ).run(nextGradeId, nextSubscriptionType, unitsJson, now, userId);
 
+    // Upsert, not a bare UPDATE (C5): a user without a progress row used
+    // to silently keep no subscription in progress while users said
+    // otherwise. The grade is synced here too so progress never disagrees
+    // with users.grade_id.
     db.prepare(
       `
-    UPDATE progress
-    SET subscription_type = ?, subscribed_unit_ids = ?, updated_at = ?
-    WHERE user_id = ?
+    INSERT INTO progress (user_id, selected_grade_id, subscription_type, subscribed_unit_ids, updated_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET
+      selected_grade_id = excluded.selected_grade_id,
+      subscription_type = excluded.subscription_type,
+      subscribed_unit_ids = excluded.subscribed_unit_ids,
+      updated_at = excluded.updated_at
   `,
-    ).run(nextSubscriptionType, unitsJson, now, userId);
+    ).run(userId, nextGradeId, nextSubscriptionType, unitsJson, now);
     db.exec('COMMIT;');
   } catch (err) {
     try {
@@ -126,22 +134,56 @@ export function updateStudentAdminControls(
  * Self-service grade change (PATCH /api/auth/grade): updates users.grade_id
  * AND progress.selected_grade_id together in one transaction, so payments
  * and vouchers (which read users.grade_id) can never disagree with the
- * progress display. The subscription policy (blocked after a subscription)
- * is enforced by the route, not here.
+ * progress display.
+ *
+ * The policy is enforced HERE, inside the same IMMEDIATE transaction as
+ * the writes (C7/F5) — never in the route before it — so a subscription
+ * or a pending payment order granted/created between the route's read and
+ * the write cannot slip through:
+ * - blocked after a subscription (`grade_change_blocked`);
+ * - blocked while a still-fresh pending payment order exists
+ *   (`pending_order`): the order was priced for the old grade, and
+ *   fulfilment grants the grade stored on the order. The student must let
+ *   the order expire (24h) or pay/cancel it first; the order is never
+ *   silently re-priced. Fulfilment keeps granting the order's stored
+ *   grade, so the two can never disagree.
+ * An admin grade change (updateStudentAdminControls) is deliberate and is
+ * not subject to this block; see docs/DECISIONS.md.
  */
 export function updateStudentGrade(
   userId: string,
   gradeId: 'grade-1' | 'grade-2',
-): { id: string; gradeId: string } | null {
-  const existing = getUserById(userId);
-  if (!existing || existing.role !== 'student') {
-    return null;
-  }
-
+):
+  | { ok: true; id: string; gradeId: string }
+  | {
+      ok: false;
+      error: 'user_not_found' | 'grade_change_blocked' | 'pending_order';
+    } {
   const db = getDb();
   const now = Date.now();
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
   try {
+    const existing = getUserById(userId);
+    if (!existing || existing.role !== 'student') {
+      db.exec('ROLLBACK;');
+      return { ok: false, error: 'user_not_found' };
+    }
+    if (existing.subscription_type !== 'none') {
+      db.exec('ROLLBACK;');
+      return { ok: false, error: 'grade_change_blocked' };
+    }
+    const pendingOrder = db
+      .prepare(
+        `SELECT id FROM payment_orders
+         WHERE user_id = ? AND status = 'pending'
+           AND (expires_at IS NULL OR expires_at > ?)
+         LIMIT 1`,
+      )
+      .get(userId, now);
+    if (pendingOrder) {
+      db.exec('ROLLBACK;');
+      return { ok: false, error: 'pending_order' };
+    }
     db.prepare('UPDATE users SET grade_id = ?, updated_at = ? WHERE id = ?').run(
       gradeId,
       now,
@@ -162,5 +204,5 @@ export function updateStudentGrade(
     throw err;
   }
 
-  return { id: userId, gradeId };
+  return { ok: true, id: userId, gradeId };
 }

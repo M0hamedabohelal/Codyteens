@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getMergedPricing } from '@/lib/pricing';
+import { getMergedPricing, getMergedProgrammingPricing } from '@/lib/pricing';
 import { getActiveSemester } from '@/lib/server/academicTermStore';
 import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 
@@ -7,9 +7,10 @@ import { getAccessControlPolicy } from '@/lib/server/accessControlStore';
 export async function GET() {
   try {
     const pricing = await getMergedPricing();
+    const programming = getMergedProgrammingPricing();
     const activeSemester = getActiveSemester();
     const accessPolicy = getAccessControlPolicy();
-    return NextResponse.json({ pricing, activeSemester, accessPolicy });
+    return NextResponse.json({ pricing, programming, activeSemester, accessPolicy });
   } catch {
     return NextResponse.json({ error: 'pricing_unavailable' }, { status: 500 });
   }

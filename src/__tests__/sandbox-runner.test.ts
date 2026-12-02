@@ -30,6 +30,8 @@ interface StartedRun {
   iframe: HTMLIFrameElement;
   contentWindow: Window;
   posted: Array<Record<string, unknown>>;
+  /** The targetOrigin argument of each postMessage into the iframe. */
+  postedTargets: Array<unknown>;
 }
 
 /** Starts a run and captures what the runner posts into the iframe. */
@@ -48,24 +50,43 @@ async function startRun(
   expect(contentWindow).not.toBeNull();
 
   const posted: Array<Record<string, unknown>> = [];
-  const capturePostMessage = (message: unknown) => {
+  const postedTargets: Array<unknown> = [];
+  // (E6) The stub must capture BOTH postMessage arguments: a 1-arg stub
+  // could never catch a wrong targetOrigin, which is exactly the
+  // sandboxed-iframe origin contract under test.
+  const capturePostMessage = (message: unknown, targetOrigin: unknown) => {
     posted.push(message as Record<string, unknown>);
+    postedTargets.push(targetOrigin);
   };
-  (contentWindow! as unknown as { postMessage: (message: unknown) => void }).postMessage =
-    capturePostMessage;
+  (
+    contentWindow! as unknown as {
+      postMessage: (message: unknown, targetOrigin: unknown) => void;
+    }
+  ).postMessage = capturePostMessage;
 
-  return { promise, iframe: iframe!, contentWindow: contentWindow!, posted };
+  return { promise, iframe: iframe!, contentWindow: contentWindow!, posted, postedTargets };
 }
 
 /** Delivers the iframe's `ready` handshake so the runner posts the `run` message. */
 async function deliverReady(run: StartedRun): Promise<Record<string, unknown>> {
+  // A sandboxed iframe (sandbox="allow-scripts", no allow-same-origin) has
+  // the opaque origin, so its 'ready' message arrives with origin 'null' —
+  // and the runner must reply targeting exactly that origin.
   window.dispatchEvent(
-    new MessageEvent('message', { data: { type: 'ready' }, source: run.contentWindow }),
+    new MessageEvent('message', {
+      data: { type: 'ready' },
+      source: run.contentWindow,
+      origin: 'null',
+    }),
   );
   await flush(10);
   expect(run.posted).toHaveLength(1);
   const runMessage = run.posted[0];
   expect(runMessage.type).toBe('run');
+  // The run message must target the sandbox's opaque origin, never '*':
+  // '*' would let any window intercept the run, and any other origin
+  // would never be delivered to the sandboxed iframe.
+  expect(run.postedTargets[0]).toBe('null');
   return runMessage;
 }
 
@@ -171,6 +192,10 @@ describe('sandboxRunner / runner.html behaviour', () => {
     expect(html).toContain('e.source !== window.parent');
     expect(html).toContain("postMessage({ type: 'ready' }");
     expect(html).toContain("msg.type === 'run'");
+    // Replies target the parent origin captured from the first `run`
+    // message — never '*' — so results cannot leak to another window.
+    expect(html).toContain('parentOrigin = e.origin');
+    expect(html).toContain('parentOrigin || ');
   });
 
   it('rejects code over 50KB before postMessage', async () => {

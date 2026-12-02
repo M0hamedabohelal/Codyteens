@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import { getDb } from '@/lib/server/db';
-import { getMergedPricing } from '@/lib/pricing';
 import {
-  PROGRAMMING_PRICING,
-  PROGRAMMING_PRICING_ITEMS,
-} from '@/features/billing/data/pricingPlans';
+  getMergedPricing,
+  getMergedProgrammingItems,
+  getMergedProgrammingPricing,
+} from '@/lib/pricing';
+import { PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
 import type { PaymentProvider } from './providers';
 
 /** Plans a payment order can bill. 'term' is the full term/year plan. */
@@ -18,13 +19,17 @@ export interface PaymentOrderRecord {
   grade_id: string;
   unit_ids: string;
   amount_piasters: number;
-  status: 'pending' | 'paid' | 'failed' | 'canceled' | 'refunded';
+  status: 'pending' | 'paid' | 'failed' | 'canceled' | 'refunded' | 'expired';
   provider_ref: string | null;
   raw_payload: string | null;
   /** Paymob-side order id from /api/ecommerce/orders (1.3). */
   paymob_order_id: number | null;
   /** Stored gateway charge reference (Fawry fawryRefNumber, 1.4). */
   gateway_charge_ref: string | null;
+  /** Stored Paymob hosted payment URL, so re-opening a pending Paymob
+   * checkout returns the original URL instead of creating a second
+   * Paymob payment for the same local order. */
+  gateway_payment_url: string | null;
   /** Unix ms after which a still-pending order can no longer be paid/fulfilled. */
   expires_at: number | null;
   created_at: number;
@@ -88,21 +93,24 @@ export async function calculateOrderAmountPiasters(options: {
     return typeof price === 'number' ? Math.round(price * 100) : null;
   }
 
-  // Programming bundle (220 EGP) — never billed at a full-term price.
+  // Programming bundle (220 EGP by default) — never billed at a full-term
+  // price. Uses the admin-merged catalog, so an admin bundle-price edit
+  // is what the server actually bills (E8).
   if (options.plan === 'bundle') {
-    return Math.round(PROGRAMMING_PRICING.bundlePlan.price * 100);
+    return Math.round(getMergedProgrammingPricing().bundlePlan.price * 100);
   }
 
   // Single items: theoretical units from the merged grade pricing plus
-  // standalone programming tracks (grade-independent).
+  // standalone programming tracks (grade-independent, admin-merged).
   const uniqueUnitIds = Array.from(new Set(options.unitIds));
   if (uniqueUnitIds.length === 0) return null;
 
+  const programmingItems = getMergedProgrammingItems();
   let totalEgp = 0;
   for (const id of uniqueUnitIds) {
     const item =
       grade.individualItems.find((i) => i.id === id) ??
-      PROGRAMMING_PRICING_ITEMS.find((i) => i.id === id);
+      programmingItems.find((i) => i.id === id);
     if (!item) return null;
     totalEgp += item.price;
   }
@@ -174,14 +182,19 @@ export function createPaymentOrder(options: {
 
 /**
  * Returns a still-fresh pending order for the same user + provider + plan +
- * unit set, so a repeated checkout does not create duplicate pending orders.
- * Returns null when there is none (or it expired).
+ * unit set + grade + amount, so a repeated checkout does not create
+ * duplicate pending orders. The grade and amount must match too: a pending
+ * grade-1 'term' order (200 EGP) must NOT be reused after the student
+ * switches to grade-2 (240 EGP) — reusing it would bill the wrong grade
+ * at the wrong price. Returns null when there is none (or it expired).
  */
 export function findFreshPendingOrder(options: {
   userId: string;
   provider: PaymentProvider;
   plan: OrderPlan;
   unitIds: string[];
+  gradeId: string;
+  amountPiasters: number;
 }): PaymentOrderRecord | null {
   const db = getDb();
   const now = Date.now();
@@ -194,10 +207,18 @@ export function findFreshPendingOrder(options: {
     .prepare(
       `SELECT * FROM payment_orders
        WHERE user_id = ? AND provider = ? AND plan = ? AND status = 'pending'
+         AND grade_id = ? AND amount_piasters = ?
          AND (expires_at IS NULL OR expires_at > ?)
        ORDER BY created_at DESC`,
     )
-    .all(options.userId, options.provider, options.plan, now) as unknown as PaymentOrderRecord[];
+    .all(
+      options.userId,
+      options.provider,
+      options.plan,
+      options.gradeId,
+      Math.trunc(options.amountPiasters),
+      now,
+    ) as unknown as PaymentOrderRecord[];
   for (const row of rows) {
     let rowUnits: string[] = [];
     try {
@@ -210,14 +231,23 @@ export function findFreshPendingOrder(options: {
   return null;
 }
 
-/** Deletes stale pending orders. Run periodically / from ops (see docs/ops.md). */
+/**
+ * Soft-expires stale pending orders (F1): marks them `status = 'expired'`
+ * instead of physically deleting them, so a late gateway payment still
+ * finds the order and the webhook can answer with a recoverable
+ * 409 `order_expired` (money accounted for) instead of a 404
+ * `order_not_found`. Expired rows are only hard-deleted by the ops cleanup
+ * script once they are older than 90 days (see scripts/cleanup-expired.mjs).
+ * Run periodically / from ops (see docs/ops.md).
+ */
 export function purgeExpiredPendingOrders(): number {
   const db = getDb();
   const result = db
     .prepare(
-      `DELETE FROM payment_orders WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at <= ?`,
+      `UPDATE payment_orders SET status = 'expired', updated_at = ?
+       WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at <= ?`,
     )
-    .run(Date.now());
+    .run(Date.now(), Date.now());
   return Number(result.changes);
 }
 
@@ -234,7 +264,11 @@ export function getPaymentOrderById(orderId: string): PaymentOrderRecord | null 
  */
 export function setPaymentOrderGatewayRefs(
   orderId: string,
-  refs: { paymobOrderId?: number | null; gatewayChargeRef?: string | null },
+  refs: {
+    paymobOrderId?: number | null;
+    gatewayChargeRef?: string | null;
+    gatewayPaymentUrl?: string | null;
+  },
 ): void {
   const db = getDb();
   const sets: string[] = [];
@@ -246,6 +280,10 @@ export function setPaymentOrderGatewayRefs(
   if (refs.gatewayChargeRef !== undefined) {
     sets.push('gateway_charge_ref = ?');
     params.push(refs.gatewayChargeRef);
+  }
+  if (refs.gatewayPaymentUrl !== undefined) {
+    sets.push('gateway_payment_url = ?');
+    params.push(refs.gatewayPaymentUrl);
   }
   if (sets.length === 0) return;
   sets.push('updated_at = ?');

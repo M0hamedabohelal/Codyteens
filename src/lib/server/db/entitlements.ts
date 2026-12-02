@@ -5,6 +5,24 @@ import {
 } from '@/lib/academicTermPolicy';
 import { VALID_UNIT_OR_TRACK_RE } from './schema';
 import { getSetting } from './settings';
+import { PROGRAMMING_PRICING } from '@/features/billing/data/pricingPlans';
+
+/**
+ * Expands the programming-bundle id to its four track ids, so a bundle
+ * grant is stored as the tracks it actually unlocks instead of the bare
+ * bundle id (which no access check recognises).
+ */
+function expandBundleIds(ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    if (id === PROGRAMMING_PRICING.bundlePlan.id) {
+      out.push(...PROGRAMMING_PRICING.bundlePlan.trackIds);
+    } else {
+      out.push(id);
+    }
+  }
+  return out;
+}
 
 /** Resolves granted unit/track IDs cleanly for both vouchers and verified payment webhooks. */
 export function resolveSubscriptionEntitlements(options: {
@@ -41,20 +59,30 @@ export function resolveSubscriptionEntitlements(options: {
     options.currentType === 'term' || options.grantedPlan === 'term' ? 'term' : 'unit';
 
   if (newSubscriptionType === 'term') {
-    const finalUnits =
+    const termUnits =
       effectiveGradeId === 'grade-1'
         ? activeSemester === 'sem-1'
           ? ['g1-unit-1', 'g1-unit-2']
           : ['g1-unit-1', 'g1-unit-2', 'g1-unit-3', 'g1-unit-4']
         : ['unit-1', 'unit-2', 'unit-3', 'unit-4'];
-    return { ok: true, newSubscriptionType, finalUnits };
+    // (F7) A term subscriber who is also granted unit/track ids — e.g. a
+    // programming-bundle payment or voucher — keeps those tracks: the term
+    // units alone used to discard them entirely, stranding the bundle.
+    const extraUnits = expandBundleIds(options.grantedUnitIds ?? []).filter((id) =>
+      VALID_UNIT_OR_TRACK_RE.test(id),
+    );
+    return {
+      ok: true,
+      newSubscriptionType,
+      finalUnits: Array.from(new Set([...termUnits, ...extraUnits])),
+    };
   }
 
   const candidateUnits =
     options.grantedUnitIds && options.grantedUnitIds.length > 0
-      ? options.grantedUnitIds
+      ? expandBundleIds(options.grantedUnitIds)
       : options.requestedUnitId && VALID_UNIT_OR_TRACK_RE.test(options.requestedUnitId)
-        ? [options.requestedUnitId]
+        ? expandBundleIds([options.requestedUnitId])
         : null;
 
   // A unit grant with no identifiable unit must fail closed instead of

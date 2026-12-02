@@ -21,10 +21,15 @@ import { sessionCookieOptions } from '@/lib/server/authHandlers';
  * one transaction (see updateStudentGrade). localStorage grade is display
  * only and never the source of truth.
  *
- * Policy: a grade change is allowed only before any subscription. Once the
- * student holds a subscription (unit or term — paid or voucher-granted),
+ * Policy: a grade change is allowed only before any subscription and
+ * while no still-fresh pending payment order exists. Once the student
+ * holds a subscription (unit or term — paid or voucher-granted),
  * entitlements are grade-specific, so changing grade would strand them;
  * after that only an admin can change the grade (admin students endpoint).
+ * A pending order was priced for the old grade and fulfilment grants the
+ * grade stored on the order, so the change is blocked until the order
+ * expires or is paid. Both checks run inside updateStudentGrade's
+ * transaction, not here, so they cannot race the write (C7/F5).
  */
 export async function PATCH(request: NextRequest) {
   if (!validateOrigin(request)) {
@@ -64,19 +69,31 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'user_not_found' }, { status: 404 });
   }
 
-  if (dbUser.subscription_type !== 'none') {
-    return NextResponse.json(
-      {
-        error: 'grade_change_blocked',
-        message:
-          'لا يمكن تغيير الصف الدراسي بعد تفعيل اشتراك، لأن الاشتراك مرتبط بصف محدد. تواصل مع المشرف لتغيير الصف.',
-      },
-      { status: 403 },
-    );
-  }
-
+  // The subscription and pending-order policy is enforced inside
+  // updateStudentGrade's transaction (see students.ts), so the checks
+  // cannot race the write.
   const updated = updateStudentGrade(dbUser.id, gradeId);
-  if (!updated) {
+  if (!updated.ok) {
+    if (updated.error === 'grade_change_blocked') {
+      return NextResponse.json(
+        {
+          error: 'grade_change_blocked',
+          message:
+            'لا يمكن تغيير الصف الدراسي بعد تفعيل اشتراك، لأن الاشتراك مرتبط بصف محدد. تواصل مع المشرف لتغيير الصف.',
+        },
+        { status: 403 },
+      );
+    }
+    if (updated.error === 'pending_order') {
+      return NextResponse.json(
+        {
+          error: 'pending_order',
+          message:
+            'لديك طلب دفع معلّق بالصف الحالي. أكمل الدفع أو انتظر انتهاء صلاحية الطلب (24 ساعة) قبل تغيير الصف.',
+        },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ error: 'user_not_found' }, { status: 404 });
   }
 

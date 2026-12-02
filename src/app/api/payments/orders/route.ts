@@ -150,8 +150,10 @@ export async function POST(request: NextRequest) {
   // via the entitlements term path).
   const storedUnitIds = plan === 'unit' ? unitIds : await resolvePlanUnitIds({ gradeId, plan });
 
-  // Expired pending orders never purge themselves (4.2): clean them up on
-  // every order creation so the table does not accumulate forever.
+  // Expired pending orders never clean themselves up (4.2): soft-expire
+  // them on every order creation so the table does not accumulate live
+  // pending rows forever. Soft-expired rows stay queryable so a late
+  // gateway payment gets a recoverable 409 order_expired, not a 404.
   purgeExpiredPendingOrders();
 
   const existingOrder = findFreshPendingOrder({
@@ -159,6 +161,8 @@ export async function POST(request: NextRequest) {
     provider,
     plan,
     unitIds: storedUnitIds,
+    gradeId,
+    amountPiasters,
   });
   const order =
     existingOrder ??

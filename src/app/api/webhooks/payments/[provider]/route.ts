@@ -9,10 +9,31 @@ import {
   type FawryCallbackPayload,
 } from '@/lib/server/payments/providers';
 import { fulfillPaymentWebhook, revokePaymentOrder } from '@/lib/server/payments/orders';
-import { checkRateLimit, recordFailedAttempt } from '@/lib/server/db';
+import { checkRateLimit, recordFailedAttemptChecked } from '@/lib/server/db';
 import { getClientIp } from '@/lib/server/security';
 
 const isFlagTrue = (value: unknown): boolean => value === true || value === 'true';
+
+/**
+ * Records one signature failure atomically and reports whether the key is
+ * now over its cap (F6): the increment and the limit check happen in one
+ * IMMEDIATE transaction, so parallel bad-signature deliveries cannot all
+ * slip past the cap. A failure past the cap answers 429 instead of 401.
+ */
+function sigFailureResponse(
+  sigFailRateKey: string,
+  error: 'invalid_json' | 'invalid_signature',
+  status: 400 | 401,
+): NextResponse {
+  const { limited, retryAfter } = recordFailedAttemptChecked(sigFailRateKey, 10, 15 * 60);
+  if (limited) {
+    return NextResponse.json(
+      { error: 'rate_limited', message: 'تم تجاوز عدد محاولات التوقيع الفاشلة.' },
+      { status: 429, headers: { 'Retry-After': String(Math.max(1, retryAfter || 60)) } },
+    );
+  }
+  return NextResponse.json({ error }, { status });
+}
 
 export async function POST(
   request: NextRequest,
@@ -40,8 +61,7 @@ export async function POST(
   try {
     parsed = JSON.parse(rawBody);
   } catch {
-    recordFailedAttempt(sigFailRateKey, 15 * 60);
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    return sigFailureResponse(sigFailRateKey, 'invalid_json', 400);
   }
 
   if (provider === 'paymob') {
@@ -57,8 +77,7 @@ export async function POST(
       (typeof parsed.hmac === 'string' ? parsed.hmac : null);
 
     if (!verifyPaymobHmac(obj, hmac, hmacSecret)) {
-      recordFailedAttempt(sigFailRateKey, 15 * 60);
-      return NextResponse.json({ error: 'invalid_signature' }, { status: 401 });
+      return sigFailureResponse(sigFailRateKey, 'invalid_signature', 401);
     }
 
     if (isFlagTrue(obj.is_refunded) || isFlagTrue(obj.is_voided)) {
@@ -161,8 +180,7 @@ export async function POST(
 
   const fawryPayload = parsed as FawryCallbackPayload;
   if (!verifyFawrySignature(fawryPayload, fawryKey)) {
-    recordFailedAttempt(sigFailRateKey, 15 * 60);
-    return NextResponse.json({ error: 'invalid_signature' }, { status: 401 });
+    return sigFailureResponse(sigFailRateKey, 'invalid_signature', 401);
   }
 
   // Fawry currency is checked unconditionally: a missing currency is

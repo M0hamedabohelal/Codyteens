@@ -67,6 +67,17 @@ describe('quiz review correctness (3.1, 3.2)', () => {
     // The key is withheld on a fail, so no option is revealed as the
     // model answer.
     expect(screen.queryByText('الإجابة النموذجية')).toBeNull();
+    // (E1) The student's correct answer must be shown green as their
+    // correct answer — never struck through in red — even though the key
+    // is withheld and no option can be identified as the model answer.
+    expect(screen.getByText('إجابتك الصحيحة')).toBeTruthy();
+    const correctRow = screen.getByText('4').closest('div');
+    expect(correctRow?.className).not.toContain('line-through');
+    expect(correctRow?.className).toContain('success');
+    // The wrong answer still shows as the student's (red, struck through).
+    expect(screen.getByText('إجابتك')).toBeTruthy();
+    const wrongRow = screen.getByText('الإسكندرية').closest('div');
+    expect(wrongRow?.className).toContain('line-through');
   });
 
   it('3.2: the evaluate response carries no answers field and failed explanations carry only isCorrect', async () => {

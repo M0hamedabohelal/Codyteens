@@ -2,27 +2,32 @@
 
 /**
  * Admin pricing editor: sets the subscription prices shown to students.
- * Changes persist server-side (.data/store.json) and immediately feed the
- * public pricing page, checkout, and homepage section through /api/pricing.
+ * Changes persist server-side (SQLite settings: `pricing_overrides` per
+ * grade and `programming_pricing_overrides` for tracks/bundle) and
+ * immediately feed the public pricing page, checkout, and homepage
+ * section through /api/pricing.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Save, CheckCircle2, Wallet, Loader2, Tag } from 'lucide-react';
-import { Card } from '@/shared/ui/layout/Card';
+import { Save, CheckCircle2, Wallet, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/forms/Button';
 import { Badge } from '@/shared/ui/display/Badge';
 import { GRADE_PRICING, type GradePricing } from '@/features/billing/data/pricingPlans';
 import { usePricing } from '@/features/billing/model/PricingContext';
 import { apiFetch } from '@/lib/client/api';
-
-interface DraftGrade {
-  perUnitPrice: string;
-  termPrice: string;
-  itemPrices: Record<string, string>;
-}
+import {
+  ProgrammingPricingCard,
+  type DraftProgramming,
+} from '@/features/admin/components/ProgrammingPricingCard';
+import {
+  GradePricingCard,
+  type DraftGrade,
+} from '@/features/admin/components/GradePricingCard';
 
 const toDraft = (pricing: GradePricing): DraftGrade => ({
   perUnitPrice: String(pricing.perUnitPrice),
   termPrice: String(pricing.fullTermPlan.price),
+  term1Price: pricing.term1Plan ? String(pricing.term1Plan.price) : '',
+  term2Price: pricing.term2Plan ? String(pricing.term2Plan.price) : '',
   itemPrices: Object.fromEntries(
     pricing.individualItems
       .filter((i) => i.category !== 'theoretical')
@@ -31,8 +36,9 @@ const toDraft = (pricing: GradePricing): DraftGrade => ({
 });
 
 export const AdminPricingPage: React.FC = () => {
-  const { pricing, refresh } = usePricing();
+  const { pricing, programming, refresh } = usePricing();
   const [drafts, setDrafts] = useState<Record<string, DraftGrade>>({});
+  const [programmingDraft, setProgrammingDraft] = useState<DraftProgramming | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +47,20 @@ export const AdminPricingPage: React.FC = () => {
     setDrafts(Object.fromEntries(Object.entries(pricing).map(([id, p]) => [id, toDraft(p)])));
   }, [pricing]);
 
+  useEffect(() => {
+    setProgrammingDraft({
+      bundlePrice: String(programming.bundlePlan.price),
+      trackPrices: Object.fromEntries(programming.tracks.map((t) => [t.id, String(t.price)])),
+    });
+  }, [programming]);
+
   const gradeIds = useMemo(() => Object.keys(GRADE_PRICING), []);
 
-  const updateField = (gradeId: string, field: 'perUnitPrice' | 'termPrice', value: string) => {
+  const updateField = (
+    gradeId: string,
+    field: 'perUnitPrice' | 'termPrice' | 'term1Price' | 'term2Price',
+    value: string,
+  ) => {
     setDrafts((prev) => ({ ...prev, [gradeId]: { ...prev[gradeId], [field]: value } }));
   };
 
@@ -82,8 +99,16 @@ export const AdminPricingPage: React.FC = () => {
     try {
       const body: Record<
         string,
-        { perUnitPrice: number; termPrice: number; itemPrices: Record<string, number> }
-      > = {};
+        {
+          perUnitPrice: number;
+          termPrice: number;
+          term1Price?: number;
+          term2Price?: number;
+          itemPrices: Record<string, number>;
+        }
+      > & {
+        programming?: { bundlePrice: number; trackPrices: Record<string, number> };
+      } = {};
       for (const [gradeId, draft] of Object.entries(drafts)) {
         const perUnit = Number(draft.perUnitPrice);
         const term = Number(draft.termPrice);
@@ -98,7 +123,45 @@ export const AdminPricingPage: React.FC = () => {
           }
           itemPrices[itemId] = price;
         }
-        body[gradeId] = { perUnitPrice: perUnit, termPrice: term, itemPrices };
+        const entry: {
+          perUnitPrice: number;
+          termPrice: number;
+          term1Price?: number;
+          term2Price?: number;
+          itemPrices: Record<string, number>;
+        } = { perUnitPrice: perUnit, termPrice: term, itemPrices };
+        // Semester plans exist only for grade-1 (hasTerms).
+        if (pricing[gradeId]?.term1Plan) {
+          const term1 = Number(draft.term1Price);
+          if (!Number.isFinite(term1) || term1 < 0) {
+            throw new Error('يرجى إدخال سعر صحيح لباقة الترم الأول.');
+          }
+          entry.term1Price = term1;
+        }
+        if (pricing[gradeId]?.term2Plan) {
+          const term2 = Number(draft.term2Price);
+          if (!Number.isFinite(term2) || term2 < 0) {
+            throw new Error('يرجى إدخال سعر صحيح لباقة الترم الثاني.');
+          }
+          entry.term2Price = term2;
+        }
+        body[gradeId] = entry;
+      }
+
+      if (programmingDraft) {
+        const bundlePrice = Number(programmingDraft.bundlePrice);
+        if (!Number.isFinite(bundlePrice) || bundlePrice < 0) {
+          throw new Error('يرجى إدخال سعر صحيح للباقة البرمجية الشاملة.');
+        }
+        const trackPrices: Record<string, number> = {};
+        for (const [trackId, raw] of Object.entries(programmingDraft.trackPrices)) {
+          const price = Number(raw);
+          if (!Number.isFinite(price) || price < 0) {
+            throw new Error(`سعر غير صالح في أحد المسارات البرمجية (${trackId}).`);
+          }
+          trackPrices[trackId] = price;
+        }
+        body.programming = { bundlePrice, trackPrices };
       }
 
       const res = await apiFetch('/api/admin/pricing', {
@@ -165,101 +228,39 @@ export const AdminPricingPage: React.FC = () => {
         {gradeIds.map((gradeId) => {
           const draft = drafts[gradeId];
           const gradePricing = pricing[gradeId];
-          const preview = previewTerm(gradeId);
           if (!draft || !gradePricing) return null;
-          const practicalItems = gradePricing.individualItems.filter(
-            (i) => i.category !== 'theoretical',
-          );
-          const hasTerms = gradePricing.hasTerms;
-
           return (
-            <Card
+            <GradePricingCard
               key={gradeId}
-              padding="lg"
-              className="border border-[var(--line)] bg-[var(--surface)] space-y-5"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
-                <h3 className="text-base font-bold text-brand-navy dark:text-white">
-                  {gradeLabel(gradeId)}
-                </h3>
-                {preview && (
-                  <Badge variant="success" size="sm">
-                    {hasTerms ? 'العام كاملاً' : 'المنهج كاملاً'} ={' '}
-                    {Number.isFinite(preview.term) ? preview.term : '—'} ج.م (وفر {preview.discount}
-                    %)
-                  </Badge>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
-                    سعر الوحدة الدراسية (ج.م)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={draft.perUnitPrice}
-                    onChange={(e) => updateField(gradeId, 'perUnitPrice', e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
-                    dir="ltr"
-                  />
-                  <p className="text-xs text-textMuted mt-1">
-                    يُطبق على جميع الوحدات النظرية بالتساوي
-                  </p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-brand-navy dark:text-white mb-1.5">
-                    {hasTerms
-                      ? 'سعر باقة العام كاملاً — الترمين (ج.م)'
-                      : 'سعر باقة المنهج كاملاً (ج.م)'}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={draft.termPrice}
-                    onChange={(e) => updateField(gradeId, 'termPrice', e.target.value)}
-                    className="w-full px-4 py-2 rounded-xl border border-[var(--line)] text-sm text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
-                    dir="ltr"
-                  />
-                  <p className="text-xs text-textMuted mt-1">
-                    القيمة قبل الخصم ({preview?.itemsSum ?? 0} ج.م) = مجموع الوحدات
-                  </p>
-                </div>
-              </div>
-
-              {practicalItems.length > 0 && (
-                <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-brand-purple" />
-                    المسارات العملية (لكل مسار سعر مستقل)
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {practicalItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--line)]"
-                      >
-                        <span className="text-xs font-bold text-brand-navy dark:text-white block mb-1.5">
-                          {item.name}
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          value={draft.itemPrices[item.id] ?? ''}
-                          onChange={(e) => updateItem(gradeId, item.id, e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-lg border border-brand-border dark:border-[var(--line)] text-xs text-brand-navy dark:text-white bg-[var(--surface)] font-mono"
-                          dir="ltr"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </Card>
+              gradeId={gradeId}
+              gradeLabel={gradeLabel(gradeId)}
+              gradePricing={gradePricing}
+              draft={draft}
+              preview={previewTerm(gradeId)}
+              onFieldChange={(field, value) => updateField(gradeId, field, value)}
+              onItemChange={(itemId, value) => updateItem(gradeId, itemId, value)}
+            />
           );
         })}
       </div>
+
+      {/* Programming catalog (grade-independent): bundle + per-track prices (E8) */}
+      {programmingDraft && (
+        <ProgrammingPricingCard
+          programming={programming}
+          draft={programmingDraft}
+          onBundlePriceChange={(value) =>
+            setProgrammingDraft((prev) => (prev ? { ...prev, bundlePrice: value } : prev))
+          }
+          onTrackPriceChange={(trackId, value) =>
+            setProgrammingDraft((prev) =>
+              prev
+                ? { ...prev, trackPrices: { ...prev.trackPrices, [trackId]: value } }
+                : prev,
+            )
+          }
+        />
+      )}
     </div>
   );
 };

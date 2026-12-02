@@ -148,13 +148,16 @@ export function useProgressDerived({
   );
 
   const gradeUnits = useMemo(() => {
-    const filtered = units.filter(
+    // (E4) No fallback to the full list: when every unit of the active
+    // grade is admin-locked (or the grade simply has none here), the
+    // grade has zero units — returning all units would leak the other
+    // grade's items into this grade's progress and dashboard.
+    return units.filter(
       (u) =>
         u.gradeId === activeGradeId &&
         !isUnitEffectiveTermLocked(u, activeSemester, accessPolicy) &&
         !isUnitAdminLocked(u.id),
     );
-    return filtered.length > 0 ? filtered : units;
   }, [units, activeGradeId, activeSemester, accessPolicy, isUnitAdminLocked]);
 
   const gradeExams = useMemo(
@@ -169,13 +172,13 @@ export function useProgressDerived({
   );
 
   const gradeLanguages = useMemo(() => {
-    const filtered = programmingLanguages.filter(
+    // (E4) Same as gradeUnits above: no fallback to all languages.
+    return programmingLanguages.filter(
       (l) =>
         l.gradeId === activeGradeId &&
         !isTrackEffectiveTermLocked(l, activeSemester, accessPolicy) &&
         !isTrackAdminLocked(l.id),
     );
-    return filtered.length > 0 ? filtered : programmingLanguages;
   }, [programmingLanguages, activeGradeId, activeSemester, accessPolicy, isTrackAdminLocked]);
 
   const getTheoreticalProgress = useCallback(
